@@ -1,0 +1,34 @@
+import { AuthState } from './types'
+import { createSlice } from '@reduxjs/toolkit'
+import { AuthLogin } from './authService';
+
+export const initialState: AuthState = {
+    data: {},
+    status: "loading",
+    error: {}
+}
+
+export const AuthSlice = createSlice({
+    name: 'auth',
+    initialState,
+    reducers: {},
+    extraReducers: (builder) => {
+        builder
+        .addCase(AuthLogin.pending, (state) => {
+            state.status = 'loading'
+        })
+        .addCase(AuthLogin.fulfilled, (state, action) => {
+            if(action.payload) {
+                state.data = action.payload.data;
+                state.status = action.payload.status;
+                state.error = action.payload.error
+            }
+        })
+        .addCase(AuthLogin.rejected, (state, action) => {
+            state.status = 'error';
+            state.error = action.error
+        })
+    }
+})
+
+export const AuthReducer = AuthSlice.reducer

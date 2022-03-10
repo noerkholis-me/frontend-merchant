@@ -55,6 +55,7 @@ export interface StackProps {
     | 'unset'
     | undefined;
   display?: string;
+  justify?: string;
   disableSelectText?: boolean;
   disableDrag?: boolean;
   isPressble?: boolean;
@@ -135,6 +136,7 @@ export const Stack = styled.div<StackProps>`
   width: ${({ width }) => (width ? width : '100%')};
   height: ${({ height }) => (height ? height : 'auto')};
   flex-direction: ${({ direction }) => direction};
+  justify-content: ${({ justify }) => justify};
   z-index: ${({ zIndex }) => zIndex};
   align-items: ${p => {
     switch (p.align) {

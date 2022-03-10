@@ -5,22 +5,23 @@ import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import { BrowserRouter } from "react-router-dom";
 import { Provider } from "react-redux";
-import store from "redux/store";
+import { persistor, store } from "src/redux/store";
 import { PersistGate } from "redux-persist/integration/react";
-import { persistStore } from "redux-persist";
+
+window.React = React;
 
 ReactDOM.render(
-  <Provider store={store}>
-    <BrowserRouter>
-      <PersistGate loading={null} persistor={persistStore(store)}>
+  <PersistGate persistor={persistor}>
+    <Provider store={store}>
+      <BrowserRouter>
         <App />
-      </PersistGate>
-    </BrowserRouter>
-  </Provider>,
+      </BrowserRouter>
+    </Provider>
+  </PersistGate>,
   document.getElementById("root")
 );
 
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();
+reportWebVitals(console.log);
