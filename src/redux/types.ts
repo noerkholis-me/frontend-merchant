@@ -1,0 +1,1 @@
+export type ReduxStatus = "loading" | "error" | "success" | "empty";

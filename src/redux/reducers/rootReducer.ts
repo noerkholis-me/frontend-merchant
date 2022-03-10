@@ -1,7 +1,11 @@
-import { combineReducers } from "@reduxjs/toolkit";
+import { Action } from 'redux';
+import { PersistPartial } from 'redux-persist/es/persistReducer';
+import AppReducer from './AppReducer';
+import StoreState from '../state';
 
-const rootReducer = combineReducers({});
-
-export type RootState = ReturnType<typeof rootReducer>;
-
-export default rootReducer;
+export default function RootReducer(
+    state: (StoreState & PersistPartial) | undefined,
+    action: Action<any>,
+) {
+    return AppReducer(state, action);
+}

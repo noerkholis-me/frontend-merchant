@@ -1,29 +1,48 @@
-import { configureStore, Action, ThunkAction } from "@reduxjs/toolkit";
-import { useDispatch } from "react-redux";
-import rootReducer, { RootState } from "./reducers/rootReducer";
-import { persistReducer } from "redux-persist";
-import storage from "redux-persist/lib/storage";
-import logger from "redux-logger";
-import thunk from "redux-thunk";
+import { Action, applyMiddleware, createStore, Middleware } from 'redux';
+import { persistStore } from 'redux-persist';
+import { composeWithDevTools } from '@redux-devtools/extension';
+import thunkMiddleware, { ThunkDispatch } from 'redux-thunk';
+import { useDispatch } from 'react-redux';
+import reducer from './reducers/RootReducer';
 
-const persistConfig = {
-  key: "root",
-  storage,
+const configStore = (
+  initialState: any = {},
+  additionalMiddleware: Middleware[] = [],
+) => {
+  const enhancers =
+    process.env.NODE_ENV === 'production'
+      ? applyMiddleware(...additionalMiddleware, thunkMiddleware)
+      : composeWithDevTools(
+        applyMiddleware(...additionalMiddleware, thunkMiddleware),
+      );
+  const store = createStore(reducer, initialState, enhancers);
+  //@ts-ignore
+  if (module.hot) {
+    //@ts-ignore
+    console.log(module.hot)
+    //@ts-ignore
+    module.hot.accept(
+      'redux-thunk',
+      () => {
+        store.replaceReducer(reducer);
+      },
+      (e: any) => {
+        console.error(e);
+      },
+    );
+  }
+
+  return {
+    persistor: persistStore(store),
+    store,
+  };
 };
 
-const persistedReducer = persistReducer(persistConfig, rootReducer);
-const middleware =
-  process.env.NODE_ENV === "production" ? [thunk] : [thunk, logger];
-
-const store = configureStore({
-  reducer: persistedReducer,
-  middleware: middleware,
-  devTools: process.env.NODE_ENV !== "production",
-});
-
+export const { persistor, store } = configStore();
+export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
-export type AppThunk = ThunkAction<void, RootState, null, Action<string>>;
 
-export const UseAppDispatch = () => useDispatch<AppDispatch | any>();
+export type ThunkAppDispatch = ThunkDispatch<RootState, void, Action>;
+export const useAppThunkDispatch = () => useDispatch<ThunkAppDispatch>();
 
-export default store;
+export default configStore;
