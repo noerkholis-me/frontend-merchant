@@ -13,7 +13,7 @@ prepare:
   image: registry.stagingapps.net/build/node:16
   script:
    - yarn install
-   - yarn run-script build
+   - yarn build
    - ls -lah
   only:
     - staging
