@@ -3,7 +3,7 @@ import { persistStore } from 'redux-persist';
 import { composeWithDevTools } from '@redux-devtools/extension';
 import thunkMiddleware, { ThunkDispatch } from 'redux-thunk';
 import { useDispatch } from 'react-redux';
-import reducer from './reducers/RootReducer';
+import { RootReducer } from './reducers';
 
 const configStore = (
   initialState: any = {},
@@ -15,7 +15,7 @@ const configStore = (
       : composeWithDevTools(
         applyMiddleware(...additionalMiddleware, thunkMiddleware),
       );
-  const store = createStore(reducer, initialState, enhancers);
+  const store = createStore(RootReducer, initialState, enhancers);
   //@ts-ignore
   if (module.hot) {
     //@ts-ignore
@@ -24,7 +24,7 @@ const configStore = (
     module.hot.accept(
       'redux-thunk',
       () => {
-        store.replaceReducer(reducer);
+        store.replaceReducer(RootReducer);
       },
       (e: any) => {
         console.error(e);
