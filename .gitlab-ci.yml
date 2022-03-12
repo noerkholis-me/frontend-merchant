@@ -12,8 +12,8 @@ prepare:
   stage: prepare
   image: registry.stagingapps.net/build/node:16
   script:
-   - npm install
-   - npm run-script build
+   - yarn install
+   - yarn run-script build
    - ls -lah
   only:
     - staging
