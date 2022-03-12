@@ -1,2 +1,2 @@
-export { default as AppReducer }  from './AppReducer';
-export { default as RootReducer } from './RootReducer';
+export { default as AppReducer } from './AppReducer';
+export { default as RootReducer } from './RootReducers';
