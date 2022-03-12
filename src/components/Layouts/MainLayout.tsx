@@ -21,6 +21,10 @@ const MainLayout = ({ title, children }: Props) => {
           rel="stylesheet"
         ></link>
         <link
+          href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700"
+          rel="stylesheet"
+        ></link>
+        <link
           href="https://fonts.googleapis.com/css2?family=Montserrat"
           rel="stylesheet"
         ></link>

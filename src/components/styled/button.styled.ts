@@ -9,7 +9,7 @@ interface ButtonProps {
   shadow?: string | undefined;
   textColor?: string | undefined;
   hoverTextColor?: string | undefined;
-  variant?: 'primary' | 'secondary' | 'disabled';
+  variant?: 'primary' | 'secondary' | 'yellow' | 'disabled';
   width?: string;
 }
 
@@ -35,6 +35,27 @@ export const Button = styled.button<ButtonProps>`
   }
   ${props =>
     props.variant === 'primary' &&
+    css`
+      background: #007bff;
+      position: relative;
+      background-size: 400%;
+      background-position: 0% 0%;
+      border-radius: 5px ;
+      border: none;
+      color: white;
+      &:hover {
+        background-size: 100%;
+        background-position: 0% 0%;
+        animation-duration: 2s;
+        animation-iteration-count: 2;
+      }
+      &:active {
+        color: white;
+        background: #c4c4c4;
+      }
+    `};
+  ${props =>
+    props.variant === 'yellow' &&
     css`
       background: #FCB017;
       position: relative;

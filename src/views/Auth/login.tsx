@@ -3,14 +3,16 @@ import MainLayout from "src/components/Layouts/MainLayout";
 import { Grid, Stack, Box } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
-import InputField from "src/components/Inputs/InputField";
-import InputPassword from "src/components/Inputs/InputPassword";
 import { useNavigate } from "react-router-dom";
 import PopUp from "src/components/Modal/modal";
 import styled from "styled-components";
 import { AuthLoginProps } from "src/redux/auth/types";
 import useRedux from "src/redux/useRedux";
 import { AuthLogin } from "src/redux/auth/authService";
+import TextField from "src/components/Inputs/TextField";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faLock, faEnvelope } from "@fortawesome/free-solid-svg-icons";
+import LoginCover from "../../assets/media/images/login-cover.jpg";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -77,13 +79,17 @@ const Login = () => {
           password
         </NormalText>
         <form onSubmit={submitForgotPassword}>
-          <InputField
+          <TextField
+            IconComponent={
+              <FontAwesomeIcon icon={faEnvelope} color={"#495057"} />
+            }
+            type={"email"}
             value={forgotEmail}
             onChange={(e: any) => setForgotEmail(e.target.value)}
             validationType={isNotRegistered ? "ERROR" : ""}
             validationText="Email is not registered"
             placeholder="Enter your email address"
-          ></InputField>
+          ></TextField>
           <Box textAlign={"center"}>
             <Button variant={"primary"}>Send Request</Button>
           </Box>
@@ -91,23 +97,17 @@ const Login = () => {
       </PopUp>
       <Box>
         <Grid container>
-          <Grid item xs={12} sm={12} md={7}>
+          <Grid item xs={12} sm={12} md={6}>
             <BoxStyled
-              height="100vh"
-              display={"flex"}
-              justifyContent={"center"}
-              alignItems={"center"}
-            >
-              <Stack direction="column" alignItems={"center"}>
-                <img
-                  src={"https://i.ibb.co/PtbPbyW/sanbox-logo.png"}
-                  alt={"Sandbox Logo"}
-                ></img>
-              </Stack>
-            </BoxStyled>
+              sx={{
+                background: `url(${LoginCover}) no-repeat`,
+                backgroundSize: "cover",
+                height: "100vh",
+              }}
+            ></BoxStyled>
           </Grid>
-          <Grid item xs={12} sm={12} md={5} sx={{ background: "#ececec" }}>
-            <BoxLeft
+          <Grid item xs={12} sm={12} md={6}>
+            <BoxRight
               height="100vh"
               display={"flex"}
               justifyContent={"center"}
@@ -115,39 +115,43 @@ const Login = () => {
             >
               <Stack direction={"column"} alignItems={"center"}>
                 <Box>
-                  <NormalText
-                    fontFamily="Montserrat"
-                    textAlign="center"
-                    fontSize="35px"
-                    fontWeight={"bold"}
-                  >
+                  <NormalText textAlign="center" fontSize="25px">
                     Login
                   </NormalText>
                   <NormalText
                     textAlign="center"
-                    color="#999"
-                    margin="10px 0 30px 0"
-                    fontSize={"14px"}
+                    margin="0 0 30px 0"
+                    fontSize={"1.25rem"}
                   >
-                    Please input yout information below to proceed
+                    Please input your information below to proceed
                   </NormalText>
                   <form onSubmit={handleLogin}>
                     <Stack direction={"column"}>
-                      <InputField
+                      <TextField
+                        IconComponent={
+                          <FontAwesomeIcon
+                            icon={faEnvelope}
+                            color={"#495057"}
+                          />
+                        }
                         value={credentials.email}
                         validationType={isLoginFailed ? "ERROR" : ""}
                         validationText={"Wrong email or password"}
+                        type={"email"}
                         onChange={(e) =>
                           setCredentials({
                             ...credentials,
                             email: e.target.value,
                           })
                         }
-                        placeholder={"Enter your email address"}
-                      ></InputField>
-                      <InputPassword
-                        minLength={8}
+                        placeholder={"Email"}
+                      ></TextField>
+                      <TextField
+                        IconComponent={
+                          <FontAwesomeIcon icon={faLock} color={"#495057"} />
+                        }
                         type={"password"}
+                        minLength={8}
                         value={credentials.password}
                         onChange={(e) =>
                           setCredentials({
@@ -155,9 +159,8 @@ const Login = () => {
                             password: e.target.value,
                           })
                         }
-                        placeholder={"Enter your password"}
-                        label={undefined}
-                      ></InputPassword>
+                        placeholder={"Password"}
+                      ></TextField>
                     </Stack>
                     <Stack
                       direction={"row"}
@@ -168,28 +171,19 @@ const Login = () => {
                         onClick={() =>
                           setOpenForgotPassword(!openForgotPassword)
                         }
-                        fontWeight="bold"
-                        fontSize={"14px"}
+                        color={"#007bff"}
                         isPressable
                       >
                         Forgot password
                       </NormalText>
-                      <Button
-                        type="submit"
-                        variant={
-                          credentials.email !== "" &&
-                          credentials.password !== ""
-                            ? "secondary"
-                            : "disabled"
-                        }
-                      >
-                        Login
+                      <Button type="submit" variant={"primary"}>
+                        Sign In
                       </Button>
                     </Stack>
                   </form>
                 </Box>
               </Stack>
-            </BoxLeft>
+            </BoxRight>
           </Grid>
         </Grid>
       </Box>
@@ -202,9 +196,11 @@ const BoxStyled = styled(Box)`
     height: 20vh;
   }
 `;
-const BoxLeft = styled(Box)`
+const BoxRight = styled(Box)`
   @media only screen and (max-width: 900px) {
-    height: 80vh;
+    height: 70vh;
+    align-items: start;
+    margin: 10vh 0 0 0;
   }
 `;
 
