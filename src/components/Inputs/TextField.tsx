@@ -37,12 +37,14 @@ const TextField = ({
   value,
   maxLength,
   minLength,
+  isRequired
 }: Props) => {
   return (
     <Box flexDirection={"column"} margin={"0 0 5px 0"}>
       <Stack direction={"row"}>
         <Input
           id={id}
+          required={isRequired}
           value={value}
           type={type}
           placeholder={placeholder}
