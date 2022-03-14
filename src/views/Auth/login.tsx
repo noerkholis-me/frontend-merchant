@@ -128,6 +128,7 @@ const Login = () => {
                   <form onSubmit={handleLogin}>
                     <Stack direction={"column"}>
                       <TextField
+                        isRequired
                         IconComponent={
                           <FontAwesomeIcon
                             icon={faEnvelope}
@@ -147,6 +148,7 @@ const Login = () => {
                         placeholder={"Email"}
                       ></TextField>
                       <TextField
+                        isRequired
                         IconComponent={
                           <FontAwesomeIcon icon={faLock} color={"#495057"} />
                         }
