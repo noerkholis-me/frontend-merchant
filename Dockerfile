@@ -1,5 +1,5 @@
 FROM nginx:alpine
 WORKDIR /usr/share/nginx/html
 COPY build ./build
-COPY .htaccess ./build/.htaccess
+COPY .htaccess ./build
 COPY nginx.conf /etc/nginx/conf.d/default.conf
