@@ -24,7 +24,7 @@ interface TextProps {
 
 export const NormalText = styled.p<TextProps>`
   position: ${({ position }) => position};
-  font-family: ${({ fontFamily }) => fontFamily ?? 'Source Sans Pro'};
+  font-family: ${({ fontFamily }) => fontFamily ?? 'sans-serif'};
   font-weight: ${({ fontWeight }) => fontWeight};
   font-style: ${({ fontStyle }) => fontStyle};
   font-size: ${({ fontSize }) => fontSize};
