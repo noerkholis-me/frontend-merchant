@@ -1,0 +1,91 @@
+
+
+export interface MenuTypes {
+    id: string;
+    type: string;
+    path: string;
+    permission: string;
+    text: string;
+    children?: Children[];
+}
+
+interface Children {
+    id: string;
+    type: string;
+    path: string;
+    permission: string;
+    text: string;
+    children?: any;
+}
+
+const features: MenuTypes[] = [
+    {
+        id: 'dashboard',
+        text: 'Dashboard',
+        path: '/',
+        type: 'item',
+        permission: 'dashboard@isView'
+    },
+    {
+        id: 'brands',
+        text: 'Brands',
+        path: '#',
+        type: 'item',
+        permission: 'brands@isView'
+    },
+    {
+        id: 'product',
+        text: 'Products',
+        path: '#',
+        type: 'collapse',
+        permission: 'products@isView',
+        children: [
+            {
+                id: 'addproducts',
+                text: 'Add Products',
+                path: '#',
+                type: 'item',
+                permission: 'addproduct@isView',
+            },
+            {
+                id: 'manageproducts',
+                text: 'Manage Products',
+                path: '#',
+                type: 'item',
+                permission: 'manageProduct@isView',
+            }
+        ]
+    },
+    {
+        id: 'orders',
+        text: 'Orders',
+        path: '#',
+        type: 'collapse',
+        permission: 'Orders@isView',
+        children: [
+            {
+                id: 'addOrders',
+                text: 'Add Orders',
+                path: '#',
+                type: 'item',
+                permission: 'addOrders@isView',
+            },
+            {
+                id: 'newOrder',
+                text: 'New Orders',
+                path: '#',
+                type: 'item',
+                permission: 'newOrder@isView',
+            }
+        ]
+    },
+    {
+        id: 'topsalesreport',
+        text: 'Top Sales Report',
+        path: '#',
+        type: 'item',
+        permission: 'topSales@isView'
+    },
+]
+
+export default features;

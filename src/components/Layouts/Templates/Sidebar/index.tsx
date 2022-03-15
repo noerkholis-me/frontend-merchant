@@ -1,0 +1,51 @@
+import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
+import SandboxLogo from "src/assets/media/images/sandbox.svg";
+import features from "src/constants/MenuItem/features";
+import NavCollapse from "./NavCollapse";
+import NavItem from "./NavItem";
+import { Stack } from "@mui/material";
+import "../../../../assets/css/adminlte.css";
+
+const Sidebar = () => {
+  return (
+    <aside className="main-sidebar sidebar-light-primary elevation-4">
+      <a href="/" className="brand-link">
+        <img src={IconSandboxSmall} className="brand-image" />
+        <span className="brand-text font-weight-light">Sandbox</span>
+      </a>
+
+      <div className="sidebar">
+        <Stack direction={'column'} className="user-panel mt-3 pb-3 mb-3 d-grid">
+          <div className="image text-center">
+            <img
+              style={{ height: "5rem", width: "5rem" }}
+              src={SandboxLogo}
+              className="img-circle elevation-2"
+              alt="User Image"
+            />
+          </div>
+          <div className="info text-center mt-2">
+            <a href="#" className="d-block">
+              Alexander Pierce
+            </a>
+          </div>
+        </Stack>
+
+        <nav className="mt-2">
+          <ul className="nav nav-pills nav-sidebar flex-column" role="menu">
+            {features &&
+              features.map((item) =>
+                item.type === "collapse" ? (
+                  <NavCollapse item={item} />
+                ) : (
+                  <NavItem item={item} />
+                )
+              )}
+          </ul>
+        </nav>
+      </div>
+    </aside>
+  );
+};
+
+export default Sidebar;

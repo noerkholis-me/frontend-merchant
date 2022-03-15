@@ -1,7 +1,5 @@
-FROM node:alpine
+FROM nginx:alpine
 WORKDIR /usr/share/nginx/html
-COPY . /usr/share/nginx/html
+COPY build ./build
+COPY .htaccess ./build
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-RUN yarn install --frozen-lockfile && yarn build
-ENV NODE_ENV production
-CMD ["yarn", "start"]
