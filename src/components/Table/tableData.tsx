@@ -1,0 +1,83 @@
+import React, { ReactNode } from "react";
+// import ReactDatatable from '@ashvin27/react-datatable';
+import DataTable from "react-data-table-component";
+import { Box, InputBase, Grid } from "@mui/material";
+import styles from "./styles";
+import { NormalText } from "src/components/styled/text.styled";
+import { styled, alpha } from '@mui/material/styles';
+
+interface Props {
+  columns?: any;
+  records?: any;
+  title?: string;
+  search?: boolean;
+}
+
+const Search = styled('div')(({ theme }) => ({
+    position: 'relative',
+    borderRadius: theme.shape.borderRadius,
+    border : '1px solid #252525',
+    backgroundColor: alpha(theme.palette.common.white, 0.15),
+    '&:hover': {
+      backgroundColor: alpha(theme.palette.common.white, 0.25),
+    },
+    marginRight: theme.spacing(2),
+    marginLeft: 0,
+    width: '100%',
+    [theme.breakpoints.up('sm')]: {
+      marginLeft: theme.spacing(3),
+      width: 'auto',
+    },
+  }));
+  
+  const StyledInputBase = styled(InputBase)(({ theme }) => ({
+    color: 'inherit',
+    '& .MuiInputBase-input': {
+      padding: theme.spacing(1, 1, 1, 1),
+      transition: theme.transitions.create('width'),
+      width: '100%',
+      [theme.breakpoints.up('md')]: {
+        width: '20ch',
+      },
+    },
+  }));
+
+const Tables = ({ records, columns, title, search }: Props) => {
+  return (
+    <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
+      <Grid container spacing={2}>
+        <Grid item xs={9}>
+          <NormalText
+            textAlign="start"
+            fontWeight={"bold"}
+            fontSize={"18px"}
+            margin={"0 0 20px 0"}
+          >
+            {title}
+          </NormalText>
+        </Grid>
+        {search ? 
+        <Grid item xs={3}>
+          <Search>
+            <StyledInputBase
+              placeholder="Search…"
+              inputProps={{ 'aria-label': 'search' }}
+            />
+          </Search>
+        </Grid>
+        : null}
+      </Grid>
+      <Box sx={[styles.boxStyled, styles.width98p, styles.margin10]}>
+        <DataTable
+          columns={columns}
+          data={records}
+          responsive
+          pagination
+          striped
+        />
+      </Box>
+    </Box>
+  );
+};
+
+export default Tables;
