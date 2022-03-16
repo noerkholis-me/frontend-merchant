@@ -20,6 +20,7 @@ interface TextProps {
   fontFamily?: string;
   wordWrap?: 'normal' | 'break-word' | 'inherit' | 'initial' | undefined | null;
   textJustify?: 'auto' | 'inter-character' | 'inter-word' | 'none';
+  wordBreak?: string;
 }
 
 export const NormalText = styled.p<TextProps>`
@@ -39,6 +40,7 @@ export const NormalText = styled.p<TextProps>`
   text-decoration-line: ${({ textDecoration }) => textDecoration ?? 'none'};
   opacity: ${({ opacity }) => opacity};
   word-wrap: ${({ wordWrap }) => wordWrap};
+  word-break: ${({ wordBreak }) => wordBreak ?? 'break-all'};
   ${p =>
     p.disableSelectText === true &&
     css`

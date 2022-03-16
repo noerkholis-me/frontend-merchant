@@ -4,18 +4,26 @@ import features from "src/constants/MenuItem/features";
 import NavCollapse from "./NavCollapse";
 import NavItem from "./NavItem";
 import { Stack } from "@mui/material";
+import { SidebarContainer } from "./sidebar.styles";
 import "../../../../assets/css/adminlte.css";
 
-const Sidebar = () => {
+export interface SidebarProps {
+  sidebar: Boolean;
+}
+
+const Sidebar = ({ sidebar }: SidebarProps) => {
   return (
-    <aside className="main-sidebar sidebar-light-primary elevation-4">
+    <SidebarContainer sidebar={sidebar} className="main-sidebar sidebar-light-primary elevation-4">
       <a href="/" className="brand-link">
         <img src={IconSandboxSmall} className="brand-image" />
         <span className="brand-text font-weight-light">Sandbox</span>
       </a>
 
       <div className="sidebar">
-        <Stack direction={'column'} className="user-panel mt-3 pb-3 mb-3 d-grid">
+        <Stack
+          direction={"column"}
+          className="user-panel mt-3 pb-3 mb-3 d-grid"
+        >
           <div className="image text-center">
             <img
               style={{ height: "5rem", width: "5rem" }}
@@ -44,7 +52,7 @@ const Sidebar = () => {
           </ul>
         </nav>
       </div>
-    </aside>
+    </SidebarContainer>
   );
 };
 

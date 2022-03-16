@@ -33,11 +33,13 @@ const NavItem = ({ item }: Props) => {
       className={"nav-link"}
       sx={{ cursor: "pointer" }}
     >
-      <Stack direction={"row"} justifyContent={"space-between"}>
-        <Link to={item?.path ?? ''}>
-          <NormalText fontSize="14px">{item?.text}</NormalText>
-        </Link>
-      </Stack>
+      <Link to={item?.path ?? ""}>
+        <Stack direction={"row"} justifyContent={"space-between"}>
+          <NormalText color={"#343a40"} fontSize="14px">
+            {item?.text}
+          </NormalText>
+        </Stack>
+      </Link>
     </BoxStyled>
   );
 };
