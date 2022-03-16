@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { NormalText } from "../../components/styled/text.styled";
 import { Stack } from "../../components/styled/layout.styled";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
@@ -49,13 +48,13 @@ const ListUserPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit">
+            <IconButton aria-label="edit" color='primary'>
               <Edit />
             </IconButton>
-            <IconButton aria-label="search">
+            <IconButton aria-label="search" color='warning'>
               <Search />
             </IconButton>
-            <IconButton aria-label="delete">
+            <IconButton aria-label="delete" color='error'>
               <Delete />
             </IconButton>
           </Grid>
@@ -67,7 +66,7 @@ const ListUserPage = () => {
   return (
     <MerchantLayout>
       <Stack direction="column">
-        <Tables records={records} columns={columns} title='User List' search={true} />
+        <Tables records={records} columns={columns} title='User List' isSearch={true} addButton={true} titleAdd='Add User'/>
       </Stack>
     </MerchantLayout>
   );
