@@ -1,16 +1,13 @@
-import styled from 'styled-components'
+import styled, { css } from 'styled-components'
+import { HeaderProps } from './index'
 
-export const HeaderContainer = styled.nav`
-    min-height: 50px;
-    width: 85%;
-    left: 15%;
-    position: relative;
-    background: white;
-    border-bottom: 1px solid #dee2e6;
-    align-items: center;
-
-    @media only screen and (max-width: 600px) {
-        width: 100%;
-        left: unset;
-    }
+export const HeaderContainer = styled.nav<HeaderProps>`
+    transition: margin-left .3s ease-in-out;
+    margin-left: 250px;
+    ${p =>
+        p.open &&
+        css`
+            margin-left: 0 !important;
+    `}
+    
 `

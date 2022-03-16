@@ -1,17 +1,28 @@
 import { NormalText } from "src/components/styled/text.styled";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-// import { faBars } from "@fortawesome/free-solid-svg-icons";
-import { faBell } from "@fortawesome/free-regular-svg-icons";
+import { faBars } from "@fortawesome/free-solid-svg-icons";
+import { HeaderContainer } from "./header.styles";
+import NotificationSection from "./Notification";
+import { Box } from "@mui/material";
+import styled from "styled-components";
 import "src/assets/css/adminlte.css";
 
-const Header = () => {
+export interface HeaderProps {
+  open?: Boolean;
+  onHamburgerClick?: any;
+}
+
+const Header = ({ open, onHamburgerClick }: HeaderProps) => {
   return (
-    <nav className="main-header navbar navbar-expand navbar-white navbar-light">
+    <HeaderContainer
+      open={open}
+      className={`main-header navbar navbar-expand navbar-white navbar-light`}
+    >
       <ul className="navbar-nav">
-        <li className="nav-item">
-          {/* <a className="nav-link" href="#" role="button">
+        <li className="nav-item" onClick={onHamburgerClick}>
+          <a className="nav-link" role="button">
             <FontAwesomeIcon icon={faBars}></FontAwesomeIcon>
-          </a> */}
+          </a>
         </li>
       </ul>
 
@@ -40,61 +51,40 @@ const Header = () => {
             </form>
           </div>
         </li>
-        <li className="nav-item">
+        <List className="nav-item">
           <a className="nav-link">
             <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
               Merchant Guide
             </NormalText>
           </a>
-        </li>
-        <li className="nav-item">
+        </List>
+        <List className="nav-item">
           <a className="nav-link">
             <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
               Contact CS
             </NormalText>
           </a>
-        </li>
-        <li className="nav-item">
+        </List>
+        <List className="nav-item">
           <a className="nav-link">
             <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
               Seller Help
             </NormalText>
           </a>
-        </li>
-
-        <li className="nav-item dropdown">
-          <a className="nav-link" data-toggle="dropdown" href="#">
-            <FontAwesomeIcon icon={faBell}></FontAwesomeIcon>
-            <span className="badge badge-warning navbar-badge">15</span>
-          </a>
-          <div className="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-            <span className="dropdown-item dropdown-header">
-              15 Notifications
-            </span>
-            <div className="dropdown-divider"></div>
-            <a href="#" className="dropdown-item">
-              <i className="fas fa-envelope mr-2"></i> 4 new messages
-              <span className="float-right text-muted text-sm">3 mins</span>
-            </a>
-            <div className="dropdown-divider"></div>
-            <a href="#" className="dropdown-item">
-              <i className="fas fa-users mr-2"></i> 8 friend requests
-              <span className="float-right text-muted text-sm">12 hours</span>
-            </a>
-            <div className="dropdown-divider"></div>
-            <a href="#" className="dropdown-item">
-              <i className="fas fa-file mr-2"></i> 3 new reports
-              <span className="float-right text-muted text-sm">2 days</span>
-            </a>
-            <div className="dropdown-divider"></div>
-            <a href="#" className="dropdown-item dropdown-footer">
-              See All Notifications
-            </a>
-          </div>
+        </List>
+        <li className="nav-item">
+          <NotificationSection />
         </li>
       </ul>
-    </nav>
+    </HeaderContainer>
   );
 };
+
+const List = styled.li`
+  transition: ease-in-out 0.3s;
+  @media only screen and (max-width: 768px) {
+    display: none;
+  }
+`;
 
 export default Header;

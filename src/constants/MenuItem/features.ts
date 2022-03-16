@@ -86,6 +86,29 @@ const features: MenuTypes[] = [
         type: 'item',
         permission: 'topSales@isView'
     },
+    {
+        id: 'users',
+        text: 'Users',
+        path: '#',
+        type: 'collapse',
+        permission: 'users@isView',
+        children: [
+            {
+                id: 'userList',
+                text: 'Users',
+                path: '/user/list-user',
+                type: 'item',
+                permission: 'listusers@isView',
+            },
+            {
+                id: 'role',
+                text: 'Role',
+                path: '#',
+                type: 'item',
+                permission: 'role@isView',
+            }
+        ]
+    },
 ]
 
 export default features;
