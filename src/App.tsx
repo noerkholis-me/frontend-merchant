@@ -4,6 +4,7 @@ import "./App.css";
 import LoginPage from "./views/Auth/login";
 import ResetPasswordPage from "./views/Auth/reset.password";
 import DashboardPage from "./views/Dashboard/dashboard";
+import ListUserPage from "./views/User/listUser";
 
 const App = () => {
   return (
@@ -11,6 +12,7 @@ const App = () => {
       <Route path="/" element={<DashboardPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/user/list-user" element={<ListUserPage />} />
     </Routes>
   );
 };
