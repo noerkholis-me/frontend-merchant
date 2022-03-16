@@ -45,7 +45,7 @@ const NavCollapse = ({ item }: Props) => {
           justifyContent={"space-between"}
           onClick={() => setOpen(!open)}
         >
-          <NormalText fontSize="14px">{item?.text}</NormalText>
+          <NormalText color={'#343a40'} fontSize="14px">{item?.text}</NormalText>
           {open ? <IconChevronDown /> : <IconChevronLeft />}
         </Stack>
       </BoxStyled>
