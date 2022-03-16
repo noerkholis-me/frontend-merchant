@@ -89,9 +89,25 @@ const features: MenuTypes[] = [
     {
         id: 'users',
         text: 'Users',
-        path: '/user/list-user',
-        type: 'item',
-        permission: 'users@isView'
+        path: '#',
+        type: 'collapse',
+        permission: 'users@isView',
+        children: [
+            {
+                id: 'userList',
+                text: 'Users',
+                path: '/user/list-user',
+                type: 'item',
+                permission: 'listusers@isView',
+            },
+            {
+                id: 'role',
+                text: 'Role',
+                path: '#',
+                type: 'item',
+                permission: 'role@isView',
+            }
+        ]
     },
 ]
 
