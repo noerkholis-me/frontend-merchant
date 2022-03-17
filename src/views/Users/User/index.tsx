@@ -74,6 +74,7 @@ const UserListPage = () => {
           isSearch={true}
           addButton={true}
           titleAdd="Add User"
+          handleAddButton={() => navigate('/user/list/add-user')}
         />
       </UserGroups>
     </MerchantLayout>
