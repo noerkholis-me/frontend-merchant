@@ -14,38 +14,68 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import { useNavigate } from "react-router-dom";
 
-interface PayloadProps {
-  role: String;
-  description: String;
-}
-
-function createData(
-  name: string,
-  calories: number,
-  fat: number,
-  carbs: number,
-  protein: number
-) {
-  return { name, calories, fat, carbs, protein };
-}
-
-const rows = [
-  createData("Dashboard", 159, 6.0, 24, 4.0),
-  createData("Orders", 237, 9.0, 37, 4.3),
-  createData("Banners", 262, 16.0, 24, 6.0),
-  createData("Customer", 305, 3.7, 67, 4.3),
-];
-
 const AddRolePage = () => {
   const navigate = useNavigate();
-  const [payload, setPayload] = React.useState<PayloadProps>({
+  const [payload, setPayload] = React.useState({
     role: "",
     description: "",
   });
   const [complete, setComplete] = React.useState(false);
+  const [submitted, setSubmitted] = React.useState(false);
+  const [featuresEmpty, setFeaturesEmpty] = React.useState(false);
+
+  const [rows, setRows] = React.useState([
+    {
+      name: "Dashboard",
+      is_view: true,
+      is_create: false,
+      is_update: false,
+      is_delete: false,
+    },
+    {
+      name: "Orders",
+      is_view: false,
+      is_create: false,
+      is_update: false,
+      is_delete: false,
+    },
+    {
+      name: "Banners",
+      is_view: false,
+      is_create: false,
+      is_update: false,
+      is_delete: false,
+    },
+    {
+      name: "Customers",
+      is_view: false,
+      is_create: false,
+      is_update: false,
+      is_delete: false,
+    },
+  ]);
+
+  const checkFeaturesEmpty = () => {
+    return rows.find(
+      (x) => x.is_view || x.is_create || x.is_update || x.is_delete
+    );
+  };
+
+  const handleSubmit = () => {
+    setSubmitted(true);
+    setFeaturesEmpty(!checkFeaturesEmpty() ? true : false);
+    if (complete) {
+      navigate("/users/roles")
+    }
+  };
 
   React.useEffect(() => {
-    if (payload.role !== "" && payload.description !== "") {
+    if (
+      payload.role !== "" &&
+      payload.description !== "" &&
+      payload.role.length <= 50 &&
+      payload.description.length <= 100
+    ) {
       setComplete(true);
     } else {
       setComplete(false);
@@ -74,22 +104,46 @@ const AddRolePage = () => {
             onChange={(e: any) =>
               setPayload({ ...payload, role: e.target.value })
             }
-            validationText="This field is required"
-            validationType={payload.role ? "" : "ERROR"}
+            validationText={
+              payload.role === ""
+                ? "This field is required"
+                : payload.role.length > 50
+                ? "Max Character of role name is 50 character"
+                : ""
+            }
+            validationType={
+              (submitted && !payload.role) || payload.role.length > 50
+                ? "ERROR"
+                : ""
+            }
           />
           <NormalText margin="10px 0 10px 0">Short Description *</NormalText>
           <InputField
             onChange={(e: any) =>
               setPayload({ ...payload, description: e.target.value })
             }
-            validationText="This field is required"
-            validationType={payload.description ? "" : "ERROR"}
+            validationText={
+              payload.description === ""
+                ? "This field is required"
+                : payload.description.length > 100
+                ? "Max Character of short description is 100 character"
+                : ""
+            }
+            validationType={
+              (submitted && !payload.description) ||
+              payload.description.length > 100
+                ? "ERROR"
+                : ""
+            }
           />
           <Box sx={{ margin: "0 0 20px 0" }}>
-            <NormalText margin="10px 0 10px 0">
-              List Feature Enable *
-            </NormalText>
-            <TableContainer>
+            <NormalText>List Feature Enable *</NormalText>
+            {featuresEmpty && (
+              <NormalText color={"#f12147"} fontSize={"12px"}>
+                Please select at least 1 features
+              </NormalText>
+            )}
+            <TableContainer sx={{ margin: "10px 0 0 0" }}>
               <Table
                 sx={{ minWidth: 650 }}
                 size="small"
@@ -105,7 +159,7 @@ const AddRolePage = () => {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {rows.map((row) => (
+                  {rows.map((row, index) => (
                     <TableRow
                       key={row.name}
                       sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
@@ -114,16 +168,44 @@ const AddRolePage = () => {
                         {row.name}
                       </TableCell>
                       <TableCell align="right">
-                        <Checkbox />
+                        <Checkbox
+                          checked={row.is_view}
+                          onClick={() => {
+                            let temp = [...rows];
+                            temp[index].is_view = !row.is_view;
+                            setRows(temp);
+                          }}
+                        />
                       </TableCell>
                       <TableCell align="right">
-                        <Checkbox />
+                        <Checkbox
+                          checked={row.is_create}
+                          onClick={() => {
+                            let temp = [...rows];
+                            temp[index].is_create = !row.is_create;
+                            setRows(temp);
+                          }}
+                        />
                       </TableCell>
                       <TableCell align="right">
-                        <Checkbox />
+                        <Checkbox
+                          checked={row.is_update}
+                          onClick={() => {
+                            let temp = [...rows];
+                            temp[index].is_update = !row.is_update;
+                            setRows(temp);
+                          }}
+                        />
                       </TableCell>
                       <TableCell align="right">
-                        <Checkbox />
+                        <Checkbox
+                          checked={row.is_delete}
+                          onClick={() => {
+                            let temp = [...rows];
+                            temp[index].is_delete = !row.is_delete;
+                            setRows(temp);
+                          }}
+                        />
                       </TableCell>
                     </TableRow>
                   ))}
@@ -131,12 +213,16 @@ const AddRolePage = () => {
               </Table>
             </TableContainer>
           </Box>
-          <Button variant="danger" margin="0 10px 0 0" onClick={() => navigate('/users/roles')}>
+          <Button
+            variant="danger"
+            margin="0 10px 0 0"
+            onClick={() => navigate("/users/roles")}
+          >
             Cancel
           </Button>
           <Button
-            variant={complete ? "primary" : "disabled"}
-            onClick={() => (complete ? navigate("/users/roles") : null)}
+            variant={"primary"}
+            onClick={() => (handleSubmit())}
           >
             Save
           </Button>
