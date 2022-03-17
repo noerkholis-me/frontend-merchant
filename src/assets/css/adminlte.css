@@ -298,7 +298,6 @@ fieldset {
 
 legend {
   display: block;
-  width: 100%;
   max-width: 100%;
   padding: 0;
   margin-bottom: .5rem;
@@ -11781,9 +11780,10 @@ body.sidebar-collapse:not(.sidebar-mini-xs):not(.sidebar-mini-md):not(.sidebar-m
 }
 
 body:not(.layout-fixed) .main-sidebar {
-  height: inherit;
+  height: 100%;
   min-height: 100%;
-  position: absolute;
+  position: fixed;
+  padding-bottom: 20px;
   top: 0;
 }
 
@@ -12586,7 +12586,7 @@ body:not(.layout-fixed) .main-sidebar .sidebar {
 }
 
 .sidebar:hover::-webkit-scrollbar {
-  width: .5rem;
+  width: 2px;
   height: .5rem;
 }
 

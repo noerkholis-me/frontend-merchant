@@ -8,7 +8,7 @@ export const Container = styled.div<Props>`
     padding: 15px;
     min-height: calc(100vh - calc(3.5rem + 1px));
     transition: margin-left 0.3s ease-in-out;
-    overflow-y: hidden !important;
+    overflow-x: hidden !important;
 
     ${p =>
         p.open === true &&
