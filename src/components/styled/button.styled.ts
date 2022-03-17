@@ -54,27 +54,27 @@ export const Button = styled.button<ButtonProps>`
         background: #c4c4c4;
       }
     `};
-    ${props =>
-      props.variant === 'yellow' &&
-      css`
-        background: #FCB017;
-        position: relative;
-        background-size: 400%;
+  ${props =>
+    props.variant === 'yellow' &&
+    css`
+      background: #FCB017;
+      position: relative;
+      background-size: 400%;
+      background-position: 0% 0%;
+      border-radius: 5px ;
+      border: none;
+      color: white;
+      &:hover {
+        background-size: 100%;
         background-position: 0% 0%;
-        border-radius: 5px ;
-        border: none;
+        animation-duration: 2s;
+        animation-iteration-count: 2;
+      }
+      &:active {
         color: white;
-        &:hover {
-          background-size: 100%;
-          background-position: 0% 0%;
-          animation-duration: 2s;
-          animation-iteration-count: 2;
-        }
-        &:active {
-          color: white;
-          background: #c4c4c4;
-        }
-      `};
+        background: #c4c4c4;
+      }
+    `};
   ${props =>
     props.variant === 'secondary' &&
     css`
