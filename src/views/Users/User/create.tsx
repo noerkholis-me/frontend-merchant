@@ -81,20 +81,20 @@ const AddUserPage = () => {
         /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
       setErrorValidasi({
         ...errorValidasi,
-        firstName: !dataAdd.firstName ? "This field is required" : "",
-        lastName: !dataAdd.lastName ? "This field is required" : "",
+        firstName: !dataAdd.firstName ? "First name is required" : "",
+        lastName: !dataAdd.lastName ? "Last name is required" : "",
         email: !dataAdd.email
-          ? "This field is required"
+          ? "Email is required"
           : regex.test(dataAdd.email) === false
           ? "Data format must be email (example : email@sandbox.co.id)"
           : "",
-        role: !dataAdd.role ? "This field is required" : "",
+        role: !dataAdd.role ? "Role is required" : "",
       });
     } else {
       setErrorValidasi({
         ...errorValidasi,
-        firstName: "",
-        lastName: "",
+        firstName: dataAdd.firstName.length > 50 ? "Max first name characters is 50" : "",
+        lastName: dataAdd.lastName.length > 50 ? "Max last name characters is 50" : "",
         email: "",
         role: "",
       });
