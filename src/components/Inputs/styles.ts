@@ -13,7 +13,6 @@ export const Input = styled.input<InputProps>`
   position: relative;
   text-align: ${(p => p.textAlign ?? 'left')};
   width: 100%;
-  font-weight: bold;
   height: auto;
   font-size: 14px;
   border-top-style: hidden;
@@ -24,10 +23,10 @@ export const Input = styled.input<InputProps>`
   flex: none;
   order: 1;
   flex-grow: 0;
-  color: #999;
-  font-family: Montserrat;
-  margin-top: 12px;
-  margin-bottom: 10px;
+  color: black;
+  font-family: sans-serif;
+  margin-top: 5px;
+  margin-bottom: 5px;
   background: transparent;
   &-webkit-autofill, 
   &-webkit-autofill:active, 

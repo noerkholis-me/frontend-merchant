@@ -65,7 +65,7 @@ interface BoxProps {
 }
 
 const MenuItemContainer = styled(Box)`
-  margin: "0 0 0 5px";
+  margin: "0 0 0 10px";
   transition: cubic-bezier(0.55, 0.055, 0.675, 0.19) 0.5s;
 `;
 
