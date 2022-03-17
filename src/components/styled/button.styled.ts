@@ -9,7 +9,7 @@ interface ButtonProps {
   shadow?: string | undefined;
   textColor?: string | undefined;
   hoverTextColor?: string | undefined;
-  variant?: 'primary' | 'secondary' | 'yellow' | 'disabled';
+  variant?: 'primary' | 'secondary' | 'yellow' | 'disabled' | 'danger';
   width?: string;
 }
 
@@ -85,11 +85,20 @@ export const Button = styled.button<ButtonProps>`
       }
     `};
   ${props =>
+    props.variant === 'danger' &&
+    css`
+      background: #e56c75;
+      color: white;
+      &:active {
+        opacity: 0.8;
+      }
+    `};
+  ${props =>
     props.variant === 'disabled' &&
     css`
       background: #c4c4c4;
       color: white;
-      cursor: not-allowed;
+      cursor: not-allowed !important;
     `};
     &:active {
         opacity: 1;
