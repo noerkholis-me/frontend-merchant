@@ -1,3 +1,4 @@
+import React from "react";
 import Tables from "src/components/Table/tableData";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { IconButton, Grid } from "@mui/material";
@@ -7,23 +8,27 @@ import { useNavigate } from "react-router-dom";
 
 const ListRoles = () => {
   const navigate = useNavigate();
+  const [roles, setRoles] = React.useState(listdata);
+  const handleDelete = (data: any) => {
+    console.log(data.id);
+  };
+  const [open, setOpen] = React.useState(false)
+
   const columns = [
     {
       name: "Role",
       selector: "role_name",
       sortable: true,
-      center: true,
     },
     {
       name: "Description",
       selector: "descr",
-      center: true,
       sortable: true,
     },
     {
       name: "Action",
       center: true,
-      cell: () => {
+      cell: (item: any) => {
         return (
           <Grid
             container
@@ -34,7 +39,14 @@ const ListRoles = () => {
             <IconButton aria-label="edit" color="primary">
               <Edit />
             </IconButton>
-            <IconButton aria-label="delete" color="error">
+            <IconButton aria-label="edit" color="warning">
+              <Search />
+            </IconButton>
+            <IconButton
+              aria-label="delete"
+              color="error"
+              onClick={() => handleDelete(item)}
+            >
               <Delete />
             </IconButton>
           </Grid>
@@ -47,7 +59,7 @@ const ListRoles = () => {
     <MerchantLayout>
       <UserGroups tabActive={1}>
         <Tables
-          records={list_roles}
+          records={roles}
           columns={columns}
           title="Role List"
           isSearch={true}
@@ -60,11 +72,11 @@ const ListRoles = () => {
   );
 };
 
-const list_roles = [
+const listdata = [
   {
     role_name: "Superadmin",
     descr: "Akses tertingi",
-    id: 1,
+    id: 2,
   },
   {
     role_name: "Chef",

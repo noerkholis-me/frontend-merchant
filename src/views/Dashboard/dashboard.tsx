@@ -34,11 +34,7 @@ const DashboardPage = () => {
         <NormalText>
           {data?.isAuthenticated && (
             <>
-              {data && data.email && <NormalText>{`Hello, ${data.email}`}</NormalText>}
-              <br />
-              <Link onClick={() => handleLogout()} to="/login">
-                Logout
-              </Link>
+              {data && data.email && <NormalText fontSize="20px">{`Hello, ${data.email}`}</NormalText>}
             </>
           )}
         </NormalText>
