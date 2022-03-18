@@ -1,9 +1,9 @@
-import { ListUserState , ListUserData } from './types'
+import { ListUserState , UserResponseProps } from './types'
 import { createSlice } from '@reduxjs/toolkit'
 import { getListUser } from './userService';
 
 export const initialState: ListUserState = {
-    data: {} as ListUserData,
+    data: {} as UserResponseProps,
     status: "loading",
     error: {}
 }

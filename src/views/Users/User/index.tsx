@@ -75,7 +75,7 @@ const UserListPage = () => {
     storeState: { Auth, User },
   } = useRedux();
 
-  useEffect(() => {
+  const handleGetList = () => {
     let dataObject = {
       offset: offset,
       limit: limit,
@@ -92,7 +92,15 @@ const UserListPage = () => {
       .catch((err) => {
         console.error(err);
       });
+  }
+
+  useEffect(() => {
+    handleGetList()
   }, []);
+
+  useEffect(() => {
+    handleGetList()
+  }, [filter,offset, limit]);
 
 
   return (
@@ -105,6 +113,8 @@ const UserListPage = () => {
           isSearch={true}
           addButton={true}
           titleAdd="Add User"
+          onChangeSearch={(e) => setFilter(e.target.value)}
+          valueSearch={filter}
           handleAddButton={() => navigate('/user/list/add-user')}
         />
       </UserGroups>

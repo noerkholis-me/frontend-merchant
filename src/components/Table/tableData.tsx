@@ -15,6 +15,8 @@ interface Props {
   addButton?: boolean;
   titleAdd?: string;
   handleAddButton?(): any ;
+  onChangeSearch?(e : any): any ;
+  valueSearch?: any;
 }
 
 const Search = styled("div")(({ theme }) => ({
@@ -54,6 +56,8 @@ const Tables = ({
     addButton,
     titleAdd,
     handleAddButton,
+    onChangeSearch,
+    valueSearch
   }: Props) => {
     return (
       <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
@@ -95,6 +99,8 @@ const Tables = ({
               <StyledInputBase
                 placeholder="Search…"
                 inputProps={{ "aria-label": "search" }}
+                value={valueSearch}
+                onChange={onChangeSearch}
               />
             </Search>
           ) : null}
