@@ -4,13 +4,14 @@ import axios from "axios";
 
 export const getListUser = createAsyncThunk('user/list', async (props: UserListProps) => {
     try {
+        // {
+        //     headers: {
+        //         api_key: 'Basic 15cb7ebf9-3dcc-h28s-b056-2522c1eed03e',
+        //         token: props.access_token
+        //     }
+        // }
         const response = await axios.get(`${process.env.REACT_APP_API_URL}/merchant/users/list?offset=${props.offset}&limit=${props.limit}&filter=${props.filter}`, {
-        }, {
-            headers: {
-                api_key: 'Basic 15cb7ebf9-3dcc-h28s-b056-2522c1eed03e',
-                token: props.access_token
-            }
-        }
+        }, 
     )
     if (response && response.data) {
         return {

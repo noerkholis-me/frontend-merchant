@@ -40,8 +40,8 @@ const UserListPage = () => {
       name: "Status",
       selector: "is_active",
       center: true,
-      cell: () => {
-        return <Switch />;
+      cell: (row : any) => {
+        return <Switch checked={row.is_active} disabled/>;
       },
     },
     {
