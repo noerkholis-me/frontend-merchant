@@ -5,24 +5,43 @@ import { IconButton, Grid } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import UserGroups from "../layout";
 import { useNavigate } from "react-router-dom";
+import { getRole, RoleData } from "src/redux/role";
+import useRedux from "src/redux/useRedux";
 
 const ListRoles = () => {
   const navigate = useNavigate();
-  const [roles, setRoles] = React.useState(listdata);
+  const [roles, setRoles] = React.useState<RoleData[]>([]);
   const handleDelete = (data: any) => {
     console.log(data.id);
   };
-  const [open, setOpen] = React.useState(false)
+
+  const {
+    thunkDispatch,
+    storeState: { Auth, Role },
+  } = useRedux();
+
+  React.useEffect(() => {
+    thunkDispatch(getRole(Auth.data.access_token))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setRoles(res.data.data);
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+  }, []);
 
   const columns = [
     {
       name: "Role",
-      selector: "role_name",
+      selector: "name",
       sortable: true,
     },
     {
       name: "Description",
-      selector: "descr",
+      selector: "description",
       sortable: true,
     },
     {
