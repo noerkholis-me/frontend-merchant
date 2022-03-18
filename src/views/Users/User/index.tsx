@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Stack } from "src/components/styled/layout.styled";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
@@ -7,20 +7,26 @@ import { records } from "./dummy";
 import { Switch, IconButton, Grid } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import UserGroups from "../layout";
+import { getListUser, ListUserData } from "src/redux/user";
+import useRedux from "src/redux/useRedux";
+
 
 const UserListPage = () => {
   const navigate = useNavigate();
-  const [data, setData] = useState("");
+  const [data, setData] = useState<ListUserData[]>([]);
+  const [offset, setOffset] = useState(1)
+  const [limit, setLimit] = useState(10)
+  const [filter, setFilter] = useState('')
   const columns = [
     {
       name: "Name",
-      selector: "name",
+      selector: "full_name",
       sortable: true,
       center: true,
     },
     {
       name: "Role",
-      selector: "role",
+      selector: "role_id",
       center: true,
       sortable: true,
     },
@@ -32,10 +38,10 @@ const UserListPage = () => {
     },
     {
       name: "Status",
-      selector: "status",
+      selector: "is_active",
       center: true,
       cell: () => {
-        return <Switch defaultChecked />;
+        return <Switch />;
       },
     },
     {
@@ -64,11 +70,36 @@ const UserListPage = () => {
     },
   ];
 
+  const {
+    thunkDispatch,
+    storeState: { Auth, User },
+  } = useRedux();
+
+  useEffect(() => {
+    let dataObject = {
+      offset: offset,
+      limit: limit,
+      filter: filter,
+      access_token : Auth.data.access_token,
+    }
+    thunkDispatch(getListUser(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setData(res.data.data);
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+  }, []);
+
+
   return (
     <MerchantLayout>
       <UserGroups tabActive={0}>
         <Tables
-          records={records}
+          records={data}
           columns={columns}
           title="User List"
           isSearch={true}
