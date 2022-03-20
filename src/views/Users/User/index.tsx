@@ -17,6 +17,7 @@ const UserListPage = () => {
   const [offset, setOffset] = useState(1)
   const [limit, setLimit] = useState(10)
   const [filter, setFilter] = useState('')
+  const [loading , setLoading] = useState(true)
   const columns = [
     {
       name: "Name",
@@ -87,11 +88,14 @@ const UserListPage = () => {
       .then((res) => {
         if (res && res.status == "success") {
           setData(res.data.data);
+          setLoading(false);
         }
       })
       .catch((err) => {
+        setLoading(false);
         console.error(err);
       });
+    setLoading(false);
   }
 
   useEffect(() => {
@@ -108,6 +112,7 @@ const UserListPage = () => {
       <UserGroups tabActive={0}>
         <Tables
           records={data}
+          // records={records}
           columns={columns}
           title="User List"
           isSearch={true}
@@ -116,6 +121,9 @@ const UserListPage = () => {
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
           handleAddButton={() => navigate('/user/list/add-user')}
+          progressPending={loading}
+          paginationPerPage={limit}
+          onChangeRowsPerPage={(currentRowsPerPage, currentPage) => setLimit(currentRowsPerPage)}
         />
       </UserGroups>
     </MerchantLayout>

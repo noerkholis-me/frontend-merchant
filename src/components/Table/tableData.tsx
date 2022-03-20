@@ -17,6 +17,10 @@ interface Props {
   handleAddButton?(): any ;
   onChangeSearch?(e : any): any ;
   valueSearch?: any;
+  progressPending?: boolean;
+  paginationPerPage?: number;
+  onChangeRowsPerPage?(currentRowsPerPage: number, currentPage: number): any ;
+
 }
 
 const Search = styled("div")(({ theme }) => ({
@@ -57,7 +61,10 @@ const Tables = ({
     titleAdd,
     handleAddButton,
     onChangeSearch,
-    valueSearch
+    valueSearch,
+    progressPending,
+    paginationPerPage,
+    onChangeRowsPerPage
   }: Props) => {
     return (
       <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
@@ -112,6 +119,9 @@ const Tables = ({
             responsive
             pagination
             striped
+            progressPending={progressPending}
+            paginationPerPage={paginationPerPage}
+            onChangeRowsPerPage={onChangeRowsPerPage}
           />
         </Box>
       </Box>
