@@ -69,7 +69,7 @@ const UserListPage = () => {
             <IconButton aria-label="edit" color="primary">
               <Edit />
             </IconButton>
-            <IconButton aria-label="search" color="warning">
+            <IconButton aria-label="search" color="warning" onClick={() => navigate('/users/list/view-user', { state: { data: row, status: 'view'}})}>
               <Search />
             </IconButton>
             <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
