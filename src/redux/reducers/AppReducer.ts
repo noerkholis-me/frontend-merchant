@@ -3,6 +3,7 @@ import autoMergeLevel2 from "redux-persist/es/stateReconciler/autoMergeLevel2";
 import storage from "redux-persist/lib/storage";
 import { persistCombineReducers } from "redux-persist";
 import { AuthReducer } from "../auth";
+import { RoleReducer } from "../role";
 import StoreState from '../state'
 
 const AppReducer = persistCombineReducers<StoreState>({
@@ -22,6 +23,7 @@ const AppReducer = persistCombineReducers<StoreState>({
     ] : undefined,
 }, {
     Auth: AuthReducer,
+    Role: RoleReducer
 })
 
 export default AppReducer

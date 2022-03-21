@@ -1,11 +1,15 @@
+import { useState } from "react";
 import { NormalText } from "src/components/styled/text.styled";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars } from "@fortawesome/free-solid-svg-icons";
 import { HeaderContainer } from "./header.styles";
 import NotificationSection from "./Notification";
-import { Box } from "@mui/material";
 import styled from "styled-components";
+import { faPowerOff } from "@fortawesome/free-solid-svg-icons";
+import ConfirmationModal from "src/components/Modal/confirmation";
 import "src/assets/css/adminlte.css";
+import useRedux from "src/redux/useRedux";
+import { AuthLogout } from "src/redux/auth";
 
 export interface HeaderProps {
   open?: Boolean;
@@ -13,6 +17,13 @@ export interface HeaderProps {
 }
 
 const Header = ({ open, onHamburgerClick }: HeaderProps) => {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const { thunkDispatch } = useRedux();
+  const handleLogout = () => {
+    thunkDispatch(AuthLogout({ email: "", password: "" }));
+    localStorage.removeItem("@sandboxdata");
+  };
+
   return (
     <HeaderContainer
       open={open}
@@ -75,7 +86,26 @@ const Header = ({ open, onHamburgerClick }: HeaderProps) => {
         <li className="nav-item">
           <NotificationSection />
         </li>
+        <li className="nav-item">
+          <a
+            className="nav-link"
+            onClick={() => setConfirmOpen(!confirmOpen)}
+            style={{ cursor: "pointer" }}
+          >
+            <FontAwesomeIcon icon={faPowerOff} />
+          </a>
+        </li>
       </ul>
+
+      {/* Modal Logout */}
+      <ConfirmationModal
+        title="Confirmation"
+        titleStyle={{ fontWeight: "bold" }}
+        description="Are you sure want to end your session?"
+        open={confirmOpen}
+        handleClose={() => setConfirmOpen(!confirmOpen)}
+        handleConfirm={() => handleLogout()}
+      ></ConfirmationModal>
     </HeaderContainer>
   );
 };
