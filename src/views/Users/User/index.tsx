@@ -120,7 +120,7 @@ const UserListPage = () => {
           titleAdd="Add User"
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
-          handleAddButton={() => navigate('/user/list/add-user')}
+          handleAddButton={() => navigate('/users/list/add-user')}
           progressPending={loading}
           paginationPerPage={limit}
           onChangeRowsPerPage={(currentRowsPerPage, currentPage) => setLimit(currentRowsPerPage)}
