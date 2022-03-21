@@ -21,6 +21,13 @@ const UserListPage = () => {
   const [filter, setFilter] = useState('')
   const [loading , setLoading] = useState(true)
   const [openModal, setOpenModal] = useState(false);
+  const [idUser, setIdUser] = useState(0);
+
+  const handleDeleteUser = (id : any) => {
+    setIdUser(id);
+    setOpenModal(true);
+  }
+
   const columns = [
     {
       name: "Name",
@@ -51,7 +58,7 @@ const UserListPage = () => {
     {
       name: "Action",
       center: true,
-      cell: () => {
+      cell: (row : any) => {
         return (
           <Grid
             container
@@ -65,7 +72,7 @@ const UserListPage = () => {
             <IconButton aria-label="search" color="warning">
               <Search />
             </IconButton>
-            <IconButton aria-label="delete" color="error">
+            <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
               <Delete />
             </IconButton>
           </Grid>
@@ -81,7 +88,7 @@ const UserListPage = () => {
 
   const handleGetList = () => {
     let dataObject = {
-      offset: offset,
+      offset: offset - 1,
       limit: limit,
       filter: filter,
       access_token : Auth.data.access_token,
@@ -157,6 +164,7 @@ const UserListPage = () => {
           handleAddButton={() => navigate('/users/list/add-user')}
           progressPending={loading}
           paginationPerPage={limit}
+          onChangePage={(page, totalRows) => setOffset(page)}
           onChangeRowsPerPage={(currentRowsPerPage, currentPage) => setLimit(currentRowsPerPage)}
         />
       </UserGroups>
