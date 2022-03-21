@@ -29,11 +29,13 @@ const Login = () => {
     password: "",
   });
 
+  console.log(process.env.REACT_APP_API_URL)
+
   useEffect(() => {
     if (Auth.data?.isAuthenticated) {
       navigate("/");
     }
-  }, [Auth, navigate]);
+  }, [Auth]);
 
   const handleLogin = (e: any) => {
     e.preventDefault();

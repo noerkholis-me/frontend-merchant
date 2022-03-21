@@ -23,22 +23,16 @@ const DashboardPage = () => {
     }
   }, [data, thunkDispatch, navigate]);
 
-  const handleLogout = () => {
-    thunkDispatch(AuthLogout({ email: "", password: "" }));
-    localStorage.removeItem("@sandboxdata");
-  };
-
   return (
     <MerchantLayout>
       <Stack direction="row">
         <NormalText>
           {data?.isAuthenticated && (
             <>
-              {data && data.email && <NormalText>{`Hello, ${data.email}`}</NormalText>}
-              <br />
-              <Link onClick={() => handleLogout()} to="/login">
-                Logout
-              </Link>
+              <NormalText
+                fontSize="20px"
+                fontWeight="bold"
+              >{`Helo, ${data.profile_data.full_name}`}</NormalText>
             </>
           )}
         </NormalText>

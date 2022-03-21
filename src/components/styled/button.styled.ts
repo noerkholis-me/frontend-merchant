@@ -27,7 +27,7 @@ export const Button = styled.button<ButtonProps>`
   border-radius: ${({ borderRadius }) => borderRadius ?? '5px'};
   opacity: 1;
   &:active {
-    opacity: 0.7;
+    opacity: 0.4;
   }
   &:hover {
     background: ${({ backgroundHover }) => backgroundHover};
@@ -49,10 +49,6 @@ export const Button = styled.button<ButtonProps>`
         animation-duration: 2s;
         animation-iteration-count: 2;
       }
-      &:active {
-        color: white;
-        background: #c4c4c4;
-      }
     `};
   ${props =>
     props.variant === 'yellow' &&
@@ -72,7 +68,7 @@ export const Button = styled.button<ButtonProps>`
       }
       &:active {
         color: white;
-        background: #c4c4c4;
+        opacity: 0.8;
       }
     `};
   ${props =>
@@ -81,7 +77,7 @@ export const Button = styled.button<ButtonProps>`
       background: #7b7b7b;
       color: white;
       &:active {
-        opacity: 0.8;
+        opacity: 0.7;
       }
     `};
   ${props =>
@@ -90,7 +86,7 @@ export const Button = styled.button<ButtonProps>`
       background: #e56c75;
       color: white;
       &:active {
-        opacity: 0.8;
+        opacity: 0.7;
       }
     `};
   ${props =>
@@ -102,5 +98,5 @@ export const Button = styled.button<ButtonProps>`
     `};
     &:active {
         opacity: 1;
-      }
+    }
 `;
