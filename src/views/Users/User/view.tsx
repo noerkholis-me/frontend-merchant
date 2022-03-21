@@ -8,40 +8,35 @@ import {
   Box,
   Autocomplete,
   Button as ButtonMUI,
-  TextField as TextFieldMUI,
-  FormHelperText,
+  TextField
 } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
-import TextField from "src/components/Inputs/TextField";
 // import { Button } from "src/components/styled/button.styled";
 import { createUser, addUserData } from "src/redux/addUser";
 import { getRole, RoleData } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
 
+interface RouteState {
+    data: any;
+    status : string;
+  };
+
 const ViewUserPage = () => {
   const navigate = useNavigate();
-  const { state } = useLocation();
+  const location = useLocation();
+  let { data, status } = location.state as RouteState;
   const [roles, setRoles] = React.useState<RoleData[]>([]);
-  const [openModal, setOpenModal] = useState(false);
-  const [statusModal, setStatusModal] = useState('');
   const [dataAdd, setDataAdd] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
+    firstName: data?.first_name?? "",
+    lastName: data?.last_name?? "",
+    email: data?.email?? "",
     role: {
       id : null,
       name: '',
       description : ''
     },
   });
-  const [loading , setLoading] = useState(true)
-  const [errorValidasi, setErrorValidasi] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    role: "",
-  });
-
+  
   const {
     thunkDispatch,
     storeState: { Auth, Role, AddUser },
@@ -73,7 +68,7 @@ const ViewUserPage = () => {
               fontSize={"18px"}
               margin={"0 0 20px 0"}
             >
-              {location?.state?.status === 'edit' ? 'Edit User' : 'Detail User'}
+              {status === 'edit' ? 'Edit User' : 'Detail User'}
             </NormalText>
             <form>
               <NormalText
@@ -84,19 +79,13 @@ const ViewUserPage = () => {
                 First Name *
               </NormalText>
               <TextField
-                type={"text"}
-                style={{ height: 45 }}
-                value={dataAdd.firstName}
-                onChange={(event: any) =>
-                  setDataAdd({
-                    ...dataAdd,
-                    firstName: event.target.value,
-                  })
-                }
-                validationType={errorValidasi.firstName ? "ERROR" : ""}
-                validationText={errorValidasi.firstName}
-                placeholder="Enter your first name"
-              />
+                    id="outlined-read-only-input"
+                    sx={{ width: "100%" }}
+                    value={dataAdd.firstName}
+                    InputProps={{
+                        readOnly: true,
+                    }}
+                />
               <NormalText
                 textAlign="left"
                 margin={"20px 0 5px 0"}
@@ -105,19 +94,13 @@ const ViewUserPage = () => {
                 Last Name *
               </NormalText>
               <TextField
-                type={"text"}
-                style={{ height: 45 }}
-                value={dataAdd.lastName}
-                onChange={(event: any) =>
-                  setDataAdd({
-                    ...dataAdd,
-                    lastName: event.target.value,
-                  })
-                }
-                validationType={errorValidasi.lastName ? "ERROR" : ""}
-                validationText={errorValidasi.lastName}
-                placeholder="Enter your last name"
-              />
+                    id="outlined-read-only-input"
+                    sx={{ width: "100%" }}
+                    value={dataAdd.lastName}
+                    InputProps={{
+                        readOnly: true,
+                    }}
+                />
               <NormalText
                 textAlign="left"
                 margin={"20px 0 5px 0"}
@@ -126,18 +109,12 @@ const ViewUserPage = () => {
                 Email *
               </NormalText>
               <TextField
-                type={"email"}
-                value={dataAdd.email}
-                style={{ height: 45 }}
-                onChange={(event: any) =>
-                  setDataAdd({
-                    ...dataAdd,
-                    email: event.target.value,
-                  })
-                }
-                validationType={""}
-                validationText={""}
-                placeholder="Enter your email"
+                    id="outlined-read-only-input"
+                    sx={{ width: "100%" }}
+                    value={dataAdd.email}
+                    InputProps={{
+                        readOnly: true,
+                    }}
               />
               <NormalText
                 textAlign="left"
@@ -146,27 +123,13 @@ const ViewUserPage = () => {
               >
                 Role *
               </NormalText>
-              <Autocomplete
-                id="combo-box-demo"
-                // options={top100Films}
-                options={roles}
-                getOptionLabel={(option) => option.name || ""}
-                onChange={(event: any, value: any) =>
-                  setDataAdd({
-                    ...dataAdd,
-                    role: value,
-                  })
-                }
-                sx={{ width: "100%" }}
-                renderInput={(params) => (
-                  <TextFieldMUI
-                    {...params}
-                    style={{ fontSize: 14 }}
-                    size="small"
-                    placeholder="Enter your role"
-                    value={dataAdd.role}
-                  />
-                )}
+              <TextField
+                    id="outlined-read-only-input"
+                    sx={{ width: "100%" }}
+                    value={dataAdd.email}
+                    InputProps={{
+                        readOnly: true,
+                    }}
               />
               <Box textAlign={"start"} margin={"20px 0 0 0 "}>
                 <ButtonMUI
