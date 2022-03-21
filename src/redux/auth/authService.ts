@@ -1,30 +1,45 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { AuthState, AuthLoginProps } from "./types";
+import { AuthState, AuthLoginProps, AuthData } from "./types";
+import axios from "axios";
 
 export const AuthLogin = createAsyncThunk('auth/login', async (props: AuthLoginProps) => {
     try {
-        if (props.email === 'registered@gmail.com' && props.password === 'password') {
+        const response = await axios.post(`${process.env.REACT_APP_API_URL}/merchants/session/login`, {
+                email: props.email,
+                password: props.password,
+                device_model: 'WEB',
+                device_type: 'WEB',
+                device_id: 1
+            }, {
+                headers: {
+                    api_key: 'Basic 15cb7ebf9-3dcc-h28s-b056-2522c1eed03e'
+                }
+            }
+        )
+
+        if (response && response.data) {
             return {
                 data: {
-                    ...props,
+                    ...response.data?.data,
                     isAuthenticated: true
-                },
+                } as AuthData,
                 status: "success",
                 error: null
             } as AuthState;
         } else {
             return {
-                data: 'Email or password is incorret',
+                data: 'Wrong email or password',
                 status: "error",
                 error: null
-            } as AuthState;
+            } as unknown as AuthState;
+
         }
     } catch (err) {
         return {
             data: 'Something went wrong!',
             status: "error",
             error: err
-        } as AuthState;
+        } as unknown as AuthState;
 
     }
 })
@@ -38,13 +53,13 @@ export const AuthLogout = createAsyncThunk('auth/login', async (props: AuthLogin
             },
             status: "success",
             error: null
-        } as AuthState;
+        } as unknown as AuthState;
     } catch (err) {
         return {
             data: 'Something went wrong!',
             status: "error",
             error: err
-        } as AuthState;
+        } as unknown as AuthState;
 
     }
 })

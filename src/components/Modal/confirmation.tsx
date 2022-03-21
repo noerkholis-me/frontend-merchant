@@ -1,13 +1,19 @@
 import React, { ReactNode } from "react";
-import Box from "@mui/material/Box";
+import { Box, Stack } from "@mui/material";
 import Modal from "@mui/material/Modal";
 import { NormalText } from "src/components/styled/text.styled";
+import { Button } from "../styled/button.styled";
 
 interface Props {
   open: boolean;
-  handleClose?: React.MouseEventHandler<HTMLDivElement>;
+  handleClose?: () => void;
   description?: string;
   title?: string;
+  confirmText?: string;
+  cancelText?: string;
+  titleStyle?: React.CSSProperties;
+  descriptionStyle?: React.CSSProperties;
+  handleConfirm: () => void;
 }
 
 const style = {
@@ -22,7 +28,17 @@ const style = {
   p: 4,
 };
 
-const PopUp = ({ open, handleClose, title, description }: Props) => {
+const ConfirmationModal = ({
+  open,
+  handleClose,
+  title,
+  description,
+  confirmText,
+  cancelText,
+  titleStyle,
+  descriptionStyle,
+  handleConfirm,
+}: Props) => {
   return (
     <Modal
       open={open}
@@ -31,11 +47,21 @@ const PopUp = ({ open, handleClose, title, description }: Props) => {
       aria-describedby="modal-modal-description"
     >
       <Box sx={style}>
-        {title && <NormalText>{title}</NormalText>}
-        {description && <NormalText>{description}</NormalText>}
+        {title && <NormalText style={titleStyle}>{title}</NormalText>}
+        {description && (
+          <NormalText style={descriptionStyle}>{description}</NormalText>
+        )}
+        <Stack direction={"row"} spacing={1} margin={"10px 0 0 0"}>
+          <Button variant="primary" onClick={handleConfirm}>
+            {confirmText ?? "Yes"}
+          </Button>
+          <Button variant="secondary" onClick={handleClose}>
+            {cancelText ?? "No"}
+          </Button>
+        </Stack>
       </Box>
     </Modal>
   );
 };
 
-export default PopUp;
+export default ConfirmationModal;
