@@ -12,6 +12,19 @@ export interface RoleResponseProps {
     message: string;
 }
 
+export interface ShowRoleState {
+    status: ReduxStatus;
+    error: any;
+    data: ShowRoleResponseProps;
+}
+
+export interface ShowRoleResponseProps {
+    meta: MetaProps;
+    data: RoleData;
+    message: string;
+}
+
+
 export interface MetaProps {
     total: number;
     offset: number;
@@ -25,4 +38,24 @@ export interface RoleData {
     key: string,
     description: string,
     merchant_id: string
+    featureList?: any
+}
+
+export interface CreateRoleTypes {
+    [x: string]: any;
+    name: string;
+    access_token: string;
+    key: string;
+    description: string;
+    features: FeatureProps[]
+}
+
+interface FeatureProps {
+    feature_id: number,
+    feature_name: string,
+    key: string,
+    is_view: boolean,
+    is_add: boolean,
+    is_edit: boolean,
+    is_delete: boolean
 }

@@ -7,11 +7,10 @@ export interface ListUserState {
 }
 
 export interface UserResponseProps {
-    meta: UserListProps;
-    data: ListUserData[];
-    message: string;
+  meta: UserListProps;
+  data: ListUserData[];
+  message: string;
 }
-
 
 export interface UserListProps {
   offset: number;

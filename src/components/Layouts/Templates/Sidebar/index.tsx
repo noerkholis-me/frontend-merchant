@@ -5,6 +5,7 @@ import NavCollapse from "./NavCollapse";
 import NavItem from "./NavItem";
 import { Stack } from "@mui/material";
 import { SidebarContainer } from "./sidebar.styles";
+import useRedux from "src/redux/useRedux";
 import "../../../../assets/css/adminlte.css";
 
 export interface SidebarProps {
@@ -12,8 +13,14 @@ export interface SidebarProps {
 }
 
 const Sidebar = ({ sidebar }: SidebarProps) => {
+  const {
+    storeState: { Auth },
+  } = useRedux();
   return (
-    <SidebarContainer sidebar={sidebar} className="main-sidebar sidebar-light-primary elevation-4">
+    <SidebarContainer
+      sidebar={sidebar}
+      className="main-sidebar sidebar-light-primary elevation-4"
+    >
       <a href="/" className="brand-link">
         <img src={IconSandboxSmall} className="brand-image" />
         <span className="brand-text font-weight-light">Sandbox</span>
@@ -34,7 +41,7 @@ const Sidebar = ({ sidebar }: SidebarProps) => {
           </div>
           <div className="info text-center mt-2">
             <a href="#" className="d-block">
-              Alexander Pierce
+              {Auth.data.profile_data.full_name}
             </a>
           </div>
         </Stack>

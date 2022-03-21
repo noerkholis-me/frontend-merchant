@@ -20,6 +20,7 @@ interface Props {
   progressPending?: boolean;
   paginationPerPage?: number;
   onChangeRowsPerPage?(currentRowsPerPage: number, currentPage: number): any ;
+  onChangePage?(page: number, totalRows: number): any ;
 
 }
 
@@ -64,7 +65,8 @@ const Tables = ({
     valueSearch,
     progressPending,
     paginationPerPage,
-    onChangeRowsPerPage
+    onChangeRowsPerPage,
+    onChangePage
   }: Props) => {
     return (
       <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
@@ -122,6 +124,7 @@ const Tables = ({
             progressPending={progressPending}
             paginationPerPage={paginationPerPage}
             onChangeRowsPerPage={onChangeRowsPerPage}
+            onChangePage={onChangePage}
           />
         </Box>
       </Box>
