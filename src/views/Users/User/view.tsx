@@ -68,7 +68,7 @@ const ViewUserPage = () => {
               fontSize={"18px"}
               margin={"0 0 20px 0"}
             >
-              {status === 'edit' ? 'Edit User' : 'Detail User'}
+              Detail User
             </NormalText>
             <form>
               <NormalText

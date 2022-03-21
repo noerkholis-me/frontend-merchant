@@ -9,6 +9,7 @@ import StoreAccessPage from "./views/Users/StoreAccess";
 import UserListPage from "./views/Users/User";
 import AddUserPage from "./views/Users/User/create";
 import ViewUserPage from "./views/Users/User/view";
+import EditUserPage from "./views/Users/User/edit";
 
 const App = () => {
   return (
@@ -22,6 +23,7 @@ const App = () => {
       <Route path="/users/roles/add-role" element={<AddRolePage />} />
       <Route path="/users/store-access" element={<StoreAccessPage />} />
       <Route path="/users/list/view-user" element={<ViewUserPage />} />
+      <Route path="/users/list/edit-user" element={<EditUserPage />} />
     </Routes>
   );
 };

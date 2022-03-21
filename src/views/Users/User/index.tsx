@@ -66,7 +66,7 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary">
+            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/users/list/edit-user', { state: { data: row, status: 'edit'}})}>
               <Edit />
             </IconButton>
             <IconButton aria-label="search" color="warning" onClick={() => navigate('/users/list/view-user', { state: { data: row, status: 'view'}})}>
