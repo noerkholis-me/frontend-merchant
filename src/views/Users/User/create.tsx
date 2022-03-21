@@ -140,12 +140,12 @@ const AddUserPage = () => {
           fontSize={"20px"}
           margin={"0 0 20px 0"}
         >
-          {statusModal === "success" ? "Sukses" : " Gagal"}
+          {statusModal === "success" ? "Success" : "Failed"}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
           {statusModal === "success"
-            ? <span>Silahkan cek email anda <br/> untuk melakukan aktivasi user</span>
-            : <span>Gagal membuat user, <br /> silahkan cek kembali isian data anda</span>}
+            ? <span>Please check your email <br/> to activate user</span>
+            : <span>Failed add user, <br /> please recheck your form data</span>}
         </NormalText>
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
           <ButtonMUI

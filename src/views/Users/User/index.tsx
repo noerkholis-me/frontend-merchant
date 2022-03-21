@@ -4,11 +4,13 @@ import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
 import { records } from "./dummy";
-import { Switch, IconButton, Grid } from "@mui/material";
+import { Switch, IconButton, Grid, Button as ButtonMUI, Box } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import UserGroups from "../layout";
 import { getListUser, ListUserData } from "src/redux/user";
 import useRedux from "src/redux/useRedux";
+import PopUp from "src/components/Modal/modal";
+import { NormalText } from "src/components/styled/text.styled";
 
 
 const UserListPage = () => {
@@ -18,6 +20,7 @@ const UserListPage = () => {
   const [limit, setLimit] = useState(10)
   const [filter, setFilter] = useState('')
   const [loading , setLoading] = useState(true)
+  const [openModal, setOpenModal] = useState(false);
   const columns = [
     {
       name: "Name",
@@ -109,6 +112,37 @@ const UserListPage = () => {
 
   return (
     <MerchantLayout>
+      <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
+        <NormalText
+          textAlign="center"
+          fontWeight={"bold"}
+          fontSize={"20px"}
+          margin={"0 0 20px 0"}
+        >
+          Confirmation
+        </NormalText>
+        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
+          Are you sure want to delete user?
+        </NormalText>
+        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
+          <ButtonMUI
+            variant="contained"
+            onClick={() => setOpenModal(!openModal)}
+            sx={{ width: 100, height: 40, marginRight: 3 }}
+            color="error"
+          >
+            No
+          </ButtonMUI>
+          <ButtonMUI
+            variant="contained"
+            onClick={() => setOpenModal(!openModal)}
+            sx={{ width: 100, height: 40, marginRight: 3 }}
+            color="primary"
+          >
+            Yes
+          </ButtonMUI>
+        </Box>
+      </PopUp>
       <UserGroups tabActive={0}>
         <Tables
           records={data}
