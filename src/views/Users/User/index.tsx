@@ -4,11 +4,14 @@ import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
 import { records } from "./dummy";
-import { Switch, IconButton, Grid } from "@mui/material";
+import { Switch, IconButton, Grid, Button as ButtonMUI, Box } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import UserGroups from "../layout";
 import { getListUser, ListUserData } from "src/redux/user";
+import { deleteUser } from "src/redux/deleteUser";
 import useRedux from "src/redux/useRedux";
+import PopUp from "src/components/Modal/modal";
+import { NormalText } from "src/components/styled/text.styled";
 
 
 const UserListPage = () => {
@@ -18,6 +21,15 @@ const UserListPage = () => {
   const [limit, setLimit] = useState(10)
   const [filter, setFilter] = useState('')
   const [loading , setLoading] = useState(true)
+  const [openModal, setOpenModal] = useState(false);
+  const [idUser, setIdUser] = useState(0);
+  const [statusDel, setStatusDel] = useState('');
+
+  const handleDeleteUser = (id : any) => {
+    setIdUser(id);
+    setOpenModal(true);
+  }
+
   const columns = [
     {
       name: "Name",
@@ -48,7 +60,7 @@ const UserListPage = () => {
     {
       name: "Action",
       center: true,
-      cell: () => {
+      cell: (row : any) => {
         return (
           <Grid
             container
@@ -56,13 +68,13 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary">
+            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/users/list/edit-user', { state: { data: row, status: 'edit'}})}>
               <Edit />
             </IconButton>
-            <IconButton aria-label="search" color="warning">
+            <IconButton aria-label="search" color="warning" onClick={() => navigate('/users/list/view-user', { state: { data: row, status: 'view'}})}>
               <Search />
             </IconButton>
-            <IconButton aria-label="delete" color="error">
+            <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
               <Delete />
             </IconButton>
           </Grid>
@@ -78,7 +90,7 @@ const UserListPage = () => {
 
   const handleGetList = () => {
     let dataObject = {
-      offset: offset,
+      offset: offset - 1,
       limit: limit,
       filter: filter,
       access_token : Auth.data.access_token,
@@ -98,6 +110,28 @@ const UserListPage = () => {
     setLoading(false);
   }
 
+  const handleDelete = () => {
+    let dataObject = {
+      id: idUser,
+      access_token: Auth.data.access_token,
+    }
+    thunkDispatch(deleteUser(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setOpenModal(true);
+          setStatusDel('success');
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusDel('failed');
+        console.error(err);
+      });
+    setLoading(false);
+  }
+
   useEffect(() => {
     handleGetList()
   }, []);
@@ -109,6 +143,59 @@ const UserListPage = () => {
 
   return (
     <MerchantLayout>
+      <PopUp open={openModal} handleClose={() => {
+        setOpenModal(!openModal)
+        setStatusDel('')
+        }}>
+        <NormalText
+          textAlign="center"
+          fontWeight={"bold"}
+          fontSize={"20px"}
+          margin={"0 0 20px 0"}
+        >
+          {statusDel ? 'Delete User' : 'Confirmation'}
+        </NormalText>
+        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
+          {statusDel == 'success' ? 'Success delete user' : statusDel == 'failed' ? 'Failed delete user' : 'Are you sure want to delete user?'}
+        </NormalText>
+        {statusDel ? 
+        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
+              <ButtonMUI
+              variant="contained"
+              onClick={() => {
+                setOpenModal(!openModal)
+                setStatusDel('')
+              }}
+              sx={{ width: 100, height: 40, marginRight: 3 }}
+              color="error"
+            >
+              Ok
+            </ButtonMUI>
+        </Box>
+        :
+        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
+          <ButtonMUI
+            variant="contained"
+            onClick={() => {
+              setOpenModal(!openModal)
+              setStatusDel('')
+            }}
+            sx={{ width: 100, height: 40, marginRight: 3 }}
+            color="error"
+          >
+            No
+          </ButtonMUI>
+          <ButtonMUI
+            variant="contained"
+            onClick={() => handleDelete()}
+            sx={{ width: 100, height: 40, marginRight: 3 }}
+            color="primary"
+          >
+            Yes
+          </ButtonMUI>
+        </Box>
+        }
+      </PopUp>
       <UserGroups tabActive={0}>
         <Tables
           records={data}
@@ -123,6 +210,7 @@ const UserListPage = () => {
           handleAddButton={() => navigate('/users/list/add-user')}
           progressPending={loading}
           paginationPerPage={limit}
+          onChangePage={(page, totalRows) => setOffset(page)}
           onChangeRowsPerPage={(currentRowsPerPage, currentPage) => setLimit(currentRowsPerPage)}
         />
       </UserGroups>
