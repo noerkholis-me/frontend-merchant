@@ -8,6 +8,7 @@ import { Switch, IconButton, Grid, Button as ButtonMUI, Box } from "@mui/materia
 import { Delete, Edit, Search } from "@mui/icons-material";
 import UserGroups from "../layout";
 import { getListUser, ListUserData } from "src/redux/user";
+import { deleteUser } from "src/redux/deleteUser";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
@@ -22,6 +23,7 @@ const UserListPage = () => {
   const [loading , setLoading] = useState(true)
   const [openModal, setOpenModal] = useState(false);
   const [idUser, setIdUser] = useState(0);
+  const [statusDel, setStatusDel] = useState('');
 
   const handleDeleteUser = (id : any) => {
     setIdUser(id);
@@ -108,6 +110,28 @@ const UserListPage = () => {
     setLoading(false);
   }
 
+  const handleDelete = () => {
+    let dataObject = {
+      id: idUser,
+      access_token: Auth.data.access_token,
+    }
+    thunkDispatch(deleteUser(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setOpenModal(true);
+          setStatusDel('success');
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusDel('failed');
+        console.error(err);
+      });
+    setLoading(false);
+  }
+
   useEffect(() => {
     handleGetList()
   }, []);
@@ -119,22 +143,43 @@ const UserListPage = () => {
 
   return (
     <MerchantLayout>
-      <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
+      <PopUp open={openModal} handleClose={() => {
+        setOpenModal(!openModal)
+        setStatusDel('')
+        }}>
         <NormalText
           textAlign="center"
           fontWeight={"bold"}
           fontSize={"20px"}
           margin={"0 0 20px 0"}
         >
-          Confirmation
+          {statusDel ? 'Delete User' : 'Confirmation'}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          Are you sure want to delete user?
+          {statusDel == 'success' ? 'Success delete user' : statusDel == 'failed' ? 'Failed delete user' : 'Are you sure want to delete user?'}
         </NormalText>
+        {statusDel ? 
+        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
+              <ButtonMUI
+              variant="contained"
+              onClick={() => {
+                setOpenModal(!openModal)
+                setStatusDel('')
+              }}
+              sx={{ width: 100, height: 40, marginRight: 3 }}
+              color="error"
+            >
+              Oce
+            </ButtonMUI>
+        </Box>
+        :
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
           <ButtonMUI
             variant="contained"
-            onClick={() => setOpenModal(!openModal)}
+            onClick={() => {
+              setOpenModal(!openModal)
+              setStatusDel('')
+            }}
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="error"
           >
@@ -142,13 +187,14 @@ const UserListPage = () => {
           </ButtonMUI>
           <ButtonMUI
             variant="contained"
-            onClick={() => setOpenModal(!openModal)}
+            onClick={() => handleDelete()}
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="primary"
           >
             Yes
           </ButtonMUI>
         </Box>
+        }
       </PopUp>
       <UserGroups tabActive={0}>
         <Tables

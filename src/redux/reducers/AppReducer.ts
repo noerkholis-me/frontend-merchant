@@ -7,6 +7,7 @@ import { RoleReducer } from "../role";
 import { ListUserReducer } from "../user";
 import { AddUserReducer } from "../addUser";
 import { EditUserReducer } from "../editUser";
+import { DeleteUserReducer } from "../deleteUser";
 import StoreState from '../state'
 
 const AppReducer = persistCombineReducers<StoreState>({
@@ -30,6 +31,7 @@ const AppReducer = persistCombineReducers<StoreState>({
     User: ListUserReducer,
     AddUser: AddUserReducer,
     EditUser: EditUserReducer,
+    DeleteUser : DeleteUserReducer
 })
 
 export default AppReducer

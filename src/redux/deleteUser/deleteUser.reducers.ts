@@ -1,9 +1,9 @@
-import { addUserResponseProps, DeleteUserState} from './types'
+import { deleteUserResponseProps, DeleteUserState} from './types'
 import { createSlice } from '@reduxjs/toolkit'
 import { deleteUser } from './userService';
 
 export const initialState: DeleteUserState = {
-    data: {} as addUserResponseProps,
+    data: {} as deleteUserResponseProps,
     status: "loading",
     error: {}
 }
@@ -32,4 +32,4 @@ export const deleteUserSlice = createSlice({
     }
 })
 
-export const AddUserReducer = deleteUserSlice.reducer
+export const DeleteUserReducer = deleteUserSlice.reducer
