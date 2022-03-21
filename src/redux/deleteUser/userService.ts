@@ -10,7 +10,7 @@ export const deleteUser = createAsyncThunk('user/list/delete-user', async (props
         }
       };
     try {
-        const response = await axios.get(
+        const response = await axios.delete(
                 `${process.env.REACT_APP_API_URL}/merchant/users/${props.id}/delete`,
                 config
             );

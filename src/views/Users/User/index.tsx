@@ -169,7 +169,7 @@ const UserListPage = () => {
               sx={{ width: 100, height: 40, marginRight: 3 }}
               color="error"
             >
-              Oce
+              Ok
             </ButtonMUI>
         </Box>
         :
