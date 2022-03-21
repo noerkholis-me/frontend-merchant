@@ -15,6 +15,12 @@ interface Props {
   addButton?: boolean;
   titleAdd?: string;
   handleAddButton?(): any ;
+  onChangeSearch?(e : any): any ;
+  valueSearch?: any;
+  progressPending?: boolean;
+  paginationPerPage?: number;
+  onChangeRowsPerPage?(currentRowsPerPage: number, currentPage: number): any ;
+
 }
 
 const Search = styled("div")(({ theme }) => ({
@@ -54,6 +60,11 @@ const Tables = ({
     addButton,
     titleAdd,
     handleAddButton,
+    onChangeSearch,
+    valueSearch,
+    progressPending,
+    paginationPerPage,
+    onChangeRowsPerPage
   }: Props) => {
     return (
       <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
@@ -95,6 +106,8 @@ const Tables = ({
               <StyledInputBase
                 placeholder="Search…"
                 inputProps={{ "aria-label": "search" }}
+                value={valueSearch}
+                onChange={onChangeSearch}
               />
             </Search>
           ) : null}
@@ -106,6 +119,9 @@ const Tables = ({
             responsive
             pagination
             striped
+            progressPending={progressPending}
+            paginationPerPage={paginationPerPage}
+            onChangeRowsPerPage={onChangeRowsPerPage}
           />
         </Box>
       </Box>
