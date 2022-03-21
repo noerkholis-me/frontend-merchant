@@ -3,7 +3,9 @@ declare namespace NodeJS {
     readonly NODE_ENV: 'development' | 'production' | 'test';
     readonly REACT_APP_REDUX_SECRET_KEY: string;
     readonly PUBLIC_URL: string;
-  }
+    readonly REACT_APP_API_URL: string;
+    readonly REACT_APP_API_KEY: string;
+  } 
   interface Window {
     store: any;
   }
