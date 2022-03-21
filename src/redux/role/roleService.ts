@@ -1,13 +1,166 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { RoleState } from "./types";
+import { RoleState, CreateRoleTypes, ShowRoleState } from "./types";
 import axios from "axios";
 
-export const getRole = createAsyncThunk('role/get', async (access_token: string) => {
+export interface RoleListProps {
+    offset: number;
+    limit: number;
+    filter: string;
+    access_token: string;
+}
+
+export const getRole = createAsyncThunk('role/get', async (props: RoleListProps) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_API_URL + '/merchant/role/list', {
+        const response = await axios.get(`${process.env.REACT_APP_API_URL}/merchant/role/list?limit=${props.limit}&offset=${props.offset}${props.filter ? '&filter=' + props.filter : ''}`, {
             headers: {
                 api_key: 'Basic 15cb7ebf9-3dcc-h28s-b056-2522c1eed03e',
-                token: access_token
+                token: props.access_token
+            }
+        })
+        if (response && response.data) {
+            return {
+                data: response.data,
+                status: "success",
+                error: null
+            } as unknown as RoleState;
+        } else {
+            return {
+                data: response.data?.message,
+                status: "empty",
+                error: null
+            } as unknown as RoleState;
+        }
+    } catch (err) {
+        if (err)
+            return {
+                data: 'Something went wrong!',
+                status: "error",
+                error: err
+            } as unknown as RoleState;
+
+    }
+})
+
+export interface ShowRoleProps {
+    role_id: number;
+    access_token: string;
+}
+
+export const showRole = createAsyncThunk('role/show', async (props: ShowRoleProps) => {
+    try {
+        const response = await axios.get(`${process.env.REACT_APP_API_URL}/merchant/role/${props.role_id}/detailrole`, {
+            headers: {
+                api_key: 'Basic 15cb7ebf9-3dcc-h28s-b056-2522c1eed03e',
+                token: props.access_token
+            }
+        })
+        if (response && response.data) {
+            return {
+                data: response.data,
+                status: "success",
+                error: null
+            } as unknown as ShowRoleState;
+        } else {
+            return {
+                data: response.data?.message,
+                status: "empty",
+                error: null
+            } as unknown as ShowRoleState;
+        }
+    } catch (err) {
+        if (err)
+            return {
+                data: 'Something went wrong!',
+                status: "error",
+                error: err
+            } as unknown as ShowRoleState;
+
+    }
+})
+
+export const createRole = createAsyncThunk('role/post', async (props: CreateRoleTypes) => {
+    try {
+        const { key, description, features, name } = props;
+        const response = await axios.post(process.env.REACT_APP_API_URL + '/merchant/role', JSON.stringify({
+            key, name, description, features
+        }), {
+            headers: {
+                api_key: process.env.REACT_APP_API_KEY,
+                token: props.access_token,
+                "Content-Type": 'application/json',
+            }
+        })
+        if (response && response.data) {
+            return {
+                data: response.data,
+                status: "success",
+                error: null
+            } as unknown as RoleState;
+        } else {
+            return {
+                data: response.data?.message,
+                status: "empty",
+                error: null
+            } as unknown as RoleState;
+        }
+    } catch (err) {
+        if (err)
+            return {
+                data: 'Something went wrong!',
+                status: "error",
+                error: err
+            } as unknown as RoleState;
+
+    }
+})
+export const updateRole = createAsyncThunk('role/update', async (props: CreateRoleTypes) => {
+    try {
+        const { key, description, features, name } = props;
+        const response = await axios.put(`${process.env.REACT_APP_API_URL}/merchant/role/${props.id}/updaterole`, JSON.stringify({
+            key, name, description, features
+        }), {
+            headers: {
+                api_key: process.env.REACT_APP_API_KEY,
+                token: props.access_token,
+                "Content-Type": 'application/json',
+            }
+        })
+        if (response && response.data) {
+            return {
+                data: response.data,
+                status: "success",
+                error: null
+            } as unknown as RoleState;
+        } else {
+            return {
+                data: response.data?.message,
+                status: "empty",
+                error: null
+            } as unknown as RoleState;
+        }
+    } catch (err) {
+        if (err)
+            return {
+                data: 'Something went wrong!',
+                status: "error",
+                error: err
+            } as unknown as RoleState;
+
+    }
+})
+
+export interface DeleteRoleProps {
+    role_id: number;
+    access_token: string;
+}
+
+export const removeRole = createAsyncThunk('role/delete', async (props: DeleteRoleProps) => {
+    try {
+        const response = await axios.delete(`${process.env.REACT_APP_API_URL}/merchant/role/${props.role_id}/deleterole`, {
+            headers: {
+                api_key: process.env.REACT_APP_API_KEY,
+                token: props.access_token,
+                "Content-Type": 'application/json',
             }
         })
         if (response && response.data) {

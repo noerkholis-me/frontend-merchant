@@ -14,7 +14,7 @@ import useRedux from "src/redux/useRedux";
 const UserListPage = () => {
   const navigate = useNavigate();
   const [data, setData] = useState<ListUserData[]>([]);
-  const [offset, setOffset] = useState(1)
+  const [offset, setOffset] = useState(0)
   const [limit, setLimit] = useState(10)
   const [filter, setFilter] = useState('')
   const [loading , setLoading] = useState(true)

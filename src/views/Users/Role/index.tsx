@@ -5,14 +5,40 @@ import { IconButton, Grid } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import UserGroups from "../layout";
 import { useNavigate } from "react-router-dom";
-import { getRole, RoleData } from "src/redux/role";
+import { DeleteRoleProps, getRole, removeRole, RoleData } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
+import { ToastContainer, toast } from "react-toastify";
+import ConfirmationModal from "src/components/Modal/confirmation";
+import "react-toastify/dist/ReactToastify.css";
 
 const ListRoles = () => {
   const navigate = useNavigate();
   const [roles, setRoles] = React.useState<RoleData[]>([]);
-  const handleDelete = (data: any) => {
-    console.log(data.id);
+  const [offset, setOffset] = React.useState(0);
+  const [limit, setLimit] = React.useState(10);
+  const [filter, setFilter] = React.useState("");
+  const [loading, setLoading] = React.useState(true);
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [id, setId] = React.useState(0);
+
+  const handleDelete = (id: number) => {
+    thunkDispatch(
+      removeRole({
+        role_id: id,
+        access_token: Auth.data.access_token,
+      } as DeleteRoleProps)
+    )
+      .unwrap()
+      .then((res) => {
+        toast.success("Berhasil menghapus role");
+        setLoading(!loading);
+        getAll();
+        setDeleteModal(!deleteModal);
+      })
+      .catch((err) => {
+        toast.error("Gagal menghapus role, coba lagi..");
+        console.log(err);
+      });
   };
 
   const {
@@ -20,8 +46,15 @@ const ListRoles = () => {
     storeState: { Auth, Role },
   } = useRedux();
 
-  React.useEffect(() => {
-    thunkDispatch(getRole(Auth.data.access_token))
+  const getAll = () => {
+    thunkDispatch(
+      getRole({
+        access_token: Auth.data.access_token,
+        filter: filter,
+        limit: limit,
+        offset: offset,
+      })
+    )
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
@@ -31,17 +64,21 @@ const ListRoles = () => {
       .catch((err) => {
         console.error(err);
       });
-  }, []);
+    setLoading(false);
+  };
+  React.useEffect(() => {
+    getAll();
+  }, [filter, limit, offset]);
 
   const columns = [
     {
       name: "Role",
-      selector: "name",
+      selector: (row: any) => row.name,
       sortable: true,
     },
     {
       name: "Description",
-      selector: "description",
+      selector: (row: any) => row.description,
       sortable: true,
     },
     {
@@ -55,16 +92,19 @@ const ListRoles = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary">
+            <IconButton aria-label="edit" color="primary" onClick={() => navigate(`/users/roles/${item.id}/update`)}>
               <Edit />
             </IconButton>
-            <IconButton aria-label="edit" color="warning">
+            <IconButton aria-label="edit" color="warning" onClick={() => navigate(`/users/roles/${item.id}/update`)}>
               <Search />
             </IconButton>
             <IconButton
               aria-label="delete"
               color="error"
-              onClick={() => handleDelete(item)}
+              onClick={() => {
+                setId(item.id);
+                setDeleteModal(!deleteModal);
+              }}
             >
               <Delete />
             </IconButton>
@@ -76,6 +116,15 @@ const ListRoles = () => {
 
   return (
     <MerchantLayout>
+      <ToastContainer />
+      <ConfirmationModal
+        title="Konfirmasi"
+        titleStyle={{fontWeight: 'bold'}}
+        description="Apakah anda yakin ingin menghapus role ini?"
+        open={deleteModal}
+        handleConfirm={() => handleDelete(id)}
+        handleClose={() => setDeleteModal(!deleteModal)}
+      ></ConfirmationModal>
       <UserGroups tabActive={1}>
         <Tables
           records={roles}
@@ -85,23 +134,17 @@ const ListRoles = () => {
           addButton={true}
           titleAdd="Add Role"
           handleAddButton={() => navigate("/users/roles/add-role")}
+          onChangeSearch={(e) => setFilter(e.target.value)}
+          valueSearch={filter}
+          progressPending={loading}
+          paginationPerPage={limit}
+          onChangeRowsPerPage={(currentRowsPerPage, currentPage) =>
+            setLimit(currentRowsPerPage)
+          }
         />
       </UserGroups>
     </MerchantLayout>
   );
 };
-
-const listdata = [
-  {
-    role_name: "Superadmin",
-    descr: "Akses tertingi",
-    id: 2,
-  },
-  {
-    role_name: "Chef",
-    descr: "Hanya bisa mengakses halaman order",
-    id: 1,
-  },
-];
 
 export default ListRoles;

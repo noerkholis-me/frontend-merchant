@@ -5,16 +5,16 @@ import axios from "axios";
 export const AuthLogin = createAsyncThunk('auth/login', async (props: AuthLoginProps) => {
     try {
         const response = await axios.post(`${process.env.REACT_APP_API_URL}/merchants/session/login`, {
-                email: props.email,
-                password: props.password,
-                device_model: 'WEB',
-                device_type: 'WEB',
-                device_id: 1
-            }, {
-                headers: {
-                    api_key: 'Basic 15cb7ebf9-3dcc-h28s-b056-2522c1eed03e'
-                }
+            email: props.email,
+            password: props.password,
+            device_model: 'WEB',
+            device_type: 'WEB',
+            device_id: 1
+        }, {
+            headers: {
+                api_key: 'Basic 15cb7ebf9-3dcc-h28s-b056-2522c1eed03e'
             }
+        }
         )
 
         if (response && response.data) {
@@ -54,6 +54,36 @@ export const AuthLogout = createAsyncThunk('auth/login', async (props: AuthLogin
             status: "success",
             error: null
         } as unknown as AuthState;
+    } catch (err) {
+        return {
+            data: 'Something went wrong!',
+            status: "error",
+            error: err
+        } as unknown as AuthState;
+
+    }
+})
+
+export const AuthForgotPassword = createAsyncThunk('auth/forgot-password', async (email: string) => {
+    try {
+        const response = await axios.post(`${process.env.REACT_APP_API_URL}/merchants/session/forgot_password`, {
+            email: email
+        }, {
+            headers: {
+                api_key: 'Basic 15cb7ebf9-3dcc-h28s-b056-2522c1eed03e'
+            }
+        }
+        )
+
+        if (response && response.status === 200) {
+            return {
+                data: {
+                    vaidEmail: true
+                },
+                status: "success",
+                error: null
+            } as unknown as AuthState;
+        }
     } catch (err) {
         return {
             data: 'Something went wrong!',

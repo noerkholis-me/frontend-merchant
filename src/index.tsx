@@ -7,6 +7,7 @@ import { BrowserRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { persistor, store } from "src/redux/store";
 import { PersistGate } from "redux-persist/integration/react";
+import { CookiesProvider } from "react-cookie";
 
 window.React = React;
 
@@ -14,7 +15,9 @@ ReactDOM.render(
   <PersistGate persistor={persistor}>
     <Provider store={store}>
       <BrowserRouter>
-        <App />
+        <CookiesProvider>
+          <App />
+        </CookiesProvider>
       </BrowserRouter>
     </Provider>
   </PersistGate>,
