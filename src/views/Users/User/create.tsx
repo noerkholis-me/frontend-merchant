@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Stack } from "../../../components/styled/layout.styled";
 import UserGroups from "../layout";
 import { useNavigate } from "react-router-dom";
@@ -7,13 +7,16 @@ import styles from "./styles";
 import {
   Box,
   Autocomplete,
-  Switch,
+  Button as ButtonMUI,
   TextField as TextFieldMUI,
   FormHelperText,
 } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
-import { Button } from "src/components/styled/button.styled";
+// import { Button } from "src/components/styled/button.styled";
+import { createUser, addUserData } from "src/redux/addUser";
+import { getRole, RoleData } from "src/redux/role";
+import useRedux from "src/redux/useRedux";
 
 const top100Films = [
   { title: "The Shawshank Redemption", year: 1994 },
@@ -56,13 +59,18 @@ const top100Films = [
 
 const AddUserPage = () => {
   const navigate = useNavigate();
+  const [roles, setRoles] = React.useState<RoleData[]>([]);
   const [dataAdd, setDataAdd] = useState({
     firstName: "",
     lastName: "",
     email: "",
-    role: "",
-    status: false,
+    role: {
+      id : null,
+      name: '',
+      description : ''
+    },
   });
+  const [loading , setLoading] = useState(true)
   const [errorValidasi, setErrorValidasi] = useState({
     firstName: "",
     lastName: "",
@@ -70,12 +78,54 @@ const AddUserPage = () => {
     role: "",
   });
 
+  const {
+    thunkDispatch,
+    storeState: { Auth, Role, AddUser },
+  } = useRedux();
+
+  useEffect(() => {
+    thunkDispatch(getRole(Auth.data.access_token))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setRoles(res.data.data);
+        }
+      })
+      .catch((err) => {
+        setRoles([]);
+        console.error(err);
+      });
+  }, []);
+
+  const handleAddUser = () => {
+    let dataObject = {
+      first_name: dataAdd.firstName,
+      last_name:dataAdd.lastName,
+      email: dataAdd.email,
+      role_id: dataAdd.role.id,
+      access_token : Auth.data.access_token,
+    }
+    thunkDispatch(createUser(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          navigate("/users/list")
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        console.error(err);
+      });
+    setLoading(false);
+  }
+
   const handleValidate = () => {
     if (
       !dataAdd.firstName ||
       !dataAdd.lastName ||
       !dataAdd.email ||
-      !dataAdd.role
+      !dataAdd.role.name
     ) {
       const regex =
         /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
@@ -88,9 +138,9 @@ const AddUserPage = () => {
           : regex.test(dataAdd.email) === false
           ? "Data format must be email (example : email@sandbox.co.id)"
           : "",
-        role: !dataAdd.role ? "Role is required" : "",
+        role: !dataAdd.role.name ? "Role is required" : "",
       });
-    } else {
+    } else if(dataAdd.firstName.length > 50 || dataAdd.lastName.length > 50) {
       setErrorValidasi({
         ...errorValidasi,
         firstName: dataAdd.firstName.length > 50 ? "Max first name characters is 50" : "",
@@ -98,6 +148,16 @@ const AddUserPage = () => {
         email: "",
         role: "",
       });
+    }
+    else {
+      setErrorValidasi({
+        ...errorValidasi,
+        firstName: '',
+        lastName: '',
+        email: "",
+        role: "",
+      });
+      handleAddUser();
     }
   };
 
@@ -187,55 +247,55 @@ const AddUserPage = () => {
               </NormalText>
               <Autocomplete
                 id="combo-box-demo"
-                options={top100Films}
-                getOptionLabel={(option) => option.title}
+                // options={top100Films}
+                options={roles}
+                getOptionLabel={(option) => option.name || ''}
+                onChange={(event: any, value: any) =>
+                  setDataAdd({
+                    ...dataAdd,
+                    role: value,
+                  })
+                }
                 sx={{ width: "100%" }}
                 renderInput={(params) => (
                   <TextFieldMUI
                     {...params}
-                    value={dataAdd.role}
                     style={{ fontSize : 14 }}
                     size="small"
                     placeholder="Enter your role"
-                    onChange={(event: any) =>
-                      setDataAdd({
-                        ...dataAdd,
-                        role: event.target.value,
-                      })
-                    }
+                    value={dataAdd.role}
                   />
                 )}
               />
               <FormHelperText style={{ color: "#f12147" }}>
                 {errorValidasi.role}
               </FormHelperText>
-              <NormalText
-                textAlign="left"
-                margin={"20px 0 5px 0"}
-                fontSize={"14px"}
-              >
-                Status *
-              </NormalText>
-              <Switch
-                checked={dataAdd.status}
-                onChange={(event: any) =>
-                  setDataAdd({
-                    ...dataAdd,
-                    status: event.target.value,
-                  })
-                }
-              />
-              <Box textAlign={"start"}>
-                <Button
+              <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+                {/* <Button
                   variant={"danger"}
                   margin={"0 10px 0 0"}
                   onClick={() => navigate("/users/list")}
                 >
+                  CANCEL
+                </Button> */}
+                <ButtonMUI 
+                  variant="contained" 
+                  onClick={() => navigate("/users/list")}
+                  sx={{width: 100, height: 40, marginRight: 3}}
+                  color="error"
+                >
                   Cancel
-                </Button>
-                <Button variant={"primary"} onClick={() => handleValidate()}>
+                </ButtonMUI>
+                <ButtonMUI 
+                  variant="contained" 
+                  onClick={() => handleValidate()} 
+                  sx={{width: 100, height: 40}}
+                >
                   Save
-                </Button>
+                </ButtonMUI>
+                {/* <Button variant={"primary"} onClick={() => (handleValidate())}>
+                  Save
+                </Button> */}
               </Box>
             </form>
           </Box>

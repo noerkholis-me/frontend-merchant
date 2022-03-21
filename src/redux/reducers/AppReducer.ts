@@ -5,6 +5,7 @@ import { persistCombineReducers } from "redux-persist";
 import { AuthReducer } from "../auth";
 import { RoleReducer } from "../role";
 import { ListUserReducer } from "../user";
+import { AddUserReducer } from "../addUser";
 import StoreState from '../state'
 
 const AppReducer = persistCombineReducers<StoreState>({
@@ -25,7 +26,8 @@ const AppReducer = persistCombineReducers<StoreState>({
 }, {
     Auth: AuthReducer,
     Role: RoleReducer,
-    User: ListUserReducer
+    User: ListUserReducer,
+    AddUser: AddUserReducer,
 })
 
 export default AppReducer
