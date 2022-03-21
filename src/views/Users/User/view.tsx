@@ -8,7 +8,7 @@ import {
   Box,
   Autocomplete,
   Button as ButtonMUI,
-  TextField
+  TextField,
 } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 // import { Button } from "src/components/styled/button.styled";
@@ -17,9 +17,9 @@ import { getRole, RoleData } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
 
 interface RouteState {
-    data: any;
-    status : string;
-  };
+  data: any;
+  status: string;
+}
 
 const ViewUserPage = () => {
   const navigate = useNavigate();
@@ -27,23 +27,23 @@ const ViewUserPage = () => {
   let { data, status } = location.state as RouteState;
   const [roles, setRoles] = React.useState<RoleData[]>([]);
   const [dataAdd, setDataAdd] = useState({
-    firstName: data?.first_name?? "",
-    lastName: data?.last_name?? "",
-    email: data?.email?? "",
+    firstName: data?.first_name ?? "",
+    lastName: data?.last_name ?? "",
+    email: data?.email ?? "",
     role: {
-      id : null,
-      name: '',
-      description : ''
+      id: null,
+      name: "",
+      description: "",
     },
   });
-  
+
   const {
     thunkDispatch,
     storeState: { Auth, Role, AddUser },
   } = useRedux();
 
   useEffect(() => {
-    thunkDispatch(getRole(Auth.data.access_token))
+    thunkDispatch(getRole({ access_token: Auth.data.access_token }))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
@@ -56,7 +56,6 @@ const ViewUserPage = () => {
       });
   }, []);
 
-  
   return (
     <MerchantLayout>
       <UserGroups tabActive={0}>
@@ -79,13 +78,13 @@ const ViewUserPage = () => {
                 First Name *
               </NormalText>
               <TextField
-                    id="outlined-read-only-input"
-                    sx={{ width: "100%" }}
-                    value={dataAdd.firstName}
-                    InputProps={{
-                        readOnly: true,
-                    }}
-                />
+                id="outlined-read-only-input"
+                sx={{ width: "100%" }}
+                value={dataAdd.firstName}
+                InputProps={{
+                  readOnly: true,
+                }}
+              />
               <NormalText
                 textAlign="left"
                 margin={"20px 0 5px 0"}
@@ -94,13 +93,13 @@ const ViewUserPage = () => {
                 Last Name *
               </NormalText>
               <TextField
-                    id="outlined-read-only-input"
-                    sx={{ width: "100%" }}
-                    value={dataAdd.lastName}
-                    InputProps={{
-                        readOnly: true,
-                    }}
-                />
+                id="outlined-read-only-input"
+                sx={{ width: "100%" }}
+                value={dataAdd.lastName}
+                InputProps={{
+                  readOnly: true,
+                }}
+              />
               <NormalText
                 textAlign="left"
                 margin={"20px 0 5px 0"}
@@ -109,12 +108,12 @@ const ViewUserPage = () => {
                 Email *
               </NormalText>
               <TextField
-                    id="outlined-read-only-input"
-                    sx={{ width: "100%" }}
-                    value={dataAdd.email}
-                    InputProps={{
-                        readOnly: true,
-                    }}
+                id="outlined-read-only-input"
+                sx={{ width: "100%" }}
+                value={dataAdd.email}
+                InputProps={{
+                  readOnly: true,
+                }}
               />
               <NormalText
                 textAlign="left"
@@ -124,12 +123,12 @@ const ViewUserPage = () => {
                 Role *
               </NormalText>
               <TextField
-                    id="outlined-read-only-input"
-                    sx={{ width: "100%" }}
-                    value={dataAdd.email}
-                    InputProps={{
-                        readOnly: true,
-                    }}
+                id="outlined-read-only-input"
+                sx={{ width: "100%" }}
+                value={dataAdd.email}
+                InputProps={{
+                  readOnly: true,
+                }}
               />
               <Box textAlign={"start"} margin={"20px 0 0 0 "}>
                 <ButtonMUI

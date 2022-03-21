@@ -23,18 +23,18 @@ const AddUserPage = () => {
   const navigate = useNavigate();
   const [roles, setRoles] = React.useState<RoleData[]>([]);
   const [openModal, setOpenModal] = useState(false);
-  const [statusModal, setStatusModal] = useState('');
+  const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
     firstName: "",
     lastName: "",
     email: "",
     role: {
-      id : null,
-      name: '',
-      description : ''
+      id: null,
+      name: "",
+      description: "",
     },
   });
-  const [loading , setLoading] = useState(true)
+  const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({
     firstName: "",
     lastName: "",
@@ -48,7 +48,7 @@ const AddUserPage = () => {
   } = useRedux();
 
   useEffect(() => {
-    thunkDispatch(getRole(Auth.data.access_token))
+    thunkDispatch(getRole({ access_token: Auth.data.access_token }))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
@@ -143,14 +143,24 @@ const AddUserPage = () => {
           {statusModal === "success" ? "Success" : "Failed"}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusModal === "success"
-            ? <span>Please check your email <br/> to activate user</span>
-            : <span>Failed add user, <br /> please recheck your form data</span>}
+          {statusModal === "success" ? (
+            <span>
+              Please check your email <br /> to activate user
+            </span>
+          ) : (
+            <span>
+              Failed add user, <br /> please recheck your form data
+            </span>
+          )}
         </NormalText>
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
           <ButtonMUI
             variant="contained"
-            onClick={() => statusModal === "success" ? navigate("/users/list") : setOpenModal(!openModal)}
+            onClick={() =>
+              statusModal === "success"
+                ? navigate("/users/list")
+                : setOpenModal(!openModal)
+            }
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="error"
           >

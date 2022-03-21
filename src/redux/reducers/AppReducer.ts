@@ -5,6 +5,7 @@ import { persistCombineReducers } from "redux-persist";
 import { AuthReducer } from "../auth";
 import { RoleReducer } from "../role";
 import { ListUserReducer } from "../user";
+import { FeatureReducer } from "../feature";
 import { AddUserReducer } from "../addUser";
 import { EditUserReducer } from "../editUser";
 import { DeleteUserReducer } from "../deleteUser";
@@ -29,6 +30,7 @@ const AppReducer = persistCombineReducers<StoreState>({
     Auth: AuthReducer,
     Role: RoleReducer,
     User: ListUserReducer,
+    Feature: FeatureReducer,
     AddUser: AddUserReducer,
     EditUser: EditUserReducer,
     DeleteUser : DeleteUserReducer

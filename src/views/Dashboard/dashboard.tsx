@@ -32,7 +32,7 @@ const DashboardPage = () => {
               <NormalText
                 fontSize="20px"
                 fontWeight="bold"
-              >{`Helo, ${data.profile_data.full_name}`}</NormalText>
+              >{`Helo, ${data.profile_data.name}`}</NormalText>
             </>
           )}
         </NormalText>

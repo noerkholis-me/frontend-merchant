@@ -49,12 +49,13 @@ const Tab = styled(TabUnstyled)`
   /* background-color: grey; */
   padding: 6px 20px;
   border: none;
-  border: 1px solid grey;
+  border: 1px solid #F1F1F1;
   display: flex;
   justify-content: start;
   color: black;
   border-bottom: none;
   border-radius: 0 100px 0 0;
+  transition: ease-in-out 0.4s;
 
   &:hover {
     background-color: #f1f1f1;

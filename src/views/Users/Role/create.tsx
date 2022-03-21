@@ -5,59 +5,52 @@ import { Box, Checkbox } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
 import InputField from "src/components/Inputs/InputField";
-
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+} from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import useRedux from "src/redux/useRedux";
+import { getFeatures } from "src/redux/feature/feature.services";
+import { createRole } from "src/redux/role/roleService";
+import { CreateRoleTypes } from "src/redux/role/types";
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+interface FeaturesProps {
+  feature_id: number;
+  feature_name: string;
+  key: string;
+  is_view: boolean;
+  is_add: boolean;
+  is_edit: boolean;
+  is_delete: boolean;
+}
 
 const AddRolePage = () => {
   const navigate = useNavigate();
-  const [payload, setPayload] = React.useState({
-    role: "",
+  const {
+    thunkDispatch,
+    storeState: { Auth },
+  } = useRedux();
+
+  const [payload, setPayload] = React.useState<CreateRoleTypes>({
+    name: "",
     description: "",
-  });
+    features: [],
+  } as unknown as CreateRoleTypes);
   const [complete, setComplete] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
   const [featuresEmpty, setFeaturesEmpty] = React.useState(false);
-
-  const [rows, setRows] = React.useState([
-    {
-      name: "Dashboard",
-      is_view: true,
-      is_create: false,
-      is_update: false,
-      is_delete: false,
-    },
-    {
-      name: "Orders",
-      is_view: false,
-      is_create: false,
-      is_update: false,
-      is_delete: false,
-    },
-    {
-      name: "Banners",
-      is_view: false,
-      is_create: false,
-      is_update: false,
-      is_delete: false,
-    },
-    {
-      name: "Customers",
-      is_view: false,
-      is_create: false,
-      is_update: false,
-      is_delete: false,
-    },
-  ]);
+  const [features, setFeatures] = React.useState([] as FeaturesProps[]);
 
   const checkFeaturesEmpty = () => {
-    return rows.find(
-      (x) => x.is_view || x.is_create || x.is_update || x.is_delete
+    return features.find(
+      (x) => x.is_view || x.is_add || x.is_edit || x.is_delete
     );
   };
 
@@ -65,15 +58,27 @@ const AddRolePage = () => {
     setSubmitted(true);
     setFeaturesEmpty(!checkFeaturesEmpty() ? true : false);
     if (complete) {
-      navigate("/users/roles")
+      var reqPayload: any = {
+        ...payload,
+        key: payload.name.toLowerCase(),
+        features: features,
+        access_token: Auth.data.access_token
+      }
+      thunkDispatch(createRole(reqPayload)).unwrap().then((res) => {
+        toast.success('Berhasil menyimpan role')
+        navigate('/users/roles')
+      }).catch((err) => {
+        toast.success('Gagal menyimpan role')
+        console.log('Error', err)
+      })
     }
   };
 
   React.useEffect(() => {
     if (
-      payload.role !== "" &&
+      payload.name !== "" &&
       payload.description !== "" &&
-      payload.role.length <= 50 &&
+      payload.name.length <= 50 &&
       payload.description.length <= 100
     ) {
       setComplete(true);
@@ -82,8 +87,31 @@ const AddRolePage = () => {
     }
   }, [payload]);
 
+  React.useEffect(() => {
+    thunkDispatch(getFeatures(Auth.data.access_token))
+      .unwrap()
+      .then((res) => {
+        var temp: any = [];
+        if (res && res.status === "success")
+          res.data.data.forEach((item) => {
+            temp.push({
+              feature_id: item.id,
+              feature_name: item.name,
+              key: item.key,
+              is_view: false,
+              is_add: false,
+              is_edit: false,
+              is_delete: false,
+            });
+          });
+        setFeatures(temp);
+      })
+      .catch((err) => console.log(err));
+  }, []);
+
   return (
     <MerchantLayout>
+      <ToastContainer/>
       <UserGroups tabActive={1}>
         <Box
           sx={{
@@ -102,17 +130,17 @@ const AddRolePage = () => {
           <NormalText margin="0 0 10px 0">Role *</NormalText>
           <InputField
             onChange={(e: any) =>
-              setPayload({ ...payload, role: e.target.value })
+              setPayload({ ...payload, name: e.target.value })
             }
             validationText={
-              payload.role === ""
+              payload.name === ""
                 ? "This field is required"
-                : payload.role.length > 50
+                : payload.name.length > 50
                 ? "Max Character of role name is 50 character"
                 : ""
             }
             validationType={
-              (submitted && !payload.role) || payload.role.length > 50
+              (submitted && !payload.name) || payload.name.length > 50
                 ? "ERROR"
                 : ""
             }
@@ -159,41 +187,44 @@ const AddRolePage = () => {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {rows.map((row, index) => (
+                  {features.map((row, index) => (
                     <TableRow
-                      key={row.name}
+                      key={row.feature_id}
                       sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
                     >
                       <TableCell component="th" scope="row">
-                        {row.name}
+                        {row.feature_name}
                       </TableCell>
                       <TableCell align="right">
                         <Checkbox
                           checked={row.is_view}
                           onClick={() => {
-                            let temp = [...rows];
-                            temp[index].is_view = !row.is_view;
-                            setRows(temp);
+                            let temp = [...features];
+                            temp[index] = {
+                              ...temp[index],
+                              is_view: !row.is_view,
+                            };
+                            setFeatures(temp);
                           }}
                         />
                       </TableCell>
                       <TableCell align="right">
                         <Checkbox
-                          checked={row.is_create}
+                          checked={row.is_add}
                           onClick={() => {
-                            let temp = [...rows];
-                            temp[index].is_create = !row.is_create;
-                            setRows(temp);
+                            let temp = [...features];
+                            temp[index].is_add = !row.is_add;
+                            setFeatures(temp);
                           }}
                         />
                       </TableCell>
                       <TableCell align="right">
                         <Checkbox
-                          checked={row.is_update}
+                          checked={row.is_edit}
                           onClick={() => {
-                            let temp = [...rows];
-                            temp[index].is_update = !row.is_update;
-                            setRows(temp);
+                            let temp = [...features];
+                            temp[index].is_edit = !row.is_edit;
+                            setFeatures(temp);
                           }}
                         />
                       </TableCell>
@@ -201,9 +232,9 @@ const AddRolePage = () => {
                         <Checkbox
                           checked={row.is_delete}
                           onClick={() => {
-                            let temp = [...rows];
+                            let temp = [...features];
                             temp[index].is_delete = !row.is_delete;
-                            setRows(temp);
+                            setFeatures(temp);
                           }}
                         />
                       </TableCell>
@@ -220,10 +251,7 @@ const AddRolePage = () => {
           >
             Cancel
           </Button>
-          <Button
-            variant={"primary"}
-            onClick={() => (handleSubmit())}
-          >
+          <Button variant={"primary"} onClick={() => handleSubmit()}>
             Save
           </Button>
         </Box>

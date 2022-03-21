@@ -8,11 +8,13 @@ import PopUp from "src/components/Modal/modal";
 import styled from "styled-components";
 import { AuthLoginProps } from "src/redux/auth/types";
 import useRedux from "src/redux/useRedux";
-import { AuthLogin } from "src/redux/auth/authService";
+import { AuthLogin, AuthForgotPassword } from "src/redux/auth/authService";
 import TextField from "src/components/Inputs/TextField";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLock, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import LoginCover from "../../assets/media/images/login-cover.jpg";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -29,7 +31,7 @@ const Login = () => {
     password: "",
   });
 
-  console.log(process.env.REACT_APP_API_URL)
+  console.log(process.env.REACT_APP_API_URL);
 
   useEffect(() => {
     if (Auth.data?.isAuthenticated) {
@@ -55,11 +57,16 @@ const Login = () => {
 
   const submitForgotPassword = (e: any) => {
     e.preventDefault();
-    if (forgotEmail === "registered@gmail.com") {
-      navigate("/reset-password");
-    } else {
-      setIsNotRegistered(true);
-    }
+    thunkDispatch(AuthForgotPassword(forgotEmail))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success("Email pemulihan kata sandi telah dikirim ke email anda!");
+          setOpenForgotPassword(false)
+        } else {
+          setIsNotRegistered(true);
+        }
+      });
   };
 
   return (
@@ -98,6 +105,7 @@ const Login = () => {
         </form>
       </PopUp>
       <Box>
+        <ToastContainer />
         <Grid container>
           <Grid item xs={12} sm={12} md={6}>
             <BoxStyled
