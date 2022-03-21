@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Stack } from "../../../components/styled/layout.styled";
 import UserGroups from "../layout";
 import { useNavigate } from "react-router-dom";
@@ -7,62 +7,34 @@ import styles from "./styles";
 import {
   Box,
   Autocomplete,
-  Switch,
+  Button as ButtonMUI,
   TextField as TextFieldMUI,
   FormHelperText,
 } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
-import { Button } from "src/components/styled/button.styled";
-
-const top100Films = [
-  { title: "The Shawshank Redemption", year: 1994 },
-  { title: "The Godfather", year: 1972 },
-  { title: "The Godfather: Part II", year: 1974 },
-  { title: "The Dark Knight", year: 2008 },
-  { title: "12 Angry Men", year: 1957 },
-  { title: "Schindler's List", year: 1993 },
-  { title: "Pulp Fiction", year: 1994 },
-  { title: "The Lord of the Rings: The Return of the King", year: 2003 },
-  { title: "The Good, the Bad and the Ugly", year: 1966 },
-  { title: "Fight Club", year: 1999 },
-  { title: "The Lord of the Rings: The Fellowship of the Ring", year: 2001 },
-  { title: "Star Wars: Episode V - The Empire Strikes Back", year: 1980 },
-  { title: "Forrest Gump", year: 1994 },
-  { title: "Inception", year: 2010 },
-  { title: "The Lord of the Rings: The Two Towers", year: 2002 },
-  { title: "One Flew Over the Cuckoo's Nest", year: 1975 },
-  { title: "Goodfellas", year: 1990 },
-  { title: "The Matrix", year: 1999 },
-  { title: "Seven Samurai", year: 1954 },
-  { title: "Star Wars: Episode IV - A New Hope", year: 1977 },
-  { title: "City of God", year: 2002 },
-  { title: "Se7en", year: 1995 },
-  { title: "The Silence of the Lambs", year: 1991 },
-  { title: "It's a Wonderful Life", year: 1946 },
-  { title: "Life Is Beautiful", year: 1997 },
-  { title: "The Usual Suspects", year: 1995 },
-  { title: "Léon: The Professional", year: 1994 },
-  { title: "Spirited Away", year: 2001 },
-  { title: "Saving Private Ryan", year: 1998 },
-  { title: "Once Upon a Time in the West", year: 1968 },
-  { title: "American History X", year: 1998 },
-  { title: "Interstellar", year: 2014 },
-  { title: "Casablanca", year: 1942 },
-  { title: "City Lights", year: 1931 },
-  { title: "Psycho", year: 1960 },
-  { title: "The Green Mile", year: 1999 },
-];
+// import { Button } from "src/components/styled/button.styled";
+import { createUser, addUserData } from "src/redux/addUser";
+import { getRole, RoleData } from "src/redux/role";
+import useRedux from "src/redux/useRedux";
+import PopUp from "src/components/Modal/modal";
 
 const AddUserPage = () => {
   const navigate = useNavigate();
+  const [roles, setRoles] = React.useState<RoleData[]>([]);
+  const [openModal, setOpenModal] = useState(false);
+  const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
     firstName: "",
     lastName: "",
     email: "",
-    role: "",
-    status: false,
+    role: {
+      id: null,
+      name: "",
+      description: "",
+    },
   });
+  const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({
     firstName: "",
     lastName: "",
@@ -70,12 +42,57 @@ const AddUserPage = () => {
     role: "",
   });
 
+  const {
+    thunkDispatch,
+    storeState: { Auth, Role, AddUser },
+  } = useRedux();
+
+  useEffect(() => {
+    thunkDispatch(getRole({ access_token: Auth.data.access_token }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setRoles(res.data.data);
+        }
+      })
+      .catch((err) => {
+        setRoles([]);
+        console.error(err);
+      });
+  }, []);
+
+  const handleAddUser = () => {
+    let dataObject = {
+      first_name: dataAdd.firstName,
+      last_name: dataAdd.lastName,
+      email: dataAdd.email,
+      role_id: dataAdd.role.id,
+      access_token: Auth.data.access_token,
+    };
+    thunkDispatch(createUser(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
   const handleValidate = () => {
     if (
       !dataAdd.firstName ||
       !dataAdd.lastName ||
       !dataAdd.email ||
-      !dataAdd.role
+      !dataAdd.role.name
     ) {
       const regex =
         /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
@@ -88,21 +105,69 @@ const AddUserPage = () => {
           : regex.test(dataAdd.email) === false
           ? "Data format must be email (example : email@sandbox.co.id)"
           : "",
-        role: !dataAdd.role ? "Role is required" : "",
+        role: !dataAdd.role.name ? "Role is required" : "",
+      });
+    } else if (dataAdd.firstName.length > 50 || dataAdd.lastName.length > 50) {
+      setErrorValidasi({
+        ...errorValidasi,
+        firstName:
+          dataAdd.firstName.length > 50
+            ? "Max first name characters is 50"
+            : "",
+        lastName:
+          dataAdd.lastName.length > 50 ? "Max last name characters is 50" : "",
+        email: "",
+        role: "",
       });
     } else {
       setErrorValidasi({
         ...errorValidasi,
-        firstName: dataAdd.firstName.length > 50 ? "Max first name characters is 50" : "",
-        lastName: dataAdd.lastName.length > 50 ? "Max last name characters is 50" : "",
+        firstName: "",
+        lastName: "",
         email: "",
         role: "",
       });
+      handleAddUser();
     }
   };
 
   return (
     <MerchantLayout>
+      <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
+        <NormalText
+          textAlign="center"
+          fontWeight={"bold"}
+          fontSize={"20px"}
+          margin={"0 0 20px 0"}
+        >
+          {statusModal === "success" ? "Success" : "Failed"}
+        </NormalText>
+        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
+          {statusModal === "success" ? (
+            <span>
+              Please check your email <br /> to activate user
+            </span>
+          ) : (
+            <span>
+              Failed add user, <br /> please recheck your form data
+            </span>
+          )}
+        </NormalText>
+        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
+          <ButtonMUI
+            variant="contained"
+            onClick={() =>
+              statusModal === "success"
+                ? navigate("/users/list")
+                : setOpenModal(!openModal)
+            }
+            sx={{ width: 100, height: 40, marginRight: 3 }}
+            color="error"
+          >
+            Oke
+          </ButtonMUI>
+        </Box>
+      </PopUp>
       <UserGroups tabActive={0}>
         <Stack direction="column">
           <Box sx={styles.boxStyled}>
@@ -124,7 +189,7 @@ const AddUserPage = () => {
               </NormalText>
               <TextField
                 type={"text"}
-                style={{ height : 45}}
+                style={{ height: 45 }}
                 value={dataAdd.firstName}
                 onChange={(event: any) =>
                   setDataAdd({
@@ -145,7 +210,7 @@ const AddUserPage = () => {
               </NormalText>
               <TextField
                 type={"text"}
-                style={{ height : 45}}
+                style={{ height: 45 }}
                 value={dataAdd.lastName}
                 onChange={(event: any) =>
                   setDataAdd({
@@ -167,7 +232,7 @@ const AddUserPage = () => {
               <TextField
                 type={"email"}
                 value={dataAdd.email}
-                style={{ height : 45}}
+                style={{ height: 45 }}
                 onChange={(event: any) =>
                   setDataAdd({
                     ...dataAdd,
@@ -187,55 +252,55 @@ const AddUserPage = () => {
               </NormalText>
               <Autocomplete
                 id="combo-box-demo"
-                options={top100Films}
-                getOptionLabel={(option) => option.title}
+                // options={top100Films}
+                options={roles}
+                getOptionLabel={(option) => option.name || ""}
+                onChange={(event: any, value: any) =>
+                  setDataAdd({
+                    ...dataAdd,
+                    role: value,
+                  })
+                }
                 sx={{ width: "100%" }}
                 renderInput={(params) => (
                   <TextFieldMUI
                     {...params}
-                    value={dataAdd.role}
-                    style={{ fontSize : 14 }}
+                    style={{ fontSize: 14 }}
                     size="small"
                     placeholder="Enter your role"
-                    onChange={(event: any) =>
-                      setDataAdd({
-                        ...dataAdd,
-                        role: event.target.value,
-                      })
-                    }
+                    value={dataAdd.role}
                   />
                 )}
               />
               <FormHelperText style={{ color: "#f12147" }}>
                 {errorValidasi.role}
               </FormHelperText>
-              <NormalText
-                textAlign="left"
-                margin={"20px 0 5px 0"}
-                fontSize={"14px"}
-              >
-                Status *
-              </NormalText>
-              <Switch
-                checked={dataAdd.status}
-                onChange={(event: any) =>
-                  setDataAdd({
-                    ...dataAdd,
-                    status: event.target.value,
-                  })
-                }
-              />
-              <Box textAlign={"start"}>
-                <Button
+              <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+                {/* <Button
                   variant={"danger"}
                   margin={"0 10px 0 0"}
                   onClick={() => navigate("/users/list")}
                 >
+                  CANCEL
+                </Button> */}
+                <ButtonMUI
+                  variant="contained"
+                  onClick={() => navigate("/users/list")}
+                  sx={{ width: 100, height: 40, marginRight: 3 }}
+                  color="error"
+                >
                   Cancel
-                </Button>
-                <Button variant={"primary"} onClick={() => handleValidate()}>
+                </ButtonMUI>
+                <ButtonMUI
+                  variant="contained"
+                  onClick={() => handleValidate()}
+                  sx={{ width: 100, height: 40 }}
+                >
                   Save
-                </Button>
+                </ButtonMUI>
+                {/* <Button variant={"primary"} onClick={() => (handleValidate())}>
+                  Save
+                </Button> */}
               </Box>
             </form>
           </Box>

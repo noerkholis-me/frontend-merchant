@@ -2,9 +2,15 @@ import { AuthState } from "./auth/types";
 import { RoleState } from "./role/types";
 import { ListUserState } from "./user/types";
 import { FeatureState } from "./feature/types";
+import { AddUserState } from "./addUser/types";
+import { EditUserState } from "./editUser/types";
+import { DeleteUserState } from "./deleteUser/types";
 export default interface StoreState {
     Auth: AuthState;
     Role: RoleState;
     User: ListUserState;
+    AddUser: AddUserState;
     Feature: FeatureState;
+    EditUser: EditUserState;
+    DeleteUser: DeleteUserState;
 }

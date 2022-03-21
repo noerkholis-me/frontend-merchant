@@ -3,15 +3,15 @@ import { RoleState, CreateRoleTypes, ShowRoleState } from "./types";
 import axios from "axios";
 
 export interface RoleListProps {
-    offset: number;
-    limit: number;
-    filter: string;
+    offset?: number;
+    limit?: number;
+    filter?: string;
     access_token: string;
 }
 
 export const getRole = createAsyncThunk('role/get', async (props: RoleListProps) => {
     try {
-        const response = await axios.get(`${process.env.REACT_APP_API_URL}/merchant/role/list?limit=${props.limit}&offset=${props.offset}${props.filter ? '&filter=' + props.filter : ''}`, {
+        const response = await axios.get(`${process.env.REACT_APP_API_URL}/merchant/role/list?limit=${props.limit ?? 0}&offset=${props.offset ?? 0}${props.filter ? '&filter=' + props.filter : ''}`, {
             headers: {
                 api_key: 'Basic 15cb7ebf9-3dcc-h28s-b056-2522c1eed03e',
                 token: props.access_token
