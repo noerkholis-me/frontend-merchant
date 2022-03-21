@@ -4,6 +4,7 @@ import storage from "redux-persist/lib/storage";
 import { persistCombineReducers } from "redux-persist";
 import { AuthReducer } from "../auth";
 import { RoleReducer } from "../role";
+import { ListUserReducer } from "../user";
 import StoreState from '../state'
 
 const AppReducer = persistCombineReducers<StoreState>({
@@ -23,7 +24,8 @@ const AppReducer = persistCombineReducers<StoreState>({
     ] : undefined,
 }, {
     Auth: AuthReducer,
-    Role: RoleReducer
+    Role: RoleReducer,
+    User: ListUserReducer
 })
 
 export default AppReducer
