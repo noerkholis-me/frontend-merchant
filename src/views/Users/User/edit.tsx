@@ -58,7 +58,7 @@ const AddUserPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Role, AddUser },
+    storeState: { Auth, Role, EditUser },
   } = useRedux();
 
   useEffect(() => {
@@ -96,6 +96,11 @@ const AddUserPage = () => {
           setLoading(false);
           setOpenModal(true);
           setStatusModal("success");
+        }
+        else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
         }
       })
       .catch((err) => {
@@ -165,6 +170,7 @@ const AddUserPage = () => {
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
           {statusModal === "success"
             ? <span>Success edit user </span>
+            : EditUser?.error?.response?.data?.message ? <span>{EditUser.error.response.data.message}</span>
             : <span>Failed edit user, <br /> please recheck your form data</span>}
         </NormalText>
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
