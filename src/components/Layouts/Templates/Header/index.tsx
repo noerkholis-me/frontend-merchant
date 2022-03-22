@@ -10,6 +10,7 @@ import ConfirmationModal from "src/components/Modal/confirmation";
 import "src/assets/css/adminlte.css";
 import useRedux from "src/redux/useRedux";
 import { AuthLogout } from "src/redux/auth";
+import { useNavigate } from "react-router-dom";
 
 export interface HeaderProps {
   open?: Boolean;
@@ -17,11 +18,13 @@ export interface HeaderProps {
 }
 
 const Header = ({ open, onHamburgerClick }: HeaderProps) => {
+  const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const { thunkDispatch } = useRedux();
   const handleLogout = () => {
     thunkDispatch(AuthLogout({ email: "", password: "" }));
     localStorage.removeItem("@sandboxdata");
+    navigate("/login");
   };
 
   return (

@@ -9,6 +9,7 @@ import { DeleteRoleProps, getRole, removeRole, RoleData } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
 import { ToastContainer, toast } from "react-toastify";
 import ConfirmationModal from "src/components/Modal/confirmation";
+import { isAuthenticated } from "src/helper/generalFunction";
 import "react-toastify/dist/ReactToastify.css";
 
 const ListRoles = () => {
@@ -20,6 +21,12 @@ const ListRoles = () => {
   const [loading, setLoading] = React.useState(true);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [id, setId] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!isAuthenticated()) {
+      navigate("/login");
+    }
+  }, []);
 
   const handleDelete = (id: number) => {
     thunkDispatch(
@@ -49,7 +56,6 @@ const ListRoles = () => {
   const getAll = () => {
     thunkDispatch(
       getRole({
-        access_token: Auth.data.access_token,
         filter: filter,
         limit: limit,
         offset: offset,
@@ -92,10 +98,18 @@ const ListRoles = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary" onClick={() => navigate(`/users/roles/${item.id}/update`)}>
+            <IconButton
+              aria-label="edit"
+              color="primary"
+              onClick={() => navigate(`/users/roles/${item.id}/update`)}
+            >
               <Edit />
             </IconButton>
-            <IconButton aria-label="edit" color="warning" onClick={() => navigate(`/users/roles/${item.id}/update`)}>
+            <IconButton
+              aria-label="edit"
+              color="warning"
+              onClick={() => navigate(`/users/roles/${item.id}/update`)}
+            >
               <Search />
             </IconButton>
             <IconButton
@@ -119,7 +133,7 @@ const ListRoles = () => {
       <ToastContainer />
       <ConfirmationModal
         title="Konfirmasi"
-        titleStyle={{fontWeight: 'bold'}}
+        titleStyle={{ fontWeight: "bold" }}
         description="Apakah anda yakin ingin menghapus role ini?"
         open={deleteModal}
         handleConfirm={() => handleDelete(id)}

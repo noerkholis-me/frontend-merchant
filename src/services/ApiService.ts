@@ -1,13 +1,9 @@
 import axios from 'axios';
-import useRedux from 'src/redux/useRedux';
+import { getToken, isAuthenticated } from 'src/helper/generalFunction';
 
-const {
-    storeState: {
-        Auth: { data },
-    },
-} = useRedux();
 
 const ApiService = () => {
+    const token = getToken()
     let instance = axios.create({
         baseURL: process.env.REACT_APP_API_URL,
         headers: {
@@ -15,8 +11,9 @@ const ApiService = () => {
         },
     });
 
-    if (data.isAuthenticated) {
-        instance.defaults.headers.common['token'] = data.access_token;
+    if (isAuthenticated()) {
+        console.log(isAuthenticated())
+        instance.defaults.headers.common['token'] = token;
     }
 
     instance.interceptors.response.use(
@@ -25,7 +22,7 @@ const ApiService = () => {
         },
         err => {
             if (err.response.status === 401) {
-                console.log('Got Error 401')
+                window.location.pathname = '/login'
             }
             if (err.response.status === 503) {
                 console.log('Got Error 503')

@@ -18,8 +18,9 @@ import useRedux from "src/redux/useRedux";
 import { getFeatures } from "src/redux/feature/feature.services";
 import { createRole } from "src/redux/role/roleService";
 import { CreateRoleTypes } from "src/redux/role/types";
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { ToastContainer, toast } from "react-toastify";
+import { isAuthenticated } from "src/helper/generalFunction";
+import "react-toastify/dist/ReactToastify.css";
 
 interface FeaturesProps {
   feature_id: number;
@@ -48,6 +49,12 @@ const AddRolePage = () => {
   const [featuresEmpty, setFeaturesEmpty] = React.useState(false);
   const [features, setFeatures] = React.useState([] as FeaturesProps[]);
 
+  React.useEffect(() => {
+    if (!isAuthenticated()) {
+      navigate("/login");
+    }
+  }, []);
+
   const checkFeaturesEmpty = () => {
     return features.find(
       (x) => x.is_view || x.is_add || x.is_edit || x.is_delete
@@ -62,15 +69,18 @@ const AddRolePage = () => {
         ...payload,
         key: payload.name.toLowerCase(),
         features: features,
-        access_token: Auth.data.access_token
-      }
-      thunkDispatch(createRole(reqPayload)).unwrap().then((res) => {
-        toast.success('Berhasil menyimpan role')
-        navigate('/users/roles')
-      }).catch((err) => {
-        toast.success('Gagal menyimpan role')
-        console.log('Error', err)
-      })
+        access_token: Auth.data.access_token,
+      };
+      thunkDispatch(createRole(reqPayload))
+        .unwrap()
+        .then((res) => {
+          toast.success("Berhasil menyimpan role");
+          navigate("/users/roles");
+        })
+        .catch((err) => {
+          toast.success("Gagal menyimpan role");
+          console.log("Error", err);
+        });
     }
   };
 
@@ -111,7 +121,7 @@ const AddRolePage = () => {
 
   return (
     <MerchantLayout>
-      <ToastContainer/>
+      <ToastContainer />
       <UserGroups tabActive={1}>
         <Box
           sx={{
@@ -124,8 +134,8 @@ const AddRolePage = () => {
             boxShadow: "0 0 1px rgb(0 0 0 / 13%), 0 1px 3px rgb(0 0 0 / 20%)",
           }}
         >
-          <NormalText margin="20px 0 20px 20px" fontWeight="bold">
-            Add New Role
+          <NormalText margin="20px 0 20px 0" fontWeight="bold" fontSize="20px">
+            Add new role
           </NormalText>
           <NormalText margin="0 0 10px 0">Role *</NormalText>
           <InputField

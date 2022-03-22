@@ -43,7 +43,7 @@ const ViewUserPage = () => {
   } = useRedux();
 
   useEffect(() => {
-    thunkDispatch(getRole({ access_token: Auth.data.access_token }))
+    thunkDispatch(getRole({ limit: 0, offset: 0, filter: "" }))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
