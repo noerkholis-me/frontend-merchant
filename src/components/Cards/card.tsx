@@ -7,11 +7,12 @@ interface CardProps {
   width?: string;
   background?: string;
   padding?: string;
+  style: React.CSSProperties
 }
 
-const Card = ({ children, borderRadius, width, background, padding }: CardProps) => {
+const Card = ({ children, borderRadius, width, background, padding, style }: CardProps) => {
   return (
-    <CardContainer borderRadius={borderRadius} width={width} background={background} padding={padding}>
+    <CardContainer borderRadius={borderRadius} width={width} background={background} padding={padding} style={style}>
       {children}
     </CardContainer>
   );
