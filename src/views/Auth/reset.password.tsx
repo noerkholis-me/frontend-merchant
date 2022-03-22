@@ -6,25 +6,59 @@ import Card from "src/components/Cards/card";
 import InputPassword from "src/components/Inputs/InputPassword";
 import { Button } from "src/components/styled/button.styled";
 import MainLayout from "src/components/Layouts/MainLayout";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import ApiService from "src/services/ApiService";
+import { ToastContainer, toast } from "react-toastify";
 
 const ResetPasswordPage = () => {
   const navigate = useNavigate();
+  const { key } = useParams();
   const [isSuccess, setIsSuccess] = useState(false);
   const [payloads, setPayloads] = useState({
     password: "",
     confirmPassword: "",
   });
 
+  console.log("Key", key);
+
   useEffect(() => {
-    setIsSuccess(payloads.confirmPassword === payloads.password && payloads.password !== '' && payloads.password.length >= 8);
+    setIsSuccess(
+      payloads.confirmPassword === payloads.password &&
+        payloads.password !== "" &&
+        payloads.password.length >= 8
+    );
   }, [payloads]);
+
+  const handleSubmit = async () => {
+    try {
+      const response = await ApiService.patch(
+        "/merchants/session/reset_password",
+        {
+          key: key,
+          confirm_password: payloads.confirmPassword,
+          password: payloads.password,
+        }
+      );
+      if (response.status === 200) {
+        toast.success("Sukses mengganti password");
+      } else {
+        toast.error("Terjadi Kesalahan atau token expired");
+      }
+    } catch (err) {
+      toast.error("Terjadi Kesalahan atau token expired");
+    }
+
+    setInterval(() => {
+      navigate("/login");
+    }, 2000);
+  };
 
   return (
     <MainLayout>
+      <ToastContainer />
       <Grid container spacing={1}>
         <Grid item xs={12} sm={12} md={12} padding={"10px"}>
-          <Box padding={"10px"}>
+          <Box padding={"10px"} margin={"20px 0 0 20px"}>
             <img
               src={"https://i.ibb.co/PtbPbyW/sanbox-logo.png"}
               alt={"Sandbox Logo"}
@@ -35,13 +69,18 @@ const ResetPasswordPage = () => {
           <StackStyled
             direction={"column"}
             alignItems={"center"}
-            margin={"5% 0 0 0"}
+            margin={"2% 0 0 0"}
             padding={"30px"}
           >
             <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
               Reset Password
             </NormalText>
-            <Card width={"600px"} background={"#fdfdfd"} padding={"20px"}>
+            <Card
+              width={"600px"}
+              background={"#fdfdfd"}
+              padding={"20px"}
+              style={{ border: "1px solid grey" }}
+            >
               <NormalText
                 textAlign="left"
                 margin={"0 0 20px 0"}
@@ -77,7 +116,7 @@ const ResetPasswordPage = () => {
                 placeholder={"Konfirmasi Password"}
               />
               <Button
-                onClick={() => isSuccess ? navigate("/login") : null}
+                onClick={() => (isSuccess ? handleSubmit() : null)}
                 variant={isSuccess ? "primary" : "disabled"}
                 width={"100%"}
               >
