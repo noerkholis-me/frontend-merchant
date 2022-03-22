@@ -15,6 +15,7 @@ import { faLock, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import LoginCover from "../../assets/media/images/login-cover.jpg";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { isAuthenticated } from "src/helper/generalFunction";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -34,10 +35,10 @@ const Login = () => {
   console.log(process.env.REACT_APP_API_URL);
 
   useEffect(() => {
-    if (Auth.data?.isAuthenticated) {
+    if (isAuthenticated()) {
       navigate("/");
     }
-  }, [Auth]);
+  }, [Auth, thunkDispatch]);
 
   const handleLogin = (e: any) => {
     e.preventDefault();

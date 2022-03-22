@@ -11,6 +11,7 @@ import UserListPage from "./views/Users/User";
 import AddUserPage from "./views/Users/User/create";
 import ViewUserPage from "./views/Users/User/view";
 import EditUserPage from "./views/Users/User/edit";
+// import NotFound from "./views/NotFound";
 
 const App = () => {
   return (
@@ -26,6 +27,7 @@ const App = () => {
       <Route path="/users/store-access" element={<StoreAccessPage />} />
       <Route path="/users/list/view-user" element={<ViewUserPage />} />
       <Route path="/users/list/edit-user" element={<EditUserPage />} />
+      {/* <Route path="*" children={<NotFound />} /> */}
     </Routes>
   );
 };

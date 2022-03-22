@@ -7,37 +7,40 @@ import { Link } from "react-router-dom";
 import { AuthLogout } from "src/redux/auth";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import { isAuthenticated } from "src/helper/generalFunction";
 
 const DashboardPage = () => {
   const navigate = useNavigate();
   const {
-    thunkDispatch,
     storeState: {
       Auth: { data },
     },
   } = useRedux();
-
+  console.log(isAuthenticated());
   React.useEffect(() => {
-    if (data && !data.isAuthenticated) {
+    if (!isAuthenticated()) {
       navigate("/login");
     }
-  }, [data, thunkDispatch, navigate]);
+  }, []);
 
-  return (
+  return isAuthenticated() ? (
     <MerchantLayout>
       <Stack direction="row">
         <NormalText>
-          {data?.isAuthenticated && (
+          {isAuthenticated() && (
             <>
-              <NormalText
-                fontSize="20px"
-                fontWeight="bold"
-              >{`Helo, ${data.profile_data.name}`}</NormalText>
+              <NormalText fontSize="20px" fontWeight="bold">{`Helo, ${
+                data && data.profile_data && data.profile_data.name
+                  ? data.profile_data.name
+                  : ""
+              }`}</NormalText>
             </>
           )}
         </NormalText>
       </Stack>
     </MerchantLayout>
+  ) : (
+    <></>
   );
 };
 
