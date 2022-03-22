@@ -32,8 +32,6 @@ const Login = () => {
     password: "",
   });
 
-  console.log(process.env.REACT_APP_API_URL);
-
   useEffect(() => {
     if (isAuthenticated()) {
       navigate("/");

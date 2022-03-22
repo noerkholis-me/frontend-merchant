@@ -18,7 +18,7 @@ const App = () => {
     <Routes>
       <Route path="/" element={<DashboardPage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/reset-password/:token/:key" element={<ResetPasswordPage />} />
       <Route path="/users/list" element={<UserListPage />} />
       <Route path="/users/list/add-user" element={<AddUserPage />} />
       <Route path="/users/roles" element={<RolesPage />} />

@@ -142,6 +142,7 @@ export const Label = styled.div`
 
 export const IconStyled = styled.i `
   position: absolute;
-  top: 31%;
+  align-items: center;
+  top: 15%;
   right: 5%;
 `
