@@ -6,6 +6,8 @@ import { Container } from "./merchant.styles";
 import useWindowDimensions from "../../hooks/useWIndowDimensions";
 import useRedux from "src/redux/useRedux";
 import { useNavigate } from "react-router-dom";
+import { isAuthenticated } from "src/helper/generalFunction";
+import { openSidebar } from "src/redux/customize/customize.reducer";
 
 interface Props {
   title?: String;
@@ -14,20 +16,25 @@ interface Props {
 
 const MerchantLayout = ({ children, title }: Props) => {
   const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = React.useState(false);
+  const [sidebarOpen, setSidebarOpen] = React.useState(true);
   const { width } = useWindowDimensions();
-  const {
-    thunkDispatch,
-    storeState: {
-      Auth: { data },
-    },
-  } = useRedux();
+  const { thunkDispatch, storeState } = useRedux();
+
+  const handleClick = () => {
+    thunkDispatch(
+      openSidebar({ SIDEBAR_OPEN: !storeState.Customize.SIDEBAR_OPEN })
+    )
+      .unwrap()
+      .then((res) => {
+        setSidebarOpen(res.SIDEBAR_OPEN);
+      });
+  };
 
   React.useEffect(() => {
-    if (data && !data.isAuthenticated) {
+    if (!isAuthenticated()) {
       navigate("/login");
     }
-  }, [data, thunkDispatch, navigate]);
+  }, []);
 
   return (
     <>
@@ -35,16 +42,16 @@ const MerchantLayout = ({ children, title }: Props) => {
         <title>{title ?? "Sandbox Merchant"}</title>
       </Helmet>
       <Header
-        onHamburgerClick={() => setSidebarOpen(!sidebarOpen)}
-        open={sidebarOpen}
+        onHamburgerClick={() => handleClick()}
+        open={storeState.Customize.SIDEBAR_OPEN}
       />
-      <Sidebar sidebar={sidebarOpen} />
+      <Sidebar sidebar={storeState.Customize.SIDEBAR_OPEN} />
       <Container
-        open={sidebarOpen}
+        open={storeState.Customize.SIDEBAR_OPEN}
         className="content-wrapper"
         onClick={() => {
-          if (!sidebarOpen && width && width <= 991)
-            setSidebarOpen(!sidebarOpen);
+          if (!storeState.Customize.SIDEBAR_OPEN && width && width <= 991)
+            handleClick();
         }}
       >
         {children}
