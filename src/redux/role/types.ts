@@ -38,7 +38,7 @@ export interface RoleData {
     key: string,
     description: string,
     merchant_id: string
-    featureList?: any
+    features?: any
 }
 
 export interface CreateRoleTypes {

@@ -15,13 +15,11 @@ import {
 } from "@mui/material";
 import { useNavigate, useParams } from "react-router-dom";
 import useRedux from "src/redux/useRedux";
-import { getFeatures } from "src/redux/feature/feature.services";
 import {
-  createRole,
   showRole,
   ShowRoleProps,
+  updateRole
 } from "src/redux/role/roleService";
-import { CreateRoleTypes } from "src/redux/role/types";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -43,11 +41,11 @@ const UpdateRolePage = () => {
     storeState: { Auth },
   } = useRedux();
 
-  const [payload, setPayload] = React.useState<CreateRoleTypes>({
+  const [payload, setPayload] = React.useState({
     name: "",
     description: "",
     features: [],
-  } as unknown as CreateRoleTypes);
+  });
   const [complete, setComplete] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
   const [featuresEmpty, setFeaturesEmpty] = React.useState(false);
@@ -63,27 +61,28 @@ const UpdateRolePage = () => {
     setSubmitted(true);
     setFeaturesEmpty(!checkFeaturesEmpty() ? true : false);
     if (complete) {
-      // var reqPayload: any = {
-      //   ...payload,
-      //   key: payload.name.toLowerCase(),
-      //   features: features,
-      //   access_token: Auth.data.access_token,
-      // };
-      navigate("/users/roles");
-      // thunkDispatch(createRole(reqPayload))
-      //   .unwrap()
-      //   .then((res) => {
-      //     toast.success("Berhasil menyimpan role");
-      //   })
-      //   .catch((err) => {
-      //     toast.success("Gagal menyimpan role");
-      //     console.log("Error", err);
-      //   });
+      var reqPayload: any = {
+        ...payload,
+        key: payload.name.toLowerCase(),
+        features: features,
+        access_token: Auth.data.access_token,
+        id: id
+      };
+      thunkDispatch(updateRole(reqPayload))
+        .unwrap()
+        .then((res) => {
+          toast.success("Berhasil menyimpan role");
+          navigate('/users/roles')
+        })
+        .catch((err) => {
+          toast.error("Gagal menyimpan role");
+          console.log("Error", err);
+        });
     }
   };
 
   React.useEffect(() => {
-     thunkDispatch(
+    thunkDispatch(
       showRole({
         role_id: id,
         access_token: Auth.data.access_token,
@@ -94,10 +93,15 @@ const UpdateRolePage = () => {
         var result: any = {
           name: res?.data?.data?.name,
           description: res?.data?.data?.description,
-          featureList: res?.data?.data?.featureList
+          features: res?.data?.data?.features,
         };
-        console.log(result);
-        setPayload(result);
+        setPayload({
+          name: result.name,
+          description: result.description,
+          features: result.features,
+        });
+        console.log(payload);
+        setFeatures(result.features);
       })
       .catch((err: any) => console.log("Err", err));
   }, []);
@@ -115,28 +119,6 @@ const UpdateRolePage = () => {
     }
   }, [payload]);
 
-  React.useEffect(() => {
-    thunkDispatch(getFeatures(Auth.data.access_token))
-      .unwrap()
-      .then((res) => {
-        var temp: any = [];
-        if (res && res.status === "success")
-          res.data.data.forEach((item) => {
-            temp.push({
-              feature_id: item.id,
-              feature_name: item.name,
-              key: item.key,
-              is_view: false,
-              is_add: false,
-              is_edit: false,
-              is_delete: false,
-            });
-          });
-        setFeatures(temp);
-      })
-      .catch((err) => console.log(err));
-  }, []);
-
   return (
     <MerchantLayout>
       <ToastContainer />
@@ -152,11 +134,12 @@ const UpdateRolePage = () => {
             boxShadow: "0 0 1px rgb(0 0 0 / 13%), 0 1px 3px rgb(0 0 0 / 20%)",
           }}
         >
-          <NormalText margin="20px 0 20px 20px" fontWeight="bold">
+          <NormalText margin="20px 0 20px 0" fontWeight="bold" fontSize="20px">
             Update Role
           </NormalText>
           <NormalText margin="0 0 10px 0">Role *</NormalText>
           <InputField
+            value={payload.name}
             onChange={(e: any) =>
               setPayload({ ...payload, name: e.target.value })
             }
@@ -175,6 +158,7 @@ const UpdateRolePage = () => {
           />
           <NormalText margin="10px 0 10px 0">Short Description *</NormalText>
           <InputField
+            value={payload.description}
             onChange={(e: any) =>
               setPayload({ ...payload, description: e.target.value })
             }
