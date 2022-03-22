@@ -5,6 +5,7 @@ import { FeatureState } from "./feature/types";
 import { AddUserState } from "./addUser/types";
 import { EditUserState } from "./editUser/types";
 import { DeleteUserState } from "./deleteUser/types";
+import { CustomizeProps } from "./customize/customize.reducer";
 export default interface StoreState {
     Auth: AuthState;
     Role: RoleState;
@@ -13,4 +14,5 @@ export default interface StoreState {
     Feature: FeatureState;
     EditUser: EditUserState;
     DeleteUser: DeleteUserState;
+    Customize: CustomizeProps;
 }
