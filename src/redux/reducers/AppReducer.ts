@@ -1,4 +1,4 @@
-import { encryptTransform } from "redux-persist-transform-encrypt";
+//import { encryptTransform } from "redux-persist-transform-encrypt";
 import autoMergeLevel2 from "redux-persist/es/stateReconciler/autoMergeLevel2";
 import storage from "redux-persist/lib/storage";
 import { persistCombineReducers } from "redux-persist";
@@ -18,14 +18,14 @@ const AppReducer = persistCombineReducers<StoreState>({
     storage,
     timeout: 0,
     serialize: true,
-    transforms: process.env.NODE_ENV === 'production' ? [
-        encryptTransform({
-            secretKey: process.env.REACT_APP_REDUX_SECRET_KEY ?? 'sandbox-secret--key',
-            onError: err => {
-                if (process.env.NODE_ENV === 'development') console.error(err)
-            }
-        })
-    ] : undefined,
+    // transforms: process.env.NODE_ENV === 'production' ? [
+    //     encryptTransform({
+    //         secretKey: process.env.REACT_APP_REDUX_SECRET_KEY ?? 'sandbox-secret--key',
+    //         onError: err => {
+    //             if (process.env.NODE_ENV === 'development') console.error(err)
+    //         }
+    //     })
+    // ] : undefined,
 }, {
     Auth: AuthReducer,
     Role: RoleReducer,
