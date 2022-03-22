@@ -48,6 +48,7 @@ const Login = () => {
         if (res.status === "error") {
           setIsLoginFailed(true);
         } else {
+          navigate("/");
           setIsLoginFailed(false);
         }
       })
