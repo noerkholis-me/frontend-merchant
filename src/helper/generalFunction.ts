@@ -17,7 +17,7 @@ export const isAuthenticated = () => {
   const decrypt = getDecryptedUser()
   if (decrypt && decrypt.Auth) {
     const auth = JSON.parse(decrypt.Auth)
-    if (auth.data.expired_date > new Date().toISOString()) {
+    if (auth && auth.data && auth.data.expired_date > new Date().toISOString()) {
       isExpired = true;
     }
   }
@@ -30,8 +30,8 @@ export const getToken = () => {
   const decrypt = getDecryptedUser()
   if (decrypt && decrypt.Auth) {
     const auth = JSON.parse(decrypt.Auth)
-    if (auth.data.access_token) {
-      token = auth.data.access_token;
+    if (auth && auth.data && auth.data.access_token) {
+      token = auth.data.access_token
     }
   }
 
