@@ -11,6 +11,7 @@ import UserListPage from "./views/Users/User";
 import AddUserPage from "./views/Users/User/create";
 import ViewUserPage from "./views/Users/User/view";
 import EditUserPage from "./views/Users/User/edit";
+import CreatePasswordPage from "./views/Users/User/create.password";
 // import NotFound from "./views/NotFound";
 
 const App = () => {
@@ -27,6 +28,7 @@ const App = () => {
       <Route path="/users/store-access" element={<StoreAccessPage />} />
       <Route path="/users/list/view-user" element={<ViewUserPage />} />
       <Route path="/users/list/edit-user" element={<EditUserPage />} />
+      <Route path="/account-activation/:key" element={<CreatePasswordPage />} />
       {/* <Route path="*" children={<NotFound />} /> */}
     </Routes>
   );

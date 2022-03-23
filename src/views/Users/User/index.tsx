@@ -33,19 +33,19 @@ const UserListPage = () => {
   const columns = [
     {
       name: "Name",
-      selector: "full_name",
+      selector: (row : any) => row.full_name,
       sortable: true,
       center: true,
     },
     {
       name: "Role",
-      selector: "role_id",
+      selector: (row : any) => row.role_id,
       center: true,
       sortable: true,
     },
     {
       name: "Email",
-      selector: "email",
+      selector: (row : any) => row.email,
       sortable: true,
       center: true,
     },

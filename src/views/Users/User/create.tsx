@@ -76,6 +76,10 @@ const AddUserPage = () => {
           setLoading(false);
           setOpenModal(true);
           setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
         }
       })
       .catch((err) => {
@@ -84,6 +88,7 @@ const AddUserPage = () => {
         setOpenModal(true);
         console.error(err);
       });
+    console.log(AddUser);
     setLoading(false);
   };
 
@@ -147,7 +152,8 @@ const AddUserPage = () => {
             <span>
               Please check your email <br /> to activate user
             </span>
-          ) : (
+          ) : AddUser?.error?.response?.data?.message ? <span>{AddUser.error.response.data.message}</span>
+          : (
             <span>
               Failed add user, <br /> please recheck your form data
             </span>
