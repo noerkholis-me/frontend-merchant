@@ -41,7 +41,12 @@ const Sidebar = ({ sidebar }: SidebarProps) => {
           </div>
           <div className="info text-center mt-2">
             <a href="#" className="d-block">
-              {Auth.data.profile_data.full_name}
+              {Auth &&
+              Auth.data &&
+              Auth.data.profile_data &&
+              Auth.data.profile_data.full_name
+                ? Auth.data.profile_data.full_name
+                : ""}
             </a>
           </div>
         </Stack>
@@ -49,11 +54,11 @@ const Sidebar = ({ sidebar }: SidebarProps) => {
         <nav className="mt-2">
           <ul className="nav nav-pills nav-sidebar flex-column" role="menu">
             {features &&
-              features.map((item) =>
+              features.map((item, index) =>
                 item.type === "collapse" ? (
-                  <NavCollapse item={item} />
+                  <NavCollapse key={"collapse-" + index} item={item} />
                 ) : (
-                  <NavItem item={item} />
+                  <NavItem key={"nav-" + index} item={item} />
                 )
               )}
           </ul>

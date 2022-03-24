@@ -7,7 +7,7 @@ interface Props {
   id?: string;
   IconComponent?: any;
   placeholder?: string;
-  label?: ReactNode;
+  label?: string;
   minLength?: number;
   maxLength?: number;
   isRequired?: boolean;
@@ -37,10 +37,17 @@ const TextField = ({
   value,
   maxLength,
   minLength,
-  isRequired
+  isRequired,
+  label,
+  ...params
 }: Props) => {
   return (
     <Box flexDirection={"column"} margin={"0 0 5px 0"}>
+      {label && (
+        <NormalText fontSize={"12px"} margin="0 0 5px 0">
+          {label} {isRequired ? "*" : ""}
+        </NormalText>
+      )}
       <Stack direction={"row"}>
         <Input
           id={id}
@@ -53,8 +60,9 @@ const TextField = ({
           disabled={disabled}
           maxLength={maxLength}
           minLength={minLength}
-          style={style}
+          style={{ height: 45, ...style }}
           IconComponent={IconComponent}
+          {...params}
         />
         {IconComponent && <BoxIcon>{IconComponent}</BoxIcon>}
       </Stack>
@@ -97,7 +105,8 @@ const BoxIcon = styled.div<Props>`
 const Input = styled.input<Props>`
   background: transparent;
   border: 1px solid #ced4da;
-  border-radius: ${({ IconComponent }) => IconComponent ? "5px 0 0 5px" : "5px"};
+  border-radius: ${({ IconComponent }) =>
+    IconComponent ? "5px 0 0 5px" : "5px"};
   width: 100%;
   min-height: 30px;
   padding: 5px;
