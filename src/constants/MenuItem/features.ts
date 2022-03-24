@@ -34,18 +34,41 @@ const features: MenuTypes[] = [
         permission: 'brands@isView'
     },
     {
-        id: 'stores',
+        id: 'product',
+        text: 'Products',
+        path: '#',
+        type: 'collapse',
+        permission: 'products@isView',
+        children: [
+            {
+                id: 'brands',
+                text: 'Brands',
+                path: '/products/brands',
+                type: 'item',
+                permission: 'brands@isView',
+            },
+            {
+                id: 'manageproducts',
+                text: 'Manage Products',
+                path: '#',
+                type: 'item',
+                permission: 'manageProduct@isView',
+            }
+        ]
+    },
+    {
+        id: 'storesgroup',
         text: 'Stores',
         path: '#',
         type: 'collapse',
         permission: 'stores@isView',
         children: [
             {
-                id: 'liststore',
+                id: 'storelist',
                 text: 'Store',
                 path: '/stores/store/list',
                 type: 'item',
-                permission: 'stores@isView',
+                permission: 'addproduct@isView',
             }
         ]
     },
