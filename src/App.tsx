@@ -15,6 +15,7 @@ import CreatePasswordPage from "./views/Users/User/create.password";
 import StoreList from "./views/Stores/Store/list";
 import StoreForm from "./views/Stores/Store/form";
 import BrandsPage from "./views/Products/Brands";
+import AddBrandsPage from "./views/Products/Brands/create";
 // import NotFound from "./views/NotFound";
 
 const App = () => {
@@ -35,6 +36,7 @@ const App = () => {
       <Route path="/stores/store/list" element={<StoreList />} />
       <Route path="/stores/store/form" element={<StoreForm />} />
       <Route path="/products/brands" element={<BrandsPage />} />
+      <Route path="/products/brands/add-brands" element={<AddBrandsPage />} />
       {/* <Route path="*" children={<NotFound />} /> */}
     </Routes>
   );

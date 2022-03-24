@@ -1,0 +1,274 @@
+import React, { useState, useEffect } from "react";
+import { Stack } from "../../../components/styled/layout.styled";
+import { useNavigate } from "react-router-dom";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import styles from "./styles";
+import {
+  Box,
+  Button as ButtonMUI,
+  FormHelperText,
+  Switch
+} from "@mui/material";
+import { NormalText } from "src/components/styled/text.styled";
+import TextField from "src/components/Inputs/TextField";
+// import { Button } from "src/components/styled/button.styled";
+import { createUser, addUserData } from "src/redux/addUser";
+import { getRole, RoleData } from "src/redux/role";
+import useRedux from "src/redux/useRedux";
+import PopUp from "src/components/Modal/modal";
+
+const AddBrandPage = () => {
+  const navigate = useNavigate();
+  const [roles, setRoles] = React.useState<RoleData[]>([]);
+  const [openModal, setOpenModal] = useState(false);
+  const [statusModal, setStatusModal] = useState("");
+  const [dataAdd, setDataAdd] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    role: {
+      id: null,
+      name: "",
+      description: "",
+    },
+  });
+  const [loading, setLoading] = useState(true);
+  const [errorValidasi, setErrorValidasi] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    role: "",
+  });
+
+  const {
+    thunkDispatch,
+    storeState: { Auth, Role, AddUser },
+  } = useRedux();
+
+  useEffect(() => {
+    thunkDispatch(getRole({ offset: 0, limit: 0, filter: "" }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setRoles(res.data.data);
+        }
+      })
+      .catch((err) => {
+        setRoles([]);
+        console.error(err);
+      });
+  }, []);
+
+  const handleAddUser = () => {
+    let dataObject = {
+      first_name: dataAdd.firstName,
+      last_name: dataAdd.lastName,
+      email: dataAdd.email,
+      role_id: dataAdd.role.id,
+      access_token: Auth.data.access_token,
+    };
+    thunkDispatch(createUser(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+    console.log(AddUser);
+    setLoading(false);
+  };
+
+  const handleValidate = () => {
+    if (
+      !dataAdd.firstName ||
+      !dataAdd.lastName ||
+      !dataAdd.email ||
+      !dataAdd.role.name
+    ) {
+      const regex =
+        /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
+      setErrorValidasi({
+        ...errorValidasi,
+        firstName: !dataAdd.firstName ? "First name is required" : "",
+        lastName: !dataAdd.lastName ? "Last name is required" : "",
+        email: !dataAdd.email
+          ? "Email is required"
+          : regex.test(dataAdd.email) === false
+          ? "Data format must be email (example : email@sandbox.co.id)"
+          : "",
+        role: !dataAdd.role.name ? "Role is required" : "",
+      });
+    } else if (dataAdd.firstName.length > 50 || dataAdd.lastName.length > 50) {
+      setErrorValidasi({
+        ...errorValidasi,
+        firstName:
+          dataAdd.firstName.length > 50
+            ? "Max first name characters is 50"
+            : "",
+        lastName:
+          dataAdd.lastName.length > 50 ? "Max last name characters is 50" : "",
+        email: "",
+        role: "",
+      });
+    } else {
+      setErrorValidasi({
+        ...errorValidasi,
+        firstName: "",
+        lastName: "",
+        email: "",
+        role: "",
+      });
+      handleAddUser();
+    }
+  };
+
+  return (
+    <MerchantLayout>
+      <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
+        <NormalText
+          textAlign="center"
+          fontWeight={"bold"}
+          fontSize={"20px"}
+          margin={"0 0 20px 0"}
+        >
+          {statusModal === "success" ? "Success" : "Failed"}
+        </NormalText>
+        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
+          {statusModal === "success" ? (
+            <span>
+              Please check your email <br /> to activate user
+            </span>
+          ) : AddUser?.error?.response?.data?.message ? <span>{AddUser.error.response.data.message}</span>
+          : (
+            <span>
+              Failed add user, <br /> please recheck your form data
+            </span>
+          )}
+        </NormalText>
+        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
+          <ButtonMUI
+            variant="contained"
+            onClick={() =>
+              statusModal === "success"
+                ? navigate("/users/list")
+                : setOpenModal(!openModal)
+            }
+            sx={{ width: 100, height: 40, marginRight: 3 }}
+            color="error"
+          >
+            Oke
+          </ButtonMUI>
+        </Box>
+      </PopUp>
+      <Stack direction="column">
+          <Box sx={styles.boxStyled}>
+            <NormalText
+              textAlign="start"
+              fontWeight={"bold"}
+              fontSize={"18px"}
+              margin={"0 0 20px 0"}
+            >
+              Tambah Brands
+            </NormalText>
+            <form>
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Nama Brand *
+              </NormalText>
+              <TextField
+                type={"text"}
+                style={{ height: 45 }}
+                value={dataAdd.firstName}
+                onChange={(event: any) =>
+                  setDataAdd({
+                    ...dataAdd,
+                    firstName: event.target.value,
+                  })
+                }
+                validationType={errorValidasi.firstName ? "ERROR" : ""}
+                validationText={errorValidasi.firstName}
+                placeholder="Masukkan nama brand anda"
+              />
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Gambar Web *
+              </NormalText>
+              <label htmlFor="contained-button-file">
+                <input accept="image/*" id="contained-button-file" multiple type="file" />
+              </label>
+              <FormHelperText style={{ color: "#1565c0" }}>Dimensi Gambar 1000x1000px</FormHelperText>
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Gambar Mobile *
+              </NormalText>
+              <label htmlFor="contained-button-file">
+                <input accept="image/*" id="contained-button-file" multiple type="file" />
+              </label>
+              <FormHelperText style={{ color: "#1565c0" }}>Dimensi Gambar 300x300px</FormHelperText>
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Status *
+              </NormalText>
+              <Switch defaultChecked />
+              <FormHelperText style={{ color: "#f12147" }}>
+                {errorValidasi.role}
+              </FormHelperText>
+              <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+                {/* <Button
+                  variant={"danger"}
+                  margin={"0 10px 0 0"}
+                  onClick={() => navigate("/users/list")}
+                >
+                  CANCEL
+                </Button> */}
+                <ButtonMUI
+                  variant="contained"
+                  onClick={() => navigate("/users/list")}
+                  sx={{ width: 100, height: 40, marginRight: 3 }}
+                  color="error"
+                >
+                  Cancel
+                </ButtonMUI>
+                <ButtonMUI
+                  variant="contained"
+                  onClick={() => handleValidate()}
+                  sx={{ width: 100, height: 40 }}
+                >
+                  Save
+                </ButtonMUI>
+                {/* <Button variant={"primary"} onClick={() => (handleValidate())}>
+                  Save
+                </Button> */}
+              </Box>
+            </form>
+          </Box>
+        </Stack>
+    </MerchantLayout>
+  );
+};
+
+export default AddBrandPage;
