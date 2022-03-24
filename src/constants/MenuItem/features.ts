@@ -42,10 +42,17 @@ const features: MenuTypes[] = [
         children: [
             {
                 id: 'addproducts',
-                text: 'Add Products',
+                text: 'Products',
                 path: '#',
                 type: 'item',
                 permission: 'addproduct@isView',
+            },
+            {
+                id: 'brands',
+                text: 'Brands',
+                path: '/products/brands',
+                type: 'item',
+                permission: 'brands@isView',
             },
             {
                 id: 'manageproducts',
