@@ -68,21 +68,21 @@ const Header = ({ open, onHamburgerClick }: HeaderProps) => {
         <List className="nav-item">
           <a className="nav-link">
             <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
-              Merchant Guide
+              Panduan Merchant
             </NormalText>
           </a>
         </List>
         <List className="nav-item">
           <a className="nav-link">
             <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
-              Contact CS
+              Kontak CS
             </NormalText>
           </a>
         </List>
         <List className="nav-item">
           <a className="nav-link">
             <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
-              Seller Help
+              Bantuan
             </NormalText>
           </a>
         </List>
@@ -102,9 +102,9 @@ const Header = ({ open, onHamburgerClick }: HeaderProps) => {
 
       {/* Modal Logout */}
       <ConfirmationModal
-        title="Confirmation"
+        title="Konfirmasi"
         titleStyle={{ fontWeight: "bold" }}
-        description="Are you sure want to end your session?"
+        description="Apakah kamu yakin ingin keluar?"
         open={confirmOpen}
         handleClose={() => setConfirmOpen(!confirmOpen)}
         handleConfirm={() => handleLogout()}

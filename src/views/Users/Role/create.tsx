@@ -135,7 +135,7 @@ const AddRolePage = () => {
           }}
         >
           <NormalText margin="20px 0 20px 0" fontWeight="bold" fontSize="20px">
-            Add new role
+            Tambah Role Baru
           </NormalText>
           <NormalText margin="0 0 10px 0">Role *</NormalText>
           <InputField
@@ -144,9 +144,9 @@ const AddRolePage = () => {
             }
             validationText={
               payload.name === ""
-                ? "This field is required"
+                ? "Wajib diisi"
                 : payload.name.length > 50
-                ? "Max Character of role name is 50 character"
+                ? "Maks 50 karakter nama role"
                 : ""
             }
             validationType={
@@ -162,9 +162,9 @@ const AddRolePage = () => {
             }
             validationText={
               payload.description === ""
-                ? "This field is required"
+                ? "Wajib diisi"
                 : payload.description.length > 100
-                ? "Max Character of short description is 100 character"
+                ? "Maks 100 karakter deksripsi singkat"
                 : ""
             }
             validationType={
@@ -175,10 +175,10 @@ const AddRolePage = () => {
             }
           />
           <Box sx={{ margin: "0 0 20px 0" }}>
-            <NormalText>List Feature Enable *</NormalText>
+            <NormalText>Daftar Fitur diaktifkan *</NormalText>
             {featuresEmpty && (
               <NormalText color={"#f12147"} fontSize={"12px"}>
-                Please select at least 1 features
+                Mohon memilih minimal 1 fitur
               </NormalText>
             )}
             <TableContainer sx={{ margin: "10px 0 0 0" }}>
@@ -190,10 +190,10 @@ const AddRolePage = () => {
                 <TableHead sx={{ background: "#f1f1f1", fontWeight: "bold" }}>
                   <TableRow>
                     <TableCell>Menu</TableCell>
-                    <TableCell align="right">View</TableCell>
-                    <TableCell align="right">Create</TableCell>
-                    <TableCell align="right">Update</TableCell>
-                    <TableCell align="right">Delete</TableCell>
+                    <TableCell align="right">Lihat</TableCell>
+                    <TableCell align="right">Buat</TableCell>
+                    <TableCell align="right">Ubah</TableCell>
+                    <TableCell align="right">Hapus</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -259,10 +259,10 @@ const AddRolePage = () => {
             margin="0 10px 0 0"
             onClick={() => navigate("/users/roles")}
           >
-            Cancel
+            Batal
           </Button>
           <Button variant={"primary"} onClick={() => handleSubmit()}>
-            Save
+            Simpan
           </Button>
         </Box>
       </UserGroups>

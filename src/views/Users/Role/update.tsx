@@ -145,9 +145,9 @@ const UpdateRolePage = () => {
             }
             validationText={
               payload.name === ""
-                ? "This field is required"
+                ? "Wajib diisi"
                 : payload.name.length > 50
-                ? "Max Character of role name is 50 character"
+                ? "Maks 50 karakter nama role"
                 : ""
             }
             validationType={
@@ -164,9 +164,9 @@ const UpdateRolePage = () => {
             }
             validationText={
               payload.description === ""
-                ? "This field is required"
+                ? "Wajib diisi"
                 : payload.description.length > 100
-                ? "Max Character of short description is 100 character"
+                ? "Maks 100 karakter deskripsi singkat "
                 : ""
             }
             validationType={
@@ -177,10 +177,10 @@ const UpdateRolePage = () => {
             }
           />
           <Box sx={{ margin: "0 0 20px 0" }}>
-            <NormalText>List Feature Enable *</NormalText>
+            <NormalText>Daftar Fitur diaktifkan *</NormalText>
             {featuresEmpty && (
               <NormalText color={"#f12147"} fontSize={"12px"}>
-                Please select at least 1 features
+                Mohon pilih minimal 1 fitur
               </NormalText>
             )}
             <TableContainer sx={{ margin: "10px 0 0 0" }}>
@@ -192,10 +192,10 @@ const UpdateRolePage = () => {
                 <TableHead sx={{ background: "#f1f1f1", fontWeight: "bold" }}>
                   <TableRow>
                     <TableCell>Menu</TableCell>
-                    <TableCell align="right">View</TableCell>
-                    <TableCell align="right">Create</TableCell>
-                    <TableCell align="right">Update</TableCell>
-                    <TableCell align="right">Delete</TableCell>
+                    <TableCell align="right">Lihat</TableCell>
+                    <TableCell align="right">Buat</TableCell>
+                    <TableCell align="right">Ubah</TableCell>
+                    <TableCell align="right">Hapus</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
