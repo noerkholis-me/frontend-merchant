@@ -1,4 +1,4 @@
-import React, { ReactNode } from "react";
+import React from "react";
 // import ReactDatatable from '@ashvin27/react-datatable';
 import DataTable from "react-data-table-component";
 import { Box, InputBase, Grid } from "@mui/material";
@@ -21,7 +21,7 @@ interface Props {
   paginationPerPage?: number;
   onChangeRowsPerPage?(currentRowsPerPage: number, currentPage: number): any ;
   onChangePage?(page: number, totalRows: number): any ;
-
+  filter?: React.ReactNode | undefined;
 }
 
 const Search = styled("div")(({ theme }) => ({
@@ -66,7 +66,8 @@ const Tables = ({
     progressPending,
     paginationPerPage,
     onChangeRowsPerPage,
-    onChangePage
+    onChangePage,
+    filter,
   }: Props) => {
     return (
       <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
@@ -100,18 +101,25 @@ const Tables = ({
         <Grid
           container
           direction="row"
-          justifyContent="flex-end"
+          justifyContent={filter ? "flex-start" : "flex-end"}
           alignItems="flex-start"
         >
+          {filter ? (
+            <Grid item xs={9}>
+              {filter}
+            </Grid>
+          ) : null}
           {isSearch ? (
-            <Search>
-              <StyledInputBase
-                placeholder="Search…"
-                inputProps={{ "aria-label": "search" }}
-                value={valueSearch}
-                onChange={onChangeSearch}
-              />
-            </Search>
+            <Grid item xs={3}>
+              <Search>
+                <StyledInputBase
+                  placeholder="Search…"
+                  inputProps={{ "aria-label": "search" }}
+                  value={valueSearch}
+                  onChange={onChangeSearch}
+                />
+              </Search>
+            </Grid>
           ) : null}
         </Grid>
         <Box sx={[styles.boxStyled, styles.width98p, styles.margin10]}>
