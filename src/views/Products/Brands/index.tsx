@@ -214,8 +214,9 @@ const UserListPage = () => {
           handleAddButton={() => navigate('/products/brands/add-brands')}
           progressPending={loading}
           paginationPerPage={limit}
-          onChangePage={(page, totalRows) => setOffset(page)}
-          onChangeRowsPerPage={(currentRowsPerPage, currentPage) => setLimit(currentRowsPerPage)}
+          totalRow={records.length}
+          onChangePage={(page) => setOffset(page)}
+          onChangeRowsPerPage={(currentRowsPerPage) => setLimit(currentRowsPerPage)}
           filter={
           <div style={{ flexDirection : 'row', width : '100%' , display : 'flex', marginBottom : 10}}>
             <NormalText

@@ -4,31 +4,36 @@ import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
 import { records } from "./dummy";
-import { Switch, IconButton, Grid, Button as ButtonMUI, Box } from "@mui/material";
+import {
+  Switch,
+  IconButton,
+  Grid,
+  Button as ButtonMUI,
+  Box,
+} from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import UserGroups from "../layout";
-import { getListUser, ListUserData } from "src/redux/user";
+import { getListUser, UserResponseProps } from "src/redux/user";
 import { deleteUser } from "src/redux/deleteUser";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 
-
 const UserListPage = () => {
   const navigate = useNavigate();
-  const [data, setData] = useState<ListUserData[]>([]);
-  const [offset, setOffset] = useState(1)
-  const [limit, setLimit] = useState(10)
-  const [filter, setFilter] = useState('')
-  const [loading , setLoading] = useState(true)
+  const [data, setData] = useState<UserResponseProps>({} as UserResponseProps);
+  const [offset, setOffset] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [filter, setFilter] = useState("");
+  const [loading, setLoading] = useState(true);
   const [openModal, setOpenModal] = useState(false);
   const [idUser, setIdUser] = useState(0);
-  const [statusDel, setStatusDel] = useState('');
+  const [statusDel, setStatusDel] = useState("");
 
-  const handleDeleteUser = (id : any) => {
+  const handleDeleteUser = (id: any) => {
     setIdUser(id);
     setOpenModal(true);
-  }
+  };
 
   const columns = [
     {
@@ -39,28 +44,28 @@ const UserListPage = () => {
     },
     {
       name: "Role",
-      selector: (row : any) => row.role_id,
+      selector: (row: any) => row.role_id,
       center: true,
       sortable: true,
     },
     {
       name: "Email",
-      selector: (row : any) => row.email,
+      selector: (row: any) => row.email,
       sortable: true,
       center: true,
     },
     {
       name: "Status",
-      selector: "is_active",
+      selector: (row: any) => row.is_active,
       center: true,
-      cell: (row : any) => {
-        return <Switch checked={row.is_active} disabled/>;
+      cell: (row: any) => {
+        return <Switch checked={row.is_active} disabled />;
       },
     },
     {
       name: "Aksi",
       center: true,
-      cell: (row : any) => {
+      cell: (row: any) => {
         return (
           <Grid
             container
@@ -68,13 +73,33 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/users/list/edit-user', { state: { data: row, status: 'edit'}})}>
+            <IconButton
+              aria-label="edit"
+              color="primary"
+              onClick={() =>
+                navigate("/users/list/edit-user", {
+                  state: { data: row, status: "edit" },
+                })
+              }
+            >
               <Edit />
             </IconButton>
-            <IconButton aria-label="search" color="warning" onClick={() => navigate('/users/list/view-user', { state: { data: row, status: 'view'}})}>
+            <IconButton
+              aria-label="search"
+              color="warning"
+              onClick={() =>
+                navigate("/users/list/view-user", {
+                  state: { data: row, status: "view" },
+                })
+              }
+            >
               <Search />
             </IconButton>
-            <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
+            <IconButton
+              aria-label="delete"
+              color="error"
+              onClick={() => handleDeleteUser(row.id)}
+            >
               <Delete />
             </IconButton>
           </Grid>
@@ -93,13 +118,13 @@ const UserListPage = () => {
       offset: offset - 1,
       limit: limit,
       filter: filter,
-      access_token : Auth.data.access_token,
-    }
+      access_token: Auth.data.access_token,
+    };
     thunkDispatch(getListUser(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          setData(res.data.data);
+          setData(res.data);
           setLoading(false);
         }
       })
@@ -108,45 +133,43 @@ const UserListPage = () => {
         console.error(err);
       });
     setLoading(false);
-  }
+  };
 
   const handleDelete = () => {
     let dataObject = {
       id: idUser,
       access_token: Auth.data.access_token,
-    }
+    };
     thunkDispatch(deleteUser(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
           setOpenModal(true);
-          setStatusDel('success');
+          setStatusDel("success");
           setLoading(false);
         }
       })
       .catch((err) => {
         setLoading(false);
-        setStatusDel('failed');
+        setStatusDel("failed");
         console.error(err);
       });
     setLoading(false);
-  }
+  };
 
   useEffect(() => {
-    handleGetList()
-  }, []);
-
-  useEffect(() => {
-    handleGetList()
-  }, [filter,offset, limit]);
-
+    handleGetList();
+  }, [filter, offset, limit]);
 
   return (
     <MerchantLayout>
-      <PopUp open={openModal} handleClose={() => {
-        setOpenModal(!openModal)
-        setStatusDel('')
-        }}>
+      <PopUp
+        open={openModal}
+        handleClose={() => {
+          setOpenModal(!openModal);
+          setStatusDel("");
+        }}
+      >
         <NormalText
           textAlign="center"
           fontWeight={"bold"}
@@ -158,9 +181,9 @@ const UserListPage = () => {
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
           {statusDel == 'success' ? 'Sukses menghapus pengguna' : statusDel == 'failed' ? 'Gagal menghapus pengguna' : 'Apakah kamu yakin ingin menghapus pengguna?'}
         </NormalText>
-        {statusDel ? 
-        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
-              <ButtonMUI
+        {statusDel ? (
+          <Box textAlign={"center"} margin={"20px 0 0 0 "}>
+            <ButtonMUI
               variant="contained"
               onClick={() => {
                 setOpenModal(!openModal)
@@ -173,7 +196,7 @@ const UserListPage = () => {
               Ok
             </ButtonMUI>
         </Box>
-        :
+        ) : (
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
           <ButtonMUI
             variant="contained"
@@ -195,12 +218,11 @@ const UserListPage = () => {
             Ya
           </ButtonMUI>
         </Box>
-        }
+        )}
       </PopUp>
       <UserGroups tabActive={0}>
         <Tables
-          records={data}
-          // records={records}
+          records={data.data}
           columns={columns}
           title="List Pengguna"
           isSearch={true}
@@ -208,11 +230,14 @@ const UserListPage = () => {
           titleAdd="Tambah Pengguna"
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
-          handleAddButton={() => navigate('/users/list/add-user')}
+          handleAddButton={() => navigate("/users/list/add-user")}
+          totalRow={data && data.meta && data.meta.total ? data.meta.total : 0}
           progressPending={loading}
           paginationPerPage={limit}
           onChangePage={(page, totalRows) => setOffset(page)}
-          onChangeRowsPerPage={(currentRowsPerPage, currentPage) => setLimit(currentRowsPerPage)}
+          onChangeRowsPerPage={(currentRowsPerPage, currentPage) =>
+            setLimit(currentRowsPerPage)
+          }
         />
       </UserGroups>
     </MerchantLayout>

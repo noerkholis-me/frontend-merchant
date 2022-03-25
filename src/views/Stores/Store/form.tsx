@@ -7,7 +7,7 @@ import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
 import TextField from "src/components/Inputs/TextField";
 import Dropdown from "src/components/Inputs/Dropdown";
-import { Stack } from "@mui/material";
+import { Stack, Box } from "@mui/material";
 
 const StoreForm = () => {
   const navigate = useNavigate();
@@ -90,42 +90,58 @@ const StoreForm = () => {
         </NormalText>
         <TextField label={"Nama Toko"} isRequired></TextField>
         <TextField label={"Alamat"} isRequired></TextField>
-        <Dropdown
-          label={"Provinsi"}
-          isRequired
-          options={provinces}
-          value={payload.province}
-          onChange={(value: any) => setPayload({ ...payload, province: value })}
-        />
-        <Dropdown
-          label={"Kota"}
-          isRequired
-          options={cities}
-          value={payload.city}
-          onChange={(value: any) => setPayload({ ...payload, city: value })}
-        />
-        <Dropdown
-          label={"Kecamatan"}
-          isRequired
-          options={districts}
-          value={payload.district}
-          onChange={(value: any) => setPayload({ ...payload, district: value })}
-        />
-        <Dropdown
-          label={"Kelurahan"}
-          isRequired
-          options={subdistricts}
-          value={payload.subdistrict}
-          onChange={(value: any) =>
-            setPayload({ ...payload, subdistrict: value })
-          }
-        />
+        <Box width={"300px"}>
+          <Dropdown
+            label={"Provinsi"}
+            isRequired
+            options={provinces}
+            value={payload.province}
+            onChange={(value: any) =>
+              setPayload({ ...payload, province: value })
+            }
+          />
+          <Dropdown
+            label={"Kota"}
+            isRequired
+            options={cities}
+            value={payload.city}
+            onChange={(value: any) => setPayload({ ...payload, city: value })}
+          />
+          <Dropdown
+            label={"Kecamatan"}
+            isRequired
+            options={districts}
+            value={payload.district}
+            onChange={(value: any) =>
+              setPayload({ ...payload, district: value })
+            }
+          />
+          <Dropdown
+            label={"Kelurahan"}
+            isRequired
+            options={subdistricts}
+            value={payload.subdistrict}
+            onChange={(value: any) =>
+              setPayload({ ...payload, subdistrict: value })
+            }
+          />
+        </Box>
         <TextField label={"URL Google Maps"} isRequired></TextField>
         <TextField label={"Latitude"} isRequired></TextField>
         <TextField label={"Longitude"} isRequired></TextField>
-        <Stack direction={"row"} spacing={2} margin={'20px 0 20px 0'}>
-          <Button variant="danger" onClick={() => navigate('/stores/store/list')}>Batal</Button>
-          <Button variant="primary" onClick={() => navigate('/stores/store/list')}>Simpan</Button>
+        <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
+          <Button
+            variant="danger"
+            onClick={() => navigate("/stores/store/list")}
+          >
+            Batal
+          </Button>
+          <Button
+            variant="primary"
+            onClick={() => navigate("/stores/store/list")}
+          >
+            Simpan
+          </Button>
         </Stack>
       </Card>
     </MerchantLayout>

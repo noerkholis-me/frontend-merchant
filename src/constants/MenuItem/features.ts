@@ -21,17 +21,10 @@ interface Children {
 const features: MenuTypes[] = [
     {
         id: 'dashboard',
-        text: 'Dashbor',
+        text: 'Dasbor',
         path: '/',
         type: 'item',
         permission: 'dashboard@isView'
-    },
-    {
-        id: 'brands',
-        text: 'Brands',
-        path: '#',
-        type: 'item',
-        permission: 'brands@isView'
     },
     {
         id: 'product',
@@ -41,18 +34,18 @@ const features: MenuTypes[] = [
         permission: 'products@isView',
         children: [
             {
+                id: 'products',
+                text: 'Daftar Produk',
+                path: '/products/product/list',
+                type: 'item',
+                permission: 'manageProduct@isView',
+            },
+            {
                 id: 'brands',
                 text: 'Brands',
                 path: '/products/brands',
                 type: 'item',
                 permission: 'brands@isView',
-            },
-            {
-                id: 'manageproducts',
-                text: 'Kelola Produk',
-                path: '#',
-                type: 'item',
-                permission: 'manageProduct@isView',
             }
         ]
     },
