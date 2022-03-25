@@ -6,6 +6,9 @@ import styles from "./styles";
 import { NormalText } from "src/components/styled/text.styled";
 import { styled, alpha } from "@mui/material/styles";
 import { Button } from "src/components/styled/button.styled";
+import TablePaginationActions from "@mui/material/TablePagination/TablePaginationActions";
+import { TablePagination } from "@mui/material";
+import { PaginationChangePage } from "react-data-table-component/dist/src/DataTable/types";
 
 interface Props {
   columns?: any;
@@ -14,14 +17,14 @@ interface Props {
   isSearch?: boolean;
   addButton?: boolean;
   titleAdd?: string;
-  handleAddButton?(): any ;
-  onChangeSearch?(e : any): any ;
+  handleAddButton?(): any;
+  onChangeSearch?(e: any): any;
   valueSearch?: any;
   progressPending?: boolean;
   paginationPerPage?: number;
-  onChangeRowsPerPage?(currentRowsPerPage: number, currentPage: number): any ;
-  onChangePage?(page: number, totalRows: number): any ;
-
+  onChangeRowsPerPage?(currentRowsPerPage: number, currentPage: number): any;
+  onChangePage?: PaginationChangePage | undefined;
+  totalRow?: number;
 }
 
 const Search = styled("div")(({ theme }) => ({
@@ -54,82 +57,121 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 }));
 
 const Tables = ({
-    records,
-    columns,
-    title,
-    isSearch,
-    addButton,
-    titleAdd,
-    handleAddButton,
-    onChangeSearch,
-    valueSearch,
-    progressPending,
-    paginationPerPage,
-    onChangeRowsPerPage,
-    onChangePage
-  }: Props) => {
-    return (
-      <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
-        <Grid container spacing={2} style={{ marginBottom : 20 }}>
-          <Grid item xs={10}>
-            <NormalText
-              textAlign="start"
-              fontWeight={"bold"}
-              fontSize={"18px"}
-              margin={"0 0 20px 0"}
-            >
-              {title}
-            </NormalText>
-          </Grid>
-          <Grid
-            item
-            xs={2}
-            container
-            direction="row"
-            justifyContent="flex-end"
-            alignItems="flex-start"
-            style={{ paddingRight : 20 }}
+  records,
+  columns,
+  title,
+  isSearch,
+  addButton,
+  titleAdd,
+  handleAddButton,
+  onChangeSearch,
+  valueSearch,
+  progressPending,
+  paginationPerPage,
+  onChangeRowsPerPage,
+  onChangePage,
+  totalRow,
+}: Props) => {
+  return (
+    <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
+      <Grid container spacing={2} style={{ marginBottom: 20 }}>
+        <Grid item xs={10}>
+          <NormalText
+            textAlign="start"
+            fontWeight={"bold"}
+            fontSize={"18px"}
+            margin={"0 0 20px 0"}
           >
-            {addButton ? (
-              <Button onClick={handleAddButton} variant="primary" width={"75%"}>
-                {titleAdd}
-              </Button>
-            ) : null}
-          </Grid>
+            {title}
+          </NormalText>
         </Grid>
         <Grid
+          item
+          xs={2}
           container
           direction="row"
           justifyContent="flex-end"
           alignItems="flex-start"
+          style={{ paddingRight: 20 }}
         >
-          {isSearch ? (
-            <Search>
-              <StyledInputBase
-                placeholder="Search…"
-                inputProps={{ "aria-label": "search" }}
-                value={valueSearch}
-                onChange={onChangeSearch}
-              />
-            </Search>
+          {addButton ? (
+            <Button onClick={handleAddButton} variant="primary" width={"75%"}>
+              {titleAdd}
+            </Button>
           ) : null}
         </Grid>
-        <Box sx={[styles.boxStyled, styles.width98p, styles.margin10]}>
-          <DataTable
+      </Grid>
+      <Grid
+        container
+        direction="row"
+        justifyContent="flex-end"
+        alignItems="flex-start"
+      >
+        {isSearch ? (
+          <Search>
+            <StyledInputBase
+              placeholder="Search…"
+              inputProps={{ "aria-label": "search" }}
+              value={valueSearch}
+              onChange={onChangeSearch}
+            />
+          </Search>
+        ) : null}
+      </Grid>
+      <Box sx={[styles.boxStyled, styles.width98p, styles.margin10]}>
+        <DataTable
+          columns={columns}
+          data={records}
+          responsive
+          pagination
+          striped
+          paginationTotalRows={totalRow}
+          progressPending={progressPending}
+          paginationPerPage={paginationPerPage}
+          onChangeRowsPerPage={onChangeRowsPerPage}
+          onChangePage={onChangePage}
+          paginationServer
+          // paginationComponent={CustomMaterialPagination}
+        />
+        {/* <DataTable
             columns={columns}
             data={records}
             responsive
             pagination
             striped
+            paginationTotalRows={totalRow}
             progressPending={progressPending}
             paginationPerPage={paginationPerPage}
             onChangeRowsPerPage={onChangeRowsPerPage}
             onChangePage={onChangePage}
-          />
-        </Box>
+          /> */}
       </Box>
-    );
-  };
-  
-  export default Tables;
-  
+    </Box>
+  );
+};
+
+interface PaginationProps {
+  rowsPerPage: number;
+  rowCount: number;
+  onChangePage: any;
+  onChangeRowsPerPage: any;
+  currentPage: number;
+}
+
+const CustomMaterialPagination = ({
+  rowsPerPage,
+  rowCount,
+  onChangePage,
+  onChangeRowsPerPage,
+  currentPage,
+}: PaginationProps) => (
+  <TablePagination
+    count={rowCount}
+    rowsPerPage={rowsPerPage}
+    page={currentPage - 1}
+    onPageChange={() => onChangePage}
+    onRowsPerPageChange={() => onChangeRowsPerPage}
+  />
+);
+
+export default Tables;

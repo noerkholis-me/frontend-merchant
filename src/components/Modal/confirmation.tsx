@@ -47,16 +47,18 @@ const ConfirmationModal = ({
       aria-describedby="modal-modal-description"
     >
       <Box sx={style}>
-        {title && <NormalText style={titleStyle}>{title}</NormalText>}
+          <NormalText style={{ fontWeight: "bold", fontSize: '20px', ...titleStyle }}>
+            {title ?? 'Konfirmasi'}
+          </NormalText>
         {description && (
-          <NormalText style={descriptionStyle}>{description}</NormalText>
+          <NormalText wordBreak="break-word" style={descriptionStyle}>{description}</NormalText>
         )}
         <Stack direction={"row"} spacing={1} margin={"10px 0 0 0"}>
           <Button variant="primary" onClick={handleConfirm}>
-            {confirmText ?? "Yes"}
+            {confirmText ?? "Oke"}
           </Button>
           <Button variant="secondary" onClick={handleClose}>
-            {cancelText ?? "No"}
+            {cancelText ?? "Batal"}
           </Button>
         </Stack>
       </Box>

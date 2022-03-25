@@ -5,7 +5,13 @@ import { IconButton, Grid } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import UserGroups from "../layout";
 import { useNavigate } from "react-router-dom";
-import { DeleteRoleProps, getRole, removeRole, RoleData } from "src/redux/role";
+import {
+  DeleteRoleProps,
+  getRole,
+  removeRole,
+  RoleData,
+  RoleResponseProps,
+} from "src/redux/role";
 import useRedux from "src/redux/useRedux";
 import { ToastContainer, toast } from "react-toastify";
 import ConfirmationModal from "src/components/Modal/confirmation";
@@ -14,7 +20,9 @@ import "react-toastify/dist/ReactToastify.css";
 
 const ListRoles = () => {
   const navigate = useNavigate();
-  const [roles, setRoles] = React.useState<RoleData[]>([]);
+  const [roles, setRoles] = React.useState<RoleResponseProps>(
+    {} as RoleResponseProps
+  );
   const [offset, setOffset] = React.useState(0);
   const [limit, setLimit] = React.useState(10);
   const [filter, setFilter] = React.useState("");
@@ -64,7 +72,7 @@ const ListRoles = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          setRoles(res.data.data);
+          setRoles(res.data);
         }
       })
       .catch((err) => {
@@ -72,6 +80,7 @@ const ListRoles = () => {
       });
     setLoading(false);
   };
+
   React.useEffect(() => {
     getAll();
   }, [filter, limit, offset]);
@@ -141,7 +150,7 @@ const ListRoles = () => {
       ></ConfirmationModal>
       <UserGroups tabActive={1}>
         <Tables
-          records={roles}
+          records={roles.data}
           columns={columns}
           title="Role List"
           isSearch={true}
@@ -152,9 +161,14 @@ const ListRoles = () => {
           valueSearch={filter}
           progressPending={loading}
           paginationPerPage={limit}
-          onChangeRowsPerPage={(currentRowsPerPage, currentPage) =>
-            setLimit(currentRowsPerPage)
+          onChangePage={(page) => setOffset(page - 1)}
+          totalRow={
+            roles && roles.meta && roles.meta.total ? roles.meta.total : 0
           }
+          onChangeRowsPerPage={(currentRowsPerPage) => {
+            setOffset(0);
+            setLimit(currentRowsPerPage);
+          }}
         />
       </UserGroups>
     </MerchantLayout>

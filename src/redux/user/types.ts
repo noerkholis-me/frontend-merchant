@@ -16,6 +16,7 @@ export interface UserListProps {
   offset: number;
   limit: number;
   filter: string;
+  total?: number;
   access_token: string;
 }
 

@@ -19,6 +19,7 @@ interface Props {
   validationText?: string;
   validationType?: "ERROR" | "WARNING" | "INFO" | string | undefined;
   disabled?: boolean | undefined;
+  readonly?: boolean | undefined;
   defaultValue?: any;
   style?: CSSProperties;
 }
@@ -33,6 +34,7 @@ const TextField = ({
   onChange,
   onInvalid,
   disabled,
+  readonly,
   style,
   value,
   maxLength,
@@ -51,6 +53,7 @@ const TextField = ({
       <Stack direction={"row"}>
         <Input
           id={id}
+          readOnly={readonly}
           required={isRequired}
           value={value}
           type={type}
