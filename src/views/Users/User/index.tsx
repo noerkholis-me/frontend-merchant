@@ -32,7 +32,7 @@ const UserListPage = () => {
 
   const columns = [
     {
-      name: "Name",
+      name: "Nama",
       selector: (row : any) => row.full_name,
       sortable: true,
       center: true,
@@ -58,7 +58,7 @@ const UserListPage = () => {
       },
     },
     {
-      name: "Action",
+      name: "Aksi",
       center: true,
       cell: (row : any) => {
         return (
@@ -153,10 +153,10 @@ const UserListPage = () => {
           fontSize={"20px"}
           margin={"0 0 20px 0"}
         >
-          {statusDel ? 'Delete User' : 'Confirmation'}
+          {statusDel ? 'Hapus Pengguna' : 'Konfirmasi'}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusDel == 'success' ? 'Success delete user' : statusDel == 'failed' ? 'Failed delete user' : 'Are you sure want to delete user?'}
+          {statusDel == 'success' ? 'Sukses menghapus pengguna' : statusDel == 'failed' ? 'Gagal menghapus pengguna' : 'Apakah kamu yakin ingin menghapus pengguna?'}
         </NormalText>
         {statusDel ? 
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
@@ -165,6 +165,7 @@ const UserListPage = () => {
               onClick={() => {
                 setOpenModal(!openModal)
                 setStatusDel('')
+                handleGetList()
               }}
               sx={{ width: 100, height: 40, marginRight: 3 }}
               color="error"
@@ -183,7 +184,7 @@ const UserListPage = () => {
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="error"
           >
-            No
+            Tidak
           </ButtonMUI>
           <ButtonMUI
             variant="contained"
@@ -191,7 +192,7 @@ const UserListPage = () => {
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="primary"
           >
-            Yes
+            Ya
           </ButtonMUI>
         </Box>
         }
@@ -201,10 +202,10 @@ const UserListPage = () => {
           records={data}
           // records={records}
           columns={columns}
-          title="User List"
+          title="List Pengguna"
           isSearch={true}
           addButton={true}
-          titleAdd="Add User"
+          titleAdd="Tambah Pengguna"
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
           handleAddButton={() => navigate('/users/list/add-user')}

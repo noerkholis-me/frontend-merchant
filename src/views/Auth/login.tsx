@@ -81,11 +81,10 @@ const Login = () => {
           fontSize={"20px"}
           margin={"0 0 20px 0"}
         >
-          Forgot Password
+          Lupa kata sandi
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          Enter your email address below and we'll send you a link to reset your
-          password
+          Masukkan alamat email Anda di bawah ini <br /> dan kami akan mengirimkan tautan untuk mereset <br /> kata sandi Anda
         </NormalText>
         <form onSubmit={submitForgotPassword}>
           <TextField
@@ -96,11 +95,11 @@ const Login = () => {
             value={forgotEmail}
             onChange={(e: any) => setForgotEmail(e.target.value)}
             validationType={isNotRegistered ? "ERROR" : ""}
-            validationText="Email is not registered"
-            placeholder="Enter your email address"
+            validationText="Email tidak terdaftar"
+            placeholder="Masukkan alamat email Anda"
           ></TextField>
           <Box textAlign={"center"}>
-            <Button variant={"primary"}>Send Request</Button>
+            <Button variant={"primary"}>Kirim Permintaan</Button>
           </Box>
         </form>
       </PopUp>
@@ -133,7 +132,7 @@ const Login = () => {
                     margin="0 0 30px 0"
                     fontSize={"1.25rem"}
                   >
-                    Please input your information below to proceed
+                    Silakan masukkan informasi Anda di bawah ini untuk melanjutkan
                   </NormalText>
                   <form onSubmit={handleLogin}>
                     <Stack direction={"column"}>
@@ -147,7 +146,7 @@ const Login = () => {
                         }
                         value={credentials.email}
                         validationType={isLoginFailed ? "ERROR" : ""}
-                        validationText={"Wrong email or password"}
+                        validationText={"Email atau kata sandi salah"}
                         type={"email"}
                         onChange={(e) =>
                           setCredentials({
@@ -171,7 +170,7 @@ const Login = () => {
                             password: e.target.value,
                           })
                         }
-                        placeholder={"Password"}
+                        placeholder={"Kata sandi"}
                       ></TextField>
                     </Stack>
                     <Stack
@@ -186,10 +185,10 @@ const Login = () => {
                         color={"#007bff"}
                         isPressable
                       >
-                        Forgot password
+                        Lupa kata sandi
                       </NormalText>
                       <Button type="submit" variant={"primary"}>
-                        Sign In
+                        Masuk
                       </Button>
                     </Stack>
                   </form>

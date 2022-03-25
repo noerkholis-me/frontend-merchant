@@ -83,12 +83,12 @@ const ListRoles = () => {
       sortable: true,
     },
     {
-      name: "Description",
+      name: "Deskripsi",
       selector: (row: any) => row.description,
       sortable: true,
     },
     {
-      name: "Action",
+      name: "Aksi",
       center: true,
       cell: (item: any) => {
         return (
@@ -143,10 +143,10 @@ const ListRoles = () => {
         <Tables
           records={roles}
           columns={columns}
-          title="Role List"
+          title="Daftar Role"
           isSearch={true}
           addButton={true}
-          titleAdd="Add Role"
+          titleAdd="Tambah Role"
           handleAddButton={() => navigate("/users/roles/add-role")}
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}

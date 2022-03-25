@@ -21,9 +21,9 @@ const UserGroups = ({ tabActive, children }: Props) => {
   return (
     <TabsUnstyled defaultValue={tabActive}>
       <TabsList>
-        <Tab onClick={() => navigate("/users/list")}>User</Tab>
+        <Tab onClick={() => navigate("/users/list")}>Pengguna</Tab>
         <Tab onClick={() => navigate("/users/roles")}>Role</Tab>
-        <Tab onClick={() => navigate("/users/store-access")}>Store Access</Tab>
+        <Tab onClick={() => navigate("/users/store-access")}>Akses Toko</Tab>
       </TabsList>
       <TabPanel value={0}>
         <StyledBox>{tabActive === 0 && children}</StyledBox>

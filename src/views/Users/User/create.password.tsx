@@ -73,7 +73,7 @@ const CreatePasswordPage = () => {
             padding={"30px"}
           >
             <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
-              Create Password
+              Buat Kata Sandi
             </NormalText>
             <Card
               width={"600px"}
@@ -86,7 +86,7 @@ const CreatePasswordPage = () => {
                 margin={"0 0 20px 0"}
                 fontSize={"14px"}
               >
-                Silahkan masukan password
+                Silahkan masukan kata sandi
               </NormalText>
               <InputPassword
                 value={payloads.password}
@@ -98,8 +98,8 @@ const CreatePasswordPage = () => {
                     ? "ERROR"
                     : ""
                 }
-                validationText={"Password minimum 8 characters"}
-                placeholder={"Password"}
+                validationText={"Kata sandi minimal 8 karakter"}
+                placeholder={"Kata Sandi"}
               />
               <InputPassword
                 value={payloads.confirmPassword}
@@ -112,15 +112,15 @@ const CreatePasswordPage = () => {
                     ? "ERROR"
                     : ""
                 }
-                validationText={"Password confirmation not match"}
-                placeholder={"Konfirmasi Password"}
+                validationText={"Konfirmasi Kata Sandi tidak sama"}
+                placeholder={"Konfirmasi Kata Sandi"}
               />
               <Button
                 onClick={() => (isSuccess ? handleSubmit() : null)}
                 variant={isSuccess ? "primary" : "disabled"}
                 width={"100%"}
               >
-                Create Password
+                Buat
               </Button>
             </Card>
           </StackStyled>
