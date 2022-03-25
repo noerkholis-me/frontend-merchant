@@ -21,7 +21,7 @@ interface Children {
 const features: MenuTypes[] = [
     {
         id: 'dashboard',
-        text: 'Dashboard',
+        text: 'Dashbor',
         path: '/',
         type: 'item',
         permission: 'dashboard@isView'
@@ -35,7 +35,7 @@ const features: MenuTypes[] = [
     },
     {
         id: 'product',
-        text: 'Products',
+        text: 'Produk',
         path: '#',
         type: 'collapse',
         permission: 'products@isView',
@@ -49,7 +49,7 @@ const features: MenuTypes[] = [
             },
             {
                 id: 'manageproducts',
-                text: 'Manage Products',
+                text: 'Kelola Produk',
                 path: '#',
                 type: 'item',
                 permission: 'manageProduct@isView',
@@ -58,7 +58,7 @@ const features: MenuTypes[] = [
     },
     {
         id: 'storesgroup',
-        text: 'Stores',
+        text: 'Toko',
         path: '#',
         type: 'collapse',
         permission: 'stores@isView',
@@ -74,21 +74,21 @@ const features: MenuTypes[] = [
     },
     {
         id: 'orders',
-        text: 'Orders',
+        text: 'Penjualan',
         path: '#',
         type: 'collapse',
         permission: 'Orders@isView',
         children: [
             {
                 id: 'addOrders',
-                text: 'Add Orders',
+                text: 'Tambah Penjualan',
                 path: '#',
                 type: 'item',
                 permission: 'addOrders@isView',
             },
             {
                 id: 'newOrder',
-                text: 'New Orders',
+                text: 'Penjualan Baru',
                 path: '#',
                 type: 'item',
                 permission: 'newOrder@isView',
@@ -97,21 +97,21 @@ const features: MenuTypes[] = [
     },
     {
         id: 'topsalesreport',
-        text: 'Top Sales Report',
+        text: 'Laporan Penjualan Teratas',
         path: '#',
         type: 'item',
         permission: 'topSales@isView'
     },
     {
         id: 'users',
-        text: 'Users',
+        text: 'Pengguna',
         path: '#',
         type: 'collapse',
         permission: 'users@isView',
         children: [
             {
                 id: 'userList',
-                text: 'User',
+                text: 'Pengguna',
                 path: '/users/list',
                 type: 'item',
                 permission: 'listusers@isView',
@@ -125,7 +125,7 @@ const features: MenuTypes[] = [
             },
             {
                 id: 'storeaccesslist',
-                text: 'Store Access',
+                text: 'Akses Toko',
                 path: '/users/store-access',
                 type: 'item',
                 permission: 'storeaccess@isView',

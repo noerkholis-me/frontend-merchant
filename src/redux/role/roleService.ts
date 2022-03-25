@@ -2,6 +2,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { RoleState, CreateRoleTypes, ShowRoleState } from "./types";
 import ApiService from "src/services/ApiService";
 import axios from "axios";
+import { getToken } from 'src/helper/generalFunction';
 
 export interface RoleListProps {
     offset?: number;
@@ -11,7 +12,12 @@ export interface RoleListProps {
 
 export const getRole = createAsyncThunk('role/get', async (props: RoleListProps) => {
     try {
-        const response = await ApiService.get(`${process.env.REACT_APP_API_URL}/merchant/role/list?limit=${props.limit ?? 0}&offset=${props.offset ?? 0}${props.filter ? '&filter=' + props.filter : ''}`)
+        const config = {
+            headers:{
+                token: getToken()
+            }
+        };        
+        const response = await ApiService.get(`${process.env.REACT_APP_API_URL}/merchant/role/list?limit=${props.limit ?? 0}&offset=${props.offset ?? 0}${props.filter ? '&filter=' + props.filter : ''}`,config)
         if (response && response.data) {
             return {
                 data: response.data,

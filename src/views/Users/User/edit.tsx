@@ -123,24 +123,24 @@ const AddUserPage = () => {
         /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
       setErrorValidasi({
         ...errorValidasi,
-        firstName: !dataAdd.firstName ? "First name is required" : "",
-        lastName: !dataAdd.lastName ? "Last name is required" : "",
+        firstName: !dataAdd.firstName ? "Nama depan wajib diisi" : "",
+        lastName: !dataAdd.lastName ? "Nama belakang wajib diisi" : "",
         email: !dataAdd.email
-          ? "Email is required"
+          ? "Email wajib diisi"
           : regex.test(dataAdd.email) === false
-          ? "Data format must be email (example : email@sandbox.co.id)"
+          ? "Format data harus email (contoh : email@sandbox.co.id)"
           : "",
-        role: !dataAdd.role.name ? "Role is required" : "",
+        role: !dataAdd.role.name ? "Role wajib diisi" : "",
       });
     } else if (dataAdd.firstName.length > 50 || dataAdd.lastName.length > 50) {
       setErrorValidasi({
         ...errorValidasi,
         firstName:
           dataAdd.firstName.length > 50
-            ? "Max first name characters is 50"
+            ? "Maks 50 karakter nama depan"
             : "",
         lastName:
-          dataAdd.lastName.length > 50 ? "Max last name characters is 50" : "",
+          dataAdd.lastName.length > 50 ? "Maks 50 karakter nama belakang" : "",
         email: "",
         role: "",
       });
@@ -165,13 +165,13 @@ const AddUserPage = () => {
           fontSize={"20px"}
           margin={"0 0 20px 0"}
         >
-          {statusModal === "success" ? "Success" : "Failed"}
+          {statusModal === "success" ? "Sukses" : "Gagal"}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
           {statusModal === "success"
-            ? <span>Success edit user </span>
+            ? <span>Sukses mengubah data pengguna </span>
             : EditUser?.error?.response?.data?.message ? <span>{EditUser.error.response.data.message}</span>
-            : <span>Failed edit user, <br /> please recheck your form data</span>}
+            : <span>Gagal mengubah data pengguna, <br /> Mohon periksa kembali data anda</span>}
         </NormalText>
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
           <ButtonMUI
@@ -193,7 +193,7 @@ const AddUserPage = () => {
               fontSize={"18px"}
               margin={"0 0 20px 0"}
             >
-              Edit User
+              Ubah Data Pengguna
             </NormalText>
             <form>
               <NormalText
@@ -201,7 +201,7 @@ const AddUserPage = () => {
                 margin={"20px 0 5px 0"}
                 fontSize={"14px"}
               >
-                First Name *
+                Nama Depan *
               </NormalText>
               <TextField
                 type={"text"}
@@ -215,14 +215,14 @@ const AddUserPage = () => {
                 }
                 validationType={errorValidasi.firstName ? "ERROR" : ""}
                 validationText={errorValidasi.firstName}
-                placeholder="Enter your first name"
+                placeholder="Masukkan nama depan anda"
               />
               <NormalText
                 textAlign="left"
                 margin={"20px 0 5px 0"}
                 fontSize={"14px"}
               >
-                Last Name *
+                Nama Belakang *
               </NormalText>
               <TextField
                 type={"text"}
@@ -236,7 +236,7 @@ const AddUserPage = () => {
                 }
                 validationType={errorValidasi.lastName ? "ERROR" : ""}
                 validationText={errorValidasi.lastName}
-                placeholder="Enter your last name"
+                placeholder="Masukkan nama belakang anda"
               />
               <NormalText
                 textAlign="left"
@@ -257,7 +257,7 @@ const AddUserPage = () => {
                 }
                 validationType={errorValidasi.email ? "ERROR" : ""}
                 validationText={errorValidasi.email}
-                placeholder="Enter your email"
+                placeholder="Masukkan email anda"
               />
               <NormalText
                 textAlign="left"
@@ -283,7 +283,7 @@ const AddUserPage = () => {
                     {...params}
                     style={{ fontSize: 14 }}
                     size="small"
-                    placeholder="Enter your role"
+                    placeholder="Masukkan role anda"
                     value={dataAdd.role}
                   />
                 )}
@@ -305,14 +305,14 @@ const AddUserPage = () => {
                   sx={{ width: 100, height: 40, marginRight: 3 }}
                   color="error"
                 >
-                  Cancel
+                  Batal
                 </ButtonMUI>
                 <ButtonMUI
                   variant="contained"
                   onClick={() => handleValidate()}
                   sx={{ width: 100, height: 40 }}
                 >
-                  Save
+                  Ubah
                 </ButtonMUI>
                 {/* <Button variant={"primary"} onClick={() => (handleValidate())}>
                   Save

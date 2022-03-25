@@ -53,10 +53,10 @@ const ConfirmationModal = ({
         )}
         <Stack direction={"row"} spacing={1} margin={"10px 0 0 0"}>
           <Button variant="primary" onClick={handleConfirm}>
-            {confirmText ?? "Yes"}
+            {confirmText ?? "Ya"}
           </Button>
           <Button variant="secondary" onClick={handleClose}>
-            {cancelText ?? "No"}
+            {cancelText ?? "Tidak"}
           </Button>
         </Stack>
       </Box>
