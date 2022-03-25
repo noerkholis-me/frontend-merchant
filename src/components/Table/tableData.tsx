@@ -1,4 +1,4 @@
-import React, { ReactNode } from "react";
+import React from "react";
 // import ReactDatatable from '@ashvin27/react-datatable';
 import DataTable from "react-data-table-component";
 import { Box, InputBase, Grid } from "@mui/material";
@@ -25,6 +25,7 @@ interface Props {
   onChangeRowsPerPage?(currentRowsPerPage: number, currentPage: number): any;
   onChangePage?: PaginationChangePage | undefined;
   totalRow?: number;
+  filter?: React.ReactNode | undefined;
 }
 
 const Search = styled("div")(({ theme }) => ({
@@ -71,6 +72,7 @@ const Tables = ({
   onChangeRowsPerPage,
   onChangePage,
   totalRow,
+  filter,
 }: Props) => {
   return (
     <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
@@ -90,33 +92,40 @@ const Tables = ({
           xs={2}
           container
           direction="row"
-          justifyContent="flex-end"
+          justifyContent={filter ? "flex-start" : "flex-end"}
           alignItems="flex-start"
           style={{ paddingRight: 20 }}
         >
-          {addButton ? (
-            <Button onClick={handleAddButton} variant="primary" width={"75%"}>
+          {addButton && (
+            <Button onClick={handleAddButton} variant="primary" width={"100%"}>
               {titleAdd}
             </Button>
-          ) : null}
+          )}
         </Grid>
       </Grid>
       <Grid
         container
         direction="row"
-        justifyContent="flex-end"
+        justifyContent={filter ? "space-between" : "flex-end"}
         alignItems="flex-start"
       >
-        {isSearch ? (
-          <Search>
-            <StyledInputBase
-              placeholder="Search…"
-              inputProps={{ "aria-label": "search" }}
-              value={valueSearch}
-              onChange={onChangeSearch}
-            />
-          </Search>
-        ) : null}
+        {filter && (
+          <Grid item xs={9} alignItems={'center'}>
+            {filter}
+          </Grid>
+        )}
+        {isSearch && (
+          <Grid>
+            <Search>
+              <StyledInputBase
+                placeholder="Search…"
+                inputProps={{ "aria-label": "search" }}
+                value={valueSearch}
+                onChange={onChangeSearch}
+              />
+            </Search>
+          </Grid>
+        )}
       </Grid>
       <Box sx={[styles.boxStyled, styles.width98p, styles.margin10]}>
         <DataTable
@@ -131,47 +140,10 @@ const Tables = ({
           onChangeRowsPerPage={onChangeRowsPerPage}
           onChangePage={onChangePage}
           paginationServer
-          // paginationComponent={CustomMaterialPagination}
         />
-        {/* <DataTable
-            columns={columns}
-            data={records}
-            responsive
-            pagination
-            striped
-            paginationTotalRows={totalRow}
-            progressPending={progressPending}
-            paginationPerPage={paginationPerPage}
-            onChangeRowsPerPage={onChangeRowsPerPage}
-            onChangePage={onChangePage}
-          /> */}
       </Box>
     </Box>
   );
 };
-
-interface PaginationProps {
-  rowsPerPage: number;
-  rowCount: number;
-  onChangePage: any;
-  onChangeRowsPerPage: any;
-  currentPage: number;
-}
-
-const CustomMaterialPagination = ({
-  rowsPerPage,
-  rowCount,
-  onChangePage,
-  onChangeRowsPerPage,
-  currentPage,
-}: PaginationProps) => (
-  <TablePagination
-    count={rowCount}
-    rowsPerPage={rowsPerPage}
-    page={currentPage - 1}
-    onPageChange={() => onChangePage}
-    onRowsPerPageChange={() => onChangeRowsPerPage}
-  />
-);
 
 export default Tables;

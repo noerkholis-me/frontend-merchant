@@ -21,7 +21,7 @@ interface Children {
 const features: MenuTypes[] = [
     {
         id: 'dashboard',
-        text: 'Dashboard',
+        text: 'Dasbor',
         path: '/',
         type: 'item',
         permission: 'dashboard@isView'
@@ -42,7 +42,7 @@ const features: MenuTypes[] = [
             },
             {
                 id: 'brands',
-                text: 'Merk',
+                text: 'Brands',
                 path: '/products/brands',
                 type: 'item',
                 permission: 'brands@isView',
@@ -51,7 +51,7 @@ const features: MenuTypes[] = [
     },
     {
         id: 'storesgroup',
-        text: 'Stores',
+        text: 'Toko',
         path: '#',
         type: 'collapse',
         permission: 'stores@isView',
@@ -66,15 +66,45 @@ const features: MenuTypes[] = [
         ]
     },
     {
+        id: 'orders',
+        text: 'Penjualan',
+        path: '#',
+        type: 'collapse',
+        permission: 'Orders@isView',
+        children: [
+            {
+                id: 'addOrders',
+                text: 'Tambah Penjualan',
+                path: '#',
+                type: 'item',
+                permission: 'addOrders@isView',
+            },
+            {
+                id: 'newOrder',
+                text: 'Penjualan Baru',
+                path: '#',
+                type: 'item',
+                permission: 'newOrder@isView',
+            }
+        ]
+    },
+    {
+        id: 'topsalesreport',
+        text: 'Laporan Penjualan Teratas',
+        path: '#',
+        type: 'item',
+        permission: 'topSales@isView'
+    },
+    {
         id: 'users',
-        text: 'Users',
+        text: 'Pengguna',
         path: '#',
         type: 'collapse',
         permission: 'users@isView',
         children: [
             {
                 id: 'userList',
-                text: 'User',
+                text: 'Pengguna',
                 path: '/users/list',
                 type: 'item',
                 permission: 'listusers@isView',
@@ -88,7 +118,7 @@ const features: MenuTypes[] = [
             },
             {
                 id: 'storeaccesslist',
-                text: 'Store Access',
+                text: 'Akses Toko',
                 path: '/users/store-access',
                 type: 'item',
                 permission: 'storeaccess@isView',

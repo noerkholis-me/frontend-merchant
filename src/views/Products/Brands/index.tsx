@@ -3,7 +3,7 @@ import { records } from "./dummy";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
-import { Switch, IconButton, Grid, Button as ButtonMUI, Box } from "@mui/material";
+import { Switch, IconButton, Grid, Button as ButtonMUI, Box, FormControl, Select, MenuItem } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import { getListUser, ListUserData } from "src/redux/user";
 import { deleteUser } from "src/redux/deleteUser";
@@ -11,6 +11,17 @@ import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
+
+const statusFilter = [
+  {
+    id : 1, 
+    label : 'Aktif',
+  },
+  {
+    id : 0,
+    label : 'Non Aktif'
+  }
+]
 
 const UserListPage = () => {
   const navigate = useNavigate();
@@ -22,6 +33,7 @@ const UserListPage = () => {
   const [openModal, setOpenModal] = useState(false);
   const [idUser, setIdUser] = useState(0);
   const [statusDel, setStatusDel] = useState('');
+  const [status,setStatus] = useState("")
 
   const handleDeleteUser = (id : any) => {
     setIdUser(id);
@@ -199,11 +211,41 @@ const UserListPage = () => {
           titleAdd="Add Brands"
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
-          handleAddButton={() => navigate('/users/list/add-user')}
+          handleAddButton={() => navigate('/products/brands/add-brands')}
           progressPending={loading}
           paginationPerPage={limit}
-          onChangePage={(page, totalRows) => setOffset(page)}
-          onChangeRowsPerPage={(currentRowsPerPage, currentPage) => setLimit(currentRowsPerPage)}
+          totalRow={records.length}
+          onChangePage={(page) => setOffset(page)}
+          onChangeRowsPerPage={(currentRowsPerPage) => setLimit(currentRowsPerPage)}
+          filter={
+          <div style={{ flexDirection : 'row', width : '100%' , display : 'flex', marginBottom : 10}}>
+            <NormalText
+                textAlign="start"
+                fontSize={"16px"}
+                margin={"0 20px 20px 0"}
+              >
+                Filter Status
+              </NormalText>
+              <FormControl sx={{ minWidth: 250 }}>
+                <Select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  displayEmpty
+                  inputProps={{ 'aria-label': 'Without label' }}
+                  sx={{ height : 40}}
+                >
+                  <MenuItem value="">
+                    <em>Pilih Status</em>
+                  </MenuItem>
+                  {statusFilter.map((value,index) => {
+                    return(
+                      <MenuItem value={value.id}>{value.label}</MenuItem>
+                    )} 
+                  )}
+                </Select>
+              </FormControl>
+          </div>
+          }
         />
     </MerchantLayout>
   );
