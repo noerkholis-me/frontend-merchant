@@ -13,16 +13,16 @@ export const getDecryptedUser = () => {
 };
 
 export const isAuthenticated = () => {
-  let isExpired = false
+  let isAuth = false
   const decrypt = getDecryptedUser()
   if (decrypt && decrypt.Auth) {
     const auth = JSON.parse(decrypt.Auth)
     if (auth && auth.data && auth.data.expired_date > new Date().toISOString()) {
-      isExpired = true;
+      isAuth = true;
     }
   }
 
-  return isExpired;
+  return isAuth;
 };
 
 export const getToken = () => {
@@ -36,4 +36,12 @@ export const getToken = () => {
   }
 
   return token;
+};
+
+export const validateEmail = (email: string) => {
+  return String(email)
+    .toLowerCase()
+    .match(
+      /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    );
 };

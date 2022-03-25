@@ -4,21 +4,16 @@ import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { IconButton, Grid } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-import useRedux from "src/redux/useRedux";
 import { isAuthenticated } from "src/helper/generalFunction";
 import "react-toastify/dist/ReactToastify.css";
+import ConfirmationModal from "src/components/Modal/confirmation";
 
 const StoreList = () => {
   const navigate = useNavigate();
   const [limit, setLimit] = React.useState(10);
   const [filter, setFilter] = React.useState("");
   const [loading, setLoading] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!isAuthenticated()) {
-      navigate("/login");
-    }
-  }, []);
+  const [open, setOpen] = React.useState(false);
 
   const columns = [
     {
@@ -55,10 +50,16 @@ const StoreList = () => {
             <IconButton aria-label="edit" color="primary">
               <Edit />
             </IconButton>
-            <IconButton aria-label="edit" color="warning" onClick={() => null}>
+            <IconButton
+              aria-label="edit"
+              color="warning"
+              onClick={() =>
+                navigate("/stores/store/view/3432-23443-23432-24554")
+              }
+            >
               <Search />
             </IconButton>
-            <IconButton aria-label="delete" color="error" onClick={() => null}>
+            <IconButton aria-label="delete" color="error" onClick={() => setOpen(!open)}>
               <Delete />
             </IconButton>
           </Grid>
@@ -69,6 +70,12 @@ const StoreList = () => {
 
   return (
     <MerchantLayout>
+      <ConfirmationModal
+        open={open}
+        description={"Yakin ingin menghapus toko ini?"}
+        handleConfirm={() => setOpen(!open)}
+        handleClose={() => setOpen(!open)}
+      />
       <Tables
         records={storeList}
         columns={columns}

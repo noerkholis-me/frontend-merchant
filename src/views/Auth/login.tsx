@@ -15,7 +15,7 @@ import { faLock, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import LoginCover from "../../assets/media/images/login-cover.jpg";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { isAuthenticated } from "src/helper/generalFunction";
+import { isAuthenticated, validateEmail } from "src/helper/generalFunction";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -27,6 +27,7 @@ const Login = () => {
   const [isNotRegistered, setIsNotRegistered] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
   const [isLoginFailed, setIsLoginFailed] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const [credentials, setCredentials] = useState<AuthLoginProps>({
     email: "",
     password: "",
@@ -40,19 +41,26 @@ const Login = () => {
 
   const handleLogin = (e: any) => {
     e.preventDefault();
-    thunkDispatch(AuthLogin(credentials))
-      .unwrap()
-      .then((res) => {
-        if (res.status === "error") {
-          setIsLoginFailed(true);
-        } else {
-          navigate("/");
-          setIsLoginFailed(false);
-        }
-      })
-      .catch((err) => {
-        console.error(err);
-      });
+    setIsSubmitted(true);
+    if (
+      credentials.email &&
+      validateEmail(credentials.email) &&
+      credentials.password
+    ) {
+      thunkDispatch(AuthLogin(credentials))
+        .unwrap()
+        .then((res) => {
+          if (res.status === "error") {
+            setIsLoginFailed(true);
+          } else {
+            navigate("/");
+            setIsLoginFailed(false);
+          }
+        })
+        .catch((err) => {
+          console.error(err);
+        });
+    }
   };
 
   const submitForgotPassword = (e: any) => {
@@ -61,8 +69,10 @@ const Login = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
-          toast.success("Email pemulihan kata sandi telah dikirim ke email anda!");
-          setOpenForgotPassword(false)
+          toast.success(
+            "Email pemulihan kata sandi telah dikirim ke email anda!"
+          );
+          setOpenForgotPassword(false);
         } else {
           setIsNotRegistered(true);
         }
@@ -129,15 +139,24 @@ const Login = () => {
                   </NormalText>
                   <NormalText
                     textAlign="center"
-                    margin="0 0 30px 0"
+                    margin="0 0 15px 0"
                     fontSize={"1.25rem"}
                   >
                     Silakan masukkan informasi Anda di bawah ini untuk melanjutkan
                   </NormalText>
+                  {isLoginFailed && (
+                    <NormalText
+                      textAlign="center"
+                      margin="0 0 15px 0"
+                      fontSize={"15px"}
+                      color={"#f12147"}
+                    >
+                      Email atau password salah
+                    </NormalText>
+                  )}
                   <form onSubmit={handleLogin}>
                     <Stack direction={"column"}>
                       <TextField
-                        isRequired
                         IconComponent={
                           <FontAwesomeIcon
                             icon={faEnvelope}
@@ -145,9 +164,17 @@ const Login = () => {
                           />
                         }
                         value={credentials.email}
-                        validationType={isLoginFailed ? "ERROR" : ""}
-                        validationText={"Email atau kata sandi salah"}
-                        type={"email"}
+                        validationType={isSubmitted ? "ERROR" : ""}
+                        validationText={
+                          isSubmitted
+                            ? credentials.email === ""
+                              ? "Silahkan masukan email anda"
+                              : !validateEmail(credentials.email) &&
+                                credentials.email
+                              ? "Silahkan masukan email yang valid"
+                              : ""
+                            : ""
+                        }
                         onChange={(e) =>
                           setCredentials({
                             ...credentials,
@@ -157,12 +184,26 @@ const Login = () => {
                         placeholder={"Email"}
                       ></TextField>
                       <TextField
-                        isRequired
                         IconComponent={
                           <FontAwesomeIcon icon={faLock} color={"#495057"} />
                         }
                         type={"password"}
-                        minLength={8}
+                        validationText={
+                          credentials.password.length < 8 &&
+                          credentials.password
+                            ? "Pasword minimal 8 karakter"
+                            : credentials.password === ""
+                            ? "Silahkan masukan password anda"
+                            : ""
+                        }
+                        validationType={
+                          isSubmitted
+                            ? credentials.password.length < 8 ||
+                              !credentials.password
+                              ? "ERROR"
+                              : ""
+                            : ""
+                        }
                         value={credentials.password}
                         onChange={(e) =>
                           setCredentials({
