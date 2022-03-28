@@ -30,12 +30,12 @@ const AddBrandPage = () => {
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
-    name: statusUrl === 'edit' ? data?.name : "",
-    imageWeb: "",
+    name: statusUrl === 'edit' ? data?.brand_name?? "" : "",
+    imageWeb: statusUrl === 'edit' ? data?.image_web?? "" : "",
     imageWebName : '',
     imageMobileName : "",
-    imageMobile : "",
-    status : false
+    imageMobile :statusUrl === 'edit' ? data?.image_mobile?? "" : "",
+    status : statusUrl === 'edit' ? data?.is_active : false
   });
   const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({

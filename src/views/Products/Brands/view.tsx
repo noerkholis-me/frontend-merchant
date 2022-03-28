@@ -23,10 +23,10 @@ const AddBrandPage = () => {
   const location = useLocation();
   let { data, status } = location.state as RouteState;
   const [dataAdd, setDataAdd] = useState({
-    name: data?.name ?? "",
-    imageWeb: IconSandboxSmall,
-    imageMobile : IconSandboxSmall,
-    status : false
+    name: data?.brand_name ?? "",
+    imageWeb: data?.image_web ?? "",
+    imageMobile : data?.image_mobile ?? "",
+    status : data?.is_active ?? false,
   });
   
   return (
