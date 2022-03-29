@@ -1,87 +1,46 @@
 import React from "react";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { useNavigate } from "react-router-dom";
-import { isAuthenticated } from "src/helper/generalFunction";
+import { useNavigate, useParams } from "react-router-dom";
 import Card from "src/components/Cards/card";
 import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
 import TextField from "src/components/Inputs/TextField";
-import Dropdown from "src/components/Inputs/Dropdown";
-import { Stack, Box } from "@mui/material";
+import { Stack, Box, Grid } from "@mui/material";
+import { ListStoreData, showDetailStore } from "src/redux/storelist";
+import useRedux from "src/redux/useRedux";
+import QRCode from "qrcode.react";
 
 const DetailStorePage = () => {
   const navigate = useNavigate();
-  const [payload, setPayload] = React.useState({
-    name: "Toko Santai",
-    address: "Bandung Raya No 1",
-    province: 12310,
-    city: 1,
-    district: 1,
-    subdistrict: 1,
-  });
+  const { thunkDispatch } = useRedux();
+  const { id } = useParams();
+  const [detail, setDetail] = React.useState<ListStoreData>();
 
   React.useEffect(() => {
-    if (!isAuthenticated()) {
-      navigate("/login");
-    }
+    thunkDispatch(showDetailStore(id ? parseInt(id) : 0))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") setDetail(res.data.data);
+      });
   }, []);
 
-  const provinces = [
-    {
-      value: 12310,
-      label: "Jawa Barat",
-    },
-    {
-      value: 12313,
-      label: "Jawa Tengah",
-    },
-    {
-      value: 12312,
-      label: "Jawa Tenggara",
-    },
-  ];
-  const cities = [
-    {
-      value: 1,
-      label: "Bandung",
-    },
-    {
-      value: 2,
-      label: "Cimahi",
-    },
-    {
-      value: 3,
-      label: "Bogor",
-    },
-  ];
-  const districts = [
-    {
-      value: 1,
-      label: "Arcamanik",
-    },
-    {
-      value: 2,
-      label: "Palasari",
-    },
-    {
-      value: 3,
-      label: "Gede Bage",
-    },
-  ];
-  const subdistricts = [
-    {
-      value: 1,
-      label: "Andir",
-    },
-    {
-      value: 2,
-      label: "Majalaya",
-    },
-    {
-      value: 3,
-      label: "Ciparay",
-    },
-  ];
+  const downloadQR = () => {
+    var canvas = document.querySelector(
+      "#qrcode > canvas"
+    ) as HTMLCanvasElement;
+    console.log(canvas);
+    const pngUrl = canvas
+      .toDataURL("image/png")
+      .replace("image/png", "image/octet-stream");
+    let downloadLink = document.createElement("a");
+    downloadLink.href = pngUrl;
+    downloadLink.download = `QR-${
+      detail && detail.store_name ? detail.store_name : "Code"
+    }.png`;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+  };
 
   return (
     <MerchantLayout>
@@ -89,51 +48,108 @@ const DetailStorePage = () => {
         <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
           Detail Toko
         </NormalText>
-        <TextField label={"Nama Toko"} isRequired value={payload.name} disabled></TextField>
-        <TextField label={"Alamat"} isRequired value={payload.address} disabled></TextField>
-        <Box width={"300px"}>
-          <Dropdown
-            disabled
-            label={"Provinsi"}
-            isRequired
-            options={provinces}
-            value={payload.province}
-            onChange={(value: any) =>
-              setPayload({ ...payload, province: value })
-            }
-          />
-          <Dropdown
-            disabled
-            label={"Kota"}
-            isRequired
-            options={cities}
-            value={payload.city}
-            onChange={(value: any) => setPayload({ ...payload, city: value })}
-          />
-          <Dropdown
-            disabled
-            label={"Kecamatan"}
-            isRequired
-            options={districts}
-            value={payload.district}
-            onChange={(value: any) =>
-              setPayload({ ...payload, district: value })
-            }
-          />
-          <Dropdown
-            disabled
-            label={"Kelurahan"}
-            isRequired
-            options={subdistricts}
-            value={payload.subdistrict}
-            onChange={(value: any) =>
-              setPayload({ ...payload, subdistrict: value })
-            }
-          />
-        </Box>
-        <TextField label={"URL Google Maps"} isRequired></TextField>
-        <TextField label={"Latitude"} isRequired></TextField>
-        <TextField label={"Longitude"} isRequired></TextField>
+        <TextField
+          label={"Nama Toko"}
+          isRequired
+          value={detail && detail.store_name ? detail.store_name : ""}
+          disabled
+        ></TextField>
+        <TextField
+          label={"Alamat"}
+          isRequired
+          readonly
+          value={detail && detail.address ? detail.address : ""}
+          disabled
+        ></TextField>
+        <Grid container spacing={2}>
+          <Grid item xs={12} md={6}>
+            <TextField
+              label={"Provinsi"}
+              isRequired
+              readonly
+              value={
+                detail && detail.province.province_name
+                  ? detail.province.province_name
+                  : ""
+              }
+              disabled
+            ></TextField>
+            <TextField
+              label={"Kota"}
+              isRequired
+              readonly
+              value={
+                detail && detail.city.city_name ? detail.city.city_name : ""
+              }
+              disabled
+            ></TextField>
+            <TextField
+              label={"Provinsi"}
+              isRequired
+              readonly
+              value={
+                detail && detail.suburb.suburbName
+                  ? detail.suburb.suburbName
+                  : ""
+              }
+              disabled
+            ></TextField>
+            <TextField
+              label={"Provinsi"}
+              isRequired
+              readonly
+              value={
+                detail && detail.area.area_name ? detail.area.area_name : ""
+              }
+              disabled
+            ></TextField>
+          </Grid>
+          <Grid item xs={12} md={6}>
+            <Box
+              width={"100%"}
+              height={"100%"}
+              justifyContent={"center"}
+              alignItems={"center"}
+              display={"flex"}
+            >
+              {detail && detail.store_qr_code && (
+                <Stack direction={"column"} alignItems={'center'}>
+                  <div id="qrcode">
+                    <QRCode
+                      value={
+                        detail && detail.store_qr_code
+                          ? detail.store_qr_code
+                          : ""
+                      }
+                      size={220}
+                      level={"H"}
+                      renderAs={"canvas"}
+                      includeMargin={true}
+                    />
+                  </div>
+                  <Button width="180px" variant={"primary"} onClick={() => downloadQR()}>
+                    Download QR
+                  </Button>
+                </Stack>
+              )}
+            </Box>
+          </Grid>
+        </Grid>
+        <TextField
+          label={"URL Google Maps"}
+          isRequired
+          value={detail && detail.google_maps_url ? detail.google_maps_url : ""}
+        ></TextField>
+        <TextField
+          label={"Latitude"}
+          isRequired
+          value={detail && detail.latitude ? detail.latitude : ""}
+        ></TextField>
+        <TextField
+          label={"Longitude"}
+          isRequired
+          value={detail && detail.longitude ? detail.longitude : ""}
+        ></TextField>
         <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
           <Button
             variant="primary"

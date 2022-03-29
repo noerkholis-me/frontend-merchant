@@ -1,134 +1,325 @@
 import React from "react";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { useNavigate } from "react-router-dom";
-import { isAuthenticated } from "src/helper/generalFunction";
+import useRedux from "src/redux/useRedux";
 import Card from "src/components/Cards/card";
 import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
 import TextField from "src/components/Inputs/TextField";
-import Dropdown from "src/components/Inputs/Dropdown";
+import Dropdown, { OptionProps } from "src/components/Inputs/Dropdown";
 import { Stack, Box } from "@mui/material";
+import { ProvincesData, getAllProvinces } from "src/redux/regions/province";
+import { CityData, getAllCity } from "src/redux/regions/city";
+import { getAllSubUrban, SubUrbanData } from "src/redux/regions/suburban";
+import { getAllArea, AreaData } from "src/redux/regions/area";
+import { createNewStore } from "src/redux/storelist";
+import { ToastContainer, toast } from "react-toastify";
 
 const StoreForm = () => {
   const navigate = useNavigate();
+  const { thunkDispatch } = useRedux();
+  const [provinces, setProvinces] = React.useState<ProvincesData[]>();
+  const [cities, setCities] = React.useState<CityData[]>();
+  const [listSubUrban, setListSubUrban] = React.useState<SubUrbanData[]>();
+  const [areas, setAreas] = React.useState<AreaData[]>();
+  const [invalidUrl, setInvalidUrl] = React.useState(false);
+  const [isSubmit, setIsSubmit] = React.useState(false);
+  const [geolocation, setGeolocation] = React.useState({
+    lat: "",
+    long: "",
+  });
   const [payload, setPayload] = React.useState({
-    province: "",
-    city: "",
-    district: "",
-    subdistrict: "",
+    store_name: "",
+    store_phone: "",
+    address: "",
+    province_id: 0,
+    city_id: 0,
+    suburb_id: 0,
+    area_id: 0,
+    google_maps_url: "",
   });
 
-  React.useEffect(() => {
-    if (!isAuthenticated()) {
-      navigate("/login");
+  const fetchCities = (prov_id: number) => {
+    thunkDispatch(getAllCity(prov_id))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          console.log("C", res.data.data);
+          setCities(res.data.data.cities);
+        }
+      });
+  };
+
+  const fetchSuburban = (city_id: number) => {
+    thunkDispatch(getAllSubUrban(city_id))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setListSubUrban(res.data.data.suburbs);
+        }
+      });
+  };
+
+  const fetchArea = (suburb_id: number) => {
+    thunkDispatch(getAllArea(suburb_id))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setAreas(res.data.data.areas);
+        }
+      });
+  };
+
+  const validMapsUrl = (url: string) => {
+    var regex = new RegExp("@(.*),(.*),");
+    return url.match(regex);
+  };
+
+  const validPhone = () => {
+    if (payload.store_phone && String(payload.store_phone)[0] === "0" && payload.store_phone.length > 11) {
+      return true;
+    } else {
+      return false;
     }
+  };
+
+  const getGolocation = (url: string) => {
+    var lat_long_match = validMapsUrl(url);
+    if (lat_long_match) {
+      var lat = lat_long_match[1];
+      var long = lat_long_match[2];
+      setGeolocation({
+        lat: lat,
+        long: long,
+      });
+      setInvalidUrl(false);
+    } else {
+      setInvalidUrl(true);
+    }
+  };
+
+  React.useEffect(() => {
+    thunkDispatch(getAllProvinces())
+      .unwrap()
+      .then((res: any) => {
+        if (res && res.status === "success") {
+          setProvinces(res.data.data);
+        }
+      });
   }, []);
 
-  const provinces = [
-    {
-      value: 12310,
-      label: "Jawa Barat",
-    },
-    {
-      value: 12313,
-      label: "Jawa Tengah",
-    },
-    {
-      value: 12312,
-      label: "Jawa Tenggara",
-    },
-  ];
-  const cities = [
-    {
-      value: 1,
-      label: "Bandung",
-    },
-    {
-      value: 2,
-      label: "Cimahi",
-    },
-    {
-      value: 3,
-      label: "Bogor",
-    },
-  ];
-  const districts = [
-    {
-      value: 1,
-      label: "Arcamanik",
-    },
-    {
-      value: 2,
-      label: "Palasari",
-    },
-    {
-      value: 3,
-      label: "Gede Bage",
-    },
-  ];
-
-  const subdistricts = [
-    {
-      value: 1,
-      label: "Andir",
-    },
-    {
-      value: 2,
-      label: "Majalaya",
-    },
-    {
-      value: 3,
-      label: "Ciparay",
-    },
-  ];
+  const handleSubmit = () => {
+    if (isSubmit && String(payload.store_phone)[0] !== "0") {
+      console.log("NOOO", String(payload.store_phone)[0]);
+    }
+    setIsSubmit(true);
+    if (
+      payload.store_name &&
+      payload.address &&
+      payload.province_id != 0 &&
+      payload.city_id != 0 &&
+      payload.suburb_id != 0 &&
+      payload.area_id != 0 &&
+      validPhone() &&
+      validMapsUrl(payload.google_maps_url)
+    ) {
+      thunkDispatch(createNewStore(payload))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            toast.success("Berhasil menambahkan toko");
+            setTimeout(() => {
+              navigate("/stores/store/list");
+            }, 1500);
+          } else {
+            toast.error("Terjadi kesalahan, silahkan coba lagi");
+          }
+        })
+        .catch((err) => {
+          toast.error("Terjadi kesalahan, silahkan coba lagi");
+          if (process.env.NODE_ENV !== "production") {
+            console.log("Got Error", err);
+          }
+        });
+    } else {
+      toast.warning("Silahkan cek kembali inputan anda!");
+    }
+  };
 
   return (
     <MerchantLayout>
+      <ToastContainer />
       <Card>
         <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
           Tambah Toko Baru
         </NormalText>
-        <TextField label={"Nama Toko"} isRequired></TextField>
-        <TextField label={"Alamat"} isRequired></TextField>
+        <TextField
+          label={"Nama Toko"}
+          isRequired
+          validationText="Silahkan isi bidang ini"
+          validationType={isSubmit && !payload.store_name ? "ERROR" : ""}
+          value={payload.store_name}
+          onChange={(e: any) => {
+            setPayload({ ...payload, store_name: e.target.value });
+          }}
+        ></TextField>
+        <TextField
+          label={"Alamat"}
+          isRequired
+          validationText="Silahkan isi bidang ini"
+          validationType={isSubmit && !payload.address ? "ERROR" : ""}
+          value={payload.address}
+          onChange={(e: any) => {
+            setPayload({ ...payload, address: e.target.value });
+          }}
+        ></TextField>
         <Box width={"300px"}>
           <Dropdown
             label={"Provinsi"}
-            isRequired
-            options={provinces}
-            value={payload.province}
-            onChange={(value: any) =>
-              setPayload({ ...payload, province: value })
+            validationType={
+              isSubmit && payload.province_id === 0 ? "ERROR" : ""
             }
+            validationText={"Silahkan isi bidang ini"}
+            isRequired
+            options={
+              provinces
+                ? provinces.map((item) => {
+                    return {
+                      label: item.province_name,
+                      value: item.id,
+                    } as OptionProps;
+                  })
+                : []
+            }
+            value={payload.province_id}
+            onChange={(value: number) => {
+              fetchCities(value);
+              setPayload({ ...payload, province_id: value });
+            }}
           />
           <Dropdown
             label={"Kota"}
             isRequired
-            options={cities}
-            value={payload.city}
-            onChange={(value: any) => setPayload({ ...payload, city: value })}
+            validationType={isSubmit && payload.city_id === 0 ? "ERROR" : ""}
+            validationText={"Silahkan isi bidang ini"}
+            options={
+              cities
+                ? cities.map((item) => {
+                    return {
+                      label: item.city_name,
+                      value: item.id,
+                    } as OptionProps;
+                  })
+                : []
+            }
+            value={payload.city_id}
+            onChange={(value: number) => {
+              fetchSuburban(value);
+              setPayload({ ...payload, city_id: value });
+            }}
           />
           <Dropdown
             label={"Kecamatan"}
             isRequired
-            options={districts}
-            value={payload.district}
-            onChange={(value: any) =>
-              setPayload({ ...payload, district: value })
+            validationType={isSubmit && payload.suburb_id === 0 ? "ERROR" : ""}
+            validationText={"Silahkan isi bidang ini"}
+            options={
+              listSubUrban
+                ? listSubUrban.map((item) => {
+                    return {
+                      label: item.suburbName,
+                      value: item.id,
+                    } as OptionProps;
+                  })
+                : []
             }
+            value={payload.suburb_id}
+            onChange={(value: any) => {
+              setPayload({ ...payload, suburb_id: value });
+              fetchArea(value);
+            }}
           />
+
           <Dropdown
             label={"Kelurahan"}
             isRequired
-            options={subdistricts}
-            value={payload.subdistrict}
-            onChange={(value: any) =>
-              setPayload({ ...payload, subdistrict: value })
+            validationType={isSubmit && payload.area_id === 0 ? "ERROR" : ""}
+            validationText={"Silahkan isi bidang ini"}
+            options={
+              areas
+                ? areas.map((item) => {
+                    return {
+                      label: item.area_name,
+                      value: item.id,
+                    } as OptionProps;
+                  })
+                : []
             }
+            value={payload.area_id}
+            onChange={(value: number) => {
+              setPayload({ ...payload, area_id: value });
+            }}
           />
+          <TextField
+            label={"Nomor Telepon"}
+            isRequired
+            type={"tel"}
+            validationText={
+              isSubmit && !payload.store_phone
+                ? "Silahkan isi bidang ini"
+                : (isSubmit &&
+                    payload.store_phone &&
+                    payload.store_phone.length < 11) ||
+                  (isSubmit &&
+                    payload.store_phone &&
+                    String(payload.store_phone)[0] !== "0")
+                ? "Panjang nomor telepon min. 11 digit dan diawali dengan nol (0)"
+                : ""
+            }
+            validationType={
+              (isSubmit && !payload.store_phone) ||
+              (isSubmit && payload.store_phone.length < 11) ||
+              (isSubmit && String(payload.store_phone)[0] !== "0")
+                ? "ERROR"
+                : ""
+            }
+            value={payload.store_phone}
+            onChange={(e: any) => {
+              setPayload({ ...payload, store_phone: e.target.value });
+            }}
+          ></TextField>
         </Box>
-        <TextField label={"URL Google Maps"} isRequired></TextField>
-        <TextField label={"Latitude"} isRequired></TextField>
-        <TextField label={"Longitude"} isRequired></TextField>
+        <TextField
+          label={"URL Google Maps"}
+          isRequired
+          validationText={
+            invalidUrl
+              ? "Url yang and masukan tidak valid"
+              : isSubmit && !payload.google_maps_url
+              ? "Silahkan isi bidang ini"
+              : ""
+          }
+          validationType={
+            invalidUrl || (isSubmit && !payload.google_maps_url) ? "ERROR" : ""
+          }
+          value={payload.google_maps_url}
+          onChange={(e: any) => {
+            setPayload({ ...payload, google_maps_url: e.target.value });
+            getGolocation(e.target.value);
+          }}
+        ></TextField>
+        <TextField
+          label={"Latitude"}
+          isRequired
+          readonly
+          value={geolocation.lat}
+        ></TextField>
+        <TextField
+          label={"Longitude"}
+          isRequired
+          readonly
+          value={geolocation.long}
+        ></TextField>
         <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
           <Button
             variant="danger"
@@ -136,10 +327,7 @@ const StoreForm = () => {
           >
             Batal
           </Button>
-          <Button
-            variant="primary"
-            onClick={() => navigate("/stores/store/list")}
-          >
+          <Button variant="primary" onClick={() => handleSubmit()}>
             Simpan
           </Button>
         </Stack>

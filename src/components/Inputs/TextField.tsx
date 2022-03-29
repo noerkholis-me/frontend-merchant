@@ -1,5 +1,5 @@
 import React, { CSSProperties, ReactNode } from "react";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 import { Stack, Box } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 
@@ -56,7 +56,7 @@ const TextField = ({
           readOnly={readonly}
           required={isRequired}
           value={value}
-          type={type}
+          type={type && type === "tel" ? "number" : type}
           placeholder={placeholder}
           onChange={onChange}
           onInvalid={onInvalid}
@@ -113,6 +113,17 @@ const Input = styled.input<Props>`
   width: 100%;
   min-height: 30px;
   padding: 5px;
+
+  ${(props) =>
+    props.type === "tel" &&
+    css`
+      /* Chrome, Safari, Edge, Opera */
+      &:-webkit-outer-spin-button,
+      &:-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+    `}
 
   :active {
     border: 1px solid #80bdff;

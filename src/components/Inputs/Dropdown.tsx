@@ -41,7 +41,7 @@ const StyledButton = styled("button")(
   background: ${theme.palette.mode === "dark" ? grey[900] : "#fff"};
   border: 1px solid ${theme.palette.mode === "dark" ? grey[800] : grey[300]};
   border-radius: 5px;
-  margin: 0 0 10px 0;
+  margin: 0 0 5px 0;
   padding: 10px;
   text-align: left;
   line-height: 1.5;
@@ -75,7 +75,9 @@ const StyledListbox = styled("ul")(
   box-sizing: border-box;
   padding: 5px;
   margin: 10px 0;
-  min-width: 320px;
+  min-width: 300px;
+  max-height: 300px;
+  overflow-x: scroll;
   background: ${theme.palette.mode === "dark" ? grey[900] : "#fff"};
   border: 1px solid ${theme.palette.mode === "dark" ? grey[800] : grey[300]};
   border-radius: 10px;
@@ -150,14 +152,26 @@ interface Props {
   label?: string;
   isRequired?: boolean;
   disabled?: boolean;
+  validationText?: string;
+  validationType?: string;
 }
 
-interface OptionProps {
-  value: any;
-  label: any;
+export interface OptionProps {
+  value: string | number;
+  label: string | number;
 }
 
-const Dropdown = ({ defaultValue, value, onChange, options, label,isRequired, disabled }: Props) => {
+const Dropdown = ({
+  defaultValue,
+  value,
+  onChange,
+  options,
+  label,
+  isRequired,
+  disabled,
+  validationText,
+  validationType,
+}: Props) => {
   return (
     <>
       {label && (
@@ -179,6 +193,11 @@ const Dropdown = ({ defaultValue, value, onChange, options, label,isRequired, di
             </StyledOption>
           ))}
       </CustomSelect>
+      {validationType && (
+        <NormalText fontSize={"12px"} color="#f12147">
+          {validationText}
+        </NormalText>
+      )}
     </>
   );
 };

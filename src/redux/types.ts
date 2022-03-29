@@ -5,3 +5,9 @@ export interface MetaProps {
     offset: number;
     limit: number;
 }
+
+export interface PaginationProps {
+    offset?: number;
+    limit?: number;
+    filter?: string;
+}
