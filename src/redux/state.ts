@@ -6,6 +6,7 @@ import { AddUserState } from "./addUser/types";
 import { EditUserState } from "./editUser/types";
 import { DeleteUserState } from "./deleteUser/types";
 import { CustomizeProps } from "./customize/customize.reducer";
+import { BrandState } from "./brands/types";
 export default interface StoreState {
     Auth: AuthState;
     Role: RoleState;
@@ -15,4 +16,5 @@ export default interface StoreState {
     EditUser: EditUserState;
     DeleteUser: DeleteUserState;
     Customize: CustomizeProps;
+    Brand : BrandState;
 }
