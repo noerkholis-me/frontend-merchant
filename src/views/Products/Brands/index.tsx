@@ -5,7 +5,11 @@ import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
 import { Switch, IconButton, Grid, Button as ButtonMUI, Box, FormControl, Select, MenuItem } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
-import { getListUser, ListUserData } from "src/redux/user";
+import { DeleteBrandProps,
+  getBrand,
+  removeBrand,
+  BrandData,
+  BrandResponseProps } from "src/redux/brands";
 import { deleteUser } from "src/redux/deleteUser";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
@@ -25,7 +29,9 @@ const statusFilter = [
 
 const UserListPage = () => {
   const navigate = useNavigate();
-  const [data, setData] = useState<ListUserData[]>([]);
+  const [data, setData] = useState<BrandResponseProps>(
+    {} as BrandResponseProps
+  );
   const [offset, setOffset] = useState(1)
   const [limit, setLimit] = useState(10)
   const [filter, setFilter] = useState('')
@@ -43,14 +49,14 @@ const UserListPage = () => {
   const columns = [
     {
       name: "Brand Name",
-      selector: (row : any) => row.name,
+      selector: (row : any) => row.brand_name,
       sortable: true,
       center: true,
     },
     {
       name: "Image",
       selector: (row : any) => {
-        return <img src={IconSandboxSmall} className="brand-image" alt='image brand' loading="lazy"/>
+        return <img src={row.image_web} className="brand-image" alt='image brand' loading="lazy"/>
       },
       sortable: true,
       center: true,
@@ -74,10 +80,10 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/users/list/edit-user', { state: { data: row, status: 'edit'}})}>
+            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/brands/edit-brands', { state: { data: row, statusUrl: 'edit'}})}>
               <Edit />
             </IconButton>
-            <IconButton aria-label="search" color="warning" onClick={() => navigate('/users/list/view-user', { state: { data: row, status: 'view'}})}>
+            <IconButton aria-label="search" color="warning" onClick={() => navigate('/products/brands/view-brands', { state: { data: row, status: 'view'}})}>
               <Search />
             </IconButton>
             <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
@@ -94,34 +100,35 @@ const UserListPage = () => {
     storeState: { Auth, User },
   } = useRedux();
 
-  const handleGetList = () => {
-    let dataObject = {
-      offset: offset - 1,
-      limit: limit,
-      filter: filter,
-      access_token : Auth.data.access_token,
-    }
-    thunkDispatch(getListUser(dataObject))
+  const getAll = () => {
+    thunkDispatch(
+      getBrand({
+        filter: filter,
+        limit: limit,
+        offset: offset,
+      })
+    )
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          setData(res.data.data);
-          setLoading(false);
+          setData(res.data);
         }
       })
       .catch((err) => {
-        setLoading(false);
         console.error(err);
       });
     setLoading(false);
-  }
+  };
+
+  React.useEffect(() => {
+    getAll();
+  }, [filter, limit, offset]);
 
   const handleDelete = () => {
-    let dataObject = {
-      id: idUser,
+    thunkDispatch(removeBrand({
+      brand_id: idUser,
       access_token: Auth.data.access_token,
-    }
-    thunkDispatch(deleteUser(dataObject))
+    } as DeleteBrandProps))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
@@ -139,12 +146,8 @@ const UserListPage = () => {
   }
 
   useEffect(() => {
-    handleGetList()
+    getAll()
   }, []);
-
-  useEffect(() => {
-    handleGetList()
-  }, [filter,offset, limit]);
 
 
   return (
@@ -159,10 +162,10 @@ const UserListPage = () => {
           fontSize={"20px"}
           margin={"0 0 20px 0"}
         >
-          {statusDel ? 'Delete User' : 'Confirmation'}
+          {statusDel ? 'Hapus Brand' : 'Konfirmasi'}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusDel == 'success' ? 'Success delete user' : statusDel == 'failed' ? 'Failed delete user' : 'Are you sure want to delete user?'}
+          {statusDel == 'success' ? 'Sukses menghapsu brand' : statusDel == 'failed' ? 'Gagal menghapus brand' : 'Apakah anda yakin menghapus brand?'}
         </NormalText>
         {statusDel ? 
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
@@ -189,7 +192,7 @@ const UserListPage = () => {
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="error"
           >
-            No
+            Tidak
           </ButtonMUI>
           <ButtonMUI
             variant="contained"
@@ -197,21 +200,21 @@ const UserListPage = () => {
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="primary"
           >
-            Yes
+            Ya
           </ButtonMUI>
         </Box>
         }
       </PopUp>
       <Tables
-          records={records}
+          records={data}
           columns={columns}
-          title="Brands List"
+          title="Daftar Brand"
           isSearch={true}
           addButton={true}
-          titleAdd="Add Brands"
+          titleAdd="Tambah Brand"
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
-          handleAddButton={() => navigate('/products/brands/add-brands')}
+          handleAddButton={() => navigate('/products/brands/add-brands', { state: { data: null, statusUrl: 'add'}})}
           progressPending={loading}
           paginationPerPage={limit}
           totalRow={records.length}
