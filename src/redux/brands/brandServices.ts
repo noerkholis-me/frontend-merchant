@@ -49,14 +49,19 @@ export interface ShowRoleProps {
 
 export const createBrand = createAsyncThunk('role/post', async (props: CreateBrandTypes) => {
     try {
-        const { key, name, description, features } = props;
-        const response = await axios.post(process.env.REACT_APP_API_URL + '/merchant/brand', JSON.stringify({
-            key, name, description, features
-        }), {
+        const { data, image_web, image_mobile } = props;
+        let formDataCreate = new FormData();
+        formDataCreate.append('image_web', image_web);
+        formDataCreate.append('image_mobile', image_mobile);
+        formDataCreate.append('data', JSON.stringify({
+            brand_name : data.brand_name,
+            is_active : data.is_active
+        }));
+        const response = await axios.post(process.env.REACT_APP_API_URL + '/merchant/brand', formDataCreate, {
             headers: {
                 api_key: process.env.REACT_APP_API_KEY,
                 token: props.access_token,
-                "Content-Type": 'application/json',
+                "Content-Type": 'multipart/form-data',
             }
         })
         if (response && response.data) {
@@ -85,14 +90,19 @@ export const createBrand = createAsyncThunk('role/post', async (props: CreateBra
 
 export const updateBrand = createAsyncThunk('role/update', async (props: CreateBrandTypes) => {
     try {
-        const { key, description, features, name } = props;
-        const response = await axios.put(`${process.env.REACT_APP_API_URL}/merchant/brand/${props.id}/update`, JSON.stringify({
-            key, name, description, features
-        }), {
+        const { data, image_web, image_mobile } = props;
+        let formDataUpdate = new FormData();
+        formDataUpdate.append('image_web', image_web);
+        formDataUpdate.append('image_mobile', image_mobile);
+        formDataUpdate.append('data', JSON.stringify({
+            brand_name : data.brand_name,
+            is_active : data.is_active
+        }));
+        const response = await axios.put(`${process.env.REACT_APP_API_URL}/merchant/brand/${props.id}/update`, formDataUpdate, {
             headers: {
                 api_key: process.env.REACT_APP_API_KEY,
                 token: props.access_token,
-                "Content-Type": 'application/json',
+                "Content-Type": 'multipart/form-data',
             }
         })
         if (response && response.data) {
