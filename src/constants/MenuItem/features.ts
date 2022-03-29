@@ -58,7 +58,7 @@ const features: MenuTypes[] = [
         children: [
             {
                 id: 'storelist',
-                text: 'Store',
+                text: 'Daftar Toko',
                 path: '/stores/store/list',
                 type: 'item',
                 permission: 'addproduct@isView',

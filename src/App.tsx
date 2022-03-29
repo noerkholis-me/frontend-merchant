@@ -14,6 +14,7 @@ import EditUserPage from "./views/Users/User/edit";
 import CreatePasswordPage from "./views/Users/User/create.password";
 import StoreList from "./views/Stores/Store/list";
 import StoreForm from "./views/Stores/Store/form";
+import UpdateStoreForm from "./views/Stores/Store/update";
 import DetailStore from "./views/Stores/Store/view";
 import BrandsPage from "./views/Products/Brands";
 import ProductList from "./views/Products/Product/list";
@@ -42,6 +43,7 @@ const App = () => {
       <Route path="/stores/store/list" element={<StoreList />} />
       <Route path="/stores/store/form" element={<StoreForm />} />
       <Route path="/stores/store/view/:id" element={<DetailStore />} />
+      <Route path="/stores/store/:id/update" element={<UpdateStoreForm />} />
       <Route path="/products/product/list" element={<ProductList />} />
       <Route path="/products/product/form" element={<ProductForm />} />
       <Route path="/products/product/view/:id" element={<ProductView />} />
