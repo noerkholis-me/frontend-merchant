@@ -97,17 +97,16 @@ const UserListPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, User },
+    storeState: { Auth, Brand },
   } = useRedux();
 
   const getAll = () => {
-    thunkDispatch(
-      getBrand({
-        filter: filter,
-        limit: limit,
-        offset: offset,
-      })
-    )
+    let dataObject = {
+      offset: offset - 1,
+      limit: limit,
+      filter: filter,
+    };
+    thunkDispatch(getBrand(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
@@ -117,6 +116,7 @@ const UserListPage = () => {
       .catch((err) => {
         console.error(err);
       });
+    // if(Brand.data && Brand.data.data) setData(Brand.data.data)
     setLoading(false);
   };
 
@@ -125,16 +125,21 @@ const UserListPage = () => {
   }, [filter, limit, offset]);
 
   const handleDelete = () => {
-    thunkDispatch(removeBrand({
+    let dataDelete = {
       brand_id: idUser,
       access_token: Auth.data.access_token,
-    } as DeleteBrandProps))
+    };
+    thunkDispatch(removeBrand(dataDelete as DeleteBrandProps))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
           setOpenModal(true);
           setStatusDel('success');
           setLoading(false);
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusDel("failed");
         }
       })
       .catch((err) => {
@@ -165,7 +170,9 @@ const UserListPage = () => {
           {statusDel ? 'Hapus Brand' : 'Konfirmasi'}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusDel == 'success' ? 'Sukses menghapsu brand' : statusDel == 'failed' ? 'Gagal menghapus brand' : 'Apakah anda yakin menghapus brand?'}
+          {statusDel == 'success' ? 'Sukses menghapsu brand' : statusDel == 'failed' ? 
+          Brand?.error?.response?.data?.message ? <span>{Brand.error.response.data.message}</span> :
+          'Gagal menghapus brand' : 'Apakah anda yakin menghapus brand?'}
         </NormalText>
         {statusDel ? 
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
@@ -206,7 +213,7 @@ const UserListPage = () => {
         }
       </PopUp>
       <Tables
-          records={data}
+          records={data.data}
           columns={columns}
           title="Daftar Brand"
           isSearch={true}
