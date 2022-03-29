@@ -32,8 +32,8 @@ const AddBrandPage = () => {
   const [dataAdd, setDataAdd] = useState({
     name: statusUrl === 'edit' ? data?.brand_name?? "" : "",
     imageWeb: statusUrl === 'edit' ? data?.image_web?? "" : "",
-    imageWebName : '',
-    imageMobileName : "",
+    imageWebName : statusUrl === 'edit' ? data?.image_web?? "" : '',
+    imageMobileName : statusUrl === 'edit' ? data?.image_mobile ?? "" : "",
     imageMobile :statusUrl === 'edit' ? data?.image_mobile?? "" : "",
     status : statusUrl === 'edit' ? data?.is_active : false
   });
@@ -91,8 +91,8 @@ const AddBrandPage = () => {
         brand_name: dataAdd.name,
         is_active: dataAdd.status,
       },
-      image_web: dataAdd.imageWeb,
-      image_mobile: dataAdd.imageMobile,
+      image_web: dataAdd.imageWebName,
+      image_mobile: dataAdd.imageMobileName,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(createBrand(dataObject))
@@ -154,7 +154,7 @@ const AddBrandPage = () => {
 
   const handleImage = (e : any, data : string) => {
     if(e.target.files && e.target.files[0] ){
-      let imageName = e.target.files[0].name;
+      let imageName = e.target.files[0];
       var img = new Image();
 
       img.src = window.URL.createObjectURL( e.target.files[0] );
@@ -225,7 +225,7 @@ const AddBrandPage = () => {
         variant="contained"
         onClick={() =>
           statusModal === "success"
-            ? navigate("/product/brands")
+            ? navigate("/products/brands")
             : setOpenModal(!openModal)
         }
         sx={{ width: 100, height: 40, marginRight: 3 }}
