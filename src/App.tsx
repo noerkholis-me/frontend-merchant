@@ -22,6 +22,7 @@ import ProductForm from "./views/Products/Product/form";
 import AddBrandsPage from "./views/Products/Brands/create";
 import ViewBrandsPage from "./views/Products/Brands/view";
 import EditBrandsPage from "./views/Products/Brands/create";
+import CategoryPage from "./views/Products/Category";
 // import NotFound from "./views/NotFound";
 
 const App = () => {
@@ -49,6 +50,7 @@ const App = () => {
       <Route path="/products/brands/add-brands" element={<AddBrandsPage />} />
       <Route path="/products/brands/view-brands" element={<ViewBrandsPage />} />
       <Route path="/products/brands/edit-brands" element={<EditBrandsPage />} />
+      <Route path="/products/categories" element={<CategoryPage />} />
       {/* <Route path="*" children={<NotFound />} /> */}
     </Routes>
   );
