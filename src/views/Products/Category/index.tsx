@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
 import { Switch, IconButton, Grid, Button as ButtonMUI, Box, Select, MenuItem } from "@mui/material";
-import { Delete, Edit, Add, ArrowForwardIos, KeyboardArrowDown } from "@mui/icons-material";
+import { Delete, Edit, Add, ArrowForwardIos, KeyboardArrowDown, Search } from "@mui/icons-material";
 import { DeleteBrandProps,
   getBrand,
   removeBrand,
@@ -146,7 +146,7 @@ const UserListPage = () => {
   return(
     <div>
     <Grid container spacing={2} style={{ margin: 10 }}>
-      <Grid item 
+      {/* <Grid item 
         xs={1} 
         container
         direction="row"
@@ -156,9 +156,9 @@ const UserListPage = () => {
         <IconButton aria-label="delete" color="default" onClick={() => setShowRowExpand(!showRowExpand)}>
           {showRowExpand ? <KeyboardArrowDown /> : <ArrowForwardIos />}
         </IconButton>
-      </Grid>
+      </Grid> */}
       <Grid item 
-        xs={5} 
+        xs={6} 
         container
         direction="row"
         justifyContent="center"
@@ -180,14 +180,14 @@ const UserListPage = () => {
           <Edit />
         </IconButton>
         <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, status: 'view'}})}>
-          <Add />
+          <Search />
         </IconButton>
         <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
           <Delete />
         </IconButton>
       </Grid>
     </Grid>
-    {showRowExpand ?
+    {/* {showRowExpand ?
       <Grid container spacing={2} style={{ margin: 10 }}>
         <Grid item 
           xs={6} 
@@ -219,7 +219,7 @@ const UserListPage = () => {
           </IconButton>
         </Grid>
       </Grid>
-      :null}
+      :null} */}
     </div>
   )};
 
