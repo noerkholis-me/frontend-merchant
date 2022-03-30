@@ -24,6 +24,8 @@ import AddBrandsPage from "./views/Products/Brands/create";
 import ViewBrandsPage from "./views/Products/Brands/view";
 import EditBrandsPage from "./views/Products/Brands/create";
 import CategoryPage from "./views/Products/Category";
+import AddCategoryPage from "./views/Products/Category/create";
+import AddSubCategoryPage from "./views/Products/Category/createSub";
 // import NotFound from "./views/NotFound";
 
 const App = () => {
@@ -53,6 +55,8 @@ const App = () => {
       <Route path="/products/brands/view-brands" element={<ViewBrandsPage />} />
       <Route path="/products/brands/edit-brands" element={<EditBrandsPage />} />
       <Route path="/products/categories" element={<CategoryPage />} />
+      <Route path="/products/categories/add-categories" element={<AddCategoryPage />} />
+      <Route path="/products/categories/add-sub-categories" element={<AddSubCategoryPage />} />
       {/* <Route path="*" children={<NotFound />} /> */}
     </Routes>
   );

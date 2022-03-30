@@ -8,7 +8,7 @@ import { styled, alpha } from "@mui/material/styles";
 import { Button } from "src/components/styled/button.styled";
 import TablePaginationActions from "@mui/material/TablePagination/TablePaginationActions";
 import { TablePagination } from "@mui/material";
-import { PaginationChangePage } from "react-data-table-component/dist/src/DataTable/types";
+import { PaginationChangePage, ExpandableRowsComponent } from "react-data-table-component/dist/src/DataTable/types";
 
 interface Props {
   columns?: any;
@@ -26,6 +26,8 @@ interface Props {
   onChangePage?: PaginationChangePage | undefined;
   totalRow?: number;
   filter?: React.ReactNode | undefined;
+  expandableRows?: boolean;
+  expandableRowsComponent?: ExpandableRowsComponent<any> | undefined;
 }
 
 const Search = styled("div")(({ theme }) => ({
@@ -73,7 +75,8 @@ const Tables = ({
   onChangePage,
   totalRow,
   filter,
-  ...props  
+  expandableRows,
+  expandableRowsComponent 
 }: Props) => {
   return (
     <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
@@ -130,7 +133,6 @@ const Tables = ({
       </Grid>
       <Box sx={[styles.boxStyled, styles.width98p, styles.margin10]}>
         <DataTable
-          {...props}
           columns={columns}
           data={records}
           responsive
@@ -142,6 +144,8 @@ const Tables = ({
           onChangeRowsPerPage={onChangeRowsPerPage}
           onChangePage={onChangePage}
           paginationServer
+          expandableRows={expandableRows}
+          expandableRowsComponent={expandableRowsComponent}
         />
       </Box>
     </Box>

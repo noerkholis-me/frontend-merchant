@@ -33,8 +33,9 @@ const AddBrandPage = () => {
     name: statusUrl === 'edit' ? data?.brand_name?? "" : "",
     imageWeb: statusUrl === 'edit' ? data?.image_web?? "" : "",
     imageWebName : '',
-    imageMobileName : "",
-    imageMobile :statusUrl === 'edit' ? data?.image_mobile?? "" : "",
+    metaTitle:'',
+    metaDescription: '',
+    metaKeyword: '',
     status : statusUrl === 'edit' ? data?.is_active : false
   });
   const [loading, setLoading] = useState(true);
@@ -43,6 +44,9 @@ const AddBrandPage = () => {
     imageWeb: "",
     imageMobile: "",
     status: "",
+    metaTitle:'',
+    metaDescription: '',
+    metaKeyword: '',
   });
 
   const {
@@ -68,7 +72,7 @@ const AddBrandPage = () => {
     let dataObject = {
       first_name: dataAdd.name,
       last_name: dataAdd.imageWeb,
-      email: dataAdd.imageMobile,
+      email: dataAdd.metaTitle,
       role_id: dataAdd.status,
       access_token: Auth.data.access_token,
     };
@@ -99,13 +103,17 @@ const AddBrandPage = () => {
     if (
       !dataAdd.name ||
       !dataAdd.imageWeb ||
-      !dataAdd.imageMobile 
+      !dataAdd.metaTitle ||
+      !dataAdd.metaKeyword ||
+      !dataAdd.metaDescription 
     ) {
       setErrorValidasi({
         ...errorValidasi,
-        name: !dataAdd.name ? "Nama Brands Wajib Diisi" : "",
-        imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
-        imageMobile: !dataAdd.imageMobile ? "Image Mobile Wajib Diisi" : "",
+        name: !dataAdd.name ? "Nama Kategori Wajib Diisi" : "",
+        imageWeb: !dataAdd.imageWeb ? "Image Wajib Diisi" : "",
+        metaTitle: !dataAdd.metaTitle ? "Judul Meta Wajib Diisi" : "",
+        metaKeyword: !dataAdd.metaKeyword ? "Keyword Meta Wajib Diisi" : "",
+        metaDescription: !dataAdd.metaDescription ? "Deskripsi Meta Wajib Diisi" : "",
       });
     } else if (dataAdd.name.length > 50) {
       setErrorValidasi({
@@ -115,14 +123,19 @@ const AddBrandPage = () => {
             ? "Maks 50 karakter nama brands"
             : "",
         imageWeb: "",
-        imageMobile: "",
+        metaTitle: "",
+        metaKeyword: "",
+        metaDescription: "",
+        status: "",
       });
     } else {
       setErrorValidasi({
         ...errorValidasi,
         name: "",
         imageWeb: "",
-        imageMobile: "",
+        metaTitle: "",
+        metaKeyword: "",
+        metaDescription: "",
         status: "",
       });
       handleAddUser();
@@ -179,13 +192,13 @@ const AddBrandPage = () => {
     <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
       {statusModal === "success" ? (
         <span>
-          Please check your email <br /> to activate user
+          Sukses {statusUrl === 'edit' ? 'Mengupdate' : 'Menambah' } Kategori
         </span>
       ) : AddUser?.error?.response?.data?.message ? (
         <span>{AddUser.error.response.data.message}</span>
       ) : (
         <span>
-          Failed add user, <br /> please recheck your form data
+          Gagal {statusUrl === 'edit' ? 'Mengupdate' : 'Menambah' } Kategori, <br /> mohon periksa kembali form data anda
         </span>
       )}
     </NormalText>
@@ -194,7 +207,7 @@ const AddBrandPage = () => {
         variant="contained"
         onClick={() =>
           statusModal === "success"
-            ? navigate("/product/brands")
+            ? navigate("/products/categories")
             : setOpenModal(!openModal)
         }
         sx={{ width: 100, height: 40, marginRight: 3 }}
@@ -212,11 +225,11 @@ const AddBrandPage = () => {
         fontSize={"18px"}
         margin={"0 0 20px 0"}
       >
-        {statusUrl === 'edit' ? "Edit Brands" : "Tambah Brands"}
+        {statusUrl === 'edit' ? "Edit Kategori" : "Tambah Kategori"}
       </NormalText>
       <form>
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Nama Brand *
+          Nama Kategori *
         </NormalText>
         <TextField
           type={"text"}
@@ -233,7 +246,58 @@ const AddBrandPage = () => {
           placeholder="Masukkan nama brand anda"
         />
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Gambar Web *
+          Judul Meta *
+        </NormalText>
+        <TextField
+          type={"text"}
+          style={{ height: 45 }}
+          value={dataAdd.metaTitle}
+          onChange={(event: any) =>
+            setDataAdd({
+              ...dataAdd,
+              metaTitle: event.target.value,
+            })
+          }
+          validationType={errorValidasi.metaTitle ? "ERROR" : ""}
+          validationText={errorValidasi.metaTitle}
+          placeholder="Masukkan judul meta anda"
+        />
+        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
+         Keyword Meta *
+        </NormalText>
+        <TextField
+          type={"text"}
+          style={{ height: 45 }}
+          value={dataAdd.metaKeyword}
+          onChange={(event: any) =>
+            setDataAdd({
+              ...dataAdd,
+              metaKeyword: event.target.value,
+            })
+          }
+          validationType={errorValidasi.metaKeyword ? "ERROR" : ""}
+          validationText={errorValidasi.metaKeyword}
+          placeholder="Masukkan keyword meta anda"
+        />
+        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
+          Deskripsi Meta *
+        </NormalText>
+        <TextField
+          type={"text"}
+          style={{ height: 45 }}
+          value={dataAdd.metaDescription}
+          onChange={(event: any) =>
+            setDataAdd({
+              ...dataAdd,
+              metaDescription: event.target.value,
+            })
+          }
+          validationType={errorValidasi.metaDescription ? "ERROR" : ""}
+          validationText={errorValidasi.metaDescription}
+          placeholder="Masukkan deskripsi meta anda"
+        />
+        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
+          Gambar *
         </NormalText>
         <form>
           <input
@@ -259,32 +323,6 @@ const AddBrandPage = () => {
           {errorValidasi.imageWeb}
         </FormHelperText>
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Gambar Mobile *
-        </NormalText>
-        <form>
-          <input
-            accept="image/*"
-            id="contained-button-file"
-            multiple
-            type="file"
-            onChange={(e: any) => handleImage(e, 'imageMobile')}
-          />
-          {dataAdd.imageMobile && <img
-              src={dataAdd.imageMobile}
-              style={{ height: 200, width: 200 }}
-              className="brand-image"
-              alt="image brand"
-              loading="lazy"
-            />
-            }
-        </form>
-        <FormHelperText style={{ color: "#1565c0" }}>
-          Dimensi Gambar 300x300px
-        </FormHelperText>
-        <FormHelperText style={{ color: "#f12147" }}>
-          {errorValidasi.imageMobile}
-        </FormHelperText>
-        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
           Status *
         </NormalText>
         <Switch
@@ -302,7 +340,7 @@ const AddBrandPage = () => {
         <Box textAlign={"start"} margin={"20px 0 0 0 "}>
           <ButtonMUI
             variant="contained"
-            onClick={() => navigate("/products/brands")}
+            onClick={() => navigate("/products/categories")}
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="error"
           >

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
 import { Switch, IconButton, Grid, Button as ButtonMUI, Box, FormControl, Select, MenuItem } from "@mui/material";
-import { Delete, Edit, Search } from "@mui/icons-material";
+import { Delete, Edit, Add } from "@mui/icons-material";
 import { DeleteBrandProps,
   getBrand,
   removeBrand,
@@ -48,16 +48,8 @@ const UserListPage = () => {
 
   const columns = [
     {
-      name: "Brand Name",
-      selector: (row : any) => row.brand_name,
-      sortable: true,
-      center: true,
-    },
-    {
-      name: "Image",
-      selector: (row : any) => {
-        return <img src={row.image_web} className="brand-image" alt='image brand' loading="lazy"/>
-      },
+      name: "Kategori",
+      selector: (row : any) => row.name,
       sortable: true,
       center: true,
     },
@@ -70,7 +62,7 @@ const UserListPage = () => {
       },
     },
     {
-      name: "Action",
+      name: "Aksi",
       center: true,
       cell: (row : any) => {
         return (
@@ -83,8 +75,8 @@ const UserListPage = () => {
             <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/brands/edit-brands', { state: { data: row, statusUrl: 'edit'}})}>
               <Edit />
             </IconButton>
-            <IconButton aria-label="search" color="warning" onClick={() => navigate('/products/brands/view-brands', { state: { data: row, status: 'view'}})}>
-              <Search />
+            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, status: 'view'}})}>
+              <Add />
             </IconButton>
             <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
               <Delete />
@@ -149,6 +141,24 @@ const UserListPage = () => {
     getAll()
   }, []);
 
+  const ExpandedComponent = (row : any) => {
+  return(
+    <Grid container spacing={2} style={{ marginTop: 10, marginBottom: 10, marginLeft: 20, marginRight: 20 }}>
+      <Grid item 
+        xs={6} 
+        container
+        direction="row"
+        justifyContent="center"
+        alignItems="center"
+      >
+        <span>{row.data.name}</span>
+      </Grid>
+      <Grid item xs={6}>
+        <Switch checked={row.data.is_active} disabled/>
+      </Grid>
+    </Grid>
+  )};
+
   return (
     <MerchantLayout>
       <PopUp open={openModal} handleClose={() => {
@@ -161,10 +171,10 @@ const UserListPage = () => {
           fontSize={"20px"}
           margin={"0 0 20px 0"}
         >
-          {statusDel ? 'Hapus Brand' : 'Konfirmasi'}
+          {statusDel ? 'Hapus Kategori' : 'Konfirmasi'}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusDel == 'success' ? 'Sukses menghapsu brand' : statusDel == 'failed' ? 'Gagal menghapus brand' : 'Apakah anda yakin menghapus brand?'}
+          {statusDel == 'success' ? 'Sukses menghapus kategori' : statusDel == 'failed' ? 'Gagal menghapus kategori' : 'Apakah anda yakin menghapus kategori?'}
         </NormalText>
         {statusDel ? 
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
@@ -213,16 +223,14 @@ const UserListPage = () => {
           titleAdd="Tambah Kategori"
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
-          handleAddButton={() => navigate('/products/brands/add-brands', { state: { data: null, statusUrl: 'add'}})}
+          handleAddButton={() => navigate('/products/categories/add-categories', { state: { data: null, statusUrl: 'add'}})}
           progressPending={loading}
           paginationPerPage={limit}
           totalRow={records.length}
           onChangePage={(page) => setOffset(page)}
           onChangeRowsPerPage={(currentRowsPerPage) => setLimit(currentRowsPerPage)}
           expandableRows={true}
-          expandableRowsComponent={
-            <span>{records.year}</span>
-          }
+          expandableRowsComponent={ExpandedComponent}
         />
     </MerchantLayout>
   );
