@@ -4,21 +4,30 @@ import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { IconButton, Grid } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-import { isAuthenticated } from "src/helper/generalFunction";
 import "react-toastify/dist/ReactToastify.css";
 import ConfirmationModal from "src/components/Modal/confirmation";
+import useRedux from "src/redux/useRedux";
+import {
+  getAllStore,
+  removeStore,
+  StoreResponseProps,
+} from "src/redux/storelist";
 
 const StoreList = () => {
   const navigate = useNavigate();
-  const [limit, setLimit] = React.useState(10);
+  const { thunkDispatch } = useRedux();
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [filter, setFilter] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [open, setOpen] = React.useState(false);
+  const [stores, setStores] = React.useState({} as StoreResponseProps);
+  const [deleteId, setDeleteId] = React.useState(0);
 
   const columns = [
     {
       name: "Store Name",
-      selector: (row: any) => row.name,
+      selector: (row: any) => row.store_name,
       sortable: true,
     },
     {
@@ -28,12 +37,12 @@ const StoreList = () => {
     },
     {
       name: "City",
-      selector: (row: any) => row.city,
+      selector: (row: any) => row.city.city_name,
       sortable: true,
     },
     {
       name: "Phone",
-      selector: (row: any) => row.phone,
+      selector: (row: any) => row.store_phone,
       sortable: true,
     },
     {
@@ -47,19 +56,28 @@ const StoreList = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary">
+            <IconButton
+              aria-label="edit"
+              color="primary"
+              onClick={() => navigate(`/stores/store/${item.id}/update`)}
+            >
               <Edit />
             </IconButton>
             <IconButton
               aria-label="edit"
               color="warning"
-              onClick={() =>
-                navigate("/stores/store/view/3432-23443-23432-24554")
-              }
+              onClick={() => navigate(`/stores/store/view/${item.id}`)}
             >
               <Search />
             </IconButton>
-            <IconButton aria-label="delete" color="error" onClick={() => setOpen(!open)}>
+            <IconButton
+              aria-label="delete"
+              color="error"
+              onClick={() => {
+                setDeleteId(item.id);
+                setOpen(!open);
+              }}
+            >
               <Delete />
             </IconButton>
           </Grid>
@@ -68,16 +86,44 @@ const StoreList = () => {
     },
   ];
 
+  const fetchStores = () => {
+    setLoading(true)
+    thunkDispatch(
+      getAllStore({ filter: filter, limit: rowsPerPage, offset: page })
+    )
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setStores(res.data);
+        }
+      });
+      setLoading(false)
+  };
+
+  const handleDelete = () => {
+    thunkDispatch(removeStore(deleteId))
+      .unwrap()
+      .then((res) => {
+        console.log(res);
+        setOpen(false);
+        fetchStores();
+      });
+  };
+
+  React.useEffect(() => {
+    fetchStores();
+  }, [rowsPerPage, filter, page]);
+
   return (
     <MerchantLayout>
       <ConfirmationModal
         open={open}
         description={"Yakin ingin menghapus toko ini?"}
-        handleConfirm={() => setOpen(!open)}
+        handleConfirm={() => handleDelete()}
         handleClose={() => setOpen(!open)}
       />
       <Tables
-        records={storeList}
+        records={stores.data}
         columns={columns}
         title="Daftar Toko"
         isSearch={true}
@@ -86,29 +132,18 @@ const StoreList = () => {
         handleAddButton={() => navigate("/stores/store/form")}
         onChangeSearch={(e) => setFilter(e.target.value)}
         valueSearch={filter}
+        onChangePage={(page) => setPage(page)}
         progressPending={loading}
-        paginationPerPage={limit}
-        onChangeRowsPerPage={(currentRowsPerPage, currentPage) =>
-          setLimit(currentRowsPerPage)
+        totalRow={
+          stores && stores.meta && stores.meta.total ? stores.meta.total : 0
+        }
+        paginationPerPage={rowsPerPage}
+        onChangeRowsPerPage={(currentRowsPerPage) =>
+          setRowsPerPage(currentRowsPerPage)
         }
       />
     </MerchantLayout>
   );
 };
-
-const storeList = [
-  {
-    name: "Bandung 1",
-    address: "Jalan Karapitan",
-    city: "Bandung",
-    phone: "087565453434",
-  },
-  {
-    name: "Bandung 2",
-    address: "Jalan Pelajar Pejuang",
-    city: "Bandung",
-    phone: "085645364536",
-  },
-];
 
 export default StoreList;

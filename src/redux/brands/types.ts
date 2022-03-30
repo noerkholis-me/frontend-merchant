@@ -34,20 +34,22 @@ export interface MetaProps {
 export interface BrandData {
     id: number,
     isDeleted: boolean | null,
-    name: string,
-    key: string,
-    description: string,
+    brand_name: string,
+    image_web: string,
+    image_mobile: string,
     merchant_id: string
-    features?: any
+    is_active?: boolean
 }
 
 export interface CreateBrandTypes {
     id: any;
-    name: string;
+    data: {
+        brand_name : string;
+        is_active: boolean,
+    };
     access_token: string;
-    key: string;
-    description: string;
-    features: FeatureProps[]
+    image_web : any;
+    image_mobile: any;
 }
 
 interface FeatureProps {

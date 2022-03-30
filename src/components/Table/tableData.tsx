@@ -26,8 +26,6 @@ interface Props {
   onChangePage?: PaginationChangePage | undefined;
   totalRow?: number;
   filter?: React.ReactNode | undefined;
-  expandableRows?: boolean | false;
-  ExpandedComponent?: React.FC | undefined;
 }
 
 const Search = styled("div")(({ theme }) => ({
@@ -75,8 +73,7 @@ const Tables = ({
   onChangePage,
   totalRow,
   filter,
-  expandableRows,
-  ExpandedComponent,
+  ...props  
 }: Props) => {
   return (
     <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
@@ -133,6 +130,7 @@ const Tables = ({
       </Grid>
       <Box sx={[styles.boxStyled, styles.width98p, styles.margin10]}>
         <DataTable
+          {...props}
           columns={columns}
           data={records}
           responsive
@@ -144,8 +142,6 @@ const Tables = ({
           onChangeRowsPerPage={onChangeRowsPerPage}
           onChangePage={onChangePage}
           paginationServer
-          expandableRows={expandableRows} 
-          expandableRowsComponent={ExpandedComponent}
         />
       </Box>
     </Box>

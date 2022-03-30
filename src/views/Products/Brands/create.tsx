@@ -12,7 +12,7 @@ import {
 import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
 // import { Button } from "src/components/styled/button.styled";
-import { createUser, addUserData } from "src/redux/addUser";
+import { createBrand, updateBrand } from "src/redux/brands";
 import { getRole, RoleData } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
@@ -32,8 +32,8 @@ const AddBrandPage = () => {
   const [dataAdd, setDataAdd] = useState({
     name: statusUrl === 'edit' ? data?.brand_name?? "" : "",
     imageWeb: statusUrl === 'edit' ? data?.image_web?? "" : "",
-    imageWebName : '',
-    imageMobileName : "",
+    imageWebName : statusUrl === 'edit' ? data?.image_web?? "" : '',
+    imageMobileName : statusUrl === 'edit' ? data?.image_mobile ?? "" : "",
     imageMobile :statusUrl === 'edit' ? data?.image_mobile?? "" : "",
     status : statusUrl === 'edit' ? data?.is_active : false
   });
@@ -47,32 +47,21 @@ const AddBrandPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Role, AddUser },
+    storeState: { Auth, Role, Brand },
   } = useRedux();
 
-  useEffect(() => {
-    thunkDispatch(getRole({ offset: 0, limit: 0, filter: "" }))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status == "success") {
-          setRoles(res.data.data);
-        }
-      })
-      .catch((err) => {
-        setRoles([]);
-        console.error(err);
-      });
-  }, []);
-
-  const handleAddUser = () => {
+  const handleEditUser = () => {
     let dataObject = {
-      first_name: dataAdd.name,
-      last_name: dataAdd.imageWeb,
-      email: dataAdd.imageMobile,
-      role_id: dataAdd.status,
+      id : data?.id?? "" ,
+      data :{
+        brand_name: dataAdd.name,
+        is_active: dataAdd.status,
+      },
+      image_web: dataAdd.imageWeb,
+      image_mobile: dataAdd.imageMobile,
       access_token: Auth.data.access_token,
     };
-    thunkDispatch(createUser(dataObject))
+    thunkDispatch(updateBrand(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
@@ -91,7 +80,41 @@ const AddBrandPage = () => {
         setOpenModal(true);
         console.error(err);
       });
-    console.log(AddUser);
+    console.log(Brand);
+    setLoading(false);
+  };
+
+  const handleAddUser = () => {
+    let dataObject = {
+      id : "",
+      data :{
+        brand_name: dataAdd.name,
+        is_active: dataAdd.status,
+      },
+      image_web: dataAdd.imageWebName,
+      image_mobile: dataAdd.imageMobileName,
+      access_token: Auth.data.access_token,
+    };
+    thunkDispatch(createBrand(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+    console.log(Brand);
     setLoading(false);
   };
 
@@ -125,13 +148,13 @@ const AddBrandPage = () => {
         imageMobile: "",
         status: "",
       });
-      handleAddUser();
+      statusUrl === 'edit' ? handleEditUser() : handleAddUser();
     }
   };
 
   const handleImage = (e : any, data : string) => {
     if(e.target.files && e.target.files[0] ){
-      let imageName = e.target.files[0].name;
+      let imageName = e.target.files[0];
       var img = new Image();
 
       img.src = window.URL.createObjectURL( e.target.files[0] );
@@ -174,18 +197,26 @@ const AddBrandPage = () => {
       fontSize={"20px"}
       margin={"0 0 20px 0"}
     >
-      {statusModal === "success" ? "Success" : "Failed"}
+      {statusModal === "success" ? "Sukses" : "Gagal"}
     </NormalText>
     <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
       {statusModal === "success" ? (
+        statusUrl === 'edit' ? 
         <span>
-          Please check your email <br /> to activate user
+          Berhasil mengupdate data brands
+        </span> :
+        <span>
+        Berhasil menambahkan <br /> brand baru
         </span>
-      ) : AddUser?.error?.response?.data?.message ? (
-        <span>{AddUser.error.response.data.message}</span>
+      ) : Brand?.error?.response?.data?.message ? (
+        <span>{Brand.error.response.data.message}</span>
+      ) : statusUrl === 'edit' ? (
+        <span>
+          Gagal mengupate brand, <br /> silahkan periksa kembali data anda
+        </span>
       ) : (
         <span>
-          Failed add user, <br /> please recheck your form data
+          Gagal menambah brand, <br /> silahkan periksa kembali data anda
         </span>
       )}
     </NormalText>
@@ -194,7 +225,7 @@ const AddBrandPage = () => {
         variant="contained"
         onClick={() =>
           statusModal === "success"
-            ? navigate("/product/brands")
+            ? navigate("/products/brands")
             : setOpenModal(!openModal)
         }
         sx={{ width: 100, height: 40, marginRight: 3 }}
