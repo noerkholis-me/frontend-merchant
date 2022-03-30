@@ -73,7 +73,7 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/brands/edit-brands', { state: { data: row, statusUrl: 'edit'}})}>
+            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-categories', { state: { data: row, statusUrl: 'edit'}})}>
               <Edit />
             </IconButton>
             <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, status: 'view'}})}>
@@ -176,10 +176,10 @@ const UserListPage = () => {
         justifyContent="center"
         alignItems="center"
       >
-        <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/brands/edit-brands', { state: { data: row, statusUrl: 'edit'}})}>
+        <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-sub-categories', { state: { data: row, statusUrl: 'edit'}})}>
           <Edit />
         </IconButton>
-        <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, status: 'view'}})}>
+        <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: row, status: 'view'}})}>
           <Search />
         </IconButton>
         <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>

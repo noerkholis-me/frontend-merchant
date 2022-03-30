@@ -24,6 +24,7 @@ const AddBrandPage = () => {
   let { data, status } = location.state as RouteState;
   const [dataAdd, setDataAdd] = useState({
     name: data?.brand_name ?? "",
+    subName: data?.name ?? "",
     imageWeb: data?.image_web ?? "",
     imageMobile : data?.image_mobile ?? "",
     status : data?.is_active ?? false,
@@ -39,7 +40,7 @@ const AddBrandPage = () => {
               fontSize={"18px"}
               margin={"0 0 20px 0"}
             >
-              Detail Brands
+              Detail Sub Kategori
             </NormalText>
             <form>
               <NormalText
@@ -47,12 +48,27 @@ const AddBrandPage = () => {
                 margin={"20px 0 5px 0"}
                 fontSize={"14px"}
               >
-                Nama Brand *
+                Nama Kategori *
               </NormalText>
               <TextField
                 id="outlined-read-only-input"
                 sx={{ width: "100%" }}
                 value={dataAdd.name}
+                InputProps={{
+                  readOnly: true,
+                }}
+              />
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Nama Sub Kategori *
+              </NormalText>
+              <TextField
+                id="outlined-read-only-input"
+                sx={{ width: "100%" }}
+                value={dataAdd.subName}
                 InputProps={{
                   readOnly: true,
                 }}
@@ -86,7 +102,7 @@ const AddBrandPage = () => {
               <Box textAlign={"start"} margin={"20px 0 0 0 "}>
                 <ButtonMUI
                   variant="contained"
-                  onClick={() => navigate("/products/brands")}
+                  onClick={() => navigate("/products/categories")}
                   sx={{ width: 100, height: 40, marginRight: 3 }}
                   color="error"
                 >
