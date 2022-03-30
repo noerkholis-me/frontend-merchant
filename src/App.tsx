@@ -23,6 +23,11 @@ import ProductForm from "./views/Products/Product/form";
 import AddBrandsPage from "./views/Products/Brands/create";
 import ViewBrandsPage from "./views/Products/Brands/view";
 import EditBrandsPage from "./views/Products/Brands/create";
+import CategoryPage from "./views/Products/Category";
+import AddCategoryPage from "./views/Products/Category/create";
+import AddSubCategoryPage from "./views/Products/Category/createSub";
+import ViewSubCategoryPage from "./views/Products/Category/view";
+import SequencePage from "./views/Products/Category/sequence";
 // import NotFound from "./views/NotFound";
 
 const App = () => {
@@ -51,6 +56,13 @@ const App = () => {
       <Route path="/products/brands/add-brands" element={<AddBrandsPage />} />
       <Route path="/products/brands/view-brands" element={<ViewBrandsPage />} />
       <Route path="/products/brands/edit-brands" element={<EditBrandsPage />} />
+      <Route path="/products/categories" element={<CategoryPage />} />
+      <Route path="/products/categories/add-categories" element={<AddCategoryPage />} />
+      <Route path="/products/categories/edit-categories" element={<AddCategoryPage />} />
+      <Route path="/products/categories/add-sub-categories" element={<AddSubCategoryPage />} />
+      <Route path="/products/categories/edit-sub-categories" element={<AddSubCategoryPage />} />
+      <Route path="/products/categories/view-sub-categories" element={<ViewSubCategoryPage />} />
+      <Route path="/products/categories/sequence" element={<SequencePage />} />
       {/* <Route path="*" children={<NotFound />} /> */}
     </Routes>
   );
