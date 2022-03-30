@@ -11,7 +11,16 @@ const styles = {
     },
     inputRoot : {
         height: 33, fontSize: 14, padding: 0
-    }
+    },
+    width98p:{
+        width: "98%",
+    },
+    width100p: {
+        width: "100%",
+    },
+    padding20 : {
+        padding: '20px',
+    },
 };
 
 export default styles;

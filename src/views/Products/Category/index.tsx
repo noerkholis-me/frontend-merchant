@@ -3,6 +3,7 @@ import { records } from "./dummy";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
+import { Button } from "src/components/styled/button.styled";
 import { Switch, IconButton, Grid, Button as ButtonMUI, Box, Select, MenuItem } from "@mui/material";
 import { Delete, Edit, Add, ArrowForwardIos, KeyboardArrowDown, Search } from "@mui/icons-material";
 import { DeleteBrandProps,
@@ -295,6 +296,11 @@ const UserListPage = () => {
           onChangeRowsPerPage={(currentRowsPerPage) => setLimit(currentRowsPerPage)}
           expandableRows={true}
           expandableRowsComponent={ExpandedComponent}
+          secondButton={
+            <Button onClick={() => navigate('/products/categories/sequence')} variant="primary" width={"100%"} margin={"0 20px 0 0"}>
+              Seqeunce
+            </Button>
+          }
         />
     </MerchantLayout>
   );
