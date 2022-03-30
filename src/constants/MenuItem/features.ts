@@ -46,6 +46,13 @@ const features: MenuTypes[] = [
                 path: '/products/brands',
                 type: 'item',
                 permission: 'brands@isView',
+            },
+            {
+                id: 'brands',
+                text: 'Kategori',
+                path: '/products/categories',
+                type: 'item',
+                permission: 'brands@isView',
             }
         ]
     },

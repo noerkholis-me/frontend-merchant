@@ -8,7 +8,7 @@ import { styled, alpha } from "@mui/material/styles";
 import { Button } from "src/components/styled/button.styled";
 import TablePaginationActions from "@mui/material/TablePagination/TablePaginationActions";
 import { TablePagination } from "@mui/material";
-import { PaginationChangePage } from "react-data-table-component/dist/src/DataTable/types";
+import { PaginationChangePage, ExpandableRowsComponent } from "react-data-table-component/dist/src/DataTable/types";
 
 interface Props {
   columns?: any;
@@ -26,6 +26,9 @@ interface Props {
   onChangePage?: PaginationChangePage | undefined;
   totalRow?: number;
   filter?: React.ReactNode | undefined;
+  expandableRows?: boolean;
+  expandableRowsComponent?: ExpandableRowsComponent<any> | undefined;
+  secondButton?: React.ReactNode | undefined;
 }
 
 const Search = styled("div")(({ theme }) => ({
@@ -73,11 +76,14 @@ const Tables = ({
   onChangePage,
   totalRow,
   filter,
+  expandableRows,
+  expandableRowsComponent,
+  secondButton,
 }: Props) => {
   return (
     <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
       <Grid container spacing={2} style={{ marginBottom: 20 }}>
-        <Grid item xs={10}>
+        <Grid item xs={secondButton ? 8 : 10}>
           <NormalText
             textAlign="start"
             fontWeight={"bold"}
@@ -89,15 +95,16 @@ const Tables = ({
         </Grid>
         <Grid
           item
-          xs={2}
+          xs={secondButton ? 4 : 2}
           container
           direction="row"
           justifyContent={filter ? "flex-start" : "flex-end"}
           alignItems="flex-start"
           style={{ paddingRight: 20 }}
         >
+          {secondButton && <div>{secondButton}</div>}
           {addButton && (
-            <Button onClick={handleAddButton} variant="primary" width={"100%"}>
+            <Button onClick={handleAddButton} variant="primary" width={secondButton ? "50%" : "100%"} margin={secondButton ? "0 0 0 10px" : "0 0 0 0"}>
               {titleAdd}
             </Button>
           )}
@@ -140,6 +147,8 @@ const Tables = ({
           onChangeRowsPerPage={onChangeRowsPerPage}
           onChangePage={onChangePage}
           paginationServer
+          expandableRows={expandableRows}
+          expandableRowsComponent={expandableRowsComponent}
         />
       </Box>
     </Box>

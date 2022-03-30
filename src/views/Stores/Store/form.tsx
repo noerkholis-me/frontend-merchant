@@ -76,15 +76,29 @@ const StoreForm = () => {
   };
 
   const validPhone = () => {
-    if (payload.store_phone && String(payload.store_phone)[0] === "0" && payload.store_phone.length > 11) {
+    if (
+      payload.store_phone &&
+      String(payload.store_phone)[0] === "0" &&
+      payload.store_phone.length > 11
+    ) {
       return true;
     } else {
       return false;
     }
   };
 
+  const v2getLatLong = (url: string) => {
+    var longlat = /\/\@(.*),(.*),/.exec(url);
+    if (longlat) {
+      console.log("#2", longlat);
+    }
+  };
+
   const getGolocation = (url: string) => {
     var lat_long_match = validMapsUrl(url);
+    console.log("Maps URL", url);
+    console.log("#1", lat_long_match);
+    v2getLatLong(url);
     if (lat_long_match) {
       var lat = lat_long_match[1];
       var long = lat_long_match[2];
@@ -109,9 +123,6 @@ const StoreForm = () => {
   }, []);
 
   const handleSubmit = () => {
-    if (isSubmit && String(payload.store_phone)[0] !== "0") {
-      console.log("NOOO", String(payload.store_phone)[0]);
-    }
     setIsSubmit(true);
     if (
       payload.store_name &&
