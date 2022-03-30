@@ -3,8 +3,8 @@ import { records } from "./dummy";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
-import { Switch, IconButton, Grid, Button as ButtonMUI, Box, FormControl, Select, MenuItem } from "@mui/material";
-import { Delete, Edit, Add } from "@mui/icons-material";
+import { Switch, IconButton, Grid, Button as ButtonMUI, Box, Select, MenuItem } from "@mui/material";
+import { Delete, Edit, Add, ArrowForwardIos, KeyboardArrowDown } from "@mui/icons-material";
 import { DeleteBrandProps,
   getBrand,
   removeBrand,
@@ -40,6 +40,7 @@ const UserListPage = () => {
   const [idUser, setIdUser] = useState(0);
   const [statusDel, setStatusDel] = useState('');
   const [status,setStatus] = useState("")
+  const [showRowExpand, setShowRowExpand] = useState(false)
 
   const handleDeleteUser = (id : any) => {
     setIdUser(id);
@@ -143,9 +144,21 @@ const UserListPage = () => {
 
   const ExpandedComponent = (row : any) => {
   return(
-    <Grid container spacing={2} style={{ marginTop: 10, marginBottom: 10, marginLeft: 20, marginRight: 20 }}>
+    <div>
+    <Grid container spacing={2} style={{ margin: 10 }}>
       <Grid item 
-        xs={6} 
+        xs={1} 
+        container
+        direction="row"
+        justifyContent="center"
+        alignItems="center"
+      >
+        <IconButton aria-label="delete" color="default" onClick={() => setShowRowExpand(!showRowExpand)}>
+          {showRowExpand ? <KeyboardArrowDown /> : <ArrowForwardIos />}
+        </IconButton>
+      </Grid>
+      <Grid item 
+        xs={5} 
         container
         direction="row"
         justifyContent="center"
@@ -153,10 +166,61 @@ const UserListPage = () => {
       >
         <span>{row.data.name}</span>
       </Grid>
-      <Grid item xs={6}>
+      <Grid item xs={2}>
         <Switch checked={row.data.is_active} disabled/>
       </Grid>
+      <Grid item 
+        xs={4} 
+        container
+        direction="row"
+        justifyContent="center"
+        alignItems="center"
+      >
+        <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/brands/edit-brands', { state: { data: row, statusUrl: 'edit'}})}>
+          <Edit />
+        </IconButton>
+        <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, status: 'view'}})}>
+          <Add />
+        </IconButton>
+        <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
+          <Delete />
+        </IconButton>
+      </Grid>
     </Grid>
+    {showRowExpand ?
+      <Grid container spacing={2} style={{ margin: 10 }}>
+        <Grid item 
+          xs={6} 
+          container
+          direction="row"
+          justifyContent="center"
+          alignItems="center"
+        >
+          <span>{row.data.name}</span>
+        </Grid>
+        <Grid item xs={2}>
+          <Switch checked={row.data.is_active} disabled/>
+        </Grid>
+        <Grid item 
+          xs={4} 
+          container
+          direction="row"
+          justifyContent="center"
+          alignItems="center"
+        >
+          <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/brands/edit-brands', { state: { data: row, statusUrl: 'edit'}})}>
+            <Edit />
+          </IconButton>
+          <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, status: 'view'}})}>
+            <Add />
+          </IconButton>
+          <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
+            <Delete />
+          </IconButton>
+        </Grid>
+      </Grid>
+      :null}
+    </div>
   )};
 
   return (
