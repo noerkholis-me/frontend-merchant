@@ -16,7 +16,7 @@ import {
 const StoreList = () => {
   const navigate = useNavigate();
   const { thunkDispatch } = useRedux();
-  const [page, setPage] = React.useState(0);
+  const [page, setPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [filter, setFilter] = React.useState("");
   const [loading, setLoading] = React.useState(false);
@@ -87,9 +87,9 @@ const StoreList = () => {
   ];
 
   const fetchStores = () => {
-    setLoading(true)
+    setLoading(true);
     thunkDispatch(
-      getAllStore({ filter: filter, limit: rowsPerPage, offset: page })
+      getAllStore({ filter: filter, limit: rowsPerPage, offset: page - 1 })
     )
       .unwrap()
       .then((res) => {
@@ -97,7 +97,7 @@ const StoreList = () => {
           setStores(res.data);
         }
       });
-      setLoading(false)
+    setLoading(false);
   };
 
   const handleDelete = () => {
