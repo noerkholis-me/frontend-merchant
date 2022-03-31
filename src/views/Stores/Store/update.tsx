@@ -148,6 +148,7 @@ const UpdateStoreForm = () => {
       payload.city_id != 0 &&
       payload.suburb_id != 0 &&
       payload.area_id != 0 &&
+      payload.store_name.length <= 32 &&
       validPhone() &&
       validMapsUrl(payload.google_maps_url)
     ) {
@@ -184,8 +185,19 @@ const UpdateStoreForm = () => {
         <TextField
           label={"Nama Toko"}
           isRequired
-          validationText="Silahkan isi bidang ini"
-          validationType={isSubmit && !payload.store_name ? "ERROR" : ""}
+          validationText={
+            isSubmit && !payload.store_name
+              ? "Nama toko wajib diisi"
+              : isSubmit && payload.store_name.length > 32
+              ? "Maksimal karakter untuk nama toko 32 karakter"
+              : ""
+          }
+          validationType={
+            (isSubmit && !payload.store_name) ||
+            (isSubmit && payload.store_name.length > 32)
+              ? "ERROR"
+              : ""
+          }
           value={payload.store_name}
           onChange={(e: any) => {
             setPayload({ ...payload, store_name: e.target.value });
@@ -194,7 +206,7 @@ const UpdateStoreForm = () => {
         <TextField
           label={"Alamat"}
           isRequired
-          validationText="Silahkan isi bidang ini"
+          validationText="Alamat wajib diisi"
           validationType={isSubmit && !payload.address ? "ERROR" : ""}
           value={payload.address}
           onChange={(e: any) => {
@@ -207,7 +219,7 @@ const UpdateStoreForm = () => {
             validationType={
               isSubmit && payload.province_id === 0 ? "ERROR" : ""
             }
-            validationText={"Silahkan isi bidang ini"}
+            validationText={"Provinsi wajib diisi"}
             isRequired
             options={
               provinces
@@ -229,7 +241,7 @@ const UpdateStoreForm = () => {
             label={"Kota"}
             isRequired
             validationType={isSubmit && payload.city_id === 0 ? "ERROR" : ""}
-            validationText={"Silahkan isi bidang ini"}
+            validationText={"Kota wajib diisi"}
             options={
               cities
                 ? cities.map((item) => {
@@ -250,7 +262,7 @@ const UpdateStoreForm = () => {
             label={"Kecamatan"}
             isRequired
             validationType={isSubmit && payload.suburb_id === 0 ? "ERROR" : ""}
-            validationText={"Silahkan isi bidang ini"}
+            validationText={"Kecamatan wajib diisi"}
             options={
               listSubUrban
                 ? listSubUrban.map((item) => {
@@ -272,7 +284,7 @@ const UpdateStoreForm = () => {
             label={"Kelurahan"}
             isRequired
             validationType={isSubmit && payload.area_id === 0 ? "ERROR" : ""}
-            validationText={"Silahkan isi bidang ini"}
+            validationText={"Kelurahan wajib diisi"}
             options={
               areas
                 ? areas.map((item) => {
@@ -294,7 +306,7 @@ const UpdateStoreForm = () => {
             type={"tel"}
             validationText={
               isSubmit && !payload.store_phone
-                ? "Silahkan isi bidang ini"
+                ? "Nomor Telepon wajib diisi"
                 : (isSubmit &&
                     payload.store_phone &&
                     payload.store_phone.length < 11) ||
@@ -324,7 +336,7 @@ const UpdateStoreForm = () => {
             invalidUrl
               ? "Url yang and masukan tidak valid"
               : isSubmit && !payload.google_maps_url
-              ? "Silahkan isi bidang ini"
+              ? "URL Google Maps wajib diisi"
               : ""
           }
           validationType={
