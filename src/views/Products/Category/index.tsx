@@ -6,32 +6,19 @@ import Tables from "src/components/Table/tableData";
 import { Button } from "src/components/styled/button.styled";
 import { Switch, IconButton, Grid, Button as ButtonMUI, Box, Select, MenuItem } from "@mui/material";
 import { Delete, Edit, Add, ArrowForwardIos, KeyboardArrowDown, Search } from "@mui/icons-material";
-import { DeleteBrandProps,
-  getBrand,
-  removeBrand,
-  BrandData,
-  BrandResponseProps } from "src/redux/brands";
-import { deleteUser } from "src/redux/deleteUser";
+import { DeleteCategoryProps,
+  getCategory,
+  removeCategory,
+  CategoryData,
+  CategoryResponseProps } from "src/redux/category";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
-import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
-
-const statusFilter = [
-  {
-    id : 1, 
-    label : 'Aktif',
-  },
-  {
-    id : 0,
-    label : 'Non Aktif'
-  }
-]
 
 const UserListPage = () => {
   const navigate = useNavigate();
-  const [data, setData] = useState<BrandResponseProps>(
-    {} as BrandResponseProps
+  const [data, setData] = useState<CategoryResponseProps>(
+    {} as CategoryResponseProps
   );
   const [offset, setOffset] = useState(1)
   const [limit, setLimit] = useState(10)
@@ -50,8 +37,8 @@ const UserListPage = () => {
 
   const columns = [
     {
-      name: "Kategori",
-      selector: (row : any) => row.name,
+      name: "Nama Kategori",
+      selector: (row : any) => row.category_name,
       sortable: true,
       center: true,
     },
@@ -77,7 +64,7 @@ const UserListPage = () => {
             <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-categories', { state: { data: row, statusUrl: 'edit'}})}>
               <Edit />
             </IconButton>
-            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, status: 'view'}})}>
+            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, status: 'add'}})}>
               <Add />
             </IconButton>
             <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
@@ -95,13 +82,13 @@ const UserListPage = () => {
   } = useRedux();
 
   const getAll = () => {
+    let data = {
+      filter: filter,
+      limit: limit,
+      offset: offset - 1,
+    }
     thunkDispatch(
-      getBrand({
-        filter: filter,
-        limit: limit,
-        offset: offset,
-      })
-    )
+      getCategory(data))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
@@ -119,14 +106,16 @@ const UserListPage = () => {
   }, [filter, limit, offset]);
 
   const handleDelete = () => {
-    thunkDispatch(removeBrand({
-      brand_id: idUser,
+    let dataDel = {
+      category_id: idUser,
       access_token: Auth.data.access_token,
-    } as DeleteBrandProps))
+    }
+    thunkDispatch(removeCategory(dataDel as DeleteCategoryProps))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
           setOpenModal(true);
+          getAll();
           setStatusDel('success');
           setLoading(false);
         }
@@ -146,81 +135,40 @@ const UserListPage = () => {
   const ExpandedComponent = (row : any) => {
   return(
     <div>
-    <Grid container spacing={2} style={{ margin: 10 }}>
-      {/* <Grid item 
-        xs={1} 
-        container
-        direction="row"
-        justifyContent="center"
-        alignItems="center"
-      >
-        <IconButton aria-label="delete" color="default" onClick={() => setShowRowExpand(!showRowExpand)}>
-          {showRowExpand ? <KeyboardArrowDown /> : <ArrowForwardIos />}
-        </IconButton>
-      </Grid> */}
-      <Grid item 
-        xs={6} 
-        container
-        direction="row"
-        justifyContent="center"
-        alignItems="center"
-      >
-        <span>{row.data.name}</span>
-      </Grid>
-      <Grid item xs={2}>
-        <Switch checked={row.data.is_active} disabled/>
-      </Grid>
-      <Grid item 
-        xs={4} 
-        container
-        direction="row"
-        justifyContent="center"
-        alignItems="center"
-      >
-        <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-sub-categories', { state: { data: row, statusUrl: 'edit'}})}>
-          <Edit />
-        </IconButton>
-        <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: row, status: 'view'}})}>
-          <Search />
-        </IconButton>
-        <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
-          <Delete />
-        </IconButton>
-      </Grid>
-    </Grid>
-    {/* {showRowExpand ?
-      <Grid container spacing={2} style={{ margin: 10 }}>
-        <Grid item 
-          xs={6} 
-          container
-          direction="row"
-          justifyContent="center"
-          alignItems="center"
-        >
-          <span>{row.data.name}</span>
+      {row.data.subCategory.map((x: any, y: any) => {
+        return(
+         <Grid container spacing={2} style={{ margin: 10 }} key={y}>
+          <Grid item 
+            xs={6} 
+            container
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <span>{x.subcategory_name}</span>
+          </Grid>
+          <Grid item xs={2}>
+            <Switch checked={x.is_active} disabled/>
+          </Grid>
+          <Grid item 
+            xs={4} 
+            container
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-sub-categories', { state: { data: x, statusUrl: 'edit'}})}>
+              <Edit />
+            </IconButton>
+            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, status: 'view'}})}>
+              <Search />
+            </IconButton>
+            <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
+              <Delete />
+            </IconButton>
+          </Grid>
         </Grid>
-        <Grid item xs={2}>
-          <Switch checked={row.data.is_active} disabled/>
-        </Grid>
-        <Grid item 
-          xs={4} 
-          container
-          direction="row"
-          justifyContent="center"
-          alignItems="center"
-        >
-          <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/brands/edit-brands', { state: { data: row, statusUrl: 'edit'}})}>
-            <Edit />
-          </IconButton>
-          <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, status: 'view'}})}>
-            <Add />
-          </IconButton>
-          <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
-            <Delete />
-          </IconButton>
-        </Grid>
-      </Grid>
-      :null} */}
+      )})}
     </div>
   )};
 
@@ -280,7 +228,7 @@ const UserListPage = () => {
         }
       </PopUp>
       <Tables
-          records={records}
+          records={data.data}
           columns={columns}
           title="Daftar Kategori"
           isSearch={true}
@@ -295,6 +243,7 @@ const UserListPage = () => {
           onChangePage={(page) => setOffset(page)}
           onChangeRowsPerPage={(currentRowsPerPage) => setLimit(currentRowsPerPage)}
           expandableRows={true}
+          expandableRowDisabled={row => row.subCategory && row.subCategory.length != 0 ? false : true }
           expandableRowsComponent={ExpandedComponent}
           secondButton={
             <Button onClick={() => navigate('/products/categories/sequence')} variant="primary" width={"100%"} margin={"0 20px 0 0"}>

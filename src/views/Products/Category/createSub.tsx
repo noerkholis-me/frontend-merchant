@@ -12,8 +12,7 @@ import {
 import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
 // import { Button } from "src/components/styled/button.styled";
-import { createUser, addUserData } from "src/redux/addUser";
-import { getRole, RoleData } from "src/redux/role";
+import { createSubCategory, updateSubCategory } from "src/redux/subCategory";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 
@@ -26,20 +25,19 @@ const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   let { data, statusUrl } = location.state as RouteState;
-  const [roles, setRoles] = React.useState<RoleData[]>([]);
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
-    name: statusUrl === 'edit' ? data?.brand_name?? "" : "",
+    name: data?.category_name?? "",
     imageWeb: statusUrl === 'edit' ? data?.image_web?? "" : "",
-    imageWebName : '',
+    imageWebName : statusUrl === 'edit' ? data?.image_web?? "" : "",
     imageMobileName : statusUrl === 'edit' ? data?.image_mobile ?? "" : "",
     imageMobile :statusUrl === 'edit' ? data?.image_mobile?? "" : "",
     metaTitle:'',
     metaDescription: '',
     metaKeyword: '',
     status : statusUrl === 'edit' ? data?.is_active : false,
-    subName: '',
+    subName: statusUrl === 'edit' ? data?.subcategory_name?? "" : "",
   });
   const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({
@@ -55,34 +53,23 @@ const AddBrandPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Role, AddUser },
+    storeState: { Auth, Role, SubCategory },
   } = useRedux();
 
-  useEffect(() => {
-    thunkDispatch(getRole({ offset: 0, limit: 0, filter: "" }))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status == "success") {
-          setRoles(res.data.data);
-        }
-      })
-      .catch((err) => {
-        setRoles([]);
-        console.error(err);
-      });
-  }, []);
-
-  const handleAddUser = () => {
+  const handleEditUser = () => {
     let dataObject = {
-      first_name: dataAdd.name,
-      last_name: dataAdd.imageWeb,
-      email: dataAdd.metaTitle,
-      role_id: dataAdd.status,
+      id : data?.id?? "",
+      data :{
+        subcategory_name: dataAdd.subName,
+        is_active: dataAdd.status,
+      },
+      image_web: dataAdd.imageWeb,
+      image_mobile: dataAdd.imageMobile,
       access_token: Auth.data.access_token,
     };
-    thunkDispatch(createUser(dataObject))
+    thunkDispatch(updateSubCategory(dataObject))
       .unwrap()
-      .then((res) => {
+      .then((res : any) => {
         if (res && res.status == "success") {
           setLoading(false);
           setOpenModal(true);
@@ -93,24 +80,54 @@ const AddBrandPage = () => {
           setStatusModal("failed");
         }
       })
-      .catch((err) => {
+      .catch((err : any) => {
         setLoading(false);
         setStatusModal("failed");
         setOpenModal(true);
         console.error(err);
       });
-    console.log(AddUser);
     setLoading(false);
   };
+
+  const handleAddUser = () => {
+    let dataObject = {
+      id : data?.id?? "",
+      data :{
+        subcategory_name: dataAdd.subName,
+        is_active: dataAdd.status,
+      },
+      image_web: dataAdd.imageWebName,
+      image_mobile: dataAdd.imageMobileName,
+      access_token: Auth.data.access_token,
+    };
+    thunkDispatch(createSubCategory(dataObject))
+      .unwrap()
+      .then((res : any) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err :any) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
 
   const handleValidate = () => {
     if (
       !dataAdd.name ||
       !dataAdd.imageWeb ||
       !dataAdd.imageMobile ||
-      !dataAdd.metaTitle ||
-      !dataAdd.metaKeyword ||
-      !dataAdd.metaDescription ||
       !dataAdd.subName
     ) {
       setErrorValidasi({
@@ -150,7 +167,7 @@ const AddBrandPage = () => {
         status: "",
         subName : '',
       });
-      handleAddUser();
+      statusUrl === 'edit' ? handleEditUser() : handleAddUser();
     }
   };
 
@@ -206,8 +223,8 @@ const AddBrandPage = () => {
         <span>
           Sukses {statusUrl === 'edit' ? 'Mengupdate' : 'Menambah' } Sub Kategori
         </span>
-      ) : AddUser?.error?.response?.data?.message ? (
-        <span>{AddUser.error.response.data.message}</span>
+      ) : SubCategory?.error?.response?.data?.message ? (
+        <span>{SubCategory.error.response.data.message}</span>
       ) : (
         <span>
           Gagal {statusUrl === 'edit' ? 'Mengupdate' : 'Menambah' } Sub Kategori, <br /> mohon periksa kembali form data anda
@@ -261,58 +278,7 @@ const AddBrandPage = () => {
           }
           validationType={errorValidasi.subName ? "ERROR" : ""}
           validationText={errorValidasi.subName}
-          placeholder="Masukkan nama brand anda"
-        />
-        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Judul Meta *
-        </NormalText>
-        <TextField
-          type={"text"}
-          style={{ height: 45 }}
-          value={dataAdd.metaTitle}
-          onChange={(event: any) =>
-            setDataAdd({
-              ...dataAdd,
-              metaTitle: event.target.value,
-            })
-          }
-          validationType={errorValidasi.metaTitle ? "ERROR" : ""}
-          validationText={errorValidasi.metaTitle}
-          placeholder="Masukkan judul meta anda"
-        />
-        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-         Keyword Meta *
-        </NormalText>
-        <TextField
-          type={"text"}
-          style={{ height: 45 }}
-          value={dataAdd.metaKeyword}
-          onChange={(event: any) =>
-            setDataAdd({
-              ...dataAdd,
-              metaKeyword: event.target.value,
-            })
-          }
-          validationType={errorValidasi.metaKeyword ? "ERROR" : ""}
-          validationText={errorValidasi.metaKeyword}
-          placeholder="Masukkan keyword meta anda"
-        />
-        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Deskripsi Meta *
-        </NormalText>
-        <TextField
-          type={"text"}
-          style={{ height: 45 }}
-          value={dataAdd.metaDescription}
-          onChange={(event: any) =>
-            setDataAdd({
-              ...dataAdd,
-              metaDescription: event.target.value,
-            })
-          }
-          validationType={errorValidasi.metaDescription ? "ERROR" : ""}
-          validationText={errorValidasi.metaDescription}
-          placeholder="Masukkan deskripsi meta anda"
+          placeholder="Masukkan nama sub kategori anda"
         />
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
           Gambar Web *
@@ -374,7 +340,7 @@ const AddBrandPage = () => {
           onChange={(e: any) =>
             setDataAdd({
               ...dataAdd,
-              status: e.target.value,
+              status: e.target.checked,
             })
           }
         />

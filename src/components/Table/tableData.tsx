@@ -26,7 +26,8 @@ interface Props {
   onChangePage?: PaginationChangePage | undefined;
   totalRow?: number;
   filter?: React.ReactNode | undefined;
-  expandableRows?: boolean;
+  expandableRows?: boolean | false;
+  expandableRowDisabled?(e: any): any | false;
   expandableRowsComponent?: ExpandableRowsComponent<any> | undefined;
   secondButton?: React.ReactNode | undefined;
 }
@@ -77,6 +78,7 @@ const Tables = ({
   totalRow,
   filter,
   expandableRows,
+  expandableRowDisabled,
   expandableRowsComponent,
   secondButton,
 }: Props) => {
@@ -148,6 +150,7 @@ const Tables = ({
           onChangePage={onChangePage}
           paginationServer
           expandableRows={expandableRows}
+          expandableRowDisabled={expandableRowDisabled}
           expandableRowsComponent={expandableRowsComponent}
         />
       </Box>

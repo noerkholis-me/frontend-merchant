@@ -146,6 +146,7 @@ const UserListPage = () => {
         if (res && res.status == "success") {
           setOpenModal(true);
           setStatusDel("success");
+          handleGetList();
           setLoading(false);
         }
       })
