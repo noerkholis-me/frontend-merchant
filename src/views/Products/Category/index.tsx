@@ -6,11 +6,13 @@ import Tables from "src/components/Table/tableData";
 import { Button } from "src/components/styled/button.styled";
 import { Switch, IconButton, Grid, Button as ButtonMUI, Box, Select, MenuItem } from "@mui/material";
 import { Delete, Edit, Add, ArrowForwardIos, KeyboardArrowDown, Search } from "@mui/icons-material";
-import { DeleteCategoryProps,
+import { 
+  DeleteCategoryProps,
   getCategory,
   removeCategory,
   CategoryData,
   CategoryResponseProps } from "src/redux/category";
+import { DeleteSubCategoryProps, removeSubCategory } from "src/redux/subCategory";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
@@ -27,12 +29,16 @@ const UserListPage = () => {
   const [openModal, setOpenModal] = useState(false);
   const [idUser, setIdUser] = useState(0);
   const [statusDel, setStatusDel] = useState('');
-  const [status,setStatus] = useState("")
-  const [showRowExpand, setShowRowExpand] = useState(false)
+  const [openModalSub, setOpenModalSub] = useState(false)
 
   const handleDeleteUser = (id : any) => {
     setIdUser(id);
     setOpenModal(true);
+  }
+
+  const handleDeleteSubConf = (id : any) => {
+    setIdUser(id);
+    setOpenModalSub(true);
   }
 
   const columns = [
@@ -64,7 +70,7 @@ const UserListPage = () => {
             <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-categories', { state: { data: row, statusUrl: 'edit'}})}>
               <Edit />
             </IconButton>
-            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, status: 'add'}})}>
+            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, statusUrl: 'add', categoryName : row.category_name }})}>
               <Add />
             </IconButton>
             <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
@@ -128,6 +134,29 @@ const UserListPage = () => {
     setLoading(false);
   }
 
+  const handleDeleteSub = () => {
+    let dataDel = {
+      subcategory_id: idUser,
+      access_token: Auth.data.access_token,
+    }
+    thunkDispatch(removeSubCategory(dataDel as DeleteSubCategoryProps))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setOpenModal(true);
+          getAll();
+          setStatusDel('success'); 
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusDel('failed');
+        console.error(err);
+      });
+    setLoading(false);
+  }
+
   useEffect(() => {
     getAll()
   }, []);
@@ -157,13 +186,13 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-sub-categories', { state: { data: x, statusUrl: 'edit'}})}>
+            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-sub-categories', { state: { data: x, statusUrl: 'edit', categoryName : row.data.category_name}})}>
               <Edit />
             </IconButton>
-            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, status: 'view'}})}>
+            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, statusUrl: 'view'}})}>
               <Search />
             </IconButton>
-            <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
+            <IconButton aria-label="delete" color="error" onClick={() => handleDeleteSubConf(x.id)}>
               <Delete />
             </IconButton>
           </Grid>
@@ -174,8 +203,9 @@ const UserListPage = () => {
 
   return (
     <MerchantLayout>
-      <PopUp open={openModal} handleClose={() => {
+      <PopUp open={openModal || openModalSub} handleClose={() => {
         setOpenModal(!openModal)
+        setOpenModalSub(!openModalSub)
         setStatusDel('')
         }}>
         <NormalText
@@ -184,10 +214,12 @@ const UserListPage = () => {
           fontSize={"20px"}
           margin={"0 0 20px 0"}
         >
-          {statusDel ? 'Hapus Kategori' : 'Konfirmasi'}
+          {statusDel ? `Hapus ${openModalSub ? 'Sub Kategori' : 'Kategori'}` : 'Konfirmasi'}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusDel == 'success' ? 'Sukses menghapus kategori' : statusDel == 'failed' ? 'Gagal menghapus kategori' : 'Apakah anda yakin menghapus kategori?'}
+          {statusDel == 'success' ? `Sukses menghapus ${openModalSub ? 'sub kategori' : 'kategori'}` 
+          : statusDel == 'failed' ? `Gagal menghapus ${openModalSub ? 'sub kategori' : 'kategori'}` 
+          : `Apakah anda yakin menghapus ${openModalSub ? 'sub kategori' : 'kategori'} ?`}
         </NormalText>
         {statusDel ? 
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
@@ -196,6 +228,7 @@ const UserListPage = () => {
               onClick={() => {
                 setOpenModal(!openModal)
                 setStatusDel('')
+                setOpenModalSub(!openModalSub)
               }}
               sx={{ width: 100, height: 40, marginRight: 3 }}
               color="error"
@@ -209,6 +242,7 @@ const UserListPage = () => {
             variant="contained"
             onClick={() => {
               setOpenModal(!openModal)
+              setOpenModalSub(!openModalSub)
               setStatusDel('')
             }}
             sx={{ width: 100, height: 40, marginRight: 3 }}
@@ -218,7 +252,7 @@ const UserListPage = () => {
           </ButtonMUI>
           <ButtonMUI
             variant="contained"
-            onClick={() => handleDelete()}
+            onClick={() => openModalSub ? handleDeleteSub() : handleDelete() }
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="primary"
           >

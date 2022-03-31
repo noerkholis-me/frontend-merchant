@@ -129,12 +129,12 @@ export const updateSubCategory = createAsyncThunk('subcategory/update', async (p
     }
 })
 
-export interface DeleteCategoryProps {
+export interface DeleteSubCategoryProps {
     subcategory_id: number;
     access_token: string;
 }
 
-export const removeSubCategory = createAsyncThunk('subcategory/delete', async (props: DeleteCategoryProps) => {
+export const removeSubCategory = createAsyncThunk('subcategory/delete', async (props: DeleteSubCategoryProps) => {
     try {
         const response = await axios.delete(`${process.env.REACT_APP_API_URL}/merchant/subcategory/${props.subcategory_id}/delete`, {
             headers: {

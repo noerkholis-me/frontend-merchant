@@ -19,16 +19,17 @@ import PopUp from "src/components/Modal/modal";
 interface RouteState {
   data: any;
   statusUrl: string;
+  categoryName: string;
 };
 
 const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  let { data, statusUrl } = location.state as RouteState;
+  let { data, statusUrl, categoryName } = location.state as RouteState;
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
-    name: data?.category_name?? "",
+    name: categoryName?? "",
     imageWeb: statusUrl === 'edit' ? data?.image_web?? "" : "",
     imageWebName : statusUrl === 'edit' ? data?.image_web?? "" : "",
     imageMobileName : statusUrl === 'edit' ? data?.image_mobile ?? "" : "",
@@ -260,7 +261,7 @@ const AddBrandPage = () => {
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
           Nama Kategori *
         </NormalText>
-        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"} fontWeight='500'>
+        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"18px"} fontWeight='bold'>
           {dataAdd.name}
         </NormalText>
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
