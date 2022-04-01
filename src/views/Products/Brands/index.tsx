@@ -29,9 +29,8 @@ const statusFilter = [
 
 const UserListPage = () => {
   const navigate = useNavigate();
-  const [data, setData] = useState<BrandResponseProps>(
-    {} as BrandResponseProps
-  );
+  const [data, setData] = useState<BrandData[]>([]);
+  const [dataFirst, setDataFirst] = useState<BrandData[]>([]);
   const [offset, setOffset] = useState(1)
   const [limit, setLimit] = useState(10)
   const [filter, setFilter] = useState('')
@@ -110,7 +109,8 @@ const UserListPage = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          setData(res.data);
+          setData(res.data.data);
+          setDataFirst(res.data.data);
         }
       })
       .catch((err) => {
@@ -155,6 +155,12 @@ const UserListPage = () => {
     getAll()
   }, []);
 
+  const Filter = (val:any) => {
+    let tempVal = val ? val == 1 ? true : false : null;
+    let res = tempVal && dataFirst.length != 0 ? dataFirst.filter((word: any) => word.is_active == tempVal) : dataFirst;
+    setData(res);
+    setStatus(val)
+  }
 
   return (
     <MerchantLayout>
@@ -214,7 +220,7 @@ const UserListPage = () => {
         }
       </PopUp>
       <Tables
-          records={data.data}
+          records={data}
           columns={columns}
           title="Daftar Brand"
           isSearch={true}
@@ -240,7 +246,7 @@ const UserListPage = () => {
               <FormControl sx={{ minWidth: 250 }}>
                 <Select
                   value={status}
-                  onChange={(e) => setStatus(e.target.value)}
+                  onChange={(e) => Filter(e.target.value)}
                   displayEmpty
                   inputProps={{ 'aria-label': 'Without label' }}
                   sx={{ height : 40}}
