@@ -6,7 +6,7 @@ import { Button } from "../styled/button.styled";
 
 interface Props {
   open: boolean;
-  handleClose?: () => void;
+  handleClose: () => void;
   description?: string;
   title?: string;
   confirmText?: string;
@@ -14,6 +14,7 @@ interface Props {
   titleStyle?: React.CSSProperties;
   descriptionStyle?: React.CSSProperties;
   handleConfirm: () => void;
+  hasCancel?: boolean;
 }
 
 const style = {
@@ -25,6 +26,7 @@ const style = {
   bgcolor: "background.paper",
   borderRadius: "10px",
   boxShadow: 24,
+  textAlign: 'center',
   p: 4,
 };
 
@@ -38,6 +40,7 @@ const ConfirmationModal = ({
   titleStyle,
   descriptionStyle,
   handleConfirm,
+  hasCancel = true,
 }: Props) => {
   return (
     <Modal
@@ -47,19 +50,25 @@ const ConfirmationModal = ({
       aria-describedby="modal-modal-description"
     >
       <Box sx={style}>
-          <NormalText style={{ fontWeight: "bold", fontSize: '20px', ...titleStyle }}>
-            {title ?? 'Konfirmasi'}
-          </NormalText>
+        <NormalText
+          style={{ fontWeight: "bold", fontSize: "20px", ...titleStyle }}
+        >
+          {title ?? "Konfirmasi"}
+        </NormalText>
         {description && (
-          <NormalText wordBreak="break-word" style={descriptionStyle}>{description}</NormalText>
+          <NormalText wordBreak="break-word" style={descriptionStyle}>
+            {description}
+          </NormalText>
         )}
-        <Stack direction={"row"} spacing={1} margin={"10px 0 0 0"}>
+        <Stack direction={"row"} spacing={1} margin={"10px 0 0 0"} justifyContent={'center'}>
           <Button variant="primary" onClick={handleConfirm}>
             {confirmText ?? "Oke"}
           </Button>
-          <Button variant="secondary" onClick={handleClose}>
-            {cancelText ?? "Batal"}
-          </Button>
+          {hasCancel && (
+            <Button variant="secondary" onClick={handleClose}>
+              {cancelText ?? "Batal"}
+            </Button>
+          )}
         </Stack>
       </Box>
     </Modal>
