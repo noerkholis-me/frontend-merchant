@@ -323,7 +323,7 @@ const AddBrandPage = () => {
           onChange={(e: any) =>
             setDataAdd({
               ...dataAdd,
-              status: e.target.value,
+              status: e.target.checked,
             })
           }
         />
