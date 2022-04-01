@@ -84,7 +84,7 @@ const DetailStorePage = () => {
               disabled
             ></TextField>
             <TextField
-              label={"Provinsi"}
+              label={"Kecamatan"}
               isRequired
               readonly
               value={
@@ -95,7 +95,7 @@ const DetailStorePage = () => {
               disabled
             ></TextField>
             <TextField
-              label={"Provinsi"}
+              label={"Kelurahan"}
               isRequired
               readonly
               value={
@@ -135,6 +135,11 @@ const DetailStorePage = () => {
             </Box>
           </Grid>
         </Grid>
+        <TextField
+          label={"Nomor Telepon"}
+          isRequired
+          value={detail && detail.store_phone ? detail.store_phone : ""}
+        ></TextField>
         <TextField
           label={"URL Google Maps"}
           isRequired

@@ -79,7 +79,7 @@ const StoreForm = () => {
     if (
       payload.store_phone &&
       String(payload.store_phone)[0] === "0" &&
-      payload.store_phone.length > 11
+      payload.store_phone.length >= 11
     ) {
       return true;
     } else {
