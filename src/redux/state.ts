@@ -8,6 +8,8 @@ import { DeleteUserState } from "./deleteUser/types";
 import { CustomizeProps } from "./customize/customize.reducer";
 import { StoreListState } from "./storelist";
 import { BrandState } from "./brands/types";
+import { CategoryState } from "./category/types"
+import { SubCategoryState } from "./subCategory/types"
 export default interface StoreState {
     Auth: AuthState;
     Role: RoleState;
@@ -19,4 +21,6 @@ export default interface StoreState {
     Customize: CustomizeProps;
     StoreList: StoreListState;
     Brand : BrandState;
+    Category: CategoryState;
+    SubCategory: SubCategoryState;
 }

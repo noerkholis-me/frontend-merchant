@@ -12,6 +12,8 @@ import { DeleteUserReducer } from "../deleteUser";
 import { CustomizeReducer } from "../customize/customize.reducer";
 import { StoreListReducer } from "../storelist";
 import { BrandsReducer } from "../brands";
+import { CategoryReducer } from "../category"
+import { SubCategoryReducer } from "../subCategory"
 import StoreState from '../state'
 
 const AppReducer = persistCombineReducers<StoreState>({
@@ -40,6 +42,8 @@ const AppReducer = persistCombineReducers<StoreState>({
     Customize: CustomizeReducer,
     StoreList: StoreListReducer,
     Brand: BrandsReducer,
+    Category: CategoryReducer,
+    SubCategory: SubCategoryReducer,
 })
 
 export default AppReducer
