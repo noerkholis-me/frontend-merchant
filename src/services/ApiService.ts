@@ -1,9 +1,11 @@
 import axios from 'axios';
-import { getToken, isAuthenticated } from 'src/helper/generalFunction';
-
+// import { getToken, isAuthenticated } from 'src/helper/generalFunction';
+import AuthService from './AuthService'
 
 const ApiService = () => {
-    const token = getToken()
+    const auth = new AuthService()
+    const token = auth.getToken()
+    console.log('AWW', auth.isAuthenticated())
     let instance = axios.create({
         baseURL: process.env.REACT_APP_API_URL,
         headers: {
@@ -11,8 +13,7 @@ const ApiService = () => {
         },
     });
 
-    if (isAuthenticated()) {
-        console.log(isAuthenticated())
+    if (auth.isAuthenticated()) {
         instance.defaults.headers.common['token'] = token;
     }
 
@@ -22,6 +23,7 @@ const ApiService = () => {
         },
         err => {
             if (err.response.status === 401) {
+                localStorage.removeItem('@sandboxdata')
                 window.location.pathname = '/login'
             }
             if (err.response.status === 503) {
