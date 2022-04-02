@@ -15,13 +15,14 @@ import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
 // import { Button } from "src/components/styled/button.styled";
 import { editUser } from "src/redux/editUser";
-import { getRole, RoleData } from "src/redux/role";
+import { getRole, RoleResponseProps } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 
 interface RouteState {
   data: any;
   status : string;
+  role: any;
 };
 
 
@@ -34,19 +35,17 @@ let roleTemp = {
 const AddUserPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  let { data, status } = location.state as RouteState;
-  const [roles, setRoles] = React.useState<RoleData[]>([]);
+  let { data, status, role } = location.state as RouteState;
+  const [roles, setRoles] = React.useState<RoleResponseProps>(
+    {} as RoleResponseProps
+  );
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState('');
   const [dataAdd, setDataAdd] = useState({
     firstName: data?.first_name?? "",
     lastName: data?.last_name?? "",
     email: data?.email?? "",
-    role: {
-      id : 0,
-      name: '',
-      description : ''
-    },
+    role: role ?? roleTemp,
   });
   const [loading , setLoading] = useState(true)
   const [errorValidasi, setErrorValidasi] = useState({
@@ -61,23 +60,22 @@ const AddUserPage = () => {
     storeState: { Auth, Role, EditUser },
   } = useRedux();
 
+  const getListRole = () => {
+    thunkDispatch(getRole({ limit: 0, offset: 0, filter: "" }))
+    .unwrap()
+    .then((res) => {
+      if (res && res.status == "success") {
+        setRoles(res.data.data);
+      }
+    })
+    .catch((err) => {
+      setRoles([]);
+      console.error(err);
+    });
+  }
+
   useEffect(() => {
-    thunkDispatch(getRole({}))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status == "success") {
-          setRoles(res.data.data);
-          let found = res.data.data.length != 0 ? res.data.data.find(element => element.id == data.role_id) : roleTemp;
-          found ? setDataAdd({
-            ...dataAdd,
-            role: found,
-          }) : null
-        }
-      })
-      .catch((err) => {
-        setRoles([]);
-        console.error(err);
-      });
+    Role.data && Role.data.data.length ? setRoles(Role.data.data) : getListRole();
   }, []);
 
   const handleAddUser = () => {
@@ -269,6 +267,7 @@ const AddUserPage = () => {
               <Autocomplete
                 id="combo-box-demo"
                 // options={top100Films}
+                value={dataAdd.role}
                 options={roles}
                 getOptionLabel={(option) => option.name || ""}
                 onChange={(event: any, value: any) =>
@@ -285,6 +284,7 @@ const AddUserPage = () => {
                     size="small"
                     placeholder="Masukkan role anda"
                     value={dataAdd.role}
+                    defaultValue={dataAdd.role.name}
                   />
                 )}
               />

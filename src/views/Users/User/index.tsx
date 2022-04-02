@@ -18,10 +18,18 @@ import { deleteUser } from "src/redux/deleteUser";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
+import { getRole, RoleData } from "src/redux/role";
+
+let temp = {
+  id: null,
+  name: "",
+  description: "",
+}
 
 const UserListPage = () => {
   const navigate = useNavigate();
   const [data, setData] = useState<UserResponseProps>({} as UserResponseProps);
+  const [roles, setRoles] = React.useState<RoleData[]>([]);
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
@@ -34,6 +42,20 @@ const UserListPage = () => {
     setIdUser(id);
     setOpenModal(true);
   };
+
+  const findRole = (data: any, id: any) => {
+    let res = data.find((element: any) => element.id === id)
+    return res ? res : temp;
+  }
+
+  const editViewUser = (statusUser: string, id:any, row:any) => {
+    let roleFind = roles && roles.length != 0 ? findRole(roles, id) : temp;
+    statusUser === 'edit' ?  navigate("/users/list/edit-user", {
+      state: { data: row, status: "edit", role : roleFind },
+    }) :  navigate("/users/list/view-user", {
+      state: { data: row, status: "view", role : roleFind },
+    })
+  }
 
   const columns = [
     {
@@ -76,22 +98,14 @@ const UserListPage = () => {
             <IconButton
               aria-label="edit"
               color="primary"
-              onClick={() =>
-                navigate("/users/list/edit-user", {
-                  state: { data: row, status: "edit" },
-                })
-              }
+              onClick={() => editViewUser('edit', row.role_id, row)}
             >
               <Edit />
             </IconButton>
             <IconButton
               aria-label="search"
               color="warning"
-              onClick={() =>
-                navigate("/users/list/view-user", {
-                  state: { data: row, status: "view" },
-                })
-              }
+              onClick={() => editViewUser('view', row.role_id, row)}
             >
               <Search />
             </IconButton>
@@ -112,6 +126,21 @@ const UserListPage = () => {
     thunkDispatch,
     storeState: { Auth, User },
   } = useRedux();
+
+
+  useEffect(() => {
+    thunkDispatch(getRole({ limit: 0, offset: 0, filter: "" }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setRoles(res.data.data);
+        }
+      })
+      .catch((err) => {
+        setRoles([]);
+        console.error(err);
+      });
+  }, []);
 
   const handleGetList = () => {
     let dataObject = {

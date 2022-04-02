@@ -11,50 +11,30 @@ import {
   TextField,
 } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
-// import { Button } from "src/components/styled/button.styled";
-import { createUser, addUserData } from "src/redux/addUser";
-import { getRole, RoleData } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
 
 interface RouteState {
   data: any;
   status: string;
+  role: any;
+}
+
+let temp = {
+  id: null,
+  name: "",
+  description: "",
 }
 
 const ViewUserPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  let { data, status } = location.state as RouteState;
-  const [roles, setRoles] = React.useState<RoleData[]>([]);
+  let { data, status, role } = location.state as RouteState;
   const [dataAdd, setDataAdd] = useState({
     firstName: data?.first_name ?? "",
     lastName: data?.last_name ?? "",
     email: data?.email ?? "",
-    role: {
-      id: null,
-      name: "",
-      description: "",
-    },
+    role: role?? temp,
   });
-
-  const {
-    thunkDispatch,
-    storeState: { Auth, Role, AddUser },
-  } = useRedux();
-
-  useEffect(() => {
-    thunkDispatch(getRole({ limit: 0, offset: 0, filter: "" }))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status == "success") {
-          setRoles(res.data.data);
-        }
-      })
-      .catch((err) => {
-        setRoles([]);
-        console.error(err);
-      });
-  }, []);
 
   return (
     <MerchantLayout>
@@ -125,7 +105,7 @@ const ViewUserPage = () => {
               <TextField
                 id="outlined-read-only-input"
                 sx={{ width: "100%" }}
-                value={dataAdd.email}
+                value={dataAdd.role.name}
                 InputProps={{
                   readOnly: true,
                 }}
