@@ -1,5 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { ProductsState, CreateProductTypes, StoreDetailState } from "./types";
+import { ProductsState, CreateProductTypes, ProductType } from "./types";
 import { PaginationProps } from "src/redux/types";
 import ApiService from "src/services/ApiService";
 import { getToken } from 'src/helper/generalFunction';
@@ -67,7 +67,12 @@ export const getAllProduct = createAsyncThunk('products/get', async (props: Pagi
 
 export const createNewProducts = createAsyncThunk('products/post', async (props: CreateProductTypes) => {
     try {
-        const response = await ApiService.post(process.env.REACT_APP_API_URL + '/merchant/product', props)
+        const config = {
+            headers: {
+                token: getToken()
+            }
+        };
+        const response = await ApiService.post(process.env.REACT_APP_API_URL + '/merchant/product', props, config)
         if (response && response.data) {
             return {
                 data: response.data,
