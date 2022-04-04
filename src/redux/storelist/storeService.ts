@@ -77,7 +77,12 @@ export const showDetailStore = createAsyncThunk('stores/show', async (store_id: 
 
 export const createNewStore = createAsyncThunk('stores/post', async (props: CreateStoreType) => {
     try {
-        const response = await ApiService.post(process.env.REACT_APP_API_URL + '/merchant/store', props)
+        const config = {
+            headers: {
+                token: getToken()
+            }
+        };
+        const response = await ApiService.post(process.env.REACT_APP_API_URL + '/merchant/store', props, config)
         if (response && response.data) {
             return {
                 data: response.data,
@@ -104,8 +109,13 @@ export const createNewStore = createAsyncThunk('stores/post', async (props: Crea
 
 export const updateStore = createAsyncThunk('stores/put', async (props: CreateStoreType) => {
     try {
+        const config = {
+            headers: {
+                token: getToken()
+            }
+        };
         const { store_name, store_phone, address, google_maps_url, province_id, area_id, city_id, suburb_id } = props
-        const response = await ApiService.put(`${process.env.REACT_APP_API_URL}/merchant/store/${props.id}`, { store_name, store_phone, address, google_maps_url, province_id, area_id, city_id, suburb_id })
+        const response = await ApiService.put(`${process.env.REACT_APP_API_URL}/merchant/store/${props.id}`, { store_name, store_phone, address, google_maps_url, province_id, area_id, city_id, suburb_id }, config)
         if (response && response.data) {
             return {
                 data: response.data,
@@ -134,7 +144,12 @@ export const updateStore = createAsyncThunk('stores/put', async (props: CreateSt
 
 export const removeStore = createAsyncThunk('stores/delete', async (store_id: number) => {
     try {
-        const response = await ApiService.delete(`${process.env.REACT_APP_API_URL}/merchant/store/${store_id}`)
+        const config = {
+            headers: {
+                token: getToken()
+            }
+        };
+        const response = await ApiService.delete(`${process.env.REACT_APP_API_URL}/merchant/store/${store_id}`, config)
         if (response && response.data) {
             return {
                 data: response.data,
