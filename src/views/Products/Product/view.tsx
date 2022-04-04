@@ -9,102 +9,93 @@ import TabUnstyled, { tabUnstyledClasses } from "@mui/base/TabUnstyled";
 import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
 import TextField from "src/components/Inputs/TextField";
-import Dropdown from "src/components/Inputs/Dropdown";
 import { Stack, Grid, Box, Switch } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Card from "src/components/Cards/card";
 import ImageUpload from "./image.upload";
 import Editor from "src/components/Editor";
+import { CategoryData } from "src/redux/category";
+import { SubCategoryData } from "src/redux/subCategory";
+import { BrandData } from "src/redux/brands";
+import { showProduct } from "src/redux/products";
+import useRedux from "src/redux/useRedux";
 
 const ProductView = () => {
   const navigate = useNavigate();
+  const { thunkDispatch } = useRedux();
+  const { id } = useParams();
   const [activeTab, setActiveTab] = React.useState(0);
   const [images, setImages] = React.useState([
     {
-      file: "",
+      file: "https://i.ibb.co/dmvLmVG/image.png",
       main: true,
     },
     {
-      file: "",
+      file: "https://i.ibb.co/dmvLmVG/image.png",
       main: false,
     },
     {
-      file: "",
+      file: "https://i.ibb.co/dmvLmVG/image.png",
       main: false,
     },
     {
-      file: "",
+      file: "https://i.ibb.co/dmvLmVG/image.png",
       main: false,
     },
     {
-      file: "",
+      file: "https://i.ibb.co/dmvLmVG/image.png",
       main: false,
     },
   ]);
 
   const [payload, setPayload] = React.useState({
-    name: "Ayam Goreng Mantan",
-    category: 12310,
-    subcategory: 1,
-    brand: 2,
-    product_type: 1,
-    customizable: true,
-    price: "20000",
-    discount_type: "percent",
-    discount: "50",
-    final_price: "10000",
-    short_description: "Ayam Goreng Ternikmat",
-    description: "<b>Ayam Goreng Pedas Hot</b>",
+    product_name: "",
+    category_name: "",
+    sub_category_name: "",
+    brand_name: "",
+    product_detail: {
+      product_type: "",
+      is_customizable: true,
+      product_price: 0,
+      discount_type: "percent",
+      discount: 0,
+      product_price_after_discount: 0,
+      product_image_main:
+        "https://sandbox-merchant.stagingapps.net/image/mainimage.png",
+      product_image_1: "https://sandbox-merchant.stagingapps.net/image/1.png",
+      product_image_2: "https://sandbox-merchant.stagingapps.net/image/2.png",
+      product_image_3: "https://sandbox-merchant.stagingapps.net/image/3.png",
+      product_image_4: "https://sandbox-merchant.stagingapps.net/image/4.png",
+    },
+    product_description: {
+      short_description: "",
+      long_description: "",
+    },
   });
-
-  const categories = [
-    {
-      value: 12310,
-      label: "Makanan",
-    },
-    {
-      value: 12313,
-      label: "Minuman",
-    },
-  ];
-  const subcategories = [
-    {
-      value: 1,
-      label: "Makanan Berat",
-    },
-    {
-      value: 2,
-      label: "Makanan Ringan",
-    },
-  ];
-  const brands = [
-    {
-      value: 1,
-      label: "Brand 1",
-    },
-    {
-      value: 2,
-      label: "Brand 2",
-    },
-    {
-      value: 3,
-      label: "Brand 3",
-    },
-  ];
-  const discounttype = [
-    {
-      value: "percent",
-      label: "Persentase",
-    },
-    {
-      value: "discount",
-      label: "Potongan Harga",
-    },
-  ];
 
   const handleSubmit = () => {
     navigate("/products/product/list");
   };
+
+  React.useEffect(() => {
+    thunkDispatch(showProduct(Number(id)))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          let response = res.data.data;
+          var temp = {
+            product_name: response.product_name,
+            category_name: response.category.category_name,
+            sub_category_name: response.sub_category.sub_category_name,
+            brand_name: response.brand.brand_name,
+            product_detail: { ...response.product_detail },
+            product_description: { ...response.product_description },
+          };
+          setPayload(temp);
+        }
+      })
+      .catch((err) => console.log("Err", err));
+  }, []);
 
   return (
     <MerchantLayout>
@@ -121,44 +112,29 @@ const ProductView = () => {
           <TabPanel value={0}>
             <StyledBox>
               <TextField
-                readonly
                 label={"Nama Produk"}
                 isRequired
-                value={payload.name}
-                onChange={(e) =>
-                  setPayload({ ...payload, name: e.target.value })
-                }
+                readonly
+                value={payload.product_name}
               ></TextField>
-              <Dropdown
-                disabled
-                label={"Kategori"}
+              <TextField
+                label={"Ketegori"}
                 isRequired
-                options={categories}
-                value={payload.category}
-                onChange={(value: any) =>
-                  setPayload({ ...payload, category: value })
-                }
-              />
-              <Dropdown
-                disabled
-                label={"Sub Kategori"}
+                value={payload.category_name}
+                readonly
+              ></TextField>
+              <TextField
+                label={"Sub Ketegori"}
                 isRequired
-                options={subcategories}
-                value={payload.subcategory}
-                onChange={(value: any) =>
-                  setPayload({ ...payload, subcategory: value })
-                }
-              />
-              <Dropdown
-                disabled
+                value={payload.sub_category_name}
+                readonly
+              ></TextField>
+              <TextField
                 label={"Brand"}
                 isRequired
-                options={brands}
-                value={payload.brand}
-                onChange={(value: any) =>
-                  setPayload({ ...payload, brand: value })
-                }
-              />
+                value={payload.brand_name}
+                readonly
+              ></TextField>
               <Box width={"100%"} textAlign={"right"}>
                 <Button variant="primary" onClick={() => setActiveTab(1)}>
                   Selanjutnya
@@ -170,90 +146,87 @@ const ProductView = () => {
             <StyledBox>
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={12} md={6}>
-                  <Dropdown
-                    disabled
+                  <TextField
                     label={"Tipe Produk"}
                     isRequired
-                    value={payload.product_type}
-                    options={subcategories}
-                    onChange={(value: any) =>
-                      setPayload({ ...payload, product_type: value })
-                    }
-                  />
+                    value={payload.product_detail.product_type}
+                    readonly
+                  ></TextField>
                   <NormalText fontSize="12px">Customizable *</NormalText>
-                  <Switch defaultChecked />
+                  <Switch
+                    value={payload.product_detail.is_customizable}
+                    checked={payload.product_detail.is_customizable}
+                  />
                 </Grid>
                 <Grid item xs={12} sm={12} md={6}>
                   <TextField
-                    readonly
                     label={"Harga Produk (Rp)"}
                     isRequired
-                    value={payload.price}
-                    onChange={(e) =>
-                      setPayload({ ...payload, price: e.target.value })
-                    }
+                    readonly
+                    value={payload.product_detail.product_price}
                   ></TextField>
                   <Grid container spacing={1}>
                     <Grid item xs={12} sm={6} md={6}>
-                      <Dropdown
-                        disabled
-                        label="Tipe Diskon"
+                      <TextField
+                        label={"Tipe Diskon"}
                         isRequired
-                        options={discounttype}
-                        value={payload.discount_type}
-                        onChange={(value: any) =>
-                          setPayload({ ...payload, discount_type: value })
+                        value={
+                          payload.product_detail.discount_type === "percent"
+                            ? "Persentase"
+                            : "Potongan Harga"
                         }
-                      />
+                      ></TextField>
                     </Grid>
                     <Grid item xs={12} sm={6} md={6}>
                       <TextField
-                        readonly
                         label={"Diskon"}
                         isRequired
+                        readonly
                         placeholder={
-                          payload.discount_type
-                            ? payload.discount_type === "percent"
+                          payload.product_detail.discount_type
+                            ? payload.product_detail.discount_type === "percent"
                               ? "%"
                               : "Rp"
                             : "Silahkan pilih tipe diskon"
                         }
-                        value={payload.discount}
-                        onChange={(e) =>
-                          setPayload({ ...payload, discount: e.target.value })
-                        }
+                        value={payload.product_detail.discount}
                       ></TextField>
                     </Grid>
                   </Grid>
                   <TextField
-                    readonly
                     label={"Harga produk setelah diskon (Rp)"}
                     isRequired
-                    value={payload.final_price}
-                    onChange={(e) =>
-                      setPayload({ ...payload, final_price: e.target.value })
+                    readonly
+                    placeholder={
+                      !payload.product_detail.product_price ||
+                      !payload.product_detail.discount
+                        ? "Silhkan atur diskon produk"
+                        : ""
                     }
+                    value={payload.product_detail.product_price_after_discount}
                   ></TextField>
                 </Grid>
                 <Grid item xs={12} sm={12} md={12}>
                   <NormalText fontSize={"15px"} fontWeight={"bold"}>
                     Foto Produk *
                   </NormalText>
-                  <NormalText fontSize={"12px"}>
+                  <NormalText fontSize={"12px"} margin={'0 0 10px 0'}>
                     Masukan foto produk dengan ukuran maksimal 512 KB{" "}
                   </NormalText>
-                  <Grid container>
+                  <Grid container spacing={1}>
                     {images &&
                       images.map((item, index) => (
-                        <Grid key={`images-${index}`} xs={4} sm={6} md={1.5}>
-                          <ImageUpload
+                        <Grid key={`images-${index}`} xs={6} sm={6} md={1.5}>
+                          {/* <ImageUpload
                             main={item.main}
                             file={item.file}
-                            onChange={(e: any) => {
-                              var temp = [...images];
-                              temp[index].file = e.target.files[0];
-                              setImages(temp);
-                            }}
+                            onChange={() => null}
+                          /> */}
+                          <img
+                            style={{ width: "130px", height: "130px" }}
+                            src={item.file}
+                            key={index}
+                            alt={"Example Image"}
                           />
                         </Grid>
                       ))}
@@ -275,22 +248,16 @@ const ProductView = () => {
           <TabPanel value={2}>
             <StyledBox>
               <TextField
-                readonly
                 label={"Deskripsi singkat"}
                 isRequired
-                value={payload.short_description}
-                onChange={(e) =>
-                  setPayload({ ...payload, short_description: e.target.value })
-                }
+                value={payload.product_description.short_description}
               ></TextField>
               <NormalText fontSize={"12px"} margin={"10px 0 5px 0"}>
                 Deskripsi *
               </NormalText>
               <Editor
-                value={payload.description}
-                onChange={(value: any) =>
-                  setPayload({ ...payload, description: value })
-                }
+                readOnly={true}
+                value={payload.product_description.long_description}
               ></Editor>
               <Box width={"100%"} margin={"20px 0 0 0"}>
                 <Stack direction={"row"} justifyContent={"space-between"}>
@@ -298,7 +265,7 @@ const ProductView = () => {
                     Kembali
                   </Button>
                   <Button variant="primary" onClick={() => handleSubmit()}>
-                    Kembali Ke Daftar Produk
+                    Kembali ke daftar produk
                   </Button>
                 </Stack>
               </Box>

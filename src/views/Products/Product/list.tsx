@@ -5,8 +5,13 @@ import { IconButton, Grid, Switch } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "src/components/Modal/confirmation";
-import { getAllProduct, ProductResponseProps } from "src/redux/products";
+import {
+  getAllProduct,
+  ProductResponseProps,
+  removeProduct,
+} from "src/redux/products";
 import useRedux from "src/redux/useRedux";
+import { ToastContainer, toast } from "react-toastify";
 
 const ProductList = () => {
   const navigate = useNavigate();
@@ -16,6 +21,7 @@ const ProductList = () => {
   const [filter, setFilter] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [open, setOpen] = React.useState(false);
+  const [deletedId, setDeletedId] = React.useState(0);
   const [products, setProducts] = React.useState<ProductResponseProps>();
 
   const columns = [
@@ -43,7 +49,7 @@ const ProductList = () => {
       name: "Status",
       center: true,
       cell: (row: any) => {
-        return <Switch checked={row.product_detail.is_customizable} />;
+        return <Switch checked={row.status} />;
       },
     },
     {
@@ -70,14 +76,19 @@ const ProductList = () => {
             <IconButton
               aria-label="edit"
               color="warning"
-              onClick={() => navigate("/products/product/view/" + item.id)}
+              onClick={() =>
+                navigate("/products/product/view/" + item.product_id)
+              }
             >
               <Search />
             </IconButton>
             <IconButton
               aria-label="delete"
               color="error"
-              onClick={() => setOpen(!open)}
+              onClick={() => {
+                setDeletedId(item.product_id);
+                setOpen(!open);
+              }}
             >
               <Delete />
             </IconButton>
@@ -86,6 +97,24 @@ const ProductList = () => {
       },
     },
   ];
+
+  const handleDelete = () => {
+    console.log("Delete Me", deletedId);
+    thunkDispatch(removeProduct(deletedId))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success(res.data.message);
+          fetchProduct();
+          setOpen(!open);
+        }
+      })
+      .catch((err) => {
+        toast.error("Terjadi Kesalahan");
+        console.log(err);
+        setOpen(!open);
+      });
+  };
 
   const fetchProduct = () => {
     thunkDispatch(
@@ -105,9 +134,10 @@ const ProductList = () => {
 
   return (
     <MerchantLayout>
+      <ToastContainer />
       <ConfirmationModal
         open={open}
-        handleConfirm={() => setOpen(!open)}
+        handleConfirm={() => handleDelete()}
         handleClose={() => setOpen(!open)}
         title="Konfirmasi"
         description="Apakah anda yakin ingin menghapus produk ini?"
@@ -137,24 +167,5 @@ const ProductList = () => {
     </MerchantLayout>
   );
 };
-
-const storeList = [
-  {
-    name: "Ayam Geprek Pedas Banget",
-    type: "Produk Utama",
-    category: "Makanan Berat",
-    price: 20000,
-    status: true,
-    custom: true,
-  },
-  {
-    name: "Ayam Goreng Biasa",
-    type: "Produk Utama",
-    category: "Makanan Berat",
-    price: 15000,
-    status: true,
-    custom: true,
-  },
-];
 
 export default ProductList;
