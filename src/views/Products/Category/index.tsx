@@ -70,6 +70,9 @@ const UserListPage = () => {
             <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-categories', { state: { data: row, statusUrl: 'edit'}})}>
               <Edit />
             </IconButton>
+            <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-categories', { state: { data: row, statusUrl: 'view'}})}>
+              <Search />
+            </IconButton>
             <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, statusUrl: 'add', categoryName : row.category_name }})}>
               <Add />
             </IconButton>
@@ -273,7 +276,7 @@ const UserListPage = () => {
           handleAddButton={() => navigate('/products/categories/add-categories', { state: { data: null, statusUrl: 'add'}})}
           progressPending={loading}
           paginationPerPage={limit}
-          totalRow={records.length}
+          totalRow={data && data.meta && data.meta.total ? data.meta.total : 0}
           onChangePage={(page) => setOffset(page)}
           onChangeRowsPerPage={(currentRowsPerPage) => setLimit(currentRowsPerPage)}
           expandableRows={true}
