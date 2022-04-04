@@ -6,44 +6,61 @@ export interface ProductsState {
   data: ProductResponseProps;
 }
 
-export interface StoreDetailState {
+export interface ProductResponseProps {
+  meta: MetaType;
+  data: ProductType[];
+  message: string;
+}
+
+export interface ProductDetailState {
   status: ReduxStatus;
   error: any;
-  data: StoreDetailResponseProps;
+  data: ProductResponse;
 }
 
-export interface ProductResponseProps {
-  meta: StoreListProps;
-  data: ListStoreData[];
+export interface ProductResponse {
+  meta: MetaType;
+  data: ProductType;
   message: string;
 }
 
-export interface StoreDetailResponseProps {
-  meta: StoreListProps;
-  data: ListStoreData;
-  message: string;
-}
-
-export interface StoreListProps {
+export interface MetaType {
   offset: number;
   limit: number;
-  filter: string;
   total?: number;
 }
 
-export interface ListStoreData {
-  id: number,
-  store_name: string,
-  store_phone: string,
-  address: string,
-  province: ProvinceProps,
-  city: CityProps,
-  suburb: SubUrbanProps,
-  area: AreaProps,
-  google_maps_url: string,
-  latitude: number,
-  longitude: number,
-  store_qr_code: string
+export interface ProductType {
+  product_name: string,
+  category: {
+    id: number,
+    category_name: string
+  },
+  sub_category: {
+    id: number,
+    sub_category_name: string
+  },
+  brand: {
+    id: number,
+    brand_name: string
+  },
+  product_detail: {
+    product_type: string,
+    is_customizable: boolean,
+    product_price: number,
+    discount_type: string,
+    discount: number,
+    product_price_after_discount: number,
+    product_image_main: string,
+    product_image_1: string,
+    product_image_2: string,
+    product_image_3: string,
+    product_image_4: string,
+  },
+  product_description: {
+    short_description: string,
+    long_description: string
+  }
 }
 
 export interface CreateProductTypes {
@@ -68,25 +85,4 @@ export interface CreateProductTypes {
     short_description: string,
     long_description: string
   }
-}
-
-interface CityProps {
-  id: number,
-  city_name: string
-}
-
-interface ProvinceProps {
-  id: number,
-  province_name: string
-}
-
-interface SubUrbanProps {
-  id: number,
-  suburbName: string
-}
-
-interface AreaProps {
-  id: number,
-  area_name: string,
-  postal_code: number
 }
