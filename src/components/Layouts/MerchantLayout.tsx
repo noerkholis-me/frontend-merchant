@@ -6,8 +6,8 @@ import { Container } from "./merchant.styles";
 import useWindowDimensions from "../../hooks/useWIndowDimensions";
 import useRedux from "src/redux/useRedux";
 import { useNavigate } from "react-router-dom";
-import { isAuthenticated } from "src/helper/generalFunction";
 import { openSidebar } from "src/redux/customize/customize.reducer";
+import AuthService from 'src/services/AuthService'
 
 interface Props {
   title?: String;
@@ -16,6 +16,7 @@ interface Props {
 
 const MerchantLayout = ({ children, title }: Props) => {
   const navigate = useNavigate();
+  const auth = new AuthService()
   const [sidebarOpen, setSidebarOpen] = React.useState(true);
   const { width } = useWindowDimensions();
   const { thunkDispatch, storeState } = useRedux();
@@ -31,7 +32,7 @@ const MerchantLayout = ({ children, title }: Props) => {
   };
 
   React.useEffect(() => {
-    if (!isAuthenticated()) {
+    if (!auth.isAuthenticated()) {
       navigate("/login");
     }
   }, []);

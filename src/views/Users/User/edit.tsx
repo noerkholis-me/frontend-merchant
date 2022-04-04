@@ -15,7 +15,7 @@ import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
 // import { Button } from "src/components/styled/button.styled";
 import { editUser } from "src/redux/editUser";
-import { getRole, RoleResponseProps } from "src/redux/role";
+import { getRole, RoleResponseProps, RoleData } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 
@@ -36,9 +36,7 @@ const AddUserPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   let { data, status, role } = location.state as RouteState;
-  const [roles, setRoles] = React.useState<RoleResponseProps>(
-    {} as RoleResponseProps
-  );
+  const [roles, setRoles] = React.useState<RoleData[]>();
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState('');
   const [dataAdd, setDataAdd] = useState({
@@ -268,7 +266,7 @@ const AddUserPage = () => {
                 id="combo-box-demo"
                 // options={top100Films}
                 value={dataAdd.role}
-                options={roles}
+                options={roles ?? []}
                 getOptionLabel={(option) => option.name || ""}
                 onChange={(event: any, value: any) =>
                   setDataAdd({
