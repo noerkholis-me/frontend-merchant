@@ -44,7 +44,12 @@ export const getAllStore = createAsyncThunk('stores/get', async (props: Paginati
 
 export const showDetailStore = createAsyncThunk('stores/show', async (store_id: number) => {
     try {
-        const response = await ApiService.get(`${process.env.REACT_APP_API_URL}/merchant/store/${store_id}`)
+        const config = {
+            headers: {
+                token: getToken()
+            }
+        };
+        const response = await ApiService.get(`${process.env.REACT_APP_API_URL}/merchant/store/${store_id}`, config)
 
         if (response && response.data) {
             return {
