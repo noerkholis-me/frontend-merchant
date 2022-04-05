@@ -174,7 +174,7 @@ const AddBrandPage = () => {
 
   const handleImage = (e : any, data : string) => {
     if(e.target.files && e.target.files[0] ){
-      let imageName = e.target.files[0].name;
+      let imageName = e.target.files[0];
       var img = new Image();
 
       img.src = window.URL.createObjectURL( e.target.files[0] );
