@@ -14,7 +14,7 @@ const RootStyle = styled(Box)(({ theme }) => ({
     border: `solid 1px black`,
   },
   "&:focus-within": {
-    border: `solid 2px grey`,
+    border: `solid 1px grey`,
   },
   "& .ql-container.ql-snow": {
     borderColor: "transparent",

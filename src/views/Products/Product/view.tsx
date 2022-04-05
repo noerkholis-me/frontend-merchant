@@ -149,7 +149,11 @@ const ProductView = () => {
                   <TextField
                     label={"Tipe Produk"}
                     isRequired
-                    value={payload.product_detail.product_type}
+                    value={
+                      payload.product_detail.product_type === "MAIN"
+                        ? "Main"
+                        : "Additional"
+                    }
                     readonly
                   ></TextField>
                   <NormalText fontSize="12px">Customizable *</NormalText>
@@ -173,7 +177,10 @@ const ProductView = () => {
                         value={
                           payload.product_detail.discount_type === "percent"
                             ? "Persentase"
-                            : "Potongan Harga"
+                            : payload.product_detail.discount_type ===
+                              "discount"
+                            ? "Potongan Harga"
+                            : "-"
                         }
                       ></TextField>
                     </Grid>
@@ -210,26 +217,45 @@ const ProductView = () => {
                   <NormalText fontSize={"15px"} fontWeight={"bold"}>
                     Foto Produk *
                   </NormalText>
-                  <NormalText fontSize={"12px"} margin={'0 0 10px 0'}>
+                  <NormalText fontSize={"12px"} margin={"0 0 10px 0"}>
                     Masukan foto produk dengan ukuran maksimal 512 KB{" "}
                   </NormalText>
                   <Grid container spacing={1}>
-                    {images &&
-                      images.map((item, index) => (
-                        <Grid key={`images-${index}`} xs={6} sm={6} md={1.5}>
-                          {/* <ImageUpload
-                            main={item.main}
-                            file={item.file}
-                            onChange={() => null}
-                          /> */}
-                          <img
-                            style={{ width: "130px", height: "130px" }}
-                            src={item.file}
-                            key={index}
-                            alt={"Example Image"}
-                          />
-                        </Grid>
-                      ))}
+                    <Grid xs={4} sm={6} md={1.5}>
+                      <img
+                        style={{ width: "130px", height: "130px" }}
+                        src={payload.product_detail.product_image_main}
+                        alt={"Image Main"}
+                      />
+                    </Grid>
+                    <Grid xs={4} sm={6} md={1.5}>
+                      <img
+                        style={{ width: "130px", height: "130px" }}
+                        src={payload.product_detail.product_image_1}
+                        alt={"Image 1"}
+                      />
+                    </Grid>
+                    <Grid xs={4} sm={6} md={1.5}>
+                      <img
+                        style={{ width: "130px", height: "130px" }}
+                        src={payload.product_detail.product_image_2}
+                        alt={"Image 2"}
+                      />
+                    </Grid>
+                    <Grid xs={4} sm={6} md={1.5}>
+                      <img
+                        style={{ width: "130px", height: "130px" }}
+                        src={payload.product_detail.product_image_3}
+                        alt={"Image 3"}
+                      />
+                    </Grid>
+                    <Grid xs={4} sm={6} md={1.5}>
+                      <img
+                        style={{ width: "130px", height: "130px" }}
+                        src={payload.product_detail.product_image_4}
+                        alt={"Image 4"}
+                      />
+                    </Grid>
                   </Grid>
                 </Grid>
               </Grid>

@@ -184,6 +184,7 @@ const Dropdown = ({
         defaultValue={defaultValue}
         value={value}
         onChange={onChange}
+        renderValue={value !== "" ? undefined : () => 'Silahkan Pilih'}
       >
         {options &&
           options.length &&

@@ -1,17 +1,26 @@
 import React from "react";
 import Tables from "src/components/Table/tableData";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { IconButton, Grid, Switch } from "@mui/material";
-import { Delete, Edit, Search } from "@mui/icons-material";
+import {
+  IconButton,
+  Grid,
+  Switch,
+  FormControl,
+  MenuItem,
+  Select,
+} from "@mui/material";
+import { Delete, Edit, Filter, Search } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import {
   getAllProduct,
   ProductResponseProps,
   removeProduct,
+  updateStatus,
 } from "src/redux/products";
 import useRedux from "src/redux/useRedux";
 import { ToastContainer, toast } from "react-toastify";
+import { NormalText } from "src/components/styled/text.styled";
 
 const ProductList = () => {
   const navigate = useNavigate();
@@ -19,6 +28,7 @@ const ProductList = () => {
   const [limit, setLimit] = React.useState(10);
   const [page, setPage] = React.useState(1);
   const [filter, setFilter] = React.useState("");
+  const [status, setStatus] = React.useState("true");
   const [loading, setLoading] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const [deletedId, setDeletedId] = React.useState(0);
@@ -32,7 +42,11 @@ const ProductList = () => {
     },
     {
       name: "Tipe",
-      selector: (row: any) => row.product_detail.product_type,
+      cell: (row: any) => {
+        return row.product_detail.product_type === "MAIN"
+          ? "Main"
+          : "Additional";
+      },
       sortable: true,
     },
     {
@@ -49,14 +63,24 @@ const ProductList = () => {
       name: "Status",
       center: true,
       cell: (row: any) => {
-        return <Switch checked={row.status} />;
+        return (
+          <Switch
+            checked={row.status}
+            onChange={() => handleUpdateStatus(row, "status")}
+          />
+        );
       },
     },
     {
       name: "Customizable",
       center: true,
       cell: (row: any) => {
-        return <Switch checked={row.product_detail.is_customizable} />;
+        return (
+          <Switch
+            checked={row.product_detail.is_customizable}
+            onChange={() => handleUpdateStatus(row, "customize")}
+          />
+        );
       },
     },
     {
@@ -70,7 +94,13 @@ const ProductList = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary" onClick={() => null}>
+            <IconButton
+              aria-label="edit"
+              color="primary"
+              onClick={() =>
+                navigate(`/products/product/${item.product_id}/update`)
+              }
+            >
               <Edit />
             </IconButton>
             <IconButton
@@ -99,7 +129,6 @@ const ProductList = () => {
   ];
 
   const handleDelete = () => {
-    console.log("Delete Me", deletedId);
     thunkDispatch(removeProduct(deletedId))
       .unwrap()
       .then((res) => {
@@ -118,7 +147,12 @@ const ProductList = () => {
 
   const fetchProduct = () => {
     thunkDispatch(
-      getAllProduct({ limit: limit, offset: page - 1, filter: filter })
+      getAllProduct({
+        limit: limit,
+        offset: page - 1,
+        filter: filter,
+        status: status,
+      })
     )
       .unwrap()
       .then((res) => {
@@ -128,9 +162,44 @@ const ProductList = () => {
       });
   };
 
+  const handleUpdateStatus = (row: any, type: string) => {
+    if (type === "status") {
+      thunkDispatch(
+        updateStatus({
+          id: row.product_id,
+          status: !row.status,
+          is_customizable: row.product_detail.is_customizable,
+        })
+      )
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            toast.success("Berhasil mengubah status produk");
+            fetchProduct();
+          }
+        });
+    } else {
+      thunkDispatch(
+        updateStatus({
+          id: row.id,
+          status: row.status,
+          is_customizable: !row.product_detail.is_customizable,
+        })
+      )
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            toast.success("Berhasil mengubah status customizable produk");
+            fetchProduct();
+          }
+        })
+        .catch((err) => console.log("Error", err));
+    }
+  };
+
   React.useEffect(() => {
     fetchProduct();
-  }, [limit, page, filter]);
+  }, [limit, page, filter, status]);
 
   return (
     <MerchantLayout>
@@ -149,6 +218,36 @@ const ProductList = () => {
         isSearch={true}
         addButton={true}
         titleAdd="Tambah Produk"
+        filter={
+          <div
+            style={{
+              flexDirection: "row",
+              width: "100%",
+              display: "flex",
+              marginBottom: 10,
+            }}
+          >
+            <NormalText
+              textAlign="start"
+              fontSize={"16px"}
+              margin={"0 20px 20px 0"}
+            >
+              Filter Status
+            </NormalText>
+            <FormControl sx={{ minWidth: 250 }}>
+              <Select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                displayEmpty
+                inputProps={{ "aria-label": "Without label" }}
+                sx={{ height: 40 }}
+              >
+                <MenuItem value={"true"}>Aktif</MenuItem>;
+                <MenuItem value={"false"}>Tidak Aktif</MenuItem>;
+              </Select>
+            </FormControl>
+          </div>
+        }
         handleAddButton={() => navigate("/products/product/form")}
         onChangeSearch={(e) => setFilter(e.target.value)}
         valueSearch={filter}

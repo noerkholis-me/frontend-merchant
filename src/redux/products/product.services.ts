@@ -11,7 +11,7 @@ export const getAllProduct = createAsyncThunk('products/get', async (props: Pagi
                 token: getToken()
             }
         };
-        const response = await ApiService.get(`${process.env.REACT_APP_API_URL}/merchant/product?limit=${props.limit ?? 10}&offset=${props.offset ?? 0}${props.filter ? '&filter=' + props.filter : ''}`, config)
+        const response = await ApiService.get(`${process.env.REACT_APP_API_URL}/merchant/product?limit=${props.limit ?? 10}&isActive=${props.status ?? 'true'}&offset=${props.offset ?? 0}${props.filter ? '&filter=' + props.filter : ''}`, config)
 
         if (response && response.data) {
             return {
@@ -102,35 +102,77 @@ export const createNewProducts = createAsyncThunk('products/post', async (props:
     }
 })
 
-// export const updateStore = createAsyncThunk('stores/put', async (props: CreateStoreType) => {
-//     try {
-//         const { store_name, store_phone, address, google_maps_url, province_id, area_id, city_id, suburb_id } = props
-//         const response = await ApiService.put(`${process.env.REACT_APP_API_URL}/merchant/store/${props.id}`, { store_name, store_phone, address, google_maps_url, province_id, area_id, city_id, suburb_id })
-//         if (response && response.data) {
-//             return {
-//                 data: response.data,
-//                 status: "success",
-//                 error: null
-//             } as unknown as ProductsState;
-//         } else {
-//             return {
-//                 data: response.data?.message,
-//                 status: "empty",
-//                 error: null
-//             } as unknown as ProductsState;
-//         }
-//     } catch (err) {
-//         if (err)
-//             return {
-//                 data: 'Something went wrong!',
-//                 status: "error",
-//                 error: err
-//             } as unknown as ProductsState;
+export const updateStore = createAsyncThunk('products/put', async (props: CreateProductTypes) => {
+    try {
+        const config = {
+            headers: {
+                token: getToken()
+            }
+        };
+        const { product_name, brand_id, category_id, sub_category_id, product_detail, product_description } = props
+        const response = await ApiService.put(`${process.env.REACT_APP_API_URL}/merchant/product/${props.id}`, { product_name, brand_id, category_id, sub_category_id, product_detail, product_description }, config)
+        if (response && response.data) {
+            return {
+                data: response.data,
+                status: "success",
+                error: null
+            } as unknown as ProductsState;
+        } else {
+            return {
+                data: response.data?.message,
+                status: "empty",
+                error: null
+            } as unknown as ProductsState;
+        }
+    } catch (err) {
+        if (err)
+            return {
+                data: 'Something went wrong!',
+                status: "error",
+                error: err
+            } as unknown as ProductsState;
 
-//     }
-// })
+    }
+})
 
+export interface UpdateStatusProps {
+    id: number;
+    status: boolean;
+    is_customizable: boolean;
+}
 
+export const updateStatus = createAsyncThunk('products/updatestatus', async (props: UpdateStatusProps) => {
+    try {
+        const config = {
+            headers: {
+                token: getToken()
+            }
+        };
+        const { status, is_customizable, id } = props
+        const response = await ApiService.put(`${process.env.REACT_APP_API_URL}/merchant/product/${id}/status`, { status, is_customizable }, config)
+        if (response && response.data) {
+            return {
+                data: response.data,
+                status: "success",
+                error: null
+            } as unknown as ProductsState;
+        } else {
+            return {
+                data: response.data?.message,
+                status: "empty",
+                error: null
+            } as unknown as ProductsState;
+        }
+    } catch (err) {
+        if (err)
+            return {
+                data: 'Something went wrong!',
+                status: "error",
+                error: err
+            } as unknown as ProductsState;
+
+    }
+})
 
 export const removeProduct = createAsyncThunk('products/delete', async (product_id: number) => {
     try {

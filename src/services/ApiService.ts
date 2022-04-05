@@ -23,8 +23,9 @@ const ApiService = () => {
         },
         err => {
             if (err.response.status === 401) {
-                localStorage.removeItem('@sandboxdata')
-                window.location.pathname = '/login'
+                // localStorage.removeItem('@sandboxdata')
+                // window.location.pathname = '/login'
+                console.log('Got Error 401')
             }
             if (err.response.status === 503) {
                 console.log('Got Error 503')

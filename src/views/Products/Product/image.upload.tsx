@@ -14,7 +14,7 @@ const ImageUpload = ({ main, file, onChange }: Props) => {
         {file ? (
           <img
             style={{ width: "100px", height: "100px" }}
-            src={URL.createObjectURL(file)}
+            src={file}
             alt={""}
           />
         ) : (
