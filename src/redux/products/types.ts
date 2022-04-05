@@ -31,6 +31,7 @@ export interface MetaType {
 }
 
 export interface ProductType {
+  product_id: string,
   product_name: string,
   category: {
     id: number,
@@ -64,6 +65,7 @@ export interface ProductType {
 }
 
 export interface CreateProductTypes {
+  id?: string,
   product_name: string,
   category_id: number,
   sub_category_id: number,

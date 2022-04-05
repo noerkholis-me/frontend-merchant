@@ -103,7 +103,7 @@ export default function EditorToolbar({
           )}
 
           {!isSimple && (
-            <select className="ql-size" defaultValue="16px">
+            <select className="ql-size" defaultValue="14px">
               {FONT_SIZE.map((size) => (
                 <option key={size} value={size}>
                   {size}

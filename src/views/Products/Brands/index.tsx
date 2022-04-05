@@ -14,7 +14,7 @@ import { deleteUser } from "src/redux/deleteUser";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
-import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
+import ConfirmationModal from "src/components/Modal/confirmation";
 
 const statusFilter = [
   {
@@ -39,11 +39,12 @@ const UserListPage = () => {
   const [idUser, setIdUser] = useState(0);
   const [statusDel, setStatusDel] = useState('');
   const [status,setStatus] = useState("")
+  const [openConfirmation, setOpenConfirmation] = useState(false)
   const [totalData, setTotalData] = useState(0);
 
   const handleDeleteUser = (id : any) => {
     setIdUser(id);
-    setOpenModal(true);
+    setOpenConfirmation(true);
   }
 
   const columns = [
@@ -135,17 +136,20 @@ const UserListPage = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
+          setOpenConfirmation(!openConfirmation)
           setOpenModal(true);
           getAll();
           setStatusDel('success');
           setLoading(false);
         } else {
+          setOpenConfirmation(!openConfirmation)
           setLoading(false);
           setOpenModal(true);
           setStatusDel("failed");
         }
       })
       .catch((err) => {
+        setOpenConfirmation(!openConfirmation)
         setLoading(false);
         setStatusDel('failed');
         console.error(err);
@@ -166,6 +170,14 @@ const UserListPage = () => {
 
   return (
     <MerchantLayout>
+      <ConfirmationModal
+        title="Konfirmasi"
+        titleStyle={{ fontWeight: "bold" }}
+        description="Apakah anda yakin ingin menghapus brand ini?"
+        open={openConfirmation}
+        handleConfirm={() => handleDelete()}
+        handleClose={() => setOpenConfirmation(!openConfirmation)}
+      ></ConfirmationModal>
       <PopUp open={openModal} handleClose={() => {
         setOpenModal(!openModal)
         setStatusDel('')
@@ -173,17 +185,16 @@ const UserListPage = () => {
         <NormalText
           textAlign="center"
           fontWeight={"bold"}
-          fontSize={"20px"}
+          fontSize={"20px"} 
           margin={"0 0 20px 0"}
         >
-          {statusDel ? 'Hapus Brand' : 'Konfirmasi'}
+          Hapus Brand
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusDel == 'success' ? 'Sukses menghapsu brand' : statusDel == 'failed' ? 
+          {statusDel == 'success' ? 'Sukses menghapus brand' :
           Brand?.error?.response?.data?.message ? <span>{Brand.error.response.data.message}</span> :
-          'Gagal menghapus brand' : 'Apakah anda yakin menghapus brand?'}
+          'Gagal menghapus brand'}
         </NormalText>
-        {statusDel ? 
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
               <ButtonMUI
               variant="contained"
@@ -197,29 +208,6 @@ const UserListPage = () => {
               Ok
             </ButtonMUI>
         </Box>
-        :
-        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
-          <ButtonMUI
-            variant="contained"
-            onClick={() => {
-              setOpenModal(!openModal)
-              setStatusDel('')
-            }}
-            sx={{ width: 100, height: 40, marginRight: 3 }}
-            color="error"
-          >
-            Tidak
-          </ButtonMUI>
-          <ButtonMUI
-            variant="contained"
-            onClick={() => handleDelete()}
-            sx={{ width: 100, height: 40, marginRight: 3 }}
-            color="primary"
-          >
-            Ya
-          </ButtonMUI>
-        </Box>
-        }
       </PopUp>
       <Tables
           records={data}
