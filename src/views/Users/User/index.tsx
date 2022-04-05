@@ -19,6 +19,7 @@ import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import { getRole, RoleData } from "src/redux/role";
+import ConfirmationModal from "src/components/Modal/confirmation";
 
 let temp = {
   id: null,
@@ -37,10 +38,11 @@ const UserListPage = () => {
   const [openModal, setOpenModal] = useState(false);
   const [idUser, setIdUser] = useState(0);
   const [statusDel, setStatusDel] = useState("");
+  const [openModalDel, setOpenModalDel] = useState(false);
 
   const handleDeleteUser = (id: any) => {
     setIdUser(id);
-    setOpenModal(true);
+    setOpenModalDel(true);
   };
 
   const findRole = (data: any, id: any) => {
@@ -174,7 +176,14 @@ const UserListPage = () => {
       .then((res) => {
         if (res && res.status == "success") {
           setOpenModal(true);
+          setOpenModalDel(false);
           setStatusDel("success");
+          handleGetList();
+          setLoading(false);
+        } else{
+          setOpenModal(true);
+          setOpenModalDel(false);
+          setStatusDel("failed");
           handleGetList();
           setLoading(false);
         }
@@ -193,6 +202,14 @@ const UserListPage = () => {
 
   return (
     <MerchantLayout>
+       <ConfirmationModal
+        title="Konfirmasi"
+        titleStyle={{ fontWeight: "bold" }}
+        description="Apakah anda yakin ingin menghapus pengguna ini?"
+        open={openModalDel}
+        handleConfirm={() => handleDelete()}
+        handleClose={() => setOpenModalDel(!openModalDel)}
+      ></ConfirmationModal>
       <PopUp
         open={openModal}
         handleClose={() => {

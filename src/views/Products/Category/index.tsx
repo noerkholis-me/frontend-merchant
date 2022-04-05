@@ -16,6 +16,7 @@ import { DeleteSubCategoryProps, removeSubCategory } from "src/redux/subCategory
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
+import ConfirmationModal from "src/components/Modal/confirmation";
 
 const UserListPage = () => {
   const navigate = useNavigate();
@@ -30,15 +31,23 @@ const UserListPage = () => {
   const [idUser, setIdUser] = useState(0);
   const [statusDel, setStatusDel] = useState('');
   const [openModalSub, setOpenModalSub] = useState(false)
+  const [deleteCategory, setDelete] = useState(false)
+  const [deleteSub, setDeleteSub] = useState(false)
 
   const handleDeleteUser = (id : any) => {
     setIdUser(id);
-    setOpenModal(true);
+    setDelete(true);
   }
 
   const handleDeleteSubConf = (id : any) => {
     setIdUser(id);
-    setOpenModalSub(true);
+    setDeleteSub(true);
+  }
+
+  const onClose = () => {
+    setIdUser(0);
+    setDelete(false);
+    setDeleteSub(false);
   }
 
   const columns = [
@@ -123,13 +132,20 @@ const UserListPage = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
+          onClose();
           setOpenModal(true);
           getAll();
           setStatusDel('success');
           setLoading(false);
+        } else {
+          setOpenModal(true);
+          getAll();
+          setStatusDel('failed');
+          setLoading(false);
         }
       })
       .catch((err) => {
+        onClose();
         setLoading(false);
         setStatusDel('failed');
         console.error(err);
@@ -146,13 +162,20 @@ const UserListPage = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
+          onClose();
           setOpenModal(true);
           getAll();
           setStatusDel('success'); 
           setLoading(false);
+        } else {
+          setOpenModal(true);
+          getAll();
+          setStatusDel('failed');
+          setLoading(false);
         }
       })
       .catch((err) => {
+        onClose();
         setLoading(false);
         setStatusDel('failed');
         console.error(err);
@@ -167,7 +190,7 @@ const UserListPage = () => {
   const ExpandedComponent = (row : any) => {
   return(
     <div>
-      {row.data.subCategory.map((x: any, y: any) => {
+      {row.data && row.data.subCategory && row.data.subCategory.length != 0 ? row.data.subCategory.map((x: any, y: any) => {
         return(
          <Grid container spacing={2} style={{ margin: 10 }} key={y}>
           <Grid item 
@@ -200,12 +223,20 @@ const UserListPage = () => {
             </IconButton>
           </Grid>
         </Grid>
-      )})}
+      )}) : null}
     </div>
   )};
 
   return (
     <MerchantLayout>
+      <ConfirmationModal
+        title="Konfirmasi"
+        titleStyle={{ fontWeight: "bold" }}
+        description={`Apakah anda yakin menghapus ${deleteSub ? 'sub kategori' : 'kategori'} ?`}
+        open={deleteCategory || deleteSub}
+        handleConfirm={() => deleteSub ? handleDeleteSub() : handleDelete() }
+        handleClose={() => onClose()}
+      ></ConfirmationModal>
       <PopUp open={openModal || openModalSub} handleClose={() => {
         setOpenModal(!openModal)
         setOpenModalSub(!openModalSub)
@@ -217,14 +248,12 @@ const UserListPage = () => {
           fontSize={"20px"}
           margin={"0 0 20px 0"}
         >
-          {statusDel ? `Hapus ${openModalSub ? 'Sub Kategori' : 'Kategori'}` : 'Konfirmasi'}
+          {`Hapus ${openModalSub ? 'Sub Kategori' : 'Kategori'}`}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusDel == 'success' ? `Sukses menghapus ${openModalSub ? 'sub kategori' : 'kategori'}` 
-          : statusDel == 'failed' ? `Gagal menghapus ${openModalSub ? 'sub kategori' : 'kategori'}` 
-          : `Apakah anda yakin menghapus ${openModalSub ? 'sub kategori' : 'kategori'} ?`}
+          {statusDel == 'success' ? `Sukses menghapus ${openModalSub ? 'sub kategori' : 'kategori'}` :
+          `Gagal menghapus ${openModalSub ? 'sub kategori' : 'kategori'}`}
         </NormalText>
-        {statusDel ? 
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
               <ButtonMUI
               variant="contained"
@@ -239,30 +268,6 @@ const UserListPage = () => {
               Ok
             </ButtonMUI>
         </Box>
-        :
-        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
-          <ButtonMUI
-            variant="contained"
-            onClick={() => {
-              setOpenModal(!openModal)
-              setOpenModalSub(!openModalSub)
-              setStatusDel('')
-            }}
-            sx={{ width: 100, height: 40, marginRight: 3 }}
-            color="error"
-          >
-            Tidak
-          </ButtonMUI>
-          <ButtonMUI
-            variant="contained"
-            onClick={() => openModalSub ? handleDeleteSub() : handleDelete() }
-            sx={{ width: 100, height: 40, marginRight: 3 }}
-            color="primary"
-          >
-            Ya
-          </ButtonMUI>
-        </Box>
-        }
       </PopUp>
       <Tables
           records={data.data}
