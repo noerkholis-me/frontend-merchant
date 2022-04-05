@@ -51,8 +51,8 @@ export const createCategory = createAsyncThunk('category/post', async (props: Cr
     try {
         const { data, image_web, image_mobile } = props;
         let formDataCreate = new FormData();
-        formDataCreate.append('image-web', image_web);
-        formDataCreate.append('image-mobile', image_mobile);
+        formDataCreate.append('image_web', image_web);
+        formDataCreate.append('image_mobile', image_mobile);
         formDataCreate.append('data', JSON.stringify({
             category_name : data.category_name,
             is_active : data.is_active
@@ -92,8 +92,8 @@ export const updateCategory = createAsyncThunk('category/update', async (props: 
     try {
         const { data, image_web, image_mobile } = props;
         let formDataUpdate = new FormData();
-        formDataUpdate.append('image-web', image_web);
-        formDataUpdate.append('image-mobile', image_mobile);
+        formDataUpdate.append('image_web', image_web);
+        formDataUpdate.append('image_mobile', image_mobile);
         formDataUpdate.append('data', JSON.stringify({
             category_name : data.category_name,
             is_active : data.is_active
