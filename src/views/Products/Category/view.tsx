@@ -23,8 +23,7 @@ const AddBrandPage = () => {
   const location = useLocation();
   let { data, status } = location.state as RouteState;
   const [dataAdd, setDataAdd] = useState({
-    name: data?.subcategory_name ?? "",
-    subName: data?.subcategory_name ?? "",
+    name: data?.category_name ?? "",
     imageWeb: data?.image_web ?? "",
     imageMobile : data?.image_mobile ?? "",
     status : data?.is_active ?? false,
@@ -48,12 +47,12 @@ const AddBrandPage = () => {
                 margin={"20px 0 5px 0"}
                 fontSize={"14px"}
               >
-                Nama Sub Kategori *
+                Nama Kategori *
               </NormalText>
               <TextField
                 id="outlined-read-only-input"
                 sx={{ width: "100%" }}
-                value={dataAdd.subName}
+                value={dataAdd.name}
                 InputProps={{
                   readOnly: true,
                 }}

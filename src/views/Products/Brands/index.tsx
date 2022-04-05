@@ -39,6 +39,7 @@ const UserListPage = () => {
   const [idUser, setIdUser] = useState(0);
   const [statusDel, setStatusDel] = useState('');
   const [status,setStatus] = useState("")
+  const [totalData, setTotalData] = useState(0);
 
   const handleDeleteUser = (id : any) => {
     setIdUser(id);
@@ -111,6 +112,7 @@ const UserListPage = () => {
         if (res && res.status == "success") {
           setData(res.data.data);
           setDataFirst(res.data.data);
+          setTotalData(res.data && res.data.meta && res.data.meta.total ? res.data.meta.total : 0)
         }
       })
       .catch((err) => {
@@ -231,7 +233,7 @@ const UserListPage = () => {
           handleAddButton={() => navigate('/products/brands/add-brands', { state: { data: null, statusUrl: 'add'}})}
           progressPending={loading}
           paginationPerPage={limit}
-          totalRow={records.length}
+          totalRow={totalData}
           onChangePage={(page) => setOffset(page)}
           onChangeRowsPerPage={(currentRowsPerPage) => setLimit(currentRowsPerPage)}
           filter={
