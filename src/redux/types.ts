@@ -10,4 +10,5 @@ export interface PaginationProps {
     offset?: number;
     limit?: number;
     filter?: string;
+    status?: string;
 }

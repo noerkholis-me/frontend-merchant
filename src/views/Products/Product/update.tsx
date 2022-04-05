@@ -1,0 +1,666 @@
+import React from "react";
+import { styled } from "@mui/system";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import TabsUnstyled from "@mui/base/TabsUnstyled";
+import TabsListUnstyled from "@mui/base/TabsListUnstyled";
+import TabPanelUnstyled from "@mui/base/TabPanelUnstyled";
+import { buttonUnstyledClasses } from "@mui/base/ButtonUnstyled";
+import TabUnstyled, { tabUnstyledClasses } from "@mui/base/TabUnstyled";
+import { NormalText } from "src/components/styled/text.styled";
+import { Button } from "src/components/styled/button.styled";
+import TextField from "src/components/Inputs/TextField";
+import Dropdown, { OptionProps } from "src/components/Inputs/Dropdown";
+import { Stack, Grid, Box, Switch } from "@mui/material";
+import { useNavigate, useParams } from "react-router-dom";
+import Card from "src/components/Cards/card";
+import ImageUpload from "./image.upload";
+import Editor from "src/components/Editor";
+import { getCategory, CategoryData } from "src/redux/category";
+import { SubCategoryData } from "src/redux/subCategory";
+import { getBrand, BrandData } from "src/redux/brands";
+import {
+  showProduct,
+  updateStore,
+  CreateProductTypes,
+} from "src/redux/products";
+import { toast, ToastContainer } from "react-toastify";
+import useRedux from "src/redux/useRedux";
+
+const ProductUpdate = () => {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const { thunkDispatch } = useRedux();
+  const [activeTab, setActiveTab] = React.useState(0);
+  const [categories, setCategories] = React.useState<CategoryData[]>();
+  const [subCategories, setSubCategories] = React.useState<SubCategoryData[]>();
+  const [brands, setBrands] = React.useState<BrandData[]>();
+  const [firstStep, setFirstStep] = React.useState(false);
+  const [secondStep, setSecondStep] = React.useState(false);
+  const [lastStep, setLastStep] = React.useState(false);
+  const [images, setImages] = React.useState([
+    {
+      file: "",
+      main: true,
+    },
+    {
+      file: "",
+      main: false,
+    },
+    {
+      file: "",
+      main: false,
+    },
+    {
+      file: "",
+      main: false,
+    },
+    {
+      file: "",
+      main: false,
+    },
+  ]);
+
+  const [payload, setPayload] = React.useState<CreateProductTypes>({
+    product_name: "",
+    category_id: 0,
+    sub_category_id: 0,
+    brand_id: 0,
+    product_detail: {
+      product_type: "",
+      is_customizable: true,
+      product_price: 0,
+      discount_type: "percent",
+      discount: 0,
+      product_price_after_discount: 0,
+      product_image_main:
+        "https://sandbox-merchant.stagingapps.net/image/mainimage.png",
+      product_image_1: "https://sandbox-merchant.stagingapps.net/image/1.png",
+      product_image_2: "https://sandbox-merchant.stagingapps.net/image/2.png",
+      product_image_3: "https://sandbox-merchant.stagingapps.net/image/3.png",
+      product_image_4: "https://sandbox-merchant.stagingapps.net/image/4.png",
+    },
+    product_description: {
+      short_description: "",
+      long_description: "",
+    },
+  });
+
+  const producttype = [
+    {
+      value: "MAIN",
+      label: "Main",
+    },
+    {
+      value: "ADDITIONAL",
+      label: "Additional",
+    },
+  ];
+
+  const discounttype = [
+    {
+      value: "percent",
+      label: "Persentase",
+    },
+    {
+      value: "discount",
+      label: "Potongan Harga",
+    },
+  ];
+
+  const handleSubmit = () => {
+    thunkDispatch(updateStore(payload))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success("Berhasil mengubah data produk");
+          setTimeout(() => {
+            navigate("/products/product/list");
+          }, 1000);
+        }
+      })
+      .catch((err) => {
+        toast.error("Terjadi kesalahan");
+        console.log(err);
+      });
+  };
+
+  const getTotalDisc = () => {
+    if (
+      payload.product_detail.product_price &&
+      payload.product_detail.discount_type
+    ) {
+      let type = payload.product_detail.discount_type;
+      let price = Number(payload.product_detail.product_price);
+      let disc = Number(payload.product_detail.discount);
+      let totalDisc = 0;
+      let afterPrice = price;
+      if (type === "percent") {
+        totalDisc = price * (disc / 100);
+        afterPrice = price - totalDisc;
+      } else {
+        afterPrice = price - disc;
+      }
+      console.log(afterPrice);
+      setPayload({
+        ...payload,
+        product_detail: {
+          ...payload.product_detail,
+          product_price_after_discount: afterPrice,
+        },
+      });
+    }
+  };
+
+  React.useEffect(() => {
+    getTotalDisc();
+  }, [
+    payload.product_detail.product_price,
+    payload.product_detail.discount,
+    payload.product_detail.discount_type,
+  ]);
+
+  React.useEffect(() => {
+    if (id) {
+      thunkDispatch(showProduct(Number(id)))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            let response = res.data.data;
+            let temp = {
+              id: response.product_id,
+              product_name: response.product_name,
+              category_id: response.category.id,
+              sub_category_id: response.sub_category.id,
+              brand_id: response.brand.id,
+              product_detail: { ...response.product_detail },
+              product_description: { ...response.product_description },
+            };
+            setPayload(temp);
+            thunkDispatch(getCategory({ filter: "", offset: 0, limit: 0 }))
+              .unwrap()
+              .then((res) => {
+                if (res && res.status === "success") {
+                  setCategories(res.data.data);
+                  setSubCategories(
+                    res.data.data.find((x) => x.id === temp.category_id)
+                      ?.subCategory
+                  );
+                }
+              });
+            thunkDispatch(getBrand({ filter: "", offset: 0, limit: 0 }))
+              .unwrap()
+              .then((res) => {
+                if (res && res.status === "success") {
+                  setBrands(res.data.data);
+                }
+              });
+          }
+        })
+        .catch((err) => console.log("Err", err));
+    }
+  }, []);
+
+  const canGoToStepTwo = () => {
+    setFirstStep(true);
+    if (
+      payload.product_name &&
+      payload.product_name.length <= 50 &&
+      payload.category_id &&
+      payload.sub_category_id &&
+      payload.brand_id
+    ) {
+      return true;
+    }
+
+    return false;
+  };
+  const canGotoStepThree = () => {
+    if (activeTab === 1) {
+      setSecondStep(true);
+    }
+    if (
+      payload.product_detail.product_type &&
+      payload.product_detail.product_price &&
+      String(payload.product_detail.product_price).length <= 15
+    ) {
+      return true;
+    }
+
+    return false;
+  };
+
+  const canSubmit = () => {
+    if (activeTab === 2) {
+      setLastStep(true);
+    }
+    if (
+      payload.product_description.short_description &&
+      payload.product_description.short_description.length <= 50 &&
+      payload.product_description.long_description
+    ) {
+      return true;
+    }
+
+    return false;
+  };
+
+  return (
+    <MerchantLayout>
+      <ToastContainer />
+      <Card>
+        <NormalText fontWeight={"bold"} fontSize={"20px"} margin={"0 0 20px 0"}>
+          Ubah Produk
+        </NormalText>
+        <TabsUnstyled defaultValue={0} value={activeTab}>
+          <TabsList>
+            <Tab onChange={() => setActiveTab(0)}>Nama {"&"} Kategori</Tab>
+            <Tab onChange={() => (canGoToStepTwo() ? setActiveTab(1) : null)}>
+              Detail
+            </Tab>
+            <Tab
+              onChange={() =>
+                canGoToStepTwo() && canGotoStepThree() ? setActiveTab(2) : null
+              }
+            >
+              Deskripsi
+            </Tab>
+          </TabsList>
+          <TabPanel value={0}>
+            <StyledBox>
+              <TextField
+                label={"Nama Produk"}
+                isRequired
+                validationType={
+                  (firstStep && !payload.product_name) ||
+                  (firstStep && payload.product_name.length > 50)
+                    ? "ERROR"
+                    : ""
+                }
+                validationText={
+                  !payload.product_name
+                    ? "Nama produk harus diisi"
+                    : payload.product_name.length > 50
+                    ? "Maksimum karakter untuk nama produk adalah 50 karakter"
+                    : ""
+                }
+                value={payload.product_name}
+                onChange={(e) =>
+                  setPayload({ ...payload, product_name: e.target.value })
+                }
+              ></TextField>
+              <Dropdown
+                label={"Kategori"}
+                isRequired
+                validationType={
+                  firstStep && !payload.category_id ? "ERROR" : ""
+                }
+                validationText="Kategori harus diisi"
+                options={
+                  categories
+                    ? categories.map((item) => {
+                        return {
+                          label: item.category_name,
+                          value: item.id,
+                        } as OptionProps;
+                      })
+                    : []
+                }
+                value={payload.category_id}
+                onChange={(value: any) => {
+                  setPayload({ ...payload, category_id: value });
+                  let subcategory = categories?.find(
+                    (x) => x.id === Number(value)
+                  );
+                  setSubCategories(subcategory?.subCategory ?? []);
+                }}
+              />
+              <Dropdown
+                label={"Sub Kategori"}
+                isRequired
+                validationType={
+                  firstStep && !payload.sub_category_id ? "ERROR" : ""
+                }
+                validationText="Sub kategori harus diisi"
+                options={
+                  subCategories
+                    ? subCategories.map((x) => {
+                        return {
+                          label: x.subcategory_name,
+                          value: x.id,
+                        } as OptionProps;
+                      })
+                    : []
+                }
+                value={payload.sub_category_id}
+                onChange={(value: any) =>
+                  setPayload({ ...payload, sub_category_id: value })
+                }
+              />
+              <Dropdown
+                label={"Brand"}
+                isRequired
+                validationType={firstStep && !payload.brand_id ? "ERROR" : ""}
+                validationText="Brand harus diisi"
+                options={
+                  brands
+                    ? brands.map((x) => {
+                        return {
+                          label: x.brand_name,
+                          value: x.id,
+                        } as OptionProps;
+                      })
+                    : []
+                }
+                value={payload.brand_id}
+                onChange={(value: any) =>
+                  setPayload({ ...payload, brand_id: value })
+                }
+              />
+              <Box width={"100%"} textAlign={"right"}>
+                <Button
+                  variant="primary"
+                  onClick={() => (canGoToStepTwo() ? setActiveTab(1) : null)}
+                >
+                  Selanjutnya
+                </Button>
+              </Box>
+            </StyledBox>
+          </TabPanel>
+          <TabPanel value={1} key={1}>
+            <StyledBox>
+              <Grid container spacing={2}>
+                <Grid item xs={12} sm={12} md={6}>
+                  <Dropdown
+                    label={"Tipe Produk"}
+                    isRequired
+                    validationType={
+                      secondStep && !payload.product_detail.product_type
+                        ? "ERROR"
+                        : ""
+                    }
+                    validationText={"Tipe produk wajib diisi"}
+                    value={payload.product_detail.product_type}
+                    options={producttype}
+                    onChange={(value: any) =>
+                      setPayload({
+                        ...payload,
+                        product_detail: {
+                          ...payload.product_detail,
+                          product_type: value,
+                        },
+                      })
+                    }
+                  />
+                  <NormalText fontSize="12px">Customizable *</NormalText>
+                  <Switch
+                    value={payload.product_detail.is_customizable}
+                    checked={payload.product_detail.is_customizable}
+                    onChange={() =>
+                      setPayload({
+                        ...payload,
+                        product_detail: {
+                          ...payload.product_detail,
+                          is_customizable:
+                            !payload.product_detail.is_customizable,
+                        },
+                      })
+                    }
+                  />
+                </Grid>
+                <Grid item xs={12} sm={12} md={6}>
+                  <TextField
+                    label={"Harga Produk (Rp)"}
+                    isRequired
+                    validationType={
+                      secondStep && !payload.product_detail.product_price
+                        ? "ERROR"
+                        : ""
+                    }
+                    validationText={"Harga produk wajib diisi"}
+                    value={payload.product_detail.product_price}
+                    onChange={(e) =>
+                      setPayload({
+                        ...payload,
+                        product_detail: {
+                          ...payload.product_detail,
+                          product_price: Number(e.target.value) ?? "",
+                        },
+                      })
+                    }
+                  ></TextField>
+                  <Grid container spacing={1}>
+                    <Grid item xs={12} sm={6} md={6}>
+                      <Dropdown
+                        label="Tipe Diskon"
+                        options={discounttype}
+                        value={payload.product_detail.discount_type}
+                        onChange={(value: any) =>
+                          setPayload({
+                            ...payload,
+                            product_detail: {
+                              ...payload.product_detail,
+                              discount_type: value,
+                            },
+                          })
+                        }
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={6}>
+                      <TextField
+                        label={"Diskon"}
+                        placeholder={
+                          payload.product_detail.discount_type
+                            ? payload.product_detail.discount_type === "percent"
+                              ? "%"
+                              : "Rp"
+                            : "Silahkan pilih tipe diskon"
+                        }
+                        value={payload.product_detail.discount}
+                        onChange={(e) =>
+                          setPayload({
+                            ...payload,
+                            product_detail: {
+                              ...payload.product_detail,
+                              discount: Number(e.target.value),
+                            },
+                          })
+                        }
+                      ></TextField>
+                    </Grid>
+                  </Grid>
+                  <TextField
+                    label={"Harga produk setelah diskon (Rp)"}
+                    readonly
+                    placeholder={
+                      !payload.product_detail.product_price ||
+                      !payload.product_detail.discount
+                        ? "Silhkan atur diskon produk"
+                        : ""
+                    }
+                    value={
+                      payload.product_detail.product_price_after_discount ?? ""
+                    }
+                  ></TextField>
+                </Grid>
+                <Grid item xs={12} sm={12} md={12}>
+                  <NormalText fontSize={"15px"} fontWeight={"bold"}>
+                    Foto Produk *
+                  </NormalText>
+                  <NormalText fontSize={"12px"}>
+                    Masukan foto produk dengan ukuran maksimal 512 KB{" "}
+                  </NormalText>
+                  <Grid container>
+                    {images &&
+                      images.map((item, index) => (
+                        <Grid key={`images-${index}`} xs={4} sm={6} md={1.5}>
+                          <ImageUpload
+                            main={item.main}
+                            file={item.file}
+                            onChange={(e: any) => {
+                              var temp = [...images];
+                              temp[index].file = e.target.files[0];
+                              setImages(temp);
+                            }}
+                          />
+                        </Grid>
+                      ))}
+                  </Grid>
+                </Grid>
+              </Grid>
+              <Box width={"100%"} margin={"20px 0 0 0"}>
+                <Stack direction={"row"} justifyContent={"space-between"}>
+                  <Button variant="danger" onClick={() => setActiveTab(0)}>
+                    Kembali
+                  </Button>
+                  <Button
+                    variant="primary"
+                    onClick={() =>
+                      canGotoStepThree() ? setActiveTab(2) : null
+                    }
+                  >
+                    Selanjutnya
+                  </Button>
+                </Stack>
+              </Box>
+            </StyledBox>
+          </TabPanel>
+          <TabPanel value={2}>
+            <StyledBox>
+              <TextField
+                label={"Deskripsi singkat"}
+                isRequired
+                value={payload.product_description.short_description}
+                validationText={
+                  lastStep && !payload.product_description.short_description
+                    ? "Deskripsi singkat wajib diisi"
+                    : lastStep &&
+                      payload.product_description.short_description.length > 50
+                    ? "Maksimum karakter untuk deskripsi singkat adalah 50 karakter"
+                    : ""
+                }
+                validationType={
+                  (lastStep &&
+                    !payload.product_description.short_description) ||
+                  (lastStep &&
+                    lastStep &&
+                    payload.product_description.short_description.length > 50)
+                    ? "ERROR"
+                    : ""
+                }
+                onChange={(e) =>
+                  setPayload({
+                    ...payload,
+                    product_description: {
+                      ...payload.product_description,
+                      short_description: e.target.value,
+                    },
+                  })
+                }
+              ></TextField>
+              <NormalText fontSize={"12px"} margin={"10px 0 5px 0"}>
+                Deskripsi *
+              </NormalText>
+              <Editor
+                value={payload.product_description.long_description}
+                onChange={(value: any) =>
+                  setPayload({
+                    ...payload,
+                    product_description: {
+                      ...payload.product_description,
+                      long_description: value,
+                    },
+                  })
+                }
+              ></Editor>
+              {lastStep && !payload.product_description.long_description && (
+                <NormalText
+                  fontSize={"12px"}
+                  margin={"2px 0 10px 0"}
+                  color={"#f12147"}
+                >
+                  Deskripsi wajib diisi
+                </NormalText>
+              )}
+              <Box width={"100%"} margin={"20px 0 0 0"}>
+                <Stack direction={"row"} justifyContent={"space-between"}>
+                  <Button variant="danger" onClick={() => setActiveTab(1)}>
+                    Kembali
+                  </Button>
+                  <Button
+                    variant="primary"
+                    onClick={() => (canSubmit() ? handleSubmit() : "")}
+                  >
+                    Simpan
+                  </Button>
+                </Stack>
+              </Box>
+            </StyledBox>
+          </TabPanel>
+        </TabsUnstyled>
+      </Card>
+    </MerchantLayout>
+  );
+};
+
+const Tab = styled(TabUnstyled)`
+  font-family: sans-serif;
+  color: white;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: bold;
+  min-width: 100px;
+  background-color: white;
+  /* background-color: grey; */
+  padding: 6px 20px;
+  border: none;
+  border: 1px solid #f1f1f1;
+  display: flex;
+  justify-content: start;
+  color: black;
+  border-bottom: none;
+  border-radius: 0 100px 0 0;
+  transition: ease-in-out 0.4s;
+
+  &:hover {
+    background-color: #f1f1f1;
+  }
+
+  &:focus {
+    color: #fff;
+    outline: 2px solid grey;
+    outline-offset: 2px;
+  }
+
+  &.${tabUnstyledClasses.selected} {
+    background-color: #ffc535;
+    color: white;
+  }
+
+  &.${buttonUnstyledClasses.disabled} {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+`;
+
+const TabPanel = styled(TabPanelUnstyled)`
+  width: 100%;
+  font-family: IBM Plex Sans, sans-serif;
+  font-size: 0.875rem;
+`;
+
+const TabsList = styled(TabsListUnstyled)`
+  min-width: 320px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  align-content: space-between;
+`;
+
+const StyledBox = styled(Box)`
+  width: 100%;
+  min-height: 200px;
+  background: white;
+  padding: 10px;
+`;
+
+export default ProductUpdate;

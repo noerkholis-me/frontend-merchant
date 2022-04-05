@@ -21,11 +21,16 @@ import { getBrand, BrandData } from "src/redux/brands";
 import { createNewProducts, CreateProductTypes } from "src/redux/products";
 import { toast, ToastContainer } from "react-toastify";
 import useRedux from "src/redux/useRedux";
+import { uploadImage } from "src/helper/uploadFile";
 
 const ProductForm = () => {
   const navigate = useNavigate();
   const { thunkDispatch } = useRedux();
   const [activeTab, setActiveTab] = React.useState(0);
+  const [firstStep, setFirstStep] = React.useState(false);
+  const [secondStep, setSecondStep] = React.useState(false);
+  const [lastStep, setLastStep] = React.useState(false);
+  const [uploaded, setUploaded] = React.useState("");
   const [categories, setCategories] = React.useState<CategoryData[]>();
   const [subCategories, setSubCategories] = React.useState<SubCategoryData[]>();
   const [brands, setBrands] = React.useState<BrandData[]>();
@@ -61,7 +66,7 @@ const ProductForm = () => {
       product_type: "",
       is_customizable: true,
       product_price: 0,
-      discount_type: "percent",
+      discount_type: "",
       discount: 0,
       product_price_after_discount: 0,
       product_image_main:
@@ -79,12 +84,12 @@ const ProductForm = () => {
 
   const producttype = [
     {
-      value: "Makanan",
-      label: "Makanan",
+      value: "MAIN",
+      label: "Main",
     },
     {
-      value: "Minuman",
-      label: "Minuman",
+      value: "ADDITIONAL",
+      label: "Additional",
     },
   ];
 
@@ -100,7 +105,15 @@ const ProductForm = () => {
   ];
 
   const handleSubmit = () => {
-    thunkDispatch(createNewProducts(payload))
+    console.log("Images", images);
+    console.log("payload", payload);
+    let body = { ...payload };
+    body.product_detail.product_image_main = images[0].file;
+    body.product_detail.product_image_1 = images[1].file;
+    body.product_detail.product_image_2 = images[2].file;
+    body.product_detail.product_image_3 = images[3].file;
+    body.product_detail.product_image_4 = images[4].file;
+    thunkDispatch(createNewProducts(body))
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
@@ -128,7 +141,6 @@ const ProductForm = () => {
       } else {
         afterPrice = price - disc;
       }
-      console.log(afterPrice);
       setPayload({
         ...payload,
         product_detail: {
@@ -164,6 +176,64 @@ const ProductForm = () => {
       });
   }, []);
 
+  const canGoToStepTwo = () => {
+    setFirstStep(true);
+    if (
+      payload.product_name &&
+      payload.product_name.length <= 50 &&
+      payload.category_id &&
+      payload.sub_category_id &&
+      payload.brand_id
+    ) {
+      return true;
+    }
+
+    return false;
+  };
+  const canGotoStepThree = () => {
+    if (activeTab === 1) {
+      setSecondStep(true);
+    }
+    if (
+      payload.product_detail.product_type &&
+      payload.product_detail.product_price &&
+      String(payload.product_detail.product_price).length <= 15
+    ) {
+      return true;
+    }
+
+    return false;
+  };
+
+  const canSubmit = () => {
+    if (activeTab === 2) {
+      setLastStep(true);
+    }
+    if (
+      payload.product_description.short_description &&
+      payload.product_description.short_description.length <= 50 &&
+      payload.product_description.long_description
+    ) {
+      return true;
+    }
+
+    return false;
+  };
+
+  const handleUploadFile = async (file: any, index: number) => {
+    let formdata = new FormData();
+    formdata.append("image_count", "1");
+    formdata.append("image-1", file);
+    await uploadImage(formdata).then((res) => {
+      if (res.status === 200) {
+        var temp = [...images];
+        temp[index].file = res.data.data["image-1"];
+        setImages(temp);
+        console.log("Ini Image", res.data.data["image-1"]);
+      }
+    });
+  };
+
   return (
     <MerchantLayout>
       <ToastContainer />
@@ -174,14 +244,35 @@ const ProductForm = () => {
         <TabsUnstyled defaultValue={0} value={activeTab}>
           <TabsList>
             <Tab onChange={() => setActiveTab(0)}>Nama {"&"} Kategori</Tab>
-            <Tab onChange={() => setActiveTab(1)}>Detail</Tab>
-            <Tab onChange={() => setActiveTab(2)}>Deskripsi</Tab>
+            <Tab onChange={() => (canGoToStepTwo() ? setActiveTab(1) : null)}>
+              Detail
+            </Tab>
+            <Tab
+              onChange={() =>
+                canGoToStepTwo() && canGotoStepThree() ? setActiveTab(2) : null
+              }
+            >
+              Deskripsi
+            </Tab>
           </TabsList>
           <TabPanel value={0}>
             <StyledBox>
               <TextField
                 label={"Nama Produk"}
                 isRequired
+                validationType={
+                  (firstStep && !payload.product_name) ||
+                  (firstStep && payload.product_name.length > 50)
+                    ? "ERROR"
+                    : ""
+                }
+                validationText={
+                  !payload.product_name
+                    ? "Nama produk harus diisi"
+                    : payload.product_name.length > 50
+                    ? "Maksimum karakter untuk nama produk adalah 50 karakter"
+                    : ""
+                }
                 value={payload.product_name}
                 onChange={(e) =>
                   setPayload({ ...payload, product_name: e.target.value })
@@ -190,6 +281,10 @@ const ProductForm = () => {
               <Dropdown
                 label={"Kategori"}
                 isRequired
+                validationType={
+                  firstStep && !payload.category_id ? "ERROR" : ""
+                }
+                validationText="Kategori harus diisi"
                 options={
                   categories
                     ? categories.map((item) => {
@@ -212,6 +307,10 @@ const ProductForm = () => {
               <Dropdown
                 label={"Sub Kategori"}
                 isRequired
+                validationType={
+                  firstStep && !payload.sub_category_id ? "ERROR" : ""
+                }
+                validationText="Sub kategori harus diisi"
                 options={
                   subCategories
                     ? subCategories.map((x) => {
@@ -230,6 +329,8 @@ const ProductForm = () => {
               <Dropdown
                 label={"Brand"}
                 isRequired
+                validationType={firstStep && !payload.brand_id ? "ERROR" : ""}
+                validationText="Brand harus diisi"
                 options={
                   brands
                     ? brands.map((x) => {
@@ -246,7 +347,10 @@ const ProductForm = () => {
                 }
               />
               <Box width={"100%"} textAlign={"right"}>
-                <Button variant="primary" onClick={() => setActiveTab(1)}>
+                <Button
+                  variant="primary"
+                  onClick={() => (canGoToStepTwo() ? setActiveTab(1) : null)}
+                >
                   Selanjutnya
                 </Button>
               </Box>
@@ -259,6 +363,12 @@ const ProductForm = () => {
                   <Dropdown
                     label={"Tipe Produk"}
                     isRequired
+                    validationType={
+                      secondStep && !payload.product_detail.product_type
+                        ? "ERROR"
+                        : ""
+                    }
+                    validationText={"Tipe produk wajib diisi"}
                     value={payload.product_detail.product_type}
                     options={producttype}
                     onChange={(value: any) =>
@@ -291,6 +401,12 @@ const ProductForm = () => {
                   <TextField
                     label={"Harga Produk (Rp)"}
                     isRequired
+                    validationType={
+                      secondStep && !payload.product_detail.product_price
+                        ? "ERROR"
+                        : ""
+                    }
+                    validationText={"Harga produk wajib diisi"}
                     value={payload.product_detail.product_price}
                     onChange={(e) =>
                       setPayload({
@@ -306,7 +422,6 @@ const ProductForm = () => {
                     <Grid item xs={12} sm={6} md={6}>
                       <Dropdown
                         label="Tipe Diskon"
-                        isRequired
                         options={discounttype}
                         value={payload.product_detail.discount_type}
                         onChange={(value: any) =>
@@ -323,7 +438,6 @@ const ProductForm = () => {
                     <Grid item xs={12} sm={6} md={6}>
                       <TextField
                         label={"Diskon"}
-                        isRequired
                         placeholder={
                           payload.product_detail.discount_type
                             ? payload.product_detail.discount_type === "percent"
@@ -346,7 +460,6 @@ const ProductForm = () => {
                   </Grid>
                   <TextField
                     label={"Harga produk setelah diskon (Rp)"}
-                    isRequired
                     readonly
                     placeholder={
                       !payload.product_detail.product_price ||
@@ -354,7 +467,9 @@ const ProductForm = () => {
                         ? "Silhkan atur diskon produk"
                         : ""
                     }
-                    value={payload.product_detail.product_price_after_discount}
+                    value={
+                      payload.product_detail.product_price_after_discount ?? ""
+                    }
                   ></TextField>
                 </Grid>
                 <Grid item xs={12} sm={12} md={12}>
@@ -372,9 +487,11 @@ const ProductForm = () => {
                             main={item.main}
                             file={item.file}
                             onChange={(e: any) => {
-                              var temp = [...images];
-                              temp[index].file = e.target.files[0];
-                              setImages(temp);
+                              handleUploadFile(e.target.files[0], index).then(
+                                (res: any) => {
+                                  console.log("IMAGE UP OK");
+                                }
+                              );
                             }}
                           />
                         </Grid>
@@ -387,7 +504,12 @@ const ProductForm = () => {
                   <Button variant="danger" onClick={() => setActiveTab(0)}>
                     Kembali
                   </Button>
-                  <Button variant="primary" onClick={() => setActiveTab(2)}>
+                  <Button
+                    variant="primary"
+                    onClick={() =>
+                      canGotoStepThree() ? setActiveTab(2) : null
+                    }
+                  >
                     Selanjutnya
                   </Button>
                 </Stack>
@@ -400,6 +522,23 @@ const ProductForm = () => {
                 label={"Deskripsi singkat"}
                 isRequired
                 value={payload.product_description.short_description}
+                validationText={
+                  lastStep && !payload.product_description.short_description
+                    ? "Deskripsi singkat wajib diisi"
+                    : lastStep &&
+                      payload.product_description.short_description.length > 50
+                    ? "Maksimum karakter untuk deskripsi singkat adalah 50 karakter"
+                    : ""
+                }
+                validationType={
+                  (lastStep &&
+                    !payload.product_description.short_description) ||
+                  (lastStep &&
+                    lastStep &&
+                    payload.product_description.short_description.length > 50)
+                    ? "ERROR"
+                    : ""
+                }
                 onChange={(e) =>
                   setPayload({
                     ...payload,
@@ -425,12 +564,24 @@ const ProductForm = () => {
                   })
                 }
               ></Editor>
+              {lastStep && !payload.product_description.long_description && (
+                <NormalText
+                  fontSize={"12px"}
+                  margin={"2px 0 10px 0"}
+                  color={"#f12147"}
+                >
+                  Deskripsi wajib diisi
+                </NormalText>
+              )}
               <Box width={"100%"} margin={"20px 0 0 0"}>
                 <Stack direction={"row"} justifyContent={"space-between"}>
                   <Button variant="danger" onClick={() => setActiveTab(1)}>
                     Kembali
                   </Button>
-                  <Button variant="primary" onClick={() => handleSubmit()}>
+                  <Button
+                    variant="primary"
+                    onClick={() => (canSubmit() ? handleSubmit() : "")}
+                  >
                     Simpan
                   </Button>
                 </Stack>
@@ -467,7 +618,6 @@ const Tab = styled(TabUnstyled)`
   }
 
   &:focus {
-    color: #fff;
     outline: 2px solid grey;
     outline-offset: 2px;
   }

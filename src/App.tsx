@@ -29,6 +29,7 @@ import AddSubCategoryPage from "./views/Products/Category/createSub";
 import ViewSubCategoryPage from "./views/Products/Category/viewSub";
 import ViewCategoryPage from "./views/Products/Category/view";
 import SequencePage from "./views/Products/Category/sequence";
+import ProductUpdate from "./views/Products/Product/update";
 // import NotFound from "./views/NotFound";
 
 const App = () => {
@@ -53,6 +54,7 @@ const App = () => {
       <Route path="/products/product/list" element={<ProductList />} />
       <Route path="/products/product/form" element={<ProductForm />} />
       <Route path="/products/product/view/:id" element={<ProductView />} />
+      <Route path="/products/product/:id/update" element={<ProductUpdate />} />
       <Route path="/products/brands" element={<BrandsPage />} />
       <Route path="/products/brands/add-brands" element={<AddBrandsPage />} />
       <Route path="/products/brands/view-brands" element={<ViewBrandsPage />} />
