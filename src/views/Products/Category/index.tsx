@@ -289,7 +289,7 @@ const UserListPage = () => {
           expandableRowsComponent={ExpandedComponent}
           secondButton={
             <Button onClick={() => navigate('/products/categories/sequence')} variant="primary" width={"100%"} margin={"0 20px 0 0"}>
-              Seqeunce
+              Sequence
             </Button>
           }
         />
