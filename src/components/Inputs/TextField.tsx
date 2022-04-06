@@ -13,6 +13,7 @@ interface Props {
   isRequired?: boolean;
   value?: string | number | readonly string[] | undefined;
   type?: string;
+  variant?: string;
   margin?: string;
   onChange?: React.ChangeEventHandler<HTMLInputElement> | undefined;
   onInvalid?: React.FormEventHandler<HTMLInputElement> | undefined;
@@ -36,6 +37,7 @@ const TextField = ({
   disabled,
   readonly,
   style,
+  variant,
   value,
   maxLength,
   minLength,
@@ -62,6 +64,7 @@ const TextField = ({
           onInvalid={onInvalid}
           disabled={disabled}
           maxLength={maxLength}
+          variant={variant}
           minLength={minLength}
           style={{ height: 45, ...style }}
           IconComponent={IconComponent}
@@ -115,14 +118,29 @@ const Input = styled.input<Props>`
   padding: 5px;
 
   ${(props) =>
-    props.type === "tel" &&
+    props.variant === "tel" &&
     css`
-      /* Chrome, Safari, Edge, Opera */
-      &:-webkit-outer-spin-button,
-      &:-webkit-inner-spin-button {
+      &::-webkit-outer-spin-button,
+      &::-webkit-inner-spin-button {
         -webkit-appearance: none;
         margin: 0;
       }
+      & {
+        -moz-appearance: textfield;
+      }
+    `}
+
+  ${(props) =>
+    props.readOnly &&
+    css`
+      background: #f1f1f1;
+    `}
+
+  ${(props) =>
+    props.disabled &&
+    css`
+      cursor: not-allowed;
+      background: #f1f1f1;
     `}
 
   :active {

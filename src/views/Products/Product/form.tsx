@@ -65,10 +65,10 @@ const ProductForm = () => {
     product_detail: {
       product_type: "",
       is_customizable: true,
-      product_price: 0,
+      product_price: "",
       discount_type: "",
-      discount: 0,
-      product_price_after_discount: 0,
+      discount: "",
+      product_price_after_discount: "",
       product_image_main:
         "https://sandbox-merchant.stagingapps.net/image/mainimage.png",
       product_image_1: "https://sandbox-merchant.stagingapps.net/image/1.png",
@@ -197,7 +197,8 @@ const ProductForm = () => {
     if (
       payload.product_detail.product_type &&
       payload.product_detail.product_price &&
-      String(payload.product_detail.product_price).length <= 15
+      String(payload.product_detail.product_price).length <= 15 &&
+      !images.find((x) => x.file === "")
     ) {
       return true;
     }
@@ -408,12 +409,13 @@ const ProductForm = () => {
                     }
                     validationText={"Harga produk wajib diisi"}
                     value={payload.product_detail.product_price}
+                    type={"number"}
                     onChange={(e) =>
                       setPayload({
                         ...payload,
                         product_detail: {
                           ...payload.product_detail,
-                          product_price: Number(e.target.value) ?? "",
+                          product_price: e.target.value,
                         },
                       })
                     }
@@ -479,6 +481,11 @@ const ProductForm = () => {
                   <NormalText fontSize={"12px"}>
                     Masukan foto produk dengan ukuran maksimal 512 KB{" "}
                   </NormalText>
+                  {secondStep && images.find((x) => x.file === "") && (
+                    <NormalText fontSize={"12px"} color={"#f12147"}>
+                      Silahkan unggah foto produk{" "}
+                    </NormalText>
+                  )}
                   <Grid container>
                     {images &&
                       images.map((item, index) => (
@@ -487,11 +494,18 @@ const ProductForm = () => {
                             main={item.main}
                             file={item.file}
                             onChange={(e: any) => {
-                              handleUploadFile(e.target.files[0], index).then(
-                                (res: any) => {
-                                  console.log("IMAGE UP OK");
-                                }
-                              );
+                              let file = e.target.files[0];
+                              if (file.size / 1024 <= 512) {
+                                handleUploadFile(e.target.files[0], index).then(
+                                  (res: any) => {
+                                    console.log("IMAGE UP OK");
+                                  }
+                                );
+                              } else {
+                                toast.warning(
+                                  "Ukuran file yang anda unggah melebihi batas maksimum"
+                                );
+                              }
                             }}
                           />
                         </Grid>

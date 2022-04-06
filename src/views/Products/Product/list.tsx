@@ -8,6 +8,7 @@ import {
   FormControl,
   MenuItem,
   Select,
+  Stack,
 } from "@mui/material";
 import { Delete, Edit, Filter, Search } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
@@ -181,7 +182,7 @@ const ProductList = () => {
     } else {
       thunkDispatch(
         updateStatus({
-          id: row.id,
+          id: row.product_id,
           status: row.status,
           is_customizable: !row.product_detail.is_customizable,
         })
@@ -219,14 +220,7 @@ const ProductList = () => {
         addButton={true}
         titleAdd="Tambah Produk"
         filter={
-          <div
-            style={{
-              flexDirection: "row",
-              width: "100%",
-              display: "flex",
-              marginBottom: 10,
-            }}
-          >
+          <Stack direction={"row"} alignItems={"center"}>
             <NormalText
               textAlign="start"
               fontSize={"16px"}
@@ -246,7 +240,7 @@ const ProductList = () => {
                 <MenuItem value={"false"}>Tidak Aktif</MenuItem>;
               </Select>
             </FormControl>
-          </div>
+          </Stack>
         }
         handleAddButton={() => navigate("/products/product/form")}
         onChangeSearch={(e) => setFilter(e.target.value)}
