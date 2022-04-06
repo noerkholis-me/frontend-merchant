@@ -3,125 +3,107 @@ import { records } from "./dummy";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { Accordion, AccordionSummary, AccordionDetails, Button as ButtonMUI, Box, Select, MenuItem } from "@mui/material";
-import { DeleteBrandProps,
-  getBrand,
-  removeBrand,
-  BrandData,
-  BrandResponseProps } from "src/redux/brands";
-import { deleteUser } from "src/redux/deleteUser";
+import { 
+  ListSequenceProps,
+  getList,
+  updateList,
+  sequenceResponseProps,
+  sequenceProps } from "src/redux/sequence";
 import useRedux from "src/redux/useRedux";
 import { NormalText } from "src/components/styled/text.styled";
 import styles from "./styles";
 import MinimizeIcon from '@mui/icons-material/Minimize';
 import AddIcon from '@mui/icons-material/Add';
+import PopUp from "src/components/Modal/modal";
 
-const items = [
-    {
-      id: 0,
-      title: "Banana",
-      icon: "🍌",
-      body:
-        "Vestibulum luctus euismod ultrices. Lorem ipsum dolor sit amet, consectetur adipiscing elit."
-    },
-    {
-      id: 1,
-      title: "Lemon",
-      icon: "🍋",
-      body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
-    },
-    {
-      id: 2,
-      title: "Pear",
-      icon: "🍐",
-      body:
-        "Vestibulum luctus euismod ultrices. Nam placerat semper risus, nec blandit purus suscipit nec. Integer varius egestas rhoncus."
-    },
-    {
-      id: 3,
-      title: "Strawberry",
-      icon: "🍓",
-      body:
-        "Fusce sagittis, nisl commodo bibendum tempor, lacus ex vulputate nisi, in iaculis nulla lorem ac urna. Orci varius natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Mauris pharetra lobortis facilisis."
-    },
-    {
-      id: 4,
-      title: "Tangerine",
-      icon: "🍊",
-      body:
-        "Curabitur pharetra nulla risus, id gravida erat molestie sit amet. Sed tortor metus, sagittis in varius vel, pharetra venenatis tortor. Aenean diam mauris, hendrerit sed laoreet vitae, posuere lobortis tortor. Ut gravida vestibulum consectetur."
-    },
-    {
-      id: 5,
-      title: "Grapes",
-      icon: "🍇",
-      body:
-        "Mauris ultrices magna eget ex auctor, in convallis eros condimentum. Donec scelerisque tristique dolor vel posuere. Fusce felis eros, vulputate ut fringilla sed, congue ut ipsum. Donec molestie augue sed neque fermentum molestie. Proin vitae urna vitae nibh auctor commodo vel non nibh."
-    },
-    {
-      id: 6,
-      title: "Watermelon",
-      icon: "🍉",
-      body:
-        "Pellentesque risus lectus, mollis nec porttitor eu, bibendum quis tortor. Vestibulum sed scelerisque tortor. Cras scelerisque et augue et pharetra. Maecenas facilisis tempor diam at egestas. Aliquam fermentum interdum augue eget varius. Nunc vestibulum mi nibh."
-    }
-];
+
+interface RouteState {
+  id: number;
+  sequence: number;
+};
 
 
 const UserListPage = () => {
   const navigate = useNavigate();
-  const [data, setData] = useState<BrandResponseProps>(
-    {} as BrandResponseProps
+  const [data, setData] = useState<sequenceResponseProps>(
+    {} as sequenceResponseProps
   );
-  const [offset, setOffset] = useState(1)
-  const [limit, setLimit] = useState(10)
-  const [filter, setFilter] = useState('')
   const [loading , setLoading] = useState(true)
   const [openModal, setOpenModal] = useState(false);
-  const [idUser, setIdUser] = useState(0);
-  const [statusDel, setStatusDel] = useState('');
-  const [itemList, setItemList] = useState(items);
+  const [itemList, setItemList] = useState<sequenceProps[]>([]);
   const dragItem = useRef<any>(0);
   const dragOverItem = useRef<any>(0);
   const [expanded, setExpanded] = useState(true);
-
-  const handleDeleteUser = (id : any) => {
-    setIdUser(id);
-    setOpenModal(true);
-  }
-
+  const [statusDel, setStatusDel] = useState("");
 
   const {
     thunkDispatch,
-    storeState: { Auth, User },
+    storeState: { Auth, Sequence },
   } = useRedux();
 
   const getAll = () => {
-    thunkDispatch(
-      getBrand({
-        filter: filter,
-        limit: limit,
-        offset: offset,
-      })
-    )
+    let data = {
+      access_token: Auth.data.access_token,
+    }
+    thunkDispatch(getList(data as ListSequenceProps))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
           setData(res.data);
+          setItemList(res.data.data)
+          setLoading(false);
+        } else {
+          setLoading(false);
         }
       })
       .catch((err) => {
+        setLoading(false);
         console.error(err);
       });
     setLoading(false);
   };
 
-  React.useEffect(() => {
-    getAll();
-  }, [filter, limit, offset]);
-
   useEffect(() => {
     getAll()
   }, []);
+
+  const convertData = (data: any) => {
+    let res : any = [];
+    data.length != 0 && data.map((item: any, i: number) => 
+      res.push({
+        id : item.id,
+        sequence: i + 1
+      })
+    )
+    return res;
+  }
+
+  const handleUpdate = () => {
+    let temp = convertData(itemList)
+    let dataObject = {
+      data: temp,
+      access_token: Auth.data.access_token,
+    }
+    thunkDispatch(updateList(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setOpenModal(true);
+          setStatusDel('success');
+          setLoading(false);
+        } else {
+          setOpenModal(true);
+          setStatusDel('failed');
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusDel('failed');
+        console.error(err);
+      });
+    setLoading(false);
+  }
 
   const dragStart = (e: any, position: any) => {
     dragItem.current = position;
@@ -145,6 +127,40 @@ const UserListPage = () => {
   
   return (
     <MerchantLayout>
+      <PopUp open={openModal} 
+        handleClose={() => {
+          setOpenModal(false)
+          setStatusDel('')
+          }}>
+          <NormalText
+            textAlign="center"
+            fontWeight={"bold"}
+            fontSize={"20px"}
+            margin={"0 0 20px 0"}
+          >
+            Update Sequence
+          </NormalText>
+          <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
+            {statusDel == 'success' ? `Sukses mengupdate sequence` :
+            Sequence?.error?.response?.data?.message ? (
+              <span>{Sequence.error.response.data.message}</span>
+            ) : `Gagal mengupdate sequence`}
+          </NormalText>
+          <Box textAlign={"center"} margin={"20px 0 0 0 "}>
+            <ButtonMUI
+                variant="contained"
+                onClick={() => {
+                  statusDel == 'success' ? navigate("/products/categories") : null
+                  setOpenModal(false)
+                  setStatusDel('')
+                }}
+                sx={{ width: 100, height: 40, marginRight: 3 }}
+                color="error"
+            >
+                Ok
+            </ButtonMUI>
+          </Box>
+        </PopUp>
     <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
       <NormalText
         textAlign="start"
@@ -176,7 +192,7 @@ const UserListPage = () => {
           <AccordionDetails
             style={{ padding: 10, borderTop: "1px solid rgba(0, 0, 0, .125)" }}
           >
-            {itemList.map((item, index) => (
+            {itemList.length != 0 && itemList.map((item, index) => (
               <div
                 style={{
                   backgroundColor: "white",
@@ -194,7 +210,7 @@ const UserListPage = () => {
                 onDragEnd={drop}
                 onDragOver={(e: any) => e.preventDefault()}
               >
-                {item.title}
+                {item.subcategory_name}
               </div>
             ))}
           </AccordionDetails>
@@ -212,6 +228,7 @@ const UserListPage = () => {
               variant="contained"
               sx={{ width: 100, height: 40, marginRight: 3 }}
               color="primary"
+              onClick={() => handleUpdate()}
             >
               Simpan
             </ButtonMUI>

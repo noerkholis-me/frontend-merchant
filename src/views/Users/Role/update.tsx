@@ -264,7 +264,7 @@ const UpdateRolePage = () => {
             Kembali
           </Button>
           <Button variant={"primary"} onClick={() => handleSubmit()}>
-            Simpan
+            Save
           </Button>
         </Box>
       </UserGroups>

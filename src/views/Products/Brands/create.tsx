@@ -344,7 +344,7 @@ const AddBrandPage = () => {
             onClick={() => handleValidate()}
             sx={{ width: 100, height: 40 }}
           >
-            Simpan
+            Save
           </ButtonMUI>
         </Box>
       </form>
