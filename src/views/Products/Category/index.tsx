@@ -258,9 +258,9 @@ const UserListPage = () => {
               <ButtonMUI
               variant="contained"
               onClick={() => {
-                setOpenModal(!openModal)
+                setOpenModal(false)
                 setStatusDel('')
-                setOpenModalSub(!openModalSub)
+                setOpenModalSub(false)
               }}
               sx={{ width: 100, height: 40, marginRight: 3 }}
               color="error"
@@ -289,7 +289,7 @@ const UserListPage = () => {
           expandableRowsComponent={ExpandedComponent}
           secondButton={
             <Button onClick={() => navigate('/products/categories/sequence')} variant="primary" width={"100%"} margin={"0 20px 0 0"}>
-              Seqeunce
+              Sequence
             </Button>
           }
         />
