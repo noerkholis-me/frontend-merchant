@@ -18,6 +18,8 @@ import Editor from "src/components/Editor";
 import { getCategory, CategoryData } from "src/redux/category";
 import { SubCategoryData } from "src/redux/subCategory";
 import { getBrand, BrandData } from "src/redux/brands";
+import { uploadImage } from "src/helper/uploadFile";
+
 import {
   showProduct,
   updateStore,
@@ -69,15 +71,14 @@ const ProductUpdate = () => {
       product_type: "",
       is_customizable: true,
       product_price: 0,
-      discount_type: "percent",
+      discount_type: "",
       discount: 0,
       product_price_after_discount: 0,
-      product_image_main:
-        "https://sandbox-merchant.stagingapps.net/image/mainimage.png",
-      product_image_1: "https://sandbox-merchant.stagingapps.net/image/1.png",
-      product_image_2: "https://sandbox-merchant.stagingapps.net/image/2.png",
-      product_image_3: "https://sandbox-merchant.stagingapps.net/image/3.png",
-      product_image_4: "https://sandbox-merchant.stagingapps.net/image/4.png",
+      product_image_main: "",
+      product_image_1: "",
+      product_image_2: "",
+      product_image_3: "",
+      product_image_4: "",
     },
     product_description: {
       short_description: "",
@@ -200,6 +201,33 @@ const ProductUpdate = () => {
     }
   }, []);
 
+  interface UploadProps {
+    file: any;
+    key:
+      | "product_image_main"
+      | "product_image_1"
+      | "product_image_2"
+      | "product_image_3"
+      | "product_image_4";
+  }
+
+  const handleUploadFile = async ({ key, file }: UploadProps) => {
+    if (file.size / 1024 > 512) {
+      toast.warning("Ukuran file yang anda unggah melebihi batas maksimum");
+    } else {
+      let formdata = new FormData();
+      formdata.append("image_count", "1");
+      formdata.append("image-1", file);
+      await uploadImage(formdata).then((res) => {
+        if (res.status === 200) {
+          var temp = { ...payload };
+          temp.product_detail[key] = res.data.data["image-1"];
+          setPayload(temp);
+        }
+      });
+    }
+  };
+
   const canGoToStepTwo = () => {
     setFirstStep(true);
     if (
@@ -228,7 +256,6 @@ const ProductUpdate = () => {
 
     return false;
   };
-
   const canSubmit = () => {
     if (activeTab === 2) {
       setLastStep(true);
@@ -470,7 +497,7 @@ const ProductUpdate = () => {
                   </Grid>
                   <TextField
                     label={"Harga produk setelah diskon (Rp)"}
-                    readonly
+                    disabled
                     placeholder={
                       !payload.product_detail.product_price ||
                       !payload.product_detail.discount
@@ -490,20 +517,66 @@ const ProductUpdate = () => {
                     Masukan foto produk dengan ukuran maksimal 512 KB{" "}
                   </NormalText>
                   <Grid container>
-                    {images &&
-                      images.map((item, index) => (
-                        <Grid key={`images-${index}`} xs={4} sm={6} md={1.5}>
-                          <ImageUpload
-                            main={item.main}
-                            file={item.file}
-                            onChange={(e: any) => {
-                              var temp = [...images];
-                              temp[index].file = e.target.files[0];
-                              setImages(temp);
-                            }}
-                          />
-                        </Grid>
-                      ))}
+                    <Grid xs={4} sm={6} md={1.5}>
+                      <ImageUpload
+                        main={true}
+                        file={payload.product_detail.product_image_main}
+                        onChange={(e: any) => {
+                          handleUploadFile({
+                            file: e.target.files[0],
+                            key: "product_image_main",
+                          });
+                        }}
+                      />
+                    </Grid>
+                    <Grid xs={4} sm={6} md={1.5}>
+                      <ImageUpload
+                        main={false}
+                        file={payload.product_detail.product_image_1}
+                        onChange={(e: any) => {
+                          handleUploadFile({
+                            file: e.target.files[0],
+                            key: "product_image_1",
+                          });
+                        }}
+                      />
+                    </Grid>
+                    <Grid xs={4} sm={6} md={1.5}>
+                      <ImageUpload
+                        main={false}
+                        file={payload.product_detail.product_image_2}
+                        onChange={(e: any) => {
+                          handleUploadFile({
+                            file: e.target.files[0],
+                            key: "product_image_2",
+                          });
+                        }}
+                      />
+                    </Grid>
+                    <Grid xs={4} sm={6} md={1.5}>
+                      <ImageUpload
+                        main={false}
+                        file={payload.product_detail.product_image_3}
+                        onChange={(e: any) => {
+                          handleUploadFile({
+                            file: e.target.files[0],
+                            key: "product_image_3",
+                          });
+                        }}
+                      />
+                    </Grid>
+                    <Grid xs={4} sm={6} md={1.5}>
+                      <ImageUpload
+                        main={false}
+                        file={payload.product_detail.product_image_4}
+                        onChange={(e: any) => {
+                          handleUploadFile({
+                            file: e.target.files[0],
+                            key: "product_image_4",
+                          });
+                        }}
+                      />
+                    </Grid>
                   </Grid>
                 </Grid>
               </Grid>

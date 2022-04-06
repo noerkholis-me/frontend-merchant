@@ -174,6 +174,7 @@ const ProductView = () => {
                       <TextField
                         label={"Tipe Diskon"}
                         isRequired
+                        readonly
                         value={
                           payload.product_detail.discount_type === "percent"
                             ? "Persentase"
@@ -203,7 +204,7 @@ const ProductView = () => {
                   <TextField
                     label={"Harga produk setelah diskon (Rp)"}
                     isRequired
-                    readonly
+                    disabled
                     placeholder={
                       !payload.product_detail.product_price ||
                       !payload.product_detail.discount
@@ -276,6 +277,7 @@ const ProductView = () => {
               <TextField
                 label={"Deskripsi singkat"}
                 isRequired
+                readonly
                 value={payload.product_description.short_description}
               ></TextField>
               <NormalText fontSize={"12px"} margin={"10px 0 5px 0"}>
