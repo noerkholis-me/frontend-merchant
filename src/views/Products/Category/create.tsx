@@ -267,7 +267,7 @@ const AddBrandPage = () => {
           }
           validationType={errorValidasi.name ? "ERROR" : ""}
           validationText={errorValidasi.name}
-          placeholder="Masukkan nama brand anda"
+          placeholder="Masukkan nama kategori anda"
         />
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
           Gambar Web *
