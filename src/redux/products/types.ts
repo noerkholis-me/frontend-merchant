@@ -73,10 +73,10 @@ export interface CreateProductTypes {
   product_detail: {
     product_type: string,
     is_customizable: boolean,
-    product_price: number,
+    product_price: number | string,
     discount_type: string,
-    discount: number,
-    product_price_after_discount: number,
+    discount: number | string,
+    product_price_after_discount: number | string,
     product_image_main: string,
     product_image_1: string,
     product_image_2: string,

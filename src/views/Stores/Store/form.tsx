@@ -286,7 +286,8 @@ const StoreForm = () => {
           <TextField
             label={"Nomor Telepon"}
             isRequired
-            type={"tel"}
+            type={"number"}
+            variant={"tel"}
             validationText={
               isSubmit && !payload.store_phone
                 ? "Nomor telepon wajib diisi"
@@ -308,7 +309,11 @@ const StoreForm = () => {
             }
             value={payload.store_phone}
             onChange={(e: any) => {
-              setPayload({ ...payload, store_phone: e.target.value });
+              let v = e.target.value;
+              if(e.target.value < 0 ) {
+                v = 0
+              }
+              setPayload({ ...payload, store_phone: v });
             }}
           ></TextField>
         </Box>
