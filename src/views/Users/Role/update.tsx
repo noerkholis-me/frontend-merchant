@@ -261,10 +261,10 @@ const UpdateRolePage = () => {
             margin="0 10px 0 0"
             onClick={() => navigate("/users/roles")}
           >
-            Cancel
+            Kembali
           </Button>
           <Button variant={"primary"} onClick={() => handleSubmit()}>
-            Save
+            Simpan
           </Button>
         </Box>
       </UserGroups>

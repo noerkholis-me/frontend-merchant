@@ -305,7 +305,7 @@ const AddUserPage = () => {
                   Simpan
                 </ButtonMUI>
                 {/* <Button variant={"primary"} onClick={() => (handleValidate())}>
-                  Save
+                  Simpan
                 </Button> */}
               </Box>
             </form>
