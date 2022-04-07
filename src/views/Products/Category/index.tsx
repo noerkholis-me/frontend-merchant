@@ -163,12 +163,12 @@ const UserListPage = () => {
       .then((res) => {
         if (res && res.status == "success") {
           onClose();
-          openModalSub(true);
+          setOpenModalSub(true);
           getAll();
           setStatusDel('success'); 
           setLoading(false);
         } else {
-          openModalSub(true);
+          setOpenModalSub(true);
           getAll();
           setStatusDel('failed');
           setLoading(false);
