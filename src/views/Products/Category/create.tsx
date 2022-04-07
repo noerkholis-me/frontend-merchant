@@ -267,7 +267,7 @@ const AddBrandPage = () => {
           }
           validationType={errorValidasi.name ? "ERROR" : ""}
           validationText={errorValidasi.name}
-          placeholder="Masukkan nama brand anda"
+          placeholder="Masukkan nama kategori anda"
         />
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
           Gambar Web *
@@ -343,14 +343,14 @@ const AddBrandPage = () => {
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="error"
           >
-            Cancel
+            Kembali
           </ButtonMUI>
           <ButtonMUI
             variant="contained"
             onClick={() => handleValidate()}
             sx={{ width: 100, height: 40 }}
           >
-            Save
+            Simpan
           </ButtonMUI>
         </Box>
       </form>
