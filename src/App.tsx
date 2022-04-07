@@ -30,6 +30,10 @@ import ViewSubCategoryPage from "./views/Products/Category/viewSub";
 import ViewCategoryPage from "./views/Products/Category/view";
 import SequencePage from "./views/Products/Category/sequence";
 import ProductUpdate from "./views/Products/Product/update";
+import BannerPage from "./views/Informasi/Banner";
+import AddBannerPage from "./views/Informasi/Banner/create";
+import ViewBannerPage from "./views/Informasi/Banner/view";
+import EditBannerPage from "./views/Informasi/Banner/create";
 // import NotFound from "./views/NotFound";
 
 const App = () => {
@@ -67,6 +71,10 @@ const App = () => {
       <Route path="/products/categories/view-sub-categories" element={<ViewSubCategoryPage />} />
       <Route path="/products/categories/view-categories" element={<ViewCategoryPage />} />
       <Route path="/products/categories/sequence" element={<SequencePage />} />
+      <Route path="/informasi/banner" element={<BannerPage />} />
+      <Route path="/informasi/banner/add-banner" element={<AddBannerPage />} />
+      <Route path="/informasi/banner/view-banner" element={<ViewBannerPage />} />
+      <Route path="/informasi/banner/edit-banner" element={<EditBannerPage />} />
       {/* <Route path="*" children={<NotFound />} /> */}
     </Routes>
   );

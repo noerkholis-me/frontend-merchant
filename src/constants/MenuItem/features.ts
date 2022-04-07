@@ -27,6 +27,22 @@ const features: MenuTypes[] = [
         permission: 'dashboard@isView'
     },
     {
+        id: 'informasi',
+        text: 'Informasi',
+        path: '#',
+        type: 'collapse',
+        permission: 'informasi@isView',
+        children: [
+            {
+                id: 'banner',
+                text: 'Banner',
+                path: '/informasi/banner',
+                type: 'item',
+                permission: 'banner@isView',
+            },
+        ]
+    },
+    {
         id: 'product',
         text: 'Produk',
         path: '#',
