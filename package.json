@@ -29,10 +29,14 @@
     "axios": "^0.26.1",
     "cookie": "^0.4.2",
     "framer-motion": "^6.2.8",
+    "moment": "^2.29.2",
+    "moment-timezone": "^0.5.34",
     "qrcode.react": "^3.0.0",
+    "rc-time-picker": "^3.7.3",
     "react": "^17.0.2",
     "react-cookie": "^4.1.1",
     "react-data-table-component": "^7.4.7",
+    "react-datepicker": "^4.7.0",
     "react-dom": "^17.0.2",
     "react-helmet": "^6.1.0",
     "react-hook-form": "^6.0.0",
@@ -76,6 +80,7 @@
   },
   "devDependencies": {
     "@types/cookie": "^0.4.1",
+    "@types/react-datepicker": "^4.3.4",
     "@types/redux-logger": "^3.0.9",
     "@types/styled-components": "^5.1.23"
   }
