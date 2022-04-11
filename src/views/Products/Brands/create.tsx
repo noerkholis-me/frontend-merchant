@@ -16,11 +16,12 @@ import { createBrand, updateBrand } from "src/redux/brands";
 import { getRole, RoleData } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
+import { CreateBrandTypes } from "src/redux/brands";
 
 interface RouteState {
   data: any;
   statusUrl: string;
-};
+}
 
 const AddBrandPage = () => {
   const navigate = useNavigate();
@@ -29,13 +30,21 @@ const AddBrandPage = () => {
   const [roles, setRoles] = React.useState<RoleData[]>([]);
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
+  const [imagePayload, setImagePayload] = useState({
+    iconWeb: "",
+    iconMobile: "",
+    imageWeb: "",
+    imageMobile: "",
+  });
   const [dataAdd, setDataAdd] = useState({
-    name: statusUrl === 'edit' ? data?.brand_name?? "" : "",
-    imageWeb: statusUrl === 'edit' ? data?.image_web?? "" : "",
-    imageWebName : statusUrl === 'edit' ? data?.image_web?? "" : '',
-    imageMobileName : statusUrl === 'edit' ? data?.image_mobile ?? "" : "",
-    imageMobile :statusUrl === 'edit' ? data?.image_mobile?? "" : "",
-    status : statusUrl === 'edit' ? data?.is_active : false
+    name: statusUrl === "edit" ? data?.brand_name ?? "" : "",
+    imageWeb: statusUrl === "edit" ? data?.image_web ?? "" : "",
+    imageMobile: statusUrl === "edit" ? data?.image_web ?? "" : "",
+    iconMobile: statusUrl === "edit" ? data?.icon_mobile ?? "" : "",
+    iconWeb: statusUrl === "edit" ? data?.icon_mobile ?? "" : "",
+    status: statusUrl === "edit" ? data?.is_active : false,
+    brandType: statusUrl === "edit" ? data?.brand_type : "",
+    brandDescription: statusUrl === "edit" ? data?.brand_description : "",
   });
   const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({
@@ -43,6 +52,10 @@ const AddBrandPage = () => {
     imageWeb: "",
     imageMobile: "",
     status: "",
+    brand_type: "",
+    brand_description: "",
+    icon_web: "",
+    icon_mobile: "",
   });
 
   const {
@@ -50,15 +63,19 @@ const AddBrandPage = () => {
     storeState: { Auth, Role, Brand },
   } = useRedux();
 
-  const handleEditUser = () => {
-    let dataObject = {
-      id : data?.id?? "" ,
-      data :{
+  const handleEditBrand = () => {
+    let dataObject: CreateBrandTypes = {
+      id: data?.id ?? "",
+      data: {
         brand_name: dataAdd.name,
+        brand_description: dataAdd.brandDescription,
+        brand_type: dataAdd.brandType,
         is_active: dataAdd.status,
       },
       image_web: dataAdd.imageWeb,
       image_mobile: dataAdd.imageMobile,
+      icon_web: dataAdd.imageWeb,
+      icon_mobile: dataAdd.imageMobile,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(updateBrand(dataObject))
@@ -84,15 +101,19 @@ const AddBrandPage = () => {
     setLoading(false);
   };
 
-  const handleAddUser = () => {
+  const handleAddNewBrand = () => {
     let dataObject = {
-      id : "",
-      data :{
+      id: "",
+      data: {
         brand_name: dataAdd.name,
         is_active: dataAdd.status,
+        brand_type: dataAdd.brandType,
+        brand_description: dataAdd.brandDescription,
       },
-      image_web: dataAdd.imageWebName,
-      image_mobile: dataAdd.imageMobileName,
+      image_web: imagePayload.imageWeb,
+      image_mobile: imagePayload.imageMobile,
+      icon_web: imagePayload.iconWeb,
+      icon_mobile: imagePayload.iconMobile,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(createBrand(dataObject))
@@ -121,24 +142,33 @@ const AddBrandPage = () => {
   const handleValidate = () => {
     if (
       !dataAdd.name ||
+      !dataAdd.brandType ||
+      !dataAdd.brandDescription ||
       !dataAdd.imageWeb ||
-      !dataAdd.imageMobile 
+      !dataAdd.imageMobile ||
+      !dataAdd.iconWeb ||
+      !dataAdd.iconMobile
     ) {
       setErrorValidasi({
         ...errorValidasi,
-        name: !dataAdd.name ? "Nama Brands Wajib Diisi" : "",
+        name: !dataAdd.name ? "Nama Brand Wajib Diisi" : "",
         imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
         imageMobile: !dataAdd.imageMobile ? "Image Mobile Wajib Diisi" : "",
+        icon_web: !dataAdd.iconWeb ? "Ikon Web Wajib Diisi" : "",
+        icon_mobile: !dataAdd.iconMobile ? "Ikon Mobile Wajib Diisi" : "",
+        brand_type: !dataAdd.brandType ? "Tipe Brand Wajib Diisi" : "",
+        brand_description: !dataAdd.brandDescription
+          ? "Deskripsi Brand Wajib Diisi"
+          : "",
       });
     } else if (dataAdd.name.length > 50) {
       setErrorValidasi({
         ...errorValidasi,
-        name:
-          dataAdd.name.length > 50
-            ? "Maks 50 karakter nama brands"
-            : "",
+        name: dataAdd.name.length > 50 ? "Maks 50 karakter nama brand" : "",
         imageWeb: "",
         imageMobile: "",
+        icon_web: "",
+        icon_mobile: "",
       });
     } else {
       setErrorValidasi({
@@ -146,24 +176,27 @@ const AddBrandPage = () => {
         name: "",
         imageWeb: "",
         imageMobile: "",
+        icon_web: "",
+        icon_mobile: "",
         status: "",
       });
-      statusUrl === 'edit' ? handleEditUser() : handleAddUser();
+      statusUrl === "edit" ? handleEditBrand() : handleAddNewBrand();
     }
   };
 
-  const handleImage = (e : any, data : string) => {
-    if(e.target.files && e.target.files[0] ){
+  const handleImage = (e: any, data: string) => {
+    if (e.target.files && e.target.files[0]) {
       let imageName = e.target.files[0];
       var img = new Image();
 
-      img.src = window.URL.createObjectURL( e.target.files[0] );
+      img.src = window.URL.createObjectURL(e.target.files[0]);
 
-      img.onload = function() {
+      img.onload = function () {
         var width = img.naturalWidth;
         var height = img.naturalHeight;
-        let imageValidation = data === 'imageWeb' ? 1000 : 300
-        if(width > imageValidation || height > imageValidation){
+        let imageValidation =
+          data === "imageWeb" || data === "iconWeb" ? 1000 : 300;
+        if (width > imageValidation || height > imageValidation) {
           setDataAdd({
             ...dataAdd,
             [data]: "",
@@ -178,179 +211,305 @@ const AddBrandPage = () => {
             ...dataAdd,
             [data]: img.src,
             [`${data}Name`]: imageName,
-          })
+          });
+          setImagePayload({
+            ...imagePayload,
+            [data]: e.target.files[0],
+          });
           setErrorValidasi({
             ...errorValidasi,
             [data]: "",
           });
-        }        
+        }
       };
     }
   };
 
   return (
-<MerchantLayout>
-  <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
-    <NormalText
-      textAlign="center"
-      fontWeight={"bold"}
-      fontSize={"20px"}
-      margin={"0 0 20px 0"}
-    >
-      {statusModal === "success" ? "Sukses" : "Gagal"}
-    </NormalText>
-    <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-      {statusModal === "success" ? (
-        statusUrl === 'edit' ? 
-        <span>
-          Berhasil mengupdate data brands
-        </span> :
-        <span>
-        Berhasil menambahkan <br /> brand baru
-        </span>
-      ) : Brand?.error?.response?.data?.message ? (
-        <span>{Brand.error.response.data.message}</span>
-      ) : statusUrl === 'edit' ? (
-        <span>
-          Gagal mengupate brand, <br /> silahkan periksa kembali data anda
-        </span>
-      ) : (
-        <span>
-          Gagal menambah brand, <br /> silahkan periksa kembali data anda
-        </span>
-      )}
-    </NormalText>
-    <Box textAlign={"center"} margin={"20px 0 0 0 "}>
-      <ButtonMUI
-        variant="contained"
-        onClick={() =>
-          statusModal === "success"
-            ? navigate("/products/brands")
-            : setOpenModal(!openModal)
-        }
-        sx={{ width: 100, height: 40, marginRight: 3 }}
-        color="error"
-      >
-        Oke
-      </ButtonMUI>
-    </Box>
-  </PopUp>
-  <Stack direction="column">
-    <Box sx={styles.boxStyled}>
-      <NormalText
-        textAlign="start"
-        fontWeight={"bold"}
-        fontSize={"18px"}
-        margin={"0 0 20px 0"}
-      >
-        {statusUrl === 'edit' ? "Edit Brands" : "Tambah Brands"}
-      </NormalText>
-      <form>
-        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Nama Brand *
+    <MerchantLayout>
+      <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
+        <NormalText
+          textAlign="center"
+          fontWeight={"bold"}
+          fontSize={"20px"}
+          margin={"0 0 20px 0"}
+        >
+          {statusModal === "success" ? "Sukses" : "Gagal"}
         </NormalText>
-        <TextField
-          type={"text"}
-          style={{ height: 45 }}
-          value={dataAdd.name}
-          onChange={(event: any) =>
-            setDataAdd({
-              ...dataAdd,
-              name: event.target.value,
-            })
-          }
-          validationType={errorValidasi.name ? "ERROR" : ""}
-          validationText={errorValidasi.name}
-          placeholder="Masukkan nama brand anda"
-        />
-        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Gambar Web *
+        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
+          {statusModal === "success" ? (
+            statusUrl === "edit" ? (
+              <span>Berhasil mengupdate data brands</span>
+            ) : (
+              <span>
+                Berhasil menambahkan <br /> brand baru
+              </span>
+            )
+          ) : Brand?.error?.response?.data?.message ? (
+            <span>{Brand.error.response.data.message}</span>
+          ) : statusUrl === "edit" ? (
+            <span>
+              Gagal mengupate brand, <br /> silahkan periksa kembali data anda
+            </span>
+          ) : (
+            <span>
+              Gagal menambah brand, <br /> silahkan periksa kembali data anda
+            </span>
+          )}
         </NormalText>
-        <form>
-          <input
-            accept="image/*"
-            id="contained-button-file"
-            multiple
-            type="file"
-            onChange={(e: any) => handleImage(e, 'imageWeb')
-            }
-          />
-          {dataAdd.imageWeb && <img
-            src={dataAdd.imageWeb}
-            style={{ height: 200, width: 200 }}
-            className="brand-image"
-            alt="image brand"
-            loading="lazy"
-          />}
-        </form>
-        <FormHelperText style={{ color: "#1565c0" }}>
-          Dimensi Gambar 1000x1000px
-        </FormHelperText>
-        <FormHelperText style={{ color: "#f12147" }}>
-          {errorValidasi.imageWeb}
-        </FormHelperText>
-        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Gambar Mobile *
-        </NormalText>
-        <form>
-          <input
-            accept="image/*"
-            id="contained-button-file"
-            multiple
-            type="file"
-            onChange={(e: any) => handleImage(e, 'imageMobile')}
-          />
-          {dataAdd.imageMobile && <img
-              src={dataAdd.imageMobile}
-              style={{ height: 200, width: 200 }}
-              className="brand-image"
-              alt="image brand"
-              loading="lazy"
-            />
-            }
-        </form>
-        <FormHelperText style={{ color: "#1565c0" }}>
-          Dimensi Gambar 300x300px
-        </FormHelperText>
-        <FormHelperText style={{ color: "#f12147" }}>
-          {errorValidasi.imageMobile}
-        </FormHelperText>
-        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Status *
-        </NormalText>
-        <Switch
-          checked={dataAdd.status}
-          onChange={(e: any) =>
-            setDataAdd({
-              ...dataAdd,
-              status: e.target.checked,
-            })
-          }
-        />
-        <FormHelperText style={{ color: "#f12147" }}>
-          {errorValidasi.status}
-        </FormHelperText>
-        <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
           <ButtonMUI
             variant="contained"
-            onClick={() => navigate("/products/brands")}
+            onClick={() =>
+              statusModal === "success"
+                ? navigate("/products/brands")
+                : setOpenModal(!openModal)
+            }
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="error"
           >
-            Kembali
-          </ButtonMUI>
-          <ButtonMUI
-            variant="contained"
-            onClick={() => handleValidate()}
-            sx={{ width: 100, height: 40 }}
-          >
-            Save
+            Oke
           </ButtonMUI>
         </Box>
-      </form>
-    </Box>
-  </Stack>
-</MerchantLayout>
+      </PopUp>
+      <Stack direction="column">
+        <Box sx={styles.boxStyled}>
+          <NormalText
+            textAlign="start"
+            fontWeight={"bold"}
+            fontSize={"18px"}
+            margin={"0 0 20px 0"}
+          >
+            {statusUrl === "edit" ? "Edit Brands" : "Tambah Brands"}
+          </NormalText>
+          <form>
+            <TextField
+              type={"text"}
+              label={"Nama Brand"}
+              isRequired
+              value={dataAdd.name}
+              onChange={(event: any) =>
+                setDataAdd({
+                  ...dataAdd,
+                  name: event.target.value,
+                })
+              }
+              validationType={
+                errorValidasi.name || dataAdd.name.length > 50 ? "ERROR" : ""
+              }
+              validationText={errorValidasi.name}
+              placeholder="Masukkan nama brand anda"
+            />
+            <TextField
+              type={"text"}
+              label={"Tipe Brand"}
+              isRequired
+              value={dataAdd.brandType}
+              onChange={(event: any) =>
+                setDataAdd({
+                  ...dataAdd,
+                  brandType: event.target.value,
+                })
+              }
+              validationType={errorValidasi.brand_type ? "ERROR" : ""}
+              validationText={errorValidasi.brand_type}
+              placeholder="Masukan tipe brand anda"
+            />
+            <TextField
+              type={"text"}
+              label={"Deskripsi Singkat"}
+              isRequired
+              placeholder="Masukan deskripsi singkat brand anda"
+              value={dataAdd.brandDescription}
+              onChange={(event: any) =>
+                setDataAdd({
+                  ...dataAdd,
+                  brandDescription: event.target.value,
+                })
+              }
+              validationType={errorValidasi.brand_description ? "ERROR" : ""}
+              validationText={errorValidasi.brand_description}
+            />
+            <NormalText
+              textAlign="left"
+              fontWeight="bold"
+              margin={"20px 0 5px 0"}
+              fontSize={"18px"}
+            >
+              Ikon Brand
+            </NormalText>
+            <NormalText
+              textAlign="left"
+              margin={"20px 0 5px 0"}
+              fontSize={"12px"}
+            >
+              Gambar Web *
+            </NormalText>
+            <form>
+              <input
+                accept="image/*"
+                id="contained-button-file"
+                multiple
+                type="file"
+                onChange={(e: any) => handleImage(e, "iconWeb")}
+              />
+              {dataAdd.iconWeb && (
+                <img
+                  src={dataAdd.iconWeb}
+                  style={{ height: 200, width: 200 }}
+                  className="brand-image"
+                  alt="image brand"
+                  loading="lazy"
+                />
+              )}
+            </form>
+            <FormHelperText style={{ color: "#1565c0" }}>
+              Dimensi Gambar 1000x1000px
+            </FormHelperText>
+            <FormHelperText style={{ color: "#f12147" }}>
+              {errorValidasi.icon_web}
+            </FormHelperText>
+            <NormalText
+              textAlign="left"
+              margin={"20px 0 5px 0"}
+              fontSize={"12px"}
+            >
+              Gambar Mobile *
+            </NormalText>
+            <form>
+              <input
+                accept="image/*"
+                id="contained-button-file"
+                multiple
+                type="file"
+                onChange={(e: any) => handleImage(e, "iconMobile")}
+              />
+              {dataAdd.iconMobile && (
+                <img
+                  src={dataAdd.iconMobile}
+                  style={{ height: 200, width: 200 }}
+                  className="brand-image"
+                  alt="image brand"
+                  loading="lazy"
+                />
+              )}
+            </form>
+            <FormHelperText style={{ color: "#1565c0" }}>
+              Dimensi Gambar 300x300px
+            </FormHelperText>
+            <FormHelperText style={{ color: "#f12147" }}>
+              {errorValidasi.icon_mobile}
+            </FormHelperText>
+            <NormalText
+              textAlign="left"
+              fontWeight="bold"
+              margin={"20px 0 5px 0"}
+              fontSize={"18px"}
+            >
+              Banner Brand
+            </NormalText>
+            <NormalText
+              textAlign="left"
+              margin={"20px 0 5px 0"}
+              fontSize={"12px"}
+            >
+              Gambar Web *
+            </NormalText>
+            <form>
+              <input
+                accept="image/*"
+                id="contained-button-file"
+                multiple
+                type="file"
+                onChange={(e: any) => handleImage(e, "imageWeb")}
+              />
+              {dataAdd.imageWeb && (
+                <img
+                  src={dataAdd.imageWeb}
+                  style={{ height: 100, width: 200 }}
+                  className="brand-image"
+                  alt="image brand"
+                  loading="lazy"
+                />
+              )}
+            </form>
+            <FormHelperText style={{ color: "#1565c0" }}>
+              Dimensi Gambar 1000x1000px
+            </FormHelperText>
+            <FormHelperText style={{ color: "#f12147" }}>
+              {errorValidasi.imageWeb}
+            </FormHelperText>
+            <NormalText
+              textAlign="left"
+              margin={"20px 0 5px 0"}
+              fontSize={"12px"}
+            >
+              Gambar Mobile *
+            </NormalText>
+            <form>
+              <input
+                accept="image/*"
+                id="contained-button-file"
+                multiple
+                type="file"
+                onChange={(e: any) => handleImage(e, "imageMobile")}
+              />
+              {dataAdd.imageMobile && (
+                <img
+                  src={dataAdd.imageMobile}
+                  style={{ height: 100, width: 200 }}
+                  className="brand-image"
+                  alt="image brand"
+                  loading="lazy"
+                />
+              )}
+            </form>
+            <FormHelperText style={{ color: "#1565c0" }}>
+              Dimensi Gambar 300x300px
+            </FormHelperText>
+            <FormHelperText style={{ color: "#f12147" }}>
+              {errorValidasi.imageMobile}
+            </FormHelperText>
+            <NormalText
+              textAlign="left"
+              margin={"20px 0 5px 0"}
+              fontSize={"14px"}
+            >
+              Status *
+            </NormalText>
+            <Switch
+              checked={dataAdd.status}
+              onChange={(e: any) =>
+                setDataAdd({
+                  ...dataAdd,
+                  status: e.target.checked,
+                })
+              }
+            />
+            <FormHelperText style={{ color: "#f12147" }}>
+              {errorValidasi.status}
+            </FormHelperText>
+            <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+              <ButtonMUI
+                variant="contained"
+                onClick={() => navigate("/products/brands")}
+                sx={{ width: 100, height: 40, marginRight: 3 }}
+                color="error"
+              >
+                Kembali
+              </ButtonMUI>
+              <ButtonMUI
+                variant="contained"
+                onClick={() => handleValidate()}
+                sx={{ width: 100, height: 40 }}
+              >
+                Save
+              </ButtonMUI>
+            </Box>
+          </form>
+        </Box>
+      </Stack>
+    </MerchantLayout>
   );
 };
 

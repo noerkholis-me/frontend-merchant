@@ -151,7 +151,7 @@ const ProductList = () => {
       getAllProduct({
         limit: limit,
         offset: page - 1,
-        filter: filter,
+        filter: filter ?? "",
         status: status,
       })
     )
@@ -222,9 +222,9 @@ const ProductList = () => {
         filter={
           <Stack direction={"row"} alignItems={"center"}>
             <NormalText
-              textAlign="start"
               fontSize={"16px"}
-              margin={"0 20px 20px 0"}
+              wordBreak={"break-word"}
+              margin={"0 10px 0 0"}
             >
               Filter Status
             </NormalText>
@@ -236,6 +236,7 @@ const ProductList = () => {
                 inputProps={{ "aria-label": "Without label" }}
                 sx={{ height: 40 }}
               >
+                <MenuItem value={""}>Semua</MenuItem>;
                 <MenuItem value={"true"}>Aktif</MenuItem>;
                 <MenuItem value={"false"}>Tidak Aktif</MenuItem>;
               </Select>
