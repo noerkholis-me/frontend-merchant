@@ -11,7 +11,7 @@ export const getAllProduct = createAsyncThunk('products/get', async (props: Pagi
                 token: getToken()
             }
         };
-        const response = await ApiService.get(`${process.env.REACT_APP_API_URL}/merchant/product?limit=${props.limit ?? 10}&isActive=${props.status ?? 'true'}&offset=${props.offset ?? 0}${props.filter ? '&filter=' + props.filter : ''}`, config)
+        const response = await ApiService.get(`${process.env.REACT_APP_API_URL}/merchant/product?limit=${props.limit ?? 10}${props.status !== '' ? '&isActive=' + props.status : ''}&offset=${props.offset ?? 0}${props.filter ? '&filter=' + props.filter : ''}`, config)
 
         if (response && response.data) {
             return {
