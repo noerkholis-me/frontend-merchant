@@ -8,6 +8,7 @@ import {
   Button as ButtonMUI,
   FormHelperText,
   Switch,
+  Grid,
 } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
@@ -16,6 +17,12 @@ import { createBrand, updateBrand } from "src/redux/brands";
 import { getRole, RoleData } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+// import TimePicker from "rc-time-picker";
+// import "rc-time-picker/assets/index.css";
+import moment from "moment";
+import './stylesDate.css'
 
 interface RouteState {
   data: any;
@@ -31,6 +38,10 @@ const AddBrandPage = () => {
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
     name: statusUrl === 'edit' ? data?.brand_name?? "" : "",
+    dateFrom : new Date(),
+    dateTo: new Date(),
+    timeFrom : '',
+    timeTo:"",
     imageWeb: statusUrl === 'edit' ? data?.image_web?? "" : "",
     imageWebName : statusUrl === 'edit' ? data?.image_web?? "" : '',
     imageMobileName : statusUrl === 'edit' ? data?.image_mobile ?? "" : "",
@@ -188,6 +199,7 @@ const AddBrandPage = () => {
     }
   };
 
+
   return (
 <MerchantLayout>
   <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
@@ -243,11 +255,11 @@ const AddBrandPage = () => {
         fontSize={"18px"}
         margin={"0 0 20px 0"}
       >
-        {statusUrl === 'edit' ? "Edit Brands" : "Tambah Brands"}
+        {statusUrl === 'edit' ? "Edit Banner" : "Tambah Banner"}
       </NormalText>
       <form>
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Nama Brand *
+          Nama Banner *
         </NormalText>
         <TextField
           type={"text"}
@@ -330,10 +342,60 @@ const AddBrandPage = () => {
         <FormHelperText style={{ color: "#f12147" }}>
           {errorValidasi.status}
         </FormHelperText>
+        <Grid container spacing={2}>
+          <Grid item xs={6}>
+            <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
+              Tanggal dan Waktu Dari *
+            </NormalText>
+            <Grid container direction='row' spacing={2} style={{ margin : 10 }}>
+              <div style={{ width: '50%' }}>
+                <DatePicker 
+                  selected={dataAdd.dateFrom} 
+                  onChange={(date:any) => setDataAdd({
+                    ...dataAdd,
+                    dateFrom: date,
+                  })}
+                  className="styleinput"
+                />
+              </div>
+              <input type="time" id="appt" name="appt" min="00:00" max="24:00" required value={dataAdd.timeFrom} 
+                onChange={(val:any) => setDataAdd({
+                  ...dataAdd,
+                  timeFrom: val.target.value,
+                })}
+                style={styles.inputStyle}
+              />
+            </Grid>
+          </Grid>
+          <Grid item xs={6}>
+            <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
+              Tanggal dan Waktu Sampai *
+            </NormalText>
+            <Grid container direction='row' spacing={2} style={{ margin : 10 }}>
+              <div style={{ width: '50%' }}>
+                <DatePicker 
+                  selected={dataAdd.dateTo} 
+                  onChange={(date:any) => setDataAdd({
+                    ...dataAdd,
+                    dateTo: date,
+                  })}
+                  className="styleinput"
+                />
+              </div>
+              <input type="time" id="appt" name="appt" min="00:00" max="24:00" required value={dataAdd.timeTo} 
+                onChange={(val:any) => setDataAdd({
+                  ...dataAdd,
+                  timeTo: val.target.value,
+                })}
+                style={styles.inputStyle}
+                />
+              </Grid>
+          </Grid>
+        </Grid>
         <Box textAlign={"start"} margin={"20px 0 0 0 "}>
           <ButtonMUI
             variant="contained"
-            onClick={() => navigate("/products/brands")}
+            onClick={() => navigate("/informasi/banner")}
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="error"
           >

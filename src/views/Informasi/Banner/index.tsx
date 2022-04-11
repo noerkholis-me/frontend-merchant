@@ -5,12 +5,13 @@ import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
 import { Switch, IconButton, Grid, Button as ButtonMUI, Box, FormControl, Select, MenuItem } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
-import { DeleteBrandProps,
-  getBrand,
-  removeBrand,
-  BrandData,
-  BrandResponseProps } from "src/redux/brands";
-import { deleteUser } from "src/redux/deleteUser";
+import { DeleteBannerProps,
+  getBanner,
+  removeBanner,
+  BannerData,
+  BannerResponseProps,
+  updateStatusBanner,
+  UpdateStatusBannerProps } from "src/redux/banner";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
@@ -29,8 +30,8 @@ const statusFilter = [
 
 const BannerPage = () => {
   const navigate = useNavigate();
-  const [data, setData] = useState<BrandData[]>([]);
-  const [dataFirst, setDataFirst] = useState<BrandData[]>([]);
+  const [data, setData] = useState<BannerData[]>([]);
+  const [dataFirst, setDataFirst] = useState<BannerData[]>([]);
   const [offset, setOffset] = useState(1)
   const [limit, setLimit] = useState(10)
   const [filter, setFilter] = useState('')
@@ -39,6 +40,7 @@ const BannerPage = () => {
   const [idUser, setIdUser] = useState(0);
   const [statusDel, setStatusDel] = useState('');
   const [status,setStatus] = useState("")
+  const [update, setUpdate] = useState(false);
   const [openConfirmation, setOpenConfirmation] = useState(false)
   const [totalData, setTotalData] = useState(0);
 
@@ -50,23 +52,19 @@ const BannerPage = () => {
   const columns = [
     {
       name: "Nama Banner",
-      selector: (row : any) => row.brand_name,
+      selector: (row : any) => row.banner_name,
       sortable: true,
       center: true,
     },
     {
       name: "Dari Tanggal",
-      selector: (row : any) => {
-        return <img src={row.image_web} className="brand-image" alt='image brand' loading="lazy"/>
-      },
+      selector: (row : any) => row.date_from,
       sortable: true,
       center: true,
     },
     {
       name: "Sampai Tanggal",
-      selector: (row : any) => {
-        return <img src={row.image_web} className="brand-image" alt='image brand' loading="lazy"/>
-      },
+      selector: (row : any) => row.date_to,
       sortable: true,
       center: true,
     },
@@ -75,7 +73,7 @@ const BannerPage = () => {
       selector: "is_active",
       center: true,
       cell: (row : any) => {
-        return <Switch checked={row.is_active} disabled/>;
+        return <Switch checked={row.is_active} onChange={(e: any) => handleUpdate(e.target.checked, row.id)}/>;
       },
     },
     {
@@ -106,7 +104,7 @@ const BannerPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Brand },
+    storeState: { Auth, Banner },
   } = useRedux();
 
   const getAll = () => {
@@ -115,7 +113,7 @@ const BannerPage = () => {
       limit: limit,
       filter: filter,
     };
-    thunkDispatch(getBrand(dataObject))
+    thunkDispatch(getBanner(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
@@ -137,10 +135,10 @@ const BannerPage = () => {
 
   const handleDelete = () => {
     let dataDelete = {
-      brand_id: idUser,
+      banner_id: idUser,
       access_token: Auth.data.access_token,
     };
-    thunkDispatch(removeBrand(dataDelete as DeleteBrandProps))
+    thunkDispatch(removeBanner(dataDelete as DeleteBannerProps))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
@@ -165,13 +163,44 @@ const BannerPage = () => {
     setLoading(false);
   }
 
+  const handleUpdate = (val : boolean, id:number) => {
+    let dataUpdate = {
+      banner_id: id,
+      access_token: Auth.data.access_token,
+      data : {
+        is_active : val
+      }
+    };
+    thunkDispatch(updateStatusBanner(dataUpdate as UpdateStatusBannerProps))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setUpdate(true);
+          getAll();
+          setStatusDel('success');
+          setLoading(false);
+        } else {
+          setLoading(false);
+          setUpdate(true);
+          setStatusDel("failed");
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setUpdate(true)
+        setStatusDel('failed');
+        console.error(err);
+      });
+    setLoading(false);
+  }
+
   useEffect(() => {
     getAll()
   }, []);
 
   const Filter = (val:any) => {
-    let tempVal = val ? val == 1 ? true : false : null;
-    let res = tempVal && dataFirst.length != 0 ? dataFirst.filter((word: any) => word.is_active == tempVal) : dataFirst;
+    let tempVal = val !== '' ? val == 1 ? true : false : null;
+    let res = tempVal !== null && dataFirst.length != 0 ? dataFirst.filter((word: any) => word.is_active == tempVal) : dataFirst;
     setData(res);
     setStatus(val)
   }
@@ -186,8 +215,9 @@ const BannerPage = () => {
         handleConfirm={() => handleDelete()}
         handleClose={() => setOpenConfirmation(!openConfirmation)}
       ></ConfirmationModal>
-      <PopUp open={openModal} handleClose={() => {
-        setOpenModal(!openModal)
+      <PopUp open={openModal || update} handleClose={() => {
+        setOpenModal(false)
+        setUpdate(false)
         setStatusDel('')
         }}>
         <NormalText
@@ -196,18 +226,19 @@ const BannerPage = () => {
           fontSize={"20px"} 
           margin={"0 0 20px 0"}
         >
-          Hapus Brand
+          {update ? 'Update Banner' : 'Hapus Brand'}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusDel == 'success' ? 'Sukses menghapus banner' :
-          Brand?.error?.response?.data?.message ? <span>{Brand.error.response.data.message}</span> :
-          'Gagal menghapus banner'}
+          {statusDel == 'success' ? `Sukses ${update ? 'mengubah status' : 'menghapus'} banner` :
+          Banner?.error?.response?.data?.message ? <span>{Banner.error.response.data.message}</span> :
+          `Gagal ${update ? 'mengubah status' : 'menghapus'} banner`}
         </NormalText>
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
               <ButtonMUI
               variant="contained"
               onClick={() => {
-                setOpenModal(!openModal)
+                setOpenModal(false)
+                setUpdate(false)
                 setStatusDel('')
               }}
               sx={{ width: 100, height: 40, marginRight: 3 }}
