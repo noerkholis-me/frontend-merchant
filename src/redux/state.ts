@@ -10,6 +10,8 @@ import { StoreListState } from "./storelist";
 import { BrandState } from "./brands/types";
 import { CategoryState } from "./category/types"
 import { SubCategoryState } from "./subCategory/types"
+import { SequenceState } from "./sequence/types"
+import { BannerState } from "./banner/types"
 export default interface StoreState {
     Auth: AuthState;
     Role: RoleState;
@@ -23,4 +25,6 @@ export default interface StoreState {
     Brand : BrandState;
     Category: CategoryState;
     SubCategory: SubCategoryState;
+    Sequence:SequenceState;
+    Banner: BannerState;
 }

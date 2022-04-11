@@ -337,7 +337,7 @@ const AddBrandPage = () => {
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="error"
           >
-            Cancel
+            Kembali
           </ButtonMUI>
           <ButtonMUI
             variant="contained"

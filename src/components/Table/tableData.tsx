@@ -85,7 +85,7 @@ const Tables = ({
   return (
     <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
       <Grid container spacing={2} style={{ marginBottom: 20 }}>
-        <Grid item xs={secondButton ? 8 : 10}>
+        <Grid item xs={secondButton ? 8 : 9}>
           <NormalText
             textAlign="start"
             fontWeight={"bold"}
@@ -97,16 +97,16 @@ const Tables = ({
         </Grid>
         <Grid
           item
-          xs={secondButton ? 4 : 2}
+          xs={secondButton ? 4 : 3}
           container
           direction="row"
-          justifyContent={filter ? "flex-start" : "flex-end"}
+          justifyContent={"flex-end"}
           alignItems="flex-start"
-          style={{ paddingRight: 20 }}
+          style={{ paddingRight: 15 }}
         >
           {secondButton && <div>{secondButton}</div>}
           {addButton && (
-            <Button onClick={handleAddButton} variant="primary" width={secondButton ? "50%" : "100%"} margin={secondButton ? "0 0 0 10px" : "0 0 0 0"}>
+            <Button onClick={handleAddButton} variant="primary" width={secondButton ? "50%" : "78%"} margin={secondButton ? "0 0 0 10px" : "0 0 0 0"}>
               {titleAdd}
             </Button>
           )}
