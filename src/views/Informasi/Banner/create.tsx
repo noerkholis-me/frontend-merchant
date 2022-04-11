@@ -395,7 +395,7 @@ const AddBrandPage = () => {
         <Box textAlign={"start"} margin={"20px 0 0 0 "}>
           <ButtonMUI
             variant="contained"
-            onClick={() => navigate("/products/brands")}
+            onClick={() => navigate("/informasi/banner")}
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="error"
           >
