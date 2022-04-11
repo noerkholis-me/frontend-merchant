@@ -8,7 +8,10 @@ import { styled, alpha } from "@mui/material/styles";
 import { Button } from "src/components/styled/button.styled";
 import TablePaginationActions from "@mui/material/TablePagination/TablePaginationActions";
 import { TablePagination } from "@mui/material";
-import { PaginationChangePage, ExpandableRowsComponent } from "react-data-table-component/dist/src/DataTable/types";
+import {
+  PaginationChangePage,
+  ExpandableRowsComponent,
+} from "react-data-table-component/dist/src/DataTable/types";
 
 interface Props {
   columns?: any;
@@ -40,12 +43,14 @@ const Search = styled("div")(({ theme }) => ({
   "&:hover": {
     backgroundColor: alpha(theme.palette.common.white, 0.25),
   },
-  marginRight: theme.spacing(2),
   marginLeft: 0,
   width: "100%",
-  [theme.breakpoints.up("sm")]: {
-    marginLeft: theme.spacing(3),
-    width: "auto",
+  marginTop: "10px",
+  marginRight: 10,
+  [theme.breakpoints.down("sm")]: {
+    marginTop: "10px",
+    maxWidth: "unset",
+    width: "100%",
   },
 }));
 
@@ -55,8 +60,9 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
     padding: theme.spacing(1, 1, 1, 1),
     transition: theme.transitions.create("width"),
     width: "100%",
-    [theme.breakpoints.up("md")]: {
-      width: "20ch",
+    [theme.breakpoints.down("sm")]: {
+      maxWidth: "unset",
+      width: "100%",
     },
   },
 }));
@@ -106,7 +112,12 @@ const Tables = ({
         >
           {secondButton && <div>{secondButton}</div>}
           {addButton && (
-            <Button onClick={handleAddButton} variant="primary" width={secondButton ? "50%" : "78%"} margin={secondButton ? "0 0 0 10px" : "0 0 0 0"}>
+            <Button
+              onClick={handleAddButton}
+              variant="primary"
+              width={secondButton ? "50%" : "78%"}
+              margin={secondButton ? "0 0 0 10px" : "0 0 0 0"}
+            >
               {titleAdd}
             </Button>
           )}
@@ -116,15 +127,16 @@ const Tables = ({
         container
         direction="row"
         justifyContent={filter ? "space-between" : "flex-end"}
-        alignItems="flex-start"
+        alignItems="center"
+        spacing={2}
       >
         {filter && (
-          <Grid item xs={9} alignItems={'center'}>
+          <Grid item xs={12} sm={12} md={8} alignItems={"center"}>
             {filter}
           </Grid>
         )}
         {isSearch && (
-          <Grid>
+          <Grid xs={12} sm={12} md={2}>
             <Search>
               <StyledInputBase
                 placeholder="Search…"

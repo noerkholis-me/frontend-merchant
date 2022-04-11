@@ -44,12 +44,16 @@ export interface BrandData {
 export interface CreateBrandTypes {
     id: any;
     data: {
-        brand_name : string;
+        brand_name: string;
+        brand_type: string;
+        brand_description: string;
         is_active: boolean,
     };
-    access_token: string;
-    image_web : any;
+    access_token?: string;
+    image_web: any;
     image_mobile: any;
+    icon_web: any;
+    icon_mobile: any;
 }
 
 interface FeatureProps {
