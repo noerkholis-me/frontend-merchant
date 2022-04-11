@@ -11,6 +11,13 @@ const styles = {
     },
     inputRoot : {
         height: 33, fontSize: 14, padding: 0
+    },
+    inputStyle: {
+        height: 45,
+        background: 'transparent',
+        border: '1px solid #ced4da',
+        borderRadius: 5,
+        padding: 5
     }
 };
 

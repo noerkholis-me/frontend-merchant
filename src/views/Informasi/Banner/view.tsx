@@ -23,9 +23,11 @@ const AddBrandPage = () => {
   const location = useLocation();
   let { data, status } = location.state as RouteState;
   const [dataAdd, setDataAdd] = useState({
-    name: data?.brand_name ?? "",
-    imageWeb: data?.image_web ?? "",
-    imageMobile : data?.image_mobile ?? "",
+    name: data?.banner_name ?? "",
+    dateFrom : data?.date_from?? "",
+    dateTo : data?.date_to?? "",
+    imageWeb: data?.banner_image_web ?? "",
+    imageMobile : data?.banner_image_mobile ?? "",
     status : data?.is_active ?? false,
   });
   
@@ -47,7 +49,7 @@ const AddBrandPage = () => {
                 margin={"20px 0 5px 0"}
                 fontSize={"14px"}
               >
-                Nama Brand *
+                Nama Banner *
               </NormalText>
               <TextField
                 id="outlined-read-only-input"
@@ -62,7 +64,37 @@ const AddBrandPage = () => {
                 margin={"20px 0 5px 0"}
                 fontSize={"14px"}
               >
-                Gambar Web *
+                Dari Tanggal *
+              </NormalText>
+              <TextField
+                id="outlined-read-only-input"
+                sx={{ width: "100%" }}
+                value={dataAdd.dateFrom}
+                InputProps={{
+                  readOnly: true,
+                }}
+              />
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Sampai Tanggal *
+              </NormalText>
+              <TextField
+                id="outlined-read-only-input"
+                sx={{ width: "100%" }}
+                value={dataAdd.dateTo}
+                InputProps={{
+                  readOnly: true,
+                }}
+              />
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Gambar Banner Web *
               </NormalText>
               <img src={dataAdd.imageWeb} style={{ height : 100, width : 200}} className="brand-image" alt='image brand' loading="lazy"/>
               <FormHelperText style={{ color: "#1565c0" }}>Dimensi Gambar 1000x1000px</FormHelperText>
@@ -71,7 +103,7 @@ const AddBrandPage = () => {
                 margin={"20px 0 5px 0"}
                 fontSize={"14px"}
               >
-                Gambar Mobile *
+                Gambar Banner Mobile *
               </NormalText>
               <img src={dataAdd.imageMobile} style={{ height : 100, width : 200}} className="brand-image" alt='image brand' loading="lazy"/>
               <FormHelperText style={{ color: "#1565c0" }}>Dimensi Gambar 300x300px</FormHelperText>
@@ -86,7 +118,7 @@ const AddBrandPage = () => {
               <Box textAlign={"start"} margin={"20px 0 0 0 "}>
                 <ButtonMUI
                   variant="contained"
-                  onClick={() => navigate("/products/brands")}
+                  onClick={() => navigate("/informasi/banner")}
                   sx={{ width: 100, height: 40, marginRight: 3 }}
                   color="error"
                 >
