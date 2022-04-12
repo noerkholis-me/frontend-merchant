@@ -22,7 +22,7 @@ export const Button = styled.button<ButtonProps>`
   box-shadow: ${({ shadow }) => shadow};
   background: ${({ background }) => background};
   margin: ${({ margin }) => margin};
-  padding: ${({ padding }) => padding};
+  padding: ${({ padding }) => padding ?? '4px 10px'};
   color: ${({ textColor }) => textColor};
   border-radius: ${({ borderRadius }) => borderRadius ?? '5px'};
   opacity: 1;
