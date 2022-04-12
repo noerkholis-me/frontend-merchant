@@ -236,7 +236,6 @@ const ProductList = () => {
                 inputProps={{ "aria-label": "Without label" }}
                 sx={{ height: 40 }}
               >
-                <MenuItem value={""}>Semua</MenuItem>;
                 <MenuItem value={"true"}>Aktif</MenuItem>;
                 <MenuItem value={"false"}>Tidak Aktif</MenuItem>;
               </Select>
