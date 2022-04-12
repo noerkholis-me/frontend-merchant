@@ -13,16 +13,14 @@ import {
 import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
 // import { Button } from "src/components/styled/button.styled";
-import { createBrand, updateBrand } from "src/redux/brands";
-import { getRole, RoleData } from "src/redux/role";
+import { createBanner, updateBanner } from "src/redux/banner";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-// import TimePicker from "rc-time-picker";
-// import "rc-time-picker/assets/index.css";
-// import moment from "moment";
-import "./stylesDate.css";
+import { uploadImage } from "src/helper/uploadFile";
+import moment from "moment";
+import './stylesDate.css'
 
 interface RouteState {
   data: any;
@@ -33,19 +31,18 @@ const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   let { data, statusUrl } = location.state as RouteState;
-  const [roles, setRoles] = React.useState<RoleData[]>([]);
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
-    name: statusUrl === "edit" ? data?.brand_name ?? "" : "",
-    dateFrom: new Date(),
-    dateTo: new Date(),
-    timeFrom: "",
-    timeTo: "",
-    imageWeb: statusUrl === "edit" ? data?.image_web ?? "" : "",
-    imageWebName: statusUrl === "edit" ? data?.image_web ?? "" : "",
-    imageMobileName: statusUrl === "edit" ? data?.image_mobile ?? "" : "",
-    imageMobile: statusUrl === "edit" ? data?.image_mobile ?? "" : "",
+    name: statusUrl === "edit" ? data?.banner_name ?? "" : "",
+    dateFrom: statusUrl === "edit" ? data && data.date_from ? new Date() : new Date() : new Date(),
+    dateTo: statusUrl === "edit" ? data && data.date_to ? new Date() : new Date() : new Date(),
+    timeFrom: statusUrl === "edit" ? data && data.date_to ?  `${data.date_from.slice(11,16)}:00` : "" : "",
+    timeTo: statusUrl === "edit" ? data && data.date_to ? `${data.date_to.slice(11,16)}:00` :  "" : "",
+    imageWeb: statusUrl === "edit" ? data?.banner_image_web ?? "" : "",
+    imageWebName: statusUrl === "edit" ? data?.banner_image_web ?? "" : "",
+    imageMobileName: statusUrl === "edit" ? data?.banner_image_mobile ?? "" : "",
+    imageMobile: statusUrl === "edit" ? data?.banner_image_mobile ?? "" : "",
     status: statusUrl === "edit" ? data?.is_active : false,
   });
   const [loading, setLoading] = useState(true);
@@ -58,74 +55,80 @@ const AddBrandPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Role, Brand },
+    storeState: { Auth, Role, Banner },
   } = useRedux();
 
   const handleEditUser = () => {
     let dataObject = {
-      id: data?.id ?? "",
-      data: {
-        brand_name: dataAdd.name,
-        is_active: dataAdd.status,
-      },
-      image_web: dataAdd.imageWeb,
-      image_mobile: dataAdd.imageMobile,
-      access_token: Auth.data.access_token,
+      banner_name: dataAdd.name,
+      banner_image_web : dataAdd.imageWeb,
+      banner_image_mobile: dataAdd.imageMobile,
+      is_active: dataAdd.status,
+      is_deleted : false,
+      date_from: `${moment(dataAdd.dateFrom).format('DD-MM-YYYY')} ${dataAdd.timeFrom}`,
+      date_to: `${moment(dataAdd.dateTo).format('DD-MM-YYYY')} ${dataAdd.timeTo}`,
     };
-    // thunkDispatch(updateBrand(dataObject))
-    //   .unwrap()
-    //   .then((res) => {
-    //     if (res && res.status == "success") {
-    //       setLoading(false);
-    //       setOpenModal(true);
-    //       setStatusModal("success");
-    //     } else {
-    //       setLoading(false);
-    //       setOpenModal(true);
-    //       setStatusModal("failed");
-    //     }
-    //   })
-    //   .catch((err) => {
-    //     setLoading(false);
-    //     setStatusModal("failed");
-    //     setOpenModal(true);
-    //     console.error(err);
-    //   });
-    // console.log(Brand);
+    let dataTemp = {
+      id : data?.id ?? "",
+      data : dataObject,
+      access_token : Auth.data.access_token
+    }
+    thunkDispatch(updateBanner(dataTemp))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
     setLoading(false);
   };
 
   const handleAddUser = () => {
     let dataObject = {
-      id: "",
-      data: {
-        brand_name: dataAdd.name,
-        is_active: dataAdd.status,
-      },
-      image_web: dataAdd.imageWebName,
-      image_mobile: dataAdd.imageMobileName,
-      access_token: Auth.data.access_token,
+      banner_name: dataAdd.name,
+      banner_image_web : dataAdd.imageWeb,
+      banner_image_mobile: dataAdd.imageMobile,
+      is_active: dataAdd.status,
+      is_deleted : false,
+      date_from: `${moment(dataAdd.dateFrom).format('DD-MM-YYYY')} ${dataAdd.timeFrom}`,
+      date_to: `${moment(dataAdd.dateTo).format('DD-MM-YYYY')} ${dataAdd.timeTo}`,
     };
-    // thunkDispatch(createBrand(dataObject))
-    //   .unwrap()
-    //   .then((res) => {
-    //     if (res && res.status == "success") {
-    //       setLoading(false);
-    //       setOpenModal(true);
-    //       setStatusModal("success");
-    //     } else {
-    //       setLoading(false);
-    //       setOpenModal(true);
-    //       setStatusModal("failed");
-    //     }
-    //   })
-    //   .catch((err) => {
-    //     setLoading(false);
-    //     setStatusModal("failed");
-    //     setOpenModal(true);
-    //     console.error(err);
-    //   });
-    // console.log(Brand);
+    let dataTemp = {
+      id : '',
+      data : dataObject,
+      access_token : Auth.data.access_token
+    }
+    thunkDispatch(createBanner(dataTemp))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
     setLoading(false);
   };
 
@@ -178,11 +181,11 @@ const AddBrandPage = () => {
             [data]: `Dimensi tidak boleh lebih dari ${imageValidation}x${imageValidation}`,
           });
         } else {
-          setDataAdd({
-            ...dataAdd,
-            [data]: img.src,
-            [`${data}Name`]: imageName,
-          });
+          handleUploadFile(imageName, data).then(
+            (res: any) => {
+              console.log("IMAGE UP OK");
+            }
+          );
           setErrorValidasi({
             ...errorValidasi,
             [data]: "",
@@ -191,6 +194,23 @@ const AddBrandPage = () => {
       };
     }
   };
+
+  const handleUploadFile = async (file: any, typeUpload : string) => {
+      let key = typeUpload === 'imageWeb' ? 'banner_web' : 'banner_mobile';
+      let formdata = new FormData();
+      formdata.append("image_count", "1");
+      formdata.append("image-1", file);
+      await uploadImage(formdata, 'banner').then((res) => {
+        if (res.status === 200) {
+          setDataAdd({
+            ...dataAdd,
+            [typeUpload]: res.data.data["image-1"],
+            [`${typeUpload}Name`]: res.data.data["image-1"],
+          })
+        }
+      });
+  };
+
 
   return (
     <MerchantLayout>
@@ -212,8 +232,8 @@ const AddBrandPage = () => {
                 Berhasil menambahkan <br /> banner baru
               </span>
             )
-          ) : Brand?.error?.response?.data?.message ? (
-            <span>{Brand.error.response.data.message}</span>
+          ) : Banner?.error?.response?.data?.message ? (
+            <span>{Banner.error.response.data.message}</span>
           ) : statusUrl === "edit" ? (
             <span>
               Gagal mengupate banner, <br /> silahkan periksa kembali data anda
@@ -369,6 +389,7 @@ const AddBrandPage = () => {
                 >
                   <div style={{ width: "50%" }}>
                     <DatePicker
+                      dateFormat='DD-MM-YYYY'
                       selected={dataAdd.dateFrom}
                       onChange={(date: any) =>
                         setDataAdd({
@@ -413,6 +434,7 @@ const AddBrandPage = () => {
                 >
                   <div style={{ width: "50%" }}>
                     <DatePicker
+                      dateFormat='DD-MM-YYYY'
                       selected={dataAdd.dateTo}
                       onChange={(date: any) =>
                         setDataAdd({
