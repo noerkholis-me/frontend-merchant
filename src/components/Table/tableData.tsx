@@ -37,8 +37,8 @@ interface Props {
 
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
-  borderRadius: theme.shape.borderRadius,
-  border: "1px solid grey",
+  borderRadius: '5px',
+  border: "1px solid #e6e6e6",
   backgroundColor: alpha(theme.palette.common.white, 0.15),
   "&:hover": {
     backgroundColor: alpha(theme.palette.common.white, 0.25),
@@ -46,7 +46,6 @@ const Search = styled("div")(({ theme }) => ({
   marginLeft: 0,
   width: "100%",
   marginTop: "10px",
-  marginRight: 10,
   [theme.breakpoints.down("sm")]: {
     marginTop: "10px",
     maxWidth: "unset",
@@ -57,6 +56,7 @@ const Search = styled("div")(({ theme }) => ({
 const StyledInputBase = styled(InputBase)(({ theme }) => ({
   color: "inherit",
   "& .MuiInputBase-input": {
+    fontSize: '14px',
     padding: theme.spacing(1, 1, 1, 1),
     transition: theme.transitions.create("width"),
     width: "100%",
@@ -115,7 +115,7 @@ const Tables = ({
             <Button
               onClick={handleAddButton}
               variant="primary"
-              width={secondButton ? "50%" : "78%"}
+              width={secondButton ? "50%" : "50%"}
               margin={secondButton ? "0 0 0 10px" : "0 0 0 0"}
             >
               {titleAdd}
@@ -123,48 +123,50 @@ const Tables = ({
           )}
         </Grid>
       </Grid>
-      <Grid
-        container
-        direction="row"
-        justifyContent={filter ? "space-between" : "flex-end"}
-        alignItems="center"
-        spacing={2}
-      >
-        {filter && (
-          <Grid item xs={12} sm={12} md={8} alignItems={"center"}>
-            {filter}
-          </Grid>
-        )}
-        {isSearch && (
-          <Grid xs={12} sm={12} md={2}>
-            <Search>
-              <StyledInputBase
-                placeholder="Search…"
-                inputProps={{ "aria-label": "search" }}
-                value={valueSearch}
-                onChange={onChangeSearch}
-              />
-            </Search>
-          </Grid>
-        )}
-      </Grid>
-      <Box sx={[styles.boxStyled, styles.width98p, styles.margin10]}>
-        <DataTable
-          columns={columns}
-          data={records}
-          responsive
-          pagination
-          striped
-          paginationTotalRows={totalRow}
-          progressPending={progressPending}
-          paginationPerPage={paginationPerPage}
-          onChangeRowsPerPage={onChangeRowsPerPage}
-          onChangePage={onChangePage}
-          paginationServer
-          expandableRows={expandableRows}
-          expandableRowDisabled={expandableRowDisabled}
-          expandableRowsComponent={expandableRowsComponent}
-        />
+      <Box sx={[styles.width98p, styles.margin10]}>
+        <Grid
+          container
+          direction="row"
+          justifyContent={filter ? "space-between" : "flex-end"}
+          alignItems="center"
+          spacing={2}
+        >
+          {filter && (
+            <Grid item xs={12} sm={12} md={8} alignItems={"center"}>
+              {filter}
+            </Grid>
+          )}
+          {isSearch && (
+            <Grid xs={12} sm={12} md={2}>
+              <Search>
+                <StyledInputBase
+                  placeholder="Search…"
+                  inputProps={{ "aria-label": "search" }}
+                  value={valueSearch}
+                  onChange={onChangeSearch}
+                />
+              </Search>
+            </Grid>
+          )}
+        </Grid>
+        <Box sx={[styles.boxStyled]} margin={'10px 0 0 0'}>
+          <DataTable
+            columns={columns}
+            data={records}
+            responsive
+            pagination
+            striped
+            paginationTotalRows={totalRow}
+            progressPending={progressPending}
+            paginationPerPage={paginationPerPage}
+            onChangeRowsPerPage={onChangeRowsPerPage}
+            onChangePage={onChangePage}
+            paginationServer
+            expandableRows={expandableRows}
+            expandableRowDisabled={expandableRowDisabled}
+            expandableRowsComponent={expandableRowsComponent}
+          />
+        </Box>
       </Box>
     </Box>
   );
