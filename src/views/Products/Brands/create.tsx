@@ -17,6 +17,7 @@ import { getRole, RoleData } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { CreateBrandTypes } from "src/redux/brands";
+import { uploadImage } from "src/helper/uploadFile";
 
 interface RouteState {
   data: any;
@@ -60,22 +61,20 @@ const AddBrandPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Role, Brand },
+    storeState: { Auth, Brand },
   } = useRedux();
 
   const handleEditBrand = () => {
     let dataObject: CreateBrandTypes = {
       id: data?.id ?? "",
-      data: {
-        brand_name: dataAdd.name,
-        brand_description: dataAdd.brandDescription,
-        brand_type: dataAdd.brandType,
-        is_active: dataAdd.status,
-      },
+      brand_name: dataAdd.name,
+      brand_description: dataAdd.brandDescription,
+      brand_type: dataAdd.brandType,
+      is_active: dataAdd.status,
       image_web: dataAdd.imageWeb,
       image_mobile: dataAdd.imageMobile,
-      icon_web: dataAdd.imageWeb,
-      icon_mobile: dataAdd.imageMobile,
+      icon_web: dataAdd.iconWeb,
+      icon_mobile: dataAdd.iconMobile,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(updateBrand(dataObject))
@@ -104,16 +103,14 @@ const AddBrandPage = () => {
   const handleAddNewBrand = () => {
     let dataObject = {
       id: "",
-      data: {
-        brand_name: dataAdd.name,
-        is_active: dataAdd.status,
-        brand_type: dataAdd.brandType,
-        brand_description: dataAdd.brandDescription,
-      },
-      image_web: imagePayload.imageWeb,
-      image_mobile: imagePayload.imageMobile,
-      icon_web: imagePayload.iconWeb,
-      icon_mobile: imagePayload.iconMobile,
+      brand_name: dataAdd.name,
+      is_active: dataAdd.status,
+      brand_type: dataAdd.brandType,
+      brand_description: dataAdd.brandDescription,
+      image_web: dataAdd.imageWeb,
+      image_mobile: dataAdd.imageMobile,
+      icon_web: dataAdd.iconWeb,
+      icon_mobile: dataAdd.iconMobile,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(createBrand(dataObject))
@@ -184,7 +181,21 @@ const AddBrandPage = () => {
     }
   };
 
-  const handleImage = (e: any, data: string) => {
+  const handleUploadFile = async (file: any, typeName: string) => {
+    let formdata = new FormData();
+    formdata.append("image_count", "1");
+    formdata.append("image-1", file);
+    await uploadImage(formdata, "brand").then((res) => {
+      if (res.status === 200) {
+        setDataAdd({
+          ...dataAdd,
+          [typeName]: res.data.data["image-1"],
+        });
+      }
+    });
+  };
+
+  const handleImage = async (e: any, data: string) => {
     if (e.target.files && e.target.files[0]) {
       let imageName = e.target.files[0];
       var img = new Image();
@@ -207,11 +218,10 @@ const AddBrandPage = () => {
             [data]: `Dimensi tidak boleh lebih dari ${imageValidation}x${imageValidation}`,
           });
         } else {
-          setDataAdd({
-            ...dataAdd,
-            [data]: img.src,
-            [`${data}Name`]: imageName,
+          handleUploadFile(imageName, data).then((r) => {
+            console.log(r);
           });
+
           setImagePayload({
             ...imagePayload,
             [data]: e.target.files[0],
@@ -351,7 +361,11 @@ const AddBrandPage = () => {
                 id="contained-button-file"
                 multiple
                 type="file"
-                onChange={(e: any) => handleImage(e, "iconWeb")}
+                onChange={(e: any) => {
+                  handleImage(e, "iconWeb").then((r: any) => {
+                    console.log("OOKKKKKK");
+                  });
+                }}
               />
               {dataAdd.iconWeb && (
                 <img
@@ -382,7 +396,11 @@ const AddBrandPage = () => {
                 id="contained-button-file"
                 multiple
                 type="file"
-                onChange={(e: any) => handleImage(e, "iconMobile")}
+                onChange={(e: any) => {
+                  handleImage(e, "iconMobile").then((r: any) => {
+                    console.log("OOKKKKKK");
+                  });
+                }}
               />
               {dataAdd.iconMobile && (
                 <img
