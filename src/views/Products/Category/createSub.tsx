@@ -20,25 +20,27 @@ interface RouteState {
   data: any;
   statusUrl: string;
   categoryName: string;
+  subCategoryName: string;
 };
 
 const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  let { data, statusUrl, categoryName } = location.state as RouteState;
+  let { data, statusUrl, subCategoryName, categoryName } = location.state as RouteState;
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
     name: categoryName?? "",
-    imageWeb: statusUrl === 'edit' ? data?.image_web?? "" : "",
-    imageWebName : statusUrl === 'edit' ? data?.image_web?? "" : "",
-    imageMobileName : statusUrl === 'edit' ? data?.image_mobile ?? "" : "",
-    imageMobile :statusUrl === 'edit' ? data?.image_mobile?? "" : "",
+    imageWeb: statusUrl === "edit-level-2" || statusUrl === "edit-level-3" ? data?.image_web?? "" : "",
+    imageWebName : statusUrl === "edit-level-2" || statusUrl === "edit-level-3" ? data?.image_web?? "" : "",
+    imageMobileName : statusUrl === "edit-level-2" || statusUrl === "edit-level-3" ? data?.image_mobile ?? "" : "",
+    imageMobile : statusUrl === "edit-level-2" || statusUrl === "edit-level-3" ? data?.image_mobile?? "" : "",
     metaTitle:'',
     metaDescription: '',
     metaKeyword: '',
-    status : statusUrl === 'edit' ? data?.is_active : false,
-    subName: statusUrl === 'edit' ? data?.subcategory_name?? "" : "",
+    status : statusUrl === "edit-level-2" || statusUrl === "edit-level-3" ? data?.is_active : false,
+    subName: statusUrl === "edit-level-2" ? data?.subcategory_name?? "" :  statusUrl === "edit-level-3" ? subCategoryName : "",
+    subNameLevel: statusUrl === "edit-level-3" ? data?.subcategory_name ?? "" : "",
   });
   const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({
@@ -168,7 +170,7 @@ const AddBrandPage = () => {
         status: "",
         subName : '',
       });
-      statusUrl === 'edit' ? handleEditUser() : handleAddUser();
+      statusUrl === "edit-level-2" ? handleEditUser() : handleAddUser();
     }
   };
 
@@ -222,13 +224,13 @@ const AddBrandPage = () => {
     <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
       {statusModal === "success" ? (
         <span>
-          Sukses {statusUrl === 'edit' ? 'Mengupdate' : 'Menambah' } Sub Kategori
+          Sukses {statusUrl === "edit-level-2" ? 'Mengupdate' : 'Menambah' } Sub Kategori
         </span>
       ) : SubCategory?.error?.response?.data?.message ? (
         <span>{SubCategory.error.response.data.message}</span>
       ) : (
         <span>
-          Gagal {statusUrl === 'edit' ? 'Mengupdate' : 'Menambah' } Sub Kategori, <br /> mohon periksa kembali form data anda
+          Gagal {statusUrl === "edit-level-2" ? 'Mengupdate' : 'Menambah' } Sub Kategori, <br /> mohon periksa kembali form data anda
         </span>
       )}
     </NormalText>
@@ -255,7 +257,7 @@ const AddBrandPage = () => {
         fontSize={"18px"}
         margin={"0 0 20px 0"}
       >
-        {statusUrl === 'edit' ? "Edit Sub Kategori" : "Tambah Sub Kategori"}
+        {statusUrl === "edit-level-2" ? "Edit Sub Kategori" : "Tambah Sub Kategori"}
       </NormalText>
       <form>
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
@@ -264,14 +266,30 @@ const AddBrandPage = () => {
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"18px"} fontWeight='bold'>
           {dataAdd.name}
         </NormalText>
+        {statusUrl === "add-level-3" || statusUrl === "edit-level-3" &&
+        <>
+          <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
+            Nama Kategori *
+          </NormalText>
+          <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"18px"} fontWeight='bold'>
+            {dataAdd.subName}
+          </NormalText>
+        </>
+        }
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Nama Sub Kategori *
+         {statusUrl === "add-level-3" || statusUrl === "edit-level-3" ? "Nama Sub Kategori Level 3 *"  : "Nama Sub Kategori *"}
         </NormalText>
         <TextField
           type={"text"}
           style={{ height: 45 }}
-          value={dataAdd.subName}
+          value={statusUrl === "add-level-3" || statusUrl === "edit-level-3" ? dataAdd.subNameLevel : dataAdd.subName}
           onChange={(event: any) =>
+            statusUrl === "add-level-3" || statusUrl === "edit-level-3" ? 
+            setDataAdd({
+              ...dataAdd,
+              subNameLevel: event.target.value,
+            })
+            :
             setDataAdd({
               ...dataAdd,
               subName: event.target.value,

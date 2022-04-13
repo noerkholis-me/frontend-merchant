@@ -16,15 +16,18 @@ import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
 interface RouteState {
   data: any;
   status: string;
+  categoryName: string;
+  subCategoryName: string;
 };
 
 const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  let { data, status } = location.state as RouteState;
+  let { data, status, categoryName, subCategoryName } = location.state as RouteState;
   const [dataAdd, setDataAdd] = useState({
-    name: data?.subcategory_name ?? "",
-    subName: data?.subcategory_name ?? "",
+    name: categoryName ?? "",
+    subName: status === 'view-level-2'? subCategoryName : data?.subcategory_name ?? "",
+    subNameLevel: status === 'view-level-3'? data?.subcategory_name ?? "" : "",
     imageWeb: data?.image_web ?? "",
     imageMobile : data?.image_mobile ?? "",
     status : data?.is_active ?? false,
@@ -48,6 +51,21 @@ const AddBrandPage = () => {
                 margin={"20px 0 5px 0"}
                 fontSize={"14px"}
               >
+                Nama Kategori *
+              </NormalText>
+              <TextField
+                id="outlined-read-only-input"
+                sx={{ width: "100%" }}
+                value={dataAdd.name}
+                InputProps={{
+                  readOnly: true,
+                }}
+              />
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
                 Nama Sub Kategori *
               </NormalText>
               <TextField
@@ -58,6 +76,25 @@ const AddBrandPage = () => {
                   readOnly: true,
                 }}
               />
+              {status === 'view-level-3' && 
+              <>
+                <NormalText
+                  textAlign="left"
+                  margin={"20px 0 5px 0"}
+                  fontSize={"14px"}
+                >
+                  Nama Sub Kategori Level 3 *
+                </NormalText>
+                <TextField
+                  id="outlined-read-only-input"
+                  sx={{ width: "100%" }}
+                  value={dataAdd.subNameLevel}
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                />
+              </>
+              }
               <NormalText
                 textAlign="left"
                 margin={"20px 0 5px 0"}

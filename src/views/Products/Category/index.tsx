@@ -33,6 +33,7 @@ const UserListPage = () => {
   const [openModalSub, setOpenModalSub] = useState(false)
   const [deleteCategory, setDelete] = useState(false)
   const [deleteSub, setDeleteSub] = useState(false)
+  const [showRowExpand, setShowRowExpand] = useState(false)
 
   const handleDeleteUser = (id : any) => {
     setIdUser(id);
@@ -193,8 +194,19 @@ const UserListPage = () => {
       {row.data && row.data.subCategory && row.data.subCategory.length != 0 ? row.data.subCategory.map((x: any, y: any) => {
         return(
          <Grid container spacing={2} style={{ margin: 10 }} key={y}>
+           <Grid item 
+            xs={1} 
+            container
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <IconButton aria-label="delete" color="default" onClick={() => setShowRowExpand(!showRowExpand)}>
+              {showRowExpand ? <KeyboardArrowDown /> : <ArrowForwardIos sx={{ fontSize : '1rem'}}/>}
+            </IconButton>
+          </Grid>
           <Grid item 
-            xs={6} 
+            xs={5} 
             container
             direction="row"
             justifyContent="center"
@@ -212,16 +224,52 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-sub-categories', { state: { data: x, statusUrl: 'edit', categoryName : row.data.category_name}})}>
+            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-sub-categories', { state: { data: x, statusUrl: 'edit-level-2', categoryName : row.data.category_name, subCategoryName: ''}})}>
               <Edit />
             </IconButton>
-            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, statusUrl: 'view'}})}>
+            <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, statusUrl: 'view-level-2', categoryName : row.data.category_name, subCategoryName: ''}})}>
               <Search />
+            </IconButton>
+            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: x, statusUrl: 'add-level-2', categoryName : row.data.category_name, subCategoryName: '' }})}>
+              <Add />
             </IconButton>
             <IconButton aria-label="delete" color="error" onClick={() => handleDeleteSubConf(x.id)}>
               <Delete />
             </IconButton>
           </Grid>
+          {showRowExpand ?
+            <Grid container spacing={2} style={{ margin: 10 }}>
+              <Grid item 
+                xs={6} 
+                container
+                direction="row"
+                justifyContent="center"
+                alignItems="center"
+              >
+                <span>{x.subcategory_name}</span>
+              </Grid>
+              <Grid item xs={2}>
+                <Switch checked={x.is_active} disabled/>
+              </Grid>
+              <Grid item 
+                xs={4} 
+                container
+                direction="row"
+                justifyContent="center"
+                alignItems="center"
+              >
+                <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, statusUrl: 'edit-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name}})}>
+                  <Edit />
+                </IconButton>
+                <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, status: 'view-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name}})}>
+                  <Search />
+                </IconButton>
+                <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
+                  <Delete />
+                </IconButton>
+              </Grid>
+            </Grid>
+            :null}
         </Grid>
       )}) : null}
     </div>
