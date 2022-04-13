@@ -19,6 +19,7 @@ import PopUp from "src/components/Modal/modal";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { uploadImage } from "src/helper/uploadFile";
+import { convertToValidDate } from "src/helper/generalFunction";
 import moment from "moment";
 import './stylesDate.css'
 
@@ -32,11 +33,12 @@ const AddBrandPage = () => {
   const location = useLocation();
   let { data, statusUrl } = location.state as RouteState;
   const [openModal, setOpenModal] = useState(false);
-  const [statusModal, setStatusModal] = useState("");
+  const [statusModal, setStatusModal] = useState("")
+
   const [dataAdd, setDataAdd] = useState({
     name: statusUrl === "edit" ? data?.banner_name ?? "" : "",
-    dateFrom: statusUrl === "edit" ? data && data.date_from ? new Date() : new Date() : new Date(),
-    dateTo: statusUrl === "edit" ? data && data.date_to ? new Date() : new Date() : new Date(),
+    dateFrom: statusUrl === "edit" ? data && data.date_from ? convertToValidDate(data.date_from.slice(0,10)) : new Date() : new Date(),
+    dateTo: statusUrl === "edit" ? data && data.date_to ? convertToValidDate(data.date_to.slice(0,10)) : new Date() : new Date(),
     timeFrom: statusUrl === "edit" ? data && data.date_to ?  `${data.date_from.slice(11,16)}:00` : "" : "",
     timeTo: statusUrl === "edit" ? data && data.date_to ? `${data.date_to.slice(11,16)}:00` :  "" : "",
     imageWeb: statusUrl === "edit" ? data?.banner_image_web ?? "" : "",
@@ -389,7 +391,6 @@ const AddBrandPage = () => {
                 >
                   <div style={{ width: "50%" }}>
                     <DatePicker
-                      dateFormat='DD-MM-YYYY'
                       selected={dataAdd.dateFrom}
                       onChange={(date: any) =>
                         setDataAdd({
@@ -434,7 +435,6 @@ const AddBrandPage = () => {
                 >
                   <div style={{ width: "50%" }}>
                     <DatePicker
-                      dateFormat='DD-MM-YYYY'
                       selected={dataAdd.dateTo}
                       onChange={(date: any) =>
                         setDataAdd({
