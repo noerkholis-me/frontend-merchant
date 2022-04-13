@@ -44,19 +44,11 @@ export const getBanner = createAsyncThunk('banner/get', async (props: BannerList
 
 export const createBanner= createAsyncThunk('banner/post', async (props: CreateBannerTypes) => {
     try {
-        const { data, image_web, image_mobile } = props;
-        let formDataCreate = new FormData();
-        formDataCreate.append('image_web', image_web);
-        formDataCreate.append('image_mobile', image_mobile);
-        formDataCreate.append('data', JSON.stringify({
-            brand_name : data.brand_name,
-            is_active : data.is_active
-        }));
-        const response = await axios.post(process.env.REACT_APP_API_URL + '/merchant/banners', formDataCreate, {
+        const response = await axios.post(process.env.REACT_APP_API_URL + '/merchant/banners', props.data, {
             headers: {
                 api_key: process.env.REACT_APP_API_KEY,
                 token: props.access_token,
-                "Content-Type": 'multipart/form-data',
+                "Content-Type": 'application/json',
             }
         })
         if (response && response.data) {
@@ -85,19 +77,11 @@ export const createBanner= createAsyncThunk('banner/post', async (props: CreateB
 
 export const updateBanner = createAsyncThunk('banner/update', async (props: CreateBannerTypes) => {
     try {
-        const { data, image_web, image_mobile } = props;
-        let formDataUpdate = new FormData();
-        formDataUpdate.append('image_web', image_web);
-        formDataUpdate.append('image_mobile', image_mobile);
-        formDataUpdate.append('data', JSON.stringify({
-            brand_name : data.brand_name,
-            is_active : data.is_active
-        }));
-        const response = await axios.put(`${process.env.REACT_APP_API_URL}/merchant/banners/${props.id}/update`, formDataUpdate, {
+       const response = await axios.put(`${process.env.REACT_APP_API_URL}/merchant/banners/${props.id}/update`, props.data, {
             headers: {
                 api_key: process.env.REACT_APP_API_KEY,
                 token: props.access_token,
-                "Content-Type": 'multipart/form-data',
+                "Content-Type": 'application/json',
             }
         })
         if (response && response.data) {

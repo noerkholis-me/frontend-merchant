@@ -41,7 +41,7 @@ const AddBrandPage = () => {
               fontSize={"18px"}
               margin={"0 0 20px 0"}
             >
-              Detail Brands
+              Detail Banner
             </NormalText>
             <form>
               <NormalText
