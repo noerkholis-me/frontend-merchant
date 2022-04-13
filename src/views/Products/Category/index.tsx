@@ -13,6 +13,7 @@ import {
   CategoryData,
   CategoryResponseProps } from "src/redux/category";
 import { DeleteSubCategoryProps, removeSubCategory } from "src/redux/subCategory";
+import { DeleteSubSubCategoryProps, removeSubSubCategory } from "src/redux/subCategoryLevel3";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
@@ -33,6 +34,7 @@ const UserListPage = () => {
   const [openModalSub, setOpenModalSub] = useState(false)
   const [deleteCategory, setDelete] = useState(false)
   const [deleteSub, setDeleteSub] = useState(false)
+  const [deleteSubSub, setDeleteSubSub] = useState(false)
   const [showRowExpand, setShowRowExpand] = useState(false)
 
   const handleDeleteUser = (id : any) => {
@@ -40,9 +42,9 @@ const UserListPage = () => {
     setDelete(true);
   }
 
-  const handleDeleteSubConf = (id : any) => {
+  const handleDeleteSubConf = (id : any, type: string) => {
     setIdUser(id);
-    setDeleteSub(true);
+    type ==='level-3'? setDeleteSubSub(true) : setDeleteSub(true);
   }
 
   const onClose = () => {
@@ -184,6 +186,37 @@ const UserListPage = () => {
     setLoading(false);
   }
 
+  const handleDeleteSubSub = () => {
+    let dataDel = {
+      subcategory_id: idUser,
+      access_token: Auth.data.access_token,
+    }
+    thunkDispatch(removeSubSubCategory(dataDel as DeleteSubSubCategoryProps))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          onClose();
+          setOpenModalSub(true);
+          getAll();
+          setStatusDel('success'); 
+          setLoading(false);
+        } else {
+          setOpenModalSub(true);
+          getAll();
+          setStatusDel('failed');
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        onClose();
+        setLoading(false);
+        setStatusDel('failed');
+        console.error(err);
+      });
+    setLoading(false);
+  }
+
+
   useEffect(() => {
     getAll()
   }, []);
@@ -233,7 +266,7 @@ const UserListPage = () => {
             <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: x, statusUrl: 'add-level-2', categoryName : row.data.category_name, subCategoryName: '' }})}>
               <Add />
             </IconButton>
-            <IconButton aria-label="delete" color="error" onClick={() => handleDeleteSubConf(x.id)}>
+            <IconButton aria-label="delete" color="error" onClick={() => handleDeleteSubConf(x.id, 'level-2')}>
               <Delete />
             </IconButton>
           </Grid>
@@ -264,7 +297,7 @@ const UserListPage = () => {
                 <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, status: 'view-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name}})}>
                   <Search />
                 </IconButton>
-                <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
+                <IconButton aria-label="delete" color="error" onClick={() => handleDeleteSubConf(x.id, 'level-3')}>
                   <Delete />
                 </IconButton>
               </Grid>
@@ -282,7 +315,7 @@ const UserListPage = () => {
         titleStyle={{ fontWeight: "bold" }}
         description={`Apakah anda yakin menghapus ${deleteSub ? 'sub kategori' : 'kategori'} ?`}
         open={deleteCategory || deleteSub}
-        handleConfirm={() => deleteSub ? handleDeleteSub() : handleDelete() }
+        handleConfirm={() => deleteSub ? handleDeleteSub() : deleteSubSub? handleDeleteSubSub() : handleDelete() }
         handleClose={() => onClose()}
       ></ConfirmationModal>
       <PopUp open={openModal || openModalSub} handleClose={() => {

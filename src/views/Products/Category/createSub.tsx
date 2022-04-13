@@ -13,6 +13,7 @@ import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
 // import { Button } from "src/components/styled/button.styled";
 import { createSubCategory, updateSubCategory } from "src/redux/subCategory";
+import { createSubSubCategory, updateSubSubCategory } from "src/redux/subCategoryLevel3";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 
@@ -92,6 +93,40 @@ const AddBrandPage = () => {
     setLoading(false);
   };
 
+  const handleEditSubSub = () => {
+    let dataObject = {
+      id : data?.id?? "",
+      idSub : data?.id?? "",
+      data :{
+        subscategory_name: dataAdd.subName,
+        is_active: dataAdd.status,
+        image_web: dataAdd.imageWeb,
+        image_mobile: dataAdd.imageMobile,
+      },
+      access_token: Auth.data.access_token,
+    };
+    thunkDispatch(updateSubSubCategory(dataObject))
+      .unwrap()
+      .then((res : any) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err : any) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
   const handleAddUser = () => {
     let dataObject = {
       id : data?.id?? "",
@@ -104,6 +139,40 @@ const AddBrandPage = () => {
       access_token: Auth.data.access_token,
     };
     thunkDispatch(createSubCategory(dataObject))
+      .unwrap()
+      .then((res : any) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err :any) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
+  const handleAddSubSub = () => {
+    let dataObject = {
+      id : data?.id?? "",
+      idSub : data?.id?? "",
+      data :{
+        subscategory_name: dataAdd.subName,
+        is_active: dataAdd.status,
+        image_web: dataAdd.imageWebName,
+        image_mobile: dataAdd.imageMobileName,
+      },
+      access_token: Auth.data.access_token,
+    };
+    thunkDispatch(createSubSubCategory(dataObject))
       .unwrap()
       .then((res : any) => {
         if (res && res.status == "success") {
@@ -170,7 +239,9 @@ const AddBrandPage = () => {
         status: "",
         subName : '',
       });
-      statusUrl === "edit-level-2" ? handleEditUser() : handleAddUser();
+      statusUrl === "edit-level-2" ? handleEditUser() : 
+      statusUrl === 'edit-level-3' ? handleEditSubSub() : 
+      statusUrl === 'add-level-3' ? handleAddSubSub() : handleAddUser();
     }
   };
 
@@ -269,7 +340,7 @@ const AddBrandPage = () => {
         {statusUrl === "add-level-3" || statusUrl === "edit-level-3" &&
         <>
           <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-            Nama Kategori *
+            Nama Sub Kategori *
           </NormalText>
           <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"18px"} fontWeight='bold'>
             {dataAdd.subName}

@@ -166,3 +166,42 @@ export const removeSubCategory = createAsyncThunk('subcategory/delete', async (p
 
     }
 })
+
+export interface UpdateStatusSubCategoryProps {
+    category_id: number;
+    access_token: string;
+    data: any,
+}
+
+export const updateStatusSubCategory = createAsyncThunk('subcategory/updateStatus', async (props: UpdateStatusSubCategoryProps) => {
+    try {
+        const response = await axios.put(`${process.env.REACT_APP_API_URL}/merchant/subcategory/${props.category_id}/status`, props.data, {
+            headers: {
+                api_key: process.env.REACT_APP_API_KEY,
+                token: props.access_token,
+                "Content-Type": 'application/json',
+            }
+        })
+        if (response && response.data) {
+            return {
+                data: response.data,
+                status: "success",
+                error: null
+            } as unknown as SubCategoryState;
+        } else {
+            return {
+                data: response.data?.message,
+                status: "empty",
+                error: null
+            } as unknown as SubCategoryState;
+        }
+    } catch (err) {
+        if (err)
+            return {
+                data: 'Something went wrong!',
+                status: "error",
+                error: err
+            } as unknown as SubCategoryState;
+
+    }
+})
