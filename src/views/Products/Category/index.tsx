@@ -85,7 +85,7 @@ const UserListPage = () => {
             <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-categories', { state: { data: row, statusUrl: 'view'}})}>
               <Search />
             </IconButton>
-            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, 'add-level-2', categoryName : row.category_name, subCategoryName: '', idSub : '' }})}>
+            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, statusUrl: 'add-level-2', categoryName : row.category_name, subCategoryName: '', idSub : '' }})}>
               <Add />
             </IconButton>
             <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
