@@ -22,12 +22,13 @@ interface RouteState {
   statusUrl: string;
   categoryName: string;
   subCategoryName: string;
+  idSub: any;
 };
 
 const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  let { data, statusUrl, subCategoryName, categoryName } = location.state as RouteState;
+  let { data, statusUrl, subCategoryName, categoryName, idSub } = location.state as RouteState;
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
@@ -96,7 +97,7 @@ const AddBrandPage = () => {
   const handleEditSubSub = () => {
     let dataObject = {
       id : data?.id?? "",
-      idSub : data?.id?? "",
+      idSub : idSub?? "",
       data :{
         subscategory_name: dataAdd.subName,
         is_active: dataAdd.status,
@@ -163,7 +164,7 @@ const AddBrandPage = () => {
   const handleAddSubSub = () => {
     let dataObject = {
       id : data?.id?? "",
-      idSub : data?.id?? "",
+      idSub : idSub?? "",
       data :{
         subscategory_name: dataAdd.subName,
         is_active: dataAdd.status,

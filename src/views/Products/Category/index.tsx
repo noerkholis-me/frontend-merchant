@@ -257,13 +257,13 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-sub-categories', { state: { data: x, statusUrl: 'edit-level-2', categoryName : row.data.category_name, subCategoryName: ''}})}>
+            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/edit-sub-categories', { state: { data: x, statusUrl: 'edit-level-2', categoryName : row.data.category_name, subCategoryName: '', idSub : ""}})}>
               <Edit />
             </IconButton>
             <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, statusUrl: 'view-level-2', categoryName : row.data.category_name, subCategoryName: ''}})}>
               <Search />
             </IconButton>
-            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: x, statusUrl: 'add-level-2', categoryName : row.data.category_name, subCategoryName: '' }})}>
+            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: x, statusUrl: 'add-level-2', categoryName : row.data.category_name, subCategoryName: '', idSub : '' }})}>
               <Add />
             </IconButton>
             <IconButton aria-label="delete" color="error" onClick={() => handleDeleteSubConf(x.id, 'level-2')}>
@@ -291,10 +291,10 @@ const UserListPage = () => {
                 justifyContent="center"
                 alignItems="center"
               >
-                <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, statusUrl: 'edit-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name}})}>
+                <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, statusUrl: 'edit-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name, idSub : x.id}})}>
                   <Edit />
                 </IconButton>
-                <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, status: 'view-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name}})}>
+                <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, status: 'view-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name, idSub : x.id}})}>
                   <Search />
                 </IconButton>
                 <IconButton aria-label="delete" color="error" onClick={() => handleDeleteSubConf(x.id, 'level-3')}>
