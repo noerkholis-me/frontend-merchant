@@ -16,6 +16,7 @@ import { createSubCategory, updateSubCategory } from "src/redux/subCategory";
 import { createSubSubCategory, updateSubSubCategory } from "src/redux/subCategoryLevel3";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
+import { uploadImage } from "src/helper/uploadFile";
 
 interface RouteState {
   data: any;
@@ -218,7 +219,7 @@ const AddBrandPage = () => {
         ...errorValidasi,
         name:
           dataAdd.name.length > 50
-            ? "Maks 50 karakter nama brands"
+            ? "Maks 50 karakter nama sub category"
             : "",
         imageWeb: "",
         imageMobile: "",
@@ -246,6 +247,22 @@ const AddBrandPage = () => {
     }
   };
 
+  const handleUploadFile = async (file: any, typeUpload : string) => {
+    let key = typeUpload === 'imageWeb' ? 'subcategory_web' : 'subcategory_mobile';
+    let formdata = new FormData();
+    formdata.append("image_count", "1");
+    formdata.append("image-1", file);
+    await uploadImage(formdata, 'subcategory').then((res) => {
+      if (res.status === 200) {
+        setDataAdd({
+          ...dataAdd,
+          [typeUpload]: res.data.data["image-1"],
+          [`${typeUpload}Name`]: res.data.data["image-1"],
+        })
+      }
+    });
+  };
+
   const handleImage = (e : any, data : string) => {
     if(e.target.files && e.target.files[0] ){
       let imageName = e.target.files[0];
@@ -268,11 +285,11 @@ const AddBrandPage = () => {
             [data]: `Dimensi tidak boleh lebih dari ${imageValidation}x${imageValidation}`,
           });
         } else {
-          setDataAdd({
-            ...dataAdd,
-            [data]: img.src,
-            [`${data}Name`]: imageName,
-          })
+          handleUploadFile(imageName, data).then(
+            (res: any) => {
+              console.log("IMAGE UP OK");
+            }
+          );
           setErrorValidasi({
             ...errorValidasi,
             [data]: "",
@@ -349,7 +366,7 @@ const AddBrandPage = () => {
         </>
         }
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-         {statusUrl === "add-level-3" || statusUrl === "edit-level-3" ? "Nama Sub Kategori Level 3 *"  : "Nama Sub Kategori *"}
+         Nama Sub Kategori *
         </NormalText>
         <TextField
           type={"text"}

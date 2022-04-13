@@ -83,7 +83,7 @@ const AddBrandPage = () => {
                   margin={"20px 0 5px 0"}
                   fontSize={"14px"}
                 >
-                  Nama Sub Kategori Level 3 *
+                  Nama Sub Kategori *
                 </NormalText>
                 <TextField
                   id="outlined-read-only-input"
