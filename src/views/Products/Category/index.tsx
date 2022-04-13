@@ -85,7 +85,7 @@ const UserListPage = () => {
             <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-categories', { state: { data: row, statusUrl: 'view'}})}>
               <Search />
             </IconButton>
-            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, statusUrl: 'add', categoryName : row.category_name }})}>
+            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, 'add-level-2', categoryName : row.category_name, subCategoryName: '', idSub : '' }})}>
               <Add />
             </IconButton>
             <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
@@ -234,7 +234,7 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="delete" color="default" onClick={() => setShowRowExpand(!showRowExpand)}>
+            <IconButton aria-label="delete" color="default" onClick={() => setShowRowExpand(!showRowExpand)} disabled={x.subCategory && x.subCategory.length != 0 ? false : true}>
               {showRowExpand ? <KeyboardArrowDown /> : <ArrowForwardIos sx={{ fontSize : '1rem'}}/>}
             </IconButton>
           </Grid>
@@ -263,7 +263,7 @@ const UserListPage = () => {
             <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, statusUrl: 'view-level-2', categoryName : row.data.category_name, subCategoryName: ''}})}>
               <Search />
             </IconButton>
-            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: x, statusUrl: 'add-level-2', categoryName : row.data.category_name, subCategoryName: '', idSub : '' }})}>
+            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: x, statusUrl: 'add-level-3', categoryName : row.data.category_name, subCategoryName: '', idSub : '' }})}>
               <Add />
             </IconButton>
             <IconButton aria-label="delete" color="error" onClick={() => handleDeleteSubConf(x.id, 'level-2')}>
