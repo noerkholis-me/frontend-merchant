@@ -313,8 +313,8 @@ const UserListPage = () => {
       <ConfirmationModal
         title="Konfirmasi"
         titleStyle={{ fontWeight: "bold" }}
-        description={`Apakah anda yakin menghapus ${deleteSub ? 'sub kategori' : 'kategori'} ?`}
-        open={deleteCategory || deleteSub}
+        description={`Apakah anda yakin menghapus ${deleteSub || deleteSubSub ? 'sub kategori' : 'kategori'} ?`}
+        open={deleteCategory || deleteSub || deleteSubSub}
         handleConfirm={() => deleteSub ? handleDeleteSub() : deleteSubSub? handleDeleteSubSub() : handleDelete() }
         handleClose={() => onClose()}
       ></ConfirmationModal>
