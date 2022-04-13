@@ -263,7 +263,7 @@ const UserListPage = () => {
             <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, statusUrl: 'view-level-2', categoryName : row.data.category_name, subCategoryName: ''}})}>
               <Search />
             </IconButton>
-            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: x, statusUrl: 'add-level-3', categoryName : row.data.category_name, subCategoryName: '', idSub : '' }})}>
+            <IconButton aria-label="add" color="warning" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: x, statusUrl: 'add-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name, idSub : x.id }})}>
               <Add />
             </IconButton>
             <IconButton aria-label="delete" color="error" onClick={() => handleDeleteSubConf(x.id, 'level-2')}>
