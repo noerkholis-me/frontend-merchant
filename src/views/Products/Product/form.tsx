@@ -225,7 +225,7 @@ const ProductForm = () => {
     let formdata = new FormData();
     formdata.append("image_count", "1");
     formdata.append("image-1", file);
-    await uploadImage(formdata).then((res) => {
+    await uploadImage(formdata,'brand').then((res) => {
       if (res.status === 200) {
         var temp = [...images];
         temp[index].file = res.data.data["image-1"];

@@ -38,20 +38,25 @@ export interface BannerData {
     banner_image_web: string,
     banner_image_mobile: string,
     merchant_id: string,
-    is_active?: boolean,
-    date_from?: string,
-    date_to?: string,
-    active?: boolean,
-    deleted?: boolean,
+    is_active: boolean,
+    date_from: string,
+    date_to: string,
+    active: boolean,
+    deleted: boolean,
 }
 
 export interface CreateBannerTypes {
-    id: any;
-    data: {
-        brand_name : string;
-        is_active: boolean,
-    };
-    access_token: string;
-    image_web : any;
-    image_mobile: any;
+    id: any,
+    data: DataBannerTypes,
+    access_token: string,
+}
+
+export interface DataBannerTypes{ 
+    banner_name?: string,
+    banner_image_web?: string,
+    banner_image_mobile?: string,
+    is_active?: boolean,
+    is_deleted?: boolean,
+    date_from?: any,
+    date_to?: any,
 }
