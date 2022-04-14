@@ -42,7 +42,7 @@ const AddBrandPage = () => {
     metaDescription: '',
     metaKeyword: '',
     status : statusUrl === "edit-level-2" || statusUrl === "edit-level-3" ? data?.is_active : false,
-    subName: statusUrl === "edit-level-2" ? data?.subcategory_name?? "" :  statusUrl === "edit-level-3" ? subCategoryName : "",
+    subName: statusUrl === "edit-level-2" ? data?.subcategory_name?? "" :  statusUrl === "edit-level-3" || statusUrl === "add-level-3" ? subCategoryName : "",
     subNameLevel: statusUrl === "edit-level-3" ? data?.subcategory_name ?? "" : "",
   });
   const [loading, setLoading] = useState(true);
@@ -355,7 +355,7 @@ const AddBrandPage = () => {
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"18px"} fontWeight='bold'>
           {dataAdd.name}
         </NormalText>
-        {statusUrl === "add-level-3" || statusUrl === "edit-level-3" &&
+        {statusUrl === "add-level-3" || statusUrl === "edit-level-3" ?
         <>
           <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
             Nama Sub Kategori *
@@ -363,7 +363,7 @@ const AddBrandPage = () => {
           <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"18px"} fontWeight='bold'>
             {dataAdd.subName}
           </NormalText>
-        </>
+        </> : null
         }
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
          Nama Sub Kategori *

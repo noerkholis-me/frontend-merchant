@@ -234,7 +234,7 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="delete" color="default" onClick={() => setShowRowExpand(!showRowExpand)} disabled={x.subCategory && x.subCategory.length != 0 ? false : true}>
+            <IconButton aria-label="delete" color="default" onClick={() => setShowRowExpand(!showRowExpand)} disabled={x.subsCategory && x.subsCategory.length != 0 ? false : true}>
               {showRowExpand ? <KeyboardArrowDown /> : <ArrowForwardIos sx={{ fontSize : '1rem'}}/>}
             </IconButton>
           </Grid>
@@ -270,38 +270,42 @@ const UserListPage = () => {
               <Delete />
             </IconButton>
           </Grid>
-          {showRowExpand ?
-            <Grid container spacing={2} style={{ margin: 10 }}>
-              <Grid item 
-                xs={6} 
-                container
-                direction="row"
-                justifyContent="center"
-                alignItems="center"
-              >
-                <span>{x.subcategory_name}</span>
+          {showRowExpand && x.subsCategory && x.subsCategory.length !== 0 ?
+            x.subsCategory.map((dataSub, index) => {
+              return(
+              <Grid container spacing={2} style={{ margin: 10 }}>
+                <Grid item 
+                  xs={6} 
+                  container
+                  direction="row"
+                  justifyContent="center"
+                  alignItems="center"
+                >
+                  <span>{dataSub.subscategory_name}</span>
+                </Grid>
+                <Grid item xs={2}>
+                  <Switch checked={dataSub.is_active} disabled/>
+                </Grid>
+                <Grid item 
+                  xs={4} 
+                  container
+                  direction="row"
+                  justifyContent="center"
+                  alignItems="center"
+                >
+                  <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: dataSub, statusUrl: 'edit-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name, idSub : x.id}})}>
+                    <Edit />
+                  </IconButton>
+                  <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: dataSub, status: 'view-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name, idSub : x.id}})}>
+                    <Search />
+                  </IconButton>
+                  <IconButton aria-label="delete" color="error" onClick={() => handleDeleteSubConf(dataSub.id, 'level-3')}>
+                    <Delete />
+                  </IconButton>
+                </Grid>
               </Grid>
-              <Grid item xs={2}>
-                <Switch checked={x.is_active} disabled/>
-              </Grid>
-              <Grid item 
-                xs={4} 
-                container
-                direction="row"
-                justifyContent="center"
-                alignItems="center"
-              >
-                <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: row, statusUrl: 'edit-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name, idSub : x.id}})}>
-                  <Edit />
-                </IconButton>
-                <IconButton aria-label="add" color="success" onClick={() => navigate('/products/categories/view-sub-categories', { state: { data: x, status: 'view-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name, idSub : x.id}})}>
-                  <Search />
-                </IconButton>
-                <IconButton aria-label="delete" color="error" onClick={() => handleDeleteSubConf(x.id, 'level-3')}>
-                  <Delete />
-                </IconButton>
-              </Grid>
-            </Grid>
+              )
+            }) 
             :null}
         </Grid>
       )}) : null}
