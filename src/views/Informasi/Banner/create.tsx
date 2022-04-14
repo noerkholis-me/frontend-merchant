@@ -202,7 +202,7 @@ const AddBrandPage = () => {
       let formdata = new FormData();
       formdata.append("image_count", "1");
       formdata.append("image-1", file);
-      await uploadImage(formdata, 'banner').then((res) => {
+      await uploadImage(formdata, 'brand').then((res) => {
         if (res.status === 200) {
           setDataAdd({
             ...dataAdd,
