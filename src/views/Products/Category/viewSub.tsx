@@ -26,8 +26,8 @@ const AddBrandPage = () => {
   let { data, status, categoryName, subCategoryName } = location.state as RouteState;
   const [dataAdd, setDataAdd] = useState({
     name: categoryName ?? "",
-    subName: status === 'view-level-2'? subCategoryName : data?.subcategory_name ?? "",
-    subNameLevel: status === 'view-level-3'? data?.subcategory_name ?? "" : "",
+    subName: status === 'view-level-3'? subCategoryName : data?.subcategory_name ?? "",
+    subNameLevel: status === 'view-level-3'? data?.subscategory_name ?? "" : "",
     imageWeb: data?.image_web ?? "",
     imageMobile : data?.image_mobile ?? "",
     status : data?.is_active ?? false,

@@ -24,12 +24,13 @@ interface RouteState {
   categoryName: string;
   subCategoryName: string;
   idSub: any;
+  idCategory: any;
 };
 
 const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  let { data, statusUrl, subCategoryName, categoryName, idSub } = location.state as RouteState;
+  let { data, statusUrl, subCategoryName, categoryName, idSub, idCategory } = location.state as RouteState;
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
@@ -43,7 +44,7 @@ const AddBrandPage = () => {
     metaKeyword: '',
     status : statusUrl === "edit-level-2" || statusUrl === "edit-level-3" ? data?.is_active : false,
     subName: statusUrl === "edit-level-2" ? data?.subcategory_name?? "" :  statusUrl === "edit-level-3" || statusUrl === "add-level-3" ? subCategoryName : "",
-    subNameLevel: statusUrl === "edit-level-3" ? data?.subcategory_name ?? "" : "",
+    subNameLevel: statusUrl === "edit-level-3" ? data?.subscategory_name ?? "" : "",
   });
   const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({
@@ -97,10 +98,10 @@ const AddBrandPage = () => {
 
   const handleEditSubSub = () => {
     let dataObject = {
-      id : data?.id?? "",
+      id : data.id?? "",
       idSub : idSub?? "",
       data :{
-        subscategory_name: dataAdd.subName,
+        subscategory_name: dataAdd.subNameLevel,
         is_active: dataAdd.status,
         image_web: dataAdd.imageWeb,
         image_mobile: dataAdd.imageMobile,
@@ -164,10 +165,10 @@ const AddBrandPage = () => {
 
   const handleAddSubSub = () => {
     let dataObject = {
-      id : data?.id?? "",
+      id : idCategory?? "",
       idSub : idSub?? "",
       data :{
-        subscategory_name: dataAdd.subName,
+        subscategory_name: dataAdd.subNameLevel,
         is_active: dataAdd.status,
         image_web: dataAdd.imageWebName,
         image_mobile: dataAdd.imageMobileName,
@@ -249,10 +250,11 @@ const AddBrandPage = () => {
 
   const handleUploadFile = async (file: any, typeUpload : string) => {
     let key = typeUpload === 'imageWeb' ? 'subcategory_web' : 'subcategory_mobile';
+    let type = statusUrl === 'edit-level-3' || statusUrl === 'add-level-3' ? 'subscategory' : 'subcategory';
     let formdata = new FormData();
     formdata.append("image_count", "1");
     formdata.append("image-1", file);
-    await uploadImage(formdata, 'subcategory').then((res) => {
+    await uploadImage(formdata, type).then((res) => {
       if (res.status === 200) {
         setDataAdd({
           ...dataAdd,
