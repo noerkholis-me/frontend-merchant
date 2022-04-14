@@ -69,9 +69,9 @@ const AddBrandPage = () => {
       data :{
         subcategory_name: dataAdd.subName,
         is_active: dataAdd.status,
+        image_web: dataAdd.imageWeb,
+        image_mobile: dataAdd.imageMobile,
       },
-      image_web: dataAdd.imageWeb,
-      image_mobile: dataAdd.imageMobile,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(updateSubCategory(dataObject))
@@ -136,9 +136,9 @@ const AddBrandPage = () => {
       data :{
         subcategory_name: dataAdd.subName,
         is_active: dataAdd.status,
+        image_web: dataAdd.imageWebName,
+        image_mobile: dataAdd.imageMobileName,
       },
-      image_web: dataAdd.imageWebName,
-      image_mobile: dataAdd.imageMobileName,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(createSubCategory(dataObject))

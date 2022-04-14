@@ -47,10 +47,10 @@ export interface CreateBrandTypes {
     data: {
         category_name : string;
         is_active: boolean,
+        image_web : any;
+        image_mobile: any;
     };
     access_token: string;
-    image_web : any;
-    image_mobile: any;
 }
 
 interface SubCategoryProps {

@@ -49,19 +49,12 @@ export interface ShowCategoryProps {
 
 export const createSubCategory = createAsyncThunk('subcategory/post', async (props: CreateSubCategoryTypes) => {
     try {
-        const { data, image_web, image_mobile, id} = props;
-        let formDataCreate = new FormData();
-        formDataCreate.append('image_web', image_web);
-        formDataCreate.append('image_mobile', image_mobile);
-        formDataCreate.append('data', JSON.stringify({
-            subcategory_name : data.subcategory_name,
-            is_active : data.is_active
-        }));
-        const response = await axios.post(process.env.REACT_APP_API_URL + '/merchant/subcategory/' + id, formDataCreate, {
+        const { data, id} = props;
+        const response = await axios.post(process.env.REACT_APP_API_URL + '/merchant/subcategory/' + id, data, {
             headers: {
                 api_key: process.env.REACT_APP_API_KEY,
                 token: props.access_token,
-                "Content-Type": 'multipart/form-data',
+                "Content-Type": 'application/json',
             }
         })
         if (response && response.data) {
@@ -90,19 +83,12 @@ export const createSubCategory = createAsyncThunk('subcategory/post', async (pro
 
 export const updateSubCategory = createAsyncThunk('subcategory/update', async (props: CreateSubCategoryTypes) => {
     try {
-        const { data, image_web, image_mobile } = props;
-        let formDataUpdate = new FormData();
-        formDataUpdate.append('image_web', image_web);
-        formDataUpdate.append('image_mobile', image_mobile);
-        formDataUpdate.append('data', JSON.stringify({
-            subcategory_name : data.subcategory_name,
-            is_active : data.is_active
-        }));
-        const response = await axios.put(`${process.env.REACT_APP_API_URL}/merchant/subcategory/${props.id}/update`, formDataUpdate, {
+        const { data } = props;
+        const response = await axios.put(`${process.env.REACT_APP_API_URL}/merchant/subcategory/${props.id}/update`, data, {
             headers: {
                 api_key: process.env.REACT_APP_API_KEY,
                 token: props.access_token,
-                "Content-Type": 'multipart/form-data',
+                "Content-Type": 'application/json',
             }
         })
         if (response && response.data) {
