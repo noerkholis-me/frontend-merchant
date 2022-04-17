@@ -48,6 +48,12 @@ export const validateEmail = (email: string) => {
 
 export const convertToValidDate = (val: any) => {
   let parts = val.split('-');
-  let mydate = new Date(parts[2], parts[1] - 1, parts[0]); 
+  let mydate = new Date(parts[2], parts[1] - 1, parts[0]);
   return mydate;
+}
+
+export const formatCurrency = (money: number) => {
+  return new Intl.NumberFormat('id-ID',
+    { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }
+  ).format(money);
 }

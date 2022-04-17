@@ -15,6 +15,7 @@ import TextField from "src/components/Inputs/TextField";
 import { createCategory, updateCategory } from "src/redux/category";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
+import { uploadImage } from "src/helper/uploadFile";
 
 interface RouteState {
   data: any;
@@ -60,9 +61,9 @@ const AddBrandPage = () => {
       data :{
         category_name: dataAdd.name,
         is_active: dataAdd.status,
+        image_web: dataAdd.imageWeb,
+        image_mobile: dataAdd.imageMobile,
       },
-      image_web: dataAdd.imageWeb,
-      image_mobile: dataAdd.imageMobile,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(updateCategory(dataObject))
@@ -94,9 +95,9 @@ const AddBrandPage = () => {
       data :{
         category_name: dataAdd.name,
         is_active: dataAdd.status,
+        image_web: dataAdd.imageWebName,
+        image_mobile: dataAdd.imageMobileName,
       },
-      image_web: dataAdd.imageWebName,
-      image_mobile: dataAdd.imageMobileName,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(createCategory(dataObject))
@@ -166,6 +167,22 @@ const AddBrandPage = () => {
     }
   };
 
+  const handleUploadFile = async (file: any, typeUpload : string) => {
+    let key = typeUpload === 'imageWeb' ? 'category_web' : 'category_mobile';
+    let formdata = new FormData();
+    formdata.append("image_count", "1");
+    formdata.append("image-1", file);
+    await uploadImage(formdata, 'category').then((res) => {
+      if (res.status === 200) {
+        setDataAdd({
+          ...dataAdd,
+          [typeUpload]: res.data.data["image-1"],
+          [`${typeUpload}Name`]: res.data.data["image-1"],
+        })
+      }
+    });
+  };
+
   const handleImage = (e : any, data : string) => {
     if(e.target.files && e.target.files[0] ){
       let imageName = e.target.files[0];
@@ -188,11 +205,11 @@ const AddBrandPage = () => {
             [data]: `Dimensi tidak boleh lebih dari ${imageValidation}x${imageValidation}`,
           });
         } else {
-          setDataAdd({
-            ...dataAdd,
-            [data]: img.src,
-            [`${data}Name`]: imageName,
-          })
+          handleUploadFile(imageName, data).then(
+            (res: any) => {
+              console.log("IMAGE UP OK");
+            }
+          );
           setErrorValidasi({
             ...errorValidasi,
             [data]: "",

@@ -8,89 +8,244 @@ import { Button } from "src/components/styled/button.styled";
 import TextField from "src/components/Inputs/TextField";
 import Dropdown, { OptionProps } from "src/components/Inputs/Dropdown";
 import { Stack, Box, Switch, Grid } from "@mui/material";
+import { discounttypes } from "src/constants/general";
 import { getAllStore, ListStoreData } from "src/redux/storelist";
-import { showProduct, ProductType } from "src/redux/products";
+import { formatCurrency } from "src/helper/generalFunction";
+import {
+  getDetailProductStore,
+  assignProductStore,
+  ProductStoreType,
+  CreateProductStoreTypes,
+  updateStatus,
+  updateProductStore,
+  removeProductStore,
+} from "src/redux/productStore";
 import { ToastContainer, toast } from "react-toastify";
 import DataTable from "react-data-table-component";
 import Dialog from "src/components/Modal/dialog";
 import { IconX } from "@tabler/icons";
 import CurrencyFormat from "react-currency-format";
+import { IconButton } from "@mui/material";
+import { Delete, Edit } from "@mui/icons-material";
+import ConfirmationModal from "src/components/Modal/confirmation";
+
+const initial = {
+  id: "",
+  store_id: "",
+  product_id: "",
+  is_active: true,
+  store_price: "",
+  discount_type: "",
+  discount: "",
+  final_price: 0,
+};
 
 const AssignStoreProduct = () => {
   const navigate = useNavigate();
   const { key } = useParams();
   const { thunkDispatch } = useRedux();
   const [page, setPage] = React.useState(0);
-  const [limit, setLimit] = React.useState(10);
+  const [submit, setSubmit] = React.useState(false);
+  const [limit, setLimit] = React.useState(5);
   const [open, setOpen] = React.useState(false);
+  const [isCreate, setIsCreate] = React.useState(true);
+  const [deleteModal, setDeleteModal] = React.useState(false);
+  const [deleteID, setDeleteID] = React.useState(0);
   const [stores, setStores] = React.useState<ListStoreData[]>();
-  const [product, setProduct] = React.useState<ProductType>();
-  const [payload, setPayload] = React.useState({
-    store_id: "",
-    price: "",
-    disc_type: "",
-    disc: "",
-    price_final: "",
-  });
+  const [product, setProduct] = React.useState<ProductStoreType>();
+  const [payload, setPayload] = React.useState(initial);
 
-  const discounttype = [
-    {
-      value: "percent",
-      label: "Persentase",
-    },
-    {
-      value: "discount",
-      label: "Potongan Harga",
-    },
-  ];
+  const getTotalDisc = () => {
+    if (payload.store_price && payload.discount_type) {
+      let type = payload.discount_type;
+      let price = Number(payload.store_price);
+      let disc = Number(payload.discount);
+      let totalDisc = 0;
+      let afterPrice = price;
+      if (type === "percent") {
+        totalDisc = price * (disc / 100);
+        afterPrice = price - totalDisc;
+      } else {
+        afterPrice = price - disc;
+      }
+      setPayload({
+        ...payload,
+        final_price: afterPrice,
+      });
+    }
+  };
 
-  let datas = [
-    {
-      store: "Jakarta",
-      price: "15.0000",
-      status: true,
-    },
-    {
-      store: "Bandung",
-      price: "20.0000",
-      status: true,
-    },
-    {
-      store: "Batam",
-      price: "30.0000",
-      status: true,
-    },
-  ];
+  const handleUpdateStatus = (id: number, status: boolean) => {
+    thunkDispatch(updateStatus({ is_active: status, id: id }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success("Berhasil mengubah status");
+          fetchDetail();
+        }
+      });
+  };
+
+  const handleUpdateClick = (store: any) => {
+    setIsCreate(false);
+    setPayload(store);
+    setOpen(true);
+  };
+
+  const handleUpdate = () => {
+    setSubmit(true);
+    if (payload.store_id && payload.store_price) {
+      let body: CreateProductStoreTypes = {
+        discount: Number(payload.discount),
+        discount_type: payload.discount_type,
+        final_price: Number(payload.final_price),
+        is_active: payload.is_active,
+        id: payload.id,
+        product_id: Number(payload.product_id),
+        store_id: Number(payload.store_id),
+        store_price: Number(payload.store_price),
+      };
+      thunkDispatch(updateProductStore(body))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            toast.success("Sukses mengubah harga toko!");
+            fetchDetail();
+            setOpen(false);
+          }
+        });
+    }
+  };
+
+  const handleDelete = () => {
+    thunkDispatch(removeProductStore(deleteID))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success("Product toko berhasil dihapus");
+          fetchDetail();
+          setDeleteModal(false);
+        }
+      });
+  };
 
   const columns = [
     {
       name: "Toko",
-      selector: (row: any) => row.store,
+      selector: (row: any) => row.store_name,
       sortable: true,
     },
     {
       name: "Harga (Rp)",
-      selector: (row: any) => row.price,
+      cell: (row: any) => {
+        return formatCurrency(row.store_price);
+      },
       sortable: true,
+    },
+    {
+      name: "Diskon",
+      cell: (row: any) => {
+        return (
+          <NormalText>
+            {row.discount_type === "discount" ? "Rp" : ""}{" "}
+            {row.discount === "discount"
+              ? formatCurrency(row.discount)
+              : row.discount}
+            {row.discount_type === "percent" ? "%" : ""}
+          </NormalText>
+        );
+      },
+    },
+    {
+      name: "Harga Diskon",
+      cell: (row: any) => {
+        return formatCurrency(row.final_price);
+      },
     },
     {
       name: "Status",
       center: true,
       cell: (row: any) => {
-        return <Switch checked={row.status} onChange={() => null} />;
+        return (
+          <Switch
+            checked={row.is_active}
+            onChange={() => handleUpdateStatus(row.id, !row.is_active)}
+          />
+        );
+      },
+    },
+    {
+      name: "Opsi",
+      center: true,
+      cell: (row: any) => {
+        return (
+          <>
+            <IconButton
+              aria-label="edit"
+              color="primary"
+              onClick={() => {
+                setSubmit(false);
+                handleUpdateClick(row);
+              }}
+            >
+              <Edit />
+            </IconButton>
+            <IconButton
+              aria-label="delete"
+              color="error"
+              onClick={() => {
+                setDeleteID(row.id);
+                setDeleteModal(true);
+              }}
+            >
+              <Delete />
+            </IconButton>
+          </>
+        );
       },
     },
   ];
 
-  React.useEffect(() => {
-    if (key) {
-      thunkDispatch(showProduct(Number(key)))
+  const handleSave = () => {
+    setSubmit(true);
+    if (payload.store_id && payload.store_price) {
+      let form: CreateProductStoreTypes = {
+        discount: Number(payload.discount),
+        discount_type: payload.discount_type,
+        is_active: true,
+        final_price: Number(payload.final_price),
+        product_id: Number(key),
+        store_id: Number(payload.store_id),
+        store_price: Number(payload.store_price),
+      };
+
+      thunkDispatch(assignProductStore(form))
         .unwrap()
         .then((res) => {
           if (res && res.status === "success") {
-            setProduct(res.data.data);
+            toast.success("Produk toko berhasil di assign!");
+            setOpen(false);
+            setPayload(initial);
+            fetchDetail();
           }
         });
+    }
+  };
+
+  const fetchDetail = () => {
+    thunkDispatch(getDetailProductStore(Number(key)))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setProduct(res.data.data);
+          console.log(res);
+        }
+      });
+  };
+
+  React.useEffect(() => {
+    if (key) {
+      fetchDetail();
     }
     thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
       .unwrap()
@@ -101,9 +256,19 @@ const AssignStoreProduct = () => {
       });
   }, []);
 
+  React.useEffect(() => {
+    getTotalDisc();
+  }, [payload.store_price, payload.discount, payload.discount_type]);
+
   return (
     <MerchantLayout>
       <ToastContainer />
+      <ConfirmationModal
+        open={deleteModal}
+        handleClose={() => setDeleteModal(false)}
+        handleConfirm={() => handleDelete()}
+        description={"Apakah anda yakin ingin menghapus item ini?"}
+      />
       <Dialog open={open} handleClose={() => setOpen(false)}>
         <Box sx={{ backbround: "white" }}>
           <Stack
@@ -113,7 +278,7 @@ const AssignStoreProduct = () => {
             alignItems={"center"}
           >
             <NormalText fontWeight="bold" fontSize={"18px"}>
-              Harga Toko
+              {!isCreate ? "Ubah" : ""} Harga Toko
             </NormalText>
             <IconX
               style={{ cursor: "pointer" }}
@@ -123,10 +288,13 @@ const AssignStoreProduct = () => {
           <Grid item xs={12} sm={12} md={12}>
             <Dropdown
               value={payload.store_id}
-              onChange={(e: any) =>
-                setPayload({ ...payload, store_id: e.value })
-              }
+              onChange={(e: any) => {
+                setPayload({ ...payload, store_id: e });
+              }}
               label="Pilih Toko"
+              isRequired
+              validationText="Toko wajib diisi"
+              validationType={submit && !payload.store_id ? "ERROR" : ""}
               options={
                 stores
                   ? stores.map((item) => {
@@ -142,32 +310,48 @@ const AssignStoreProduct = () => {
             <CurrencyFormat
               customInput={TextField}
               thousandSeparator={true}
+              value={payload.store_price}
               onValueChange={(e: any) => {
-                setPayload({ ...payload, price: e.value });
+                setPayload({ ...payload, store_price: e.value });
               }}
             />
+            {submit && !payload.store_price && (
+              <NormalText fontSize={"12px"} color={"#f12147"}>
+                Harga produk wajib diisi!
+              </NormalText>
+            )}
             <Grid container spacing={1}>
               <Grid item xs={12} sm={6} md={6}>
                 <Dropdown
-                  value={payload.disc_type}
+                  value={payload.discount_type}
                   onChange={(e: any) =>
-                    setPayload({ ...payload, disc_type: e.value })
+                    setPayload({ ...payload, discount_type: e })
                   }
                   label="Tipe Diskon"
-                  options={discounttype}
+                  options={discounttypes}
                 />
               </Grid>
               <Grid item xs={12} sm={6} md={6}>
-                <TextField label={"Diskon"}></TextField>
+                <TextField
+                  value={payload.discount}
+                  onChange={(e: any) =>
+                    setPayload({ ...payload, discount: e.target.value })
+                  }
+                  label={"Diskon"}
+                ></TextField>
               </Grid>
             </Grid>
             <TextField
               label={"Harga produk setelah diskon (Rp)"}
               readonly
+              value={payload.final_price}
             ></TextField>
             <Stack direction={"row"} spacing={1} margin={"10px 0 0 0"}>
-              <Button variant="primary" onClick={() => setOpen(false)}>
-                Simpan
+              <Button
+                variant="primary"
+                onClick={() => (isCreate ? handleSave() : handleUpdate())}
+              >
+                {isCreate ? "Simpan" : "Simpan Perubahan"}
               </Button>
               <Button variant="secondary" onClick={() => setOpen(false)}>
                 Batal
@@ -192,7 +376,11 @@ const AssignStoreProduct = () => {
         </NormalText>
         <Button
           variant="primary"
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            setSubmit(false);
+            setOpen(true);
+            setIsCreate(true);
+          }}
           margin={"20px 0 20px 0"}
         >
           Tambah Toko {"&"} Harga Toko
@@ -203,15 +391,23 @@ const AssignStoreProduct = () => {
         </NormalText>
         <DataTable
           columns={columns}
-          data={datas}
+          data={
+            product && product.productStore && product.productStore.length > 0
+              ? product.productStore
+              : []
+          }
           responsive
           pagination
           striped
-          paginationTotalRows={datas.length}
+          paginationRowsPerPageOptions={[5, 10, 25, 50]}
+          paginationTotalRows={
+            product && product.productStore && product.productStore.length > 0
+              ? product.productStore.length
+              : 0
+          }
           paginationPerPage={limit}
           onChangeRowsPerPage={(limit) => setLimit(limit)}
           onChangePage={(page) => setPage(page)}
-          paginationServer
         />
       </Card>
     </MerchantLayout>

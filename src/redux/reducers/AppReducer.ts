@@ -14,6 +14,7 @@ import { StoreListReducer } from "../storelist";
 import { BrandsReducer } from "../brands";
 import { CategoryReducer } from "../category"
 import { SubCategoryReducer } from "../subCategory"
+import { SubSubCategoryReducer } from "../subCategoryLevel3"
 import { SequenceReducer } from "../sequence"
 import { BannerReducer } from "../banner"
 import StoreState from '../state'
@@ -48,6 +49,7 @@ const AppReducer = persistCombineReducers<StoreState>({
     SubCategory: SubCategoryReducer,
     Sequence: SequenceReducer,
     Banner: BannerReducer,
+    SubSubCategory : SubSubCategoryReducer,
 })
 
 export default AppReducer

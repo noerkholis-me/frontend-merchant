@@ -6,11 +6,9 @@ import { Delete, Edit, Search } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import {
-  getAllProduct,
+  getAllProductStore,
   ProductResponseProps,
-  removeProduct,
-  updateStatus,
-} from "src/redux/products";
+} from "src/redux/productStore";
 import useRedux from "src/redux/useRedux";
 import { ToastContainer, toast } from "react-toastify";
 import { NormalText } from "src/components/styled/text.styled";
@@ -25,10 +23,8 @@ const ProductStoreList = () => {
   const [status, setStatus] = React.useState("true");
   const [loading, setLoading] = React.useState(false);
   const [open, setOpen] = React.useState(false);
-  const [assign, setAssign] = React.useState(false);
-  const [deletedId, setDeletedId] = React.useState(0);
-  const [products, setProducts] = React.useState<ProductResponseProps>();
-  const [selectedItem, setSelectedItem] = React.useState({});
+  const [productStores, setProductStore] =
+    React.useState<ProductResponseProps>();
 
   const columns = [
     {
@@ -43,9 +39,14 @@ const ProductStoreList = () => {
     },
     {
       name: "Daftar Toko",
-      sortable: true,
-      cell: () => {
-        ("");
+      cell: (row: any) => {
+        return row.productStore && row.productStore.length > 0
+          ? row.productStore
+              .map((item: any) => {
+                return item.store_name;
+              })
+              .join(", ")
+          : "";
       },
     },
     {
@@ -75,51 +76,24 @@ const ProductStoreList = () => {
             >
               <Search />
             </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => {
-                alert("Delete Action");
-              }}
-            >
-              <Delete />
-            </IconButton>
           </Grid>
         );
       },
     },
   ];
 
-  const handleDelete = () => {
-    thunkDispatch(removeProduct(deletedId))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status === "success") {
-          toast.success(res.data.message);
-          fetchProduct();
-          setOpen(!open);
-        }
-      })
-      .catch((err) => {
-        toast.error("Terjadi Kesalahan");
-        console.log(err);
-        setOpen(!open);
-      });
-  };
-
   const fetchProduct = () => {
     thunkDispatch(
-      getAllProduct({
+      getAllProductStore({
         limit: limit,
         offset: page - 1,
         filter: filter ?? "",
-        status: status,
       })
     )
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
-          setProducts(res.data);
+          setProductStore(res.data);
         }
       });
   };
@@ -131,15 +105,15 @@ const ProductStoreList = () => {
   return (
     <MerchantLayout>
       <ToastContainer />
-      <ConfirmationModal
+      {/* <ConfirmationModal
         open={open}
         handleConfirm={() => handleDelete()}
         handleClose={() => setOpen(!open)}
         title="Konfirmasi"
         description="Apakah anda yakin ingin menghapus produk ini?"
-      ></ConfirmationModal>
+      ></ConfirmationModal> */}
       <Tables
-        records={products?.data ?? []}
+        records={productStores?.data ?? []}
         columns={columns}
         title="Produk Toko"
         isSearch={true}
@@ -148,8 +122,8 @@ const ProductStoreList = () => {
         progressPending={loading}
         paginationPerPage={limit}
         totalRow={
-          products && products.meta && products.meta.total
-            ? products.meta.total
+          productStores && productStores.meta && productStores.meta.total
+            ? productStores.meta.total
             : 0
         }
         onChangePage={(page) => setPage(page)}
