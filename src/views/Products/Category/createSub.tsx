@@ -13,32 +13,38 @@ import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
 // import { Button } from "src/components/styled/button.styled";
 import { createSubCategory, updateSubCategory } from "src/redux/subCategory";
+import { createSubSubCategory, updateSubSubCategory } from "src/redux/subCategoryLevel3";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
+import { uploadImage } from "src/helper/uploadFile";
 
 interface RouteState {
   data: any;
   statusUrl: string;
   categoryName: string;
+  subCategoryName: string;
+  idSub: any;
+  idCategory: any;
 };
 
 const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  let { data, statusUrl, categoryName } = location.state as RouteState;
+  let { data, statusUrl, subCategoryName, categoryName, idSub, idCategory } = location.state as RouteState;
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
     name: categoryName?? "",
-    imageWeb: statusUrl === 'edit' ? data?.image_web?? "" : "",
-    imageWebName : statusUrl === 'edit' ? data?.image_web?? "" : "",
-    imageMobileName : statusUrl === 'edit' ? data?.image_mobile ?? "" : "",
-    imageMobile :statusUrl === 'edit' ? data?.image_mobile?? "" : "",
+    imageWeb: statusUrl === "edit-level-2" || statusUrl === "edit-level-3" ? data?.image_web?? "" : "",
+    imageWebName : statusUrl === "edit-level-2" || statusUrl === "edit-level-3" ? data?.image_web?? "" : "",
+    imageMobileName : statusUrl === "edit-level-2" || statusUrl === "edit-level-3" ? data?.image_mobile ?? "" : "",
+    imageMobile : statusUrl === "edit-level-2" || statusUrl === "edit-level-3" ? data?.image_mobile?? "" : "",
     metaTitle:'',
     metaDescription: '',
     metaKeyword: '',
-    status : statusUrl === 'edit' ? data?.is_active : false,
-    subName: statusUrl === 'edit' ? data?.subcategory_name?? "" : "",
+    status : statusUrl === "edit-level-2" || statusUrl === "edit-level-3" ? data?.is_active : false,
+    subName: statusUrl === "edit-level-2" ? data?.subcategory_name?? "" :  statusUrl === "edit-level-3" || statusUrl === "add-level-3" ? subCategoryName : "",
+    subNameLevel: statusUrl === "edit-level-3" ? data?.subscategory_name ?? "" : "",
   });
   const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({
@@ -63,12 +69,46 @@ const AddBrandPage = () => {
       data :{
         subcategory_name: dataAdd.subName,
         is_active: dataAdd.status,
+        image_web: dataAdd.imageWeb,
+        image_mobile: dataAdd.imageMobile,
       },
-      image_web: dataAdd.imageWeb,
-      image_mobile: dataAdd.imageMobile,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(updateSubCategory(dataObject))
+      .unwrap()
+      .then((res : any) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err : any) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
+  const handleEditSubSub = () => {
+    let dataObject = {
+      id : data.id?? "",
+      idSub : idSub?? "",
+      data :{
+        subscategory_name: dataAdd.subNameLevel,
+        is_active: dataAdd.status,
+        image_web: dataAdd.imageWeb,
+        image_mobile: dataAdd.imageMobile,
+      },
+      access_token: Auth.data.access_token,
+    };
+    thunkDispatch(updateSubSubCategory(dataObject))
       .unwrap()
       .then((res : any) => {
         if (res && res.status == "success") {
@@ -96,12 +136,46 @@ const AddBrandPage = () => {
       data :{
         subcategory_name: dataAdd.subName,
         is_active: dataAdd.status,
+        image_web: dataAdd.imageWebName,
+        image_mobile: dataAdd.imageMobileName,
       },
-      image_web: dataAdd.imageWebName,
-      image_mobile: dataAdd.imageMobileName,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(createSubCategory(dataObject))
+      .unwrap()
+      .then((res : any) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err :any) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
+  const handleAddSubSub = () => {
+    let dataObject = {
+      id : idCategory?? "",
+      idSub : idSub?? "",
+      data :{
+        subscategory_name: dataAdd.subNameLevel,
+        is_active: dataAdd.status,
+        image_web: dataAdd.imageWebName,
+        image_mobile: dataAdd.imageMobileName,
+      },
+      access_token: Auth.data.access_token,
+    };
+    thunkDispatch(createSubSubCategory(dataObject))
       .unwrap()
       .then((res : any) => {
         if (res && res.status == "success") {
@@ -146,7 +220,7 @@ const AddBrandPage = () => {
         ...errorValidasi,
         name:
           dataAdd.name.length > 50
-            ? "Maks 50 karakter nama brands"
+            ? "Maks 50 karakter nama sub category"
             : "",
         imageWeb: "",
         imageMobile: "",
@@ -168,8 +242,27 @@ const AddBrandPage = () => {
         status: "",
         subName : '',
       });
-      statusUrl === 'edit' ? handleEditUser() : handleAddUser();
+      statusUrl === "edit-level-2" ? handleEditUser() : 
+      statusUrl === 'edit-level-3' ? handleEditSubSub() : 
+      statusUrl === 'add-level-3' ? handleAddSubSub() : handleAddUser();
     }
+  };
+
+  const handleUploadFile = async (file: any, typeUpload : string) => {
+    let key = typeUpload === 'imageWeb' ? 'subcategory_web' : 'subcategory_mobile';
+    let type = statusUrl === 'edit-level-3' || statusUrl === 'add-level-3' ? 'subscategory' : 'subcategory';
+    let formdata = new FormData();
+    formdata.append("image_count", "1");
+    formdata.append("image-1", file);
+    await uploadImage(formdata, type).then((res) => {
+      if (res.status === 200) {
+        setDataAdd({
+          ...dataAdd,
+          [typeUpload]: res.data.data["image-1"],
+          [`${typeUpload}Name`]: res.data.data["image-1"],
+        })
+      }
+    });
   };
 
   const handleImage = (e : any, data : string) => {
@@ -194,11 +287,11 @@ const AddBrandPage = () => {
             [data]: `Dimensi tidak boleh lebih dari ${imageValidation}x${imageValidation}`,
           });
         } else {
-          setDataAdd({
-            ...dataAdd,
-            [data]: img.src,
-            [`${data}Name`]: imageName,
-          })
+          handleUploadFile(imageName, data).then(
+            (res: any) => {
+              console.log("IMAGE UP OK");
+            }
+          );
           setErrorValidasi({
             ...errorValidasi,
             [data]: "",
@@ -222,13 +315,13 @@ const AddBrandPage = () => {
     <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
       {statusModal === "success" ? (
         <span>
-          Sukses {statusUrl === 'edit' ? 'Mengupdate' : 'Menambah' } Sub Kategori
+          Sukses {statusUrl === "edit-level-2" ? 'Mengupdate' : 'Menambah' } Sub Kategori
         </span>
       ) : SubCategory?.error?.response?.data?.message ? (
         <span>{SubCategory.error.response.data.message}</span>
       ) : (
         <span>
-          Gagal {statusUrl === 'edit' ? 'Mengupdate' : 'Menambah' } Sub Kategori, <br /> mohon periksa kembali form data anda
+          Gagal {statusUrl === "edit-level-2" ? 'Mengupdate' : 'Menambah' } Sub Kategori, <br /> mohon periksa kembali form data anda
         </span>
       )}
     </NormalText>
@@ -255,7 +348,7 @@ const AddBrandPage = () => {
         fontSize={"18px"}
         margin={"0 0 20px 0"}
       >
-        {statusUrl === 'edit' ? "Edit Sub Kategori" : "Tambah Sub Kategori"}
+        {statusUrl === "edit-level-2" ? "Edit Sub Kategori" : "Tambah Sub Kategori"}
       </NormalText>
       <form>
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
@@ -264,14 +357,30 @@ const AddBrandPage = () => {
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"18px"} fontWeight='bold'>
           {dataAdd.name}
         </NormalText>
+        {statusUrl === "add-level-3" || statusUrl === "edit-level-3" ?
+        <>
+          <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
+            Nama Sub Kategori *
+          </NormalText>
+          <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"18px"} fontWeight='bold'>
+            {dataAdd.subName}
+          </NormalText>
+        </> : null
+        }
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Nama Sub Kategori *
+         Nama Sub Kategori *
         </NormalText>
         <TextField
           type={"text"}
           style={{ height: 45 }}
-          value={dataAdd.subName}
+          value={statusUrl === "add-level-3" || statusUrl === "edit-level-3" ? dataAdd.subNameLevel : dataAdd.subName}
           onChange={(event: any) =>
+            statusUrl === "add-level-3" || statusUrl === "edit-level-3" ? 
+            setDataAdd({
+              ...dataAdd,
+              subNameLevel: event.target.value,
+            })
+            :
             setDataAdd({
               ...dataAdd,
               subName: event.target.value,
