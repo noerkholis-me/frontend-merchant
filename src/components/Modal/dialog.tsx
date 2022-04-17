@@ -31,7 +31,7 @@ const Container = styled(Box)`
   min-width: 400px;
   width: 600px;
   border-radius: 10px;
-  padding: 10px;
+  padding: 20px;
 
   &:focus {
     border: none !important;
