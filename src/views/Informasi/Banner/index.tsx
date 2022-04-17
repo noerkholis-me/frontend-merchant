@@ -226,7 +226,7 @@ const BannerPage = () => {
           fontSize={"20px"} 
           margin={"0 0 20px 0"}
         >
-          {update ? 'Update Banner' : 'Hapus Brand'}
+          {update ? 'Update Banner' : 'Hapus Banner'}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
           {statusDel == 'success' ? `Sukses ${update ? 'mengubah status' : 'menghapus'} banner` :

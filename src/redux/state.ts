@@ -12,6 +12,7 @@ import { CategoryState } from "./category/types"
 import { SubCategoryState } from "./subCategory/types"
 import { SequenceState } from "./sequence/types"
 import { BannerState } from "./banner/types"
+import { SubSubCategoryState } from "./subCategoryLevel3/types"
 export default interface StoreState {
     Auth: AuthState;
     Role: RoleState;
@@ -27,4 +28,5 @@ export default interface StoreState {
     SubCategory: SubCategoryState;
     Sequence:SequenceState;
     Banner: BannerState;
+    SubSubCategory: SubSubCategoryState;
 }
