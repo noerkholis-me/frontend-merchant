@@ -104,8 +104,8 @@ const AddBrandPage = () => {
       banner_image_mobile: dataAdd.imageMobile,
       is_active: dataAdd.status,
       is_deleted : false,
-      date_from: `${moment(dataAdd.dateFrom).format('DD-MM-YYYY')} ${dataAdd.timeFrom}`,
-      date_to: `${moment(dataAdd.dateTo).format('DD-MM-YYYY')} ${dataAdd.timeTo}`,
+      date_from: `${moment(dataAdd.dateFrom).format('DD-MM-YYYY')} ${dataAdd.timeFrom}:00`,
+      date_to: `${moment(dataAdd.dateTo).format('DD-MM-YYYY')} ${dataAdd.timeTo}:00`,
     };
     let dataTemp = {
       id : '',
