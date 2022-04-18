@@ -72,7 +72,9 @@ const ProductStoreList = () => {
             <IconButton
               aria-label="edit"
               color="warning"
-              onClick={() => alert("View Action")}
+              onClick={() => {
+                navigate(`/products/store-product/${item.product_id}/view`);
+              }}
             >
               <Search />
             </IconButton>

@@ -409,6 +409,9 @@ const AssignStoreProduct = () => {
           onChangeRowsPerPage={(limit) => setLimit(limit)}
           onChangePage={(page) => setPage(page)}
         />
+        <Button onClick={() => navigate("/products/store-product")}>
+          Kembali
+        </Button>
       </Card>
     </MerchantLayout>
   );
