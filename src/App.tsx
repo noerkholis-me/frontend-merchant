@@ -22,6 +22,7 @@ import ProductView from "./views/Products/Product/view";
 import ProductForm from "./views/Products/Product/form";
 import ProductStoreList from "./views/Products/ProductStore/list";
 import AssignStoreProduct from "./views/Products/ProductStore/assign";
+import DetailProductStore from "./views/Products/ProductStore/view";
 import AddBrandsPage from "./views/Products/Brands/create";
 import ViewBrandsPage from "./views/Products/Brands/view";
 import EditBrandsPage from "./views/Products/Brands/create";
@@ -75,6 +76,7 @@ const App = () => {
       <Route path="/products/categories/sequence" element={<SequencePage />} />
       <Route path="/products/store-product" element={<ProductStoreList />} />
       <Route path="/products/store-product/:key/assign" element={<AssignStoreProduct />} />
+      <Route path="/products/store-product/:key/view" element={<DetailProductStore />} />
       <Route path="/informasi/banner" element={<BannerPage />} />
       <Route path="/informasi/banner/add-banner" element={<AddBannerPage />} />
       <Route path="/informasi/banner/view-banner" element={<ViewBannerPage />} />
