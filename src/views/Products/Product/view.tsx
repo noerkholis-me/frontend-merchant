@@ -12,11 +12,7 @@ import TextField from "src/components/Inputs/TextField";
 import { Stack, Grid, Box, Switch } from "@mui/material";
 import { useNavigate, useParams } from "react-router-dom";
 import Card from "src/components/Cards/card";
-import ImageUpload from "./image.upload";
 import Editor from "src/components/Editor";
-import { CategoryData } from "src/redux/category";
-import { SubCategoryData } from "src/redux/subCategory";
-import { BrandData } from "src/redux/brands";
 import { showProduct } from "src/redux/products";
 import useRedux from "src/redux/useRedux";
 
@@ -25,33 +21,12 @@ const ProductView = () => {
   const { thunkDispatch } = useRedux();
   const { id } = useParams();
   const [activeTab, setActiveTab] = React.useState(0);
-  const [images, setImages] = React.useState([
-    {
-      file: "https://i.ibb.co/dmvLmVG/image.png",
-      main: true,
-    },
-    {
-      file: "https://i.ibb.co/dmvLmVG/image.png",
-      main: false,
-    },
-    {
-      file: "https://i.ibb.co/dmvLmVG/image.png",
-      main: false,
-    },
-    {
-      file: "https://i.ibb.co/dmvLmVG/image.png",
-      main: false,
-    },
-    {
-      file: "https://i.ibb.co/dmvLmVG/image.png",
-      main: false,
-    },
-  ]);
 
   const [payload, setPayload] = React.useState({
     product_name: "",
     category_name: "",
     sub_category_name: "",
+    subs_category_name: "",
     brand_name: "",
     product_detail: {
       product_type: "",
@@ -60,12 +35,11 @@ const ProductView = () => {
       discount_type: "percent",
       discount: 0,
       product_price_after_discount: 0,
-      product_image_main:
-        "https://sandbox-merchant.stagingapps.net/image/mainimage.png",
-      product_image_1: "https://sandbox-merchant.stagingapps.net/image/1.png",
-      product_image_2: "https://sandbox-merchant.stagingapps.net/image/2.png",
-      product_image_3: "https://sandbox-merchant.stagingapps.net/image/3.png",
-      product_image_4: "https://sandbox-merchant.stagingapps.net/image/4.png",
+      product_image_main: "",
+      product_image_1: "",
+      product_image_2: "",
+      product_image_3: "",
+      product_image_4: "",
     },
     product_description: {
       short_description: "",
@@ -85,9 +59,26 @@ const ProductView = () => {
           let response = res.data.data;
           var temp = {
             product_name: response.product_name,
-            category_name: response.category.category_name,
-            sub_category_name: response.sub_category.sub_category_name,
-            brand_name: response.brand.brand_name,
+            category_name:
+              response && response.category && response.category.category_name
+                ? response.category.category_name
+                : "-",
+            sub_category_name:
+              response &&
+              response.sub_category &&
+              response.sub_category.sub_category_name
+                ? response.sub_category.sub_category_name
+                : "-",
+            subs_category_name:
+              response &&
+              response.subs_category &&
+              response.subs_category.subs_category_name
+                ? response.subs_category.subs_category_name
+                : "-",
+            brand_name:
+              response && response.brand && response.brand.brand_name
+                ? response.brand.brand_name
+                : "-",
             product_detail: { ...response.product_detail },
             product_description: { ...response.product_description },
           };
@@ -130,6 +121,12 @@ const ProductView = () => {
                 readonly
               ></TextField>
               <TextField
+                label={"Sub Ketegori"}
+                isRequired
+                value={payload.subs_category_name}
+                readonly
+              ></TextField>
+              <TextField
                 label={"Brand"}
                 isRequired
                 value={payload.brand_name}
@@ -167,7 +164,7 @@ const ProductView = () => {
                     label={"Harga Produk (Rp)"}
                     isRequired
                     readonly
-                    value={payload.product_detail.product_price}
+                    value={Number(payload.product_detail.product_price)}
                   ></TextField>
                   <Grid container spacing={1}>
                     <Grid item xs={12} sm={6} md={6}>
@@ -211,7 +208,9 @@ const ProductView = () => {
                         ? "Silhkan atur diskon produk"
                         : ""
                     }
-                    value={payload.product_detail.product_price_after_discount}
+                    value={Number(
+                      payload.product_detail.product_price_after_discount
+                    )}
                   ></TextField>
                 </Grid>
                 <Grid item xs={12} sm={12} md={12}>

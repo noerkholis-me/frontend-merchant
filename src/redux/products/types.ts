@@ -41,6 +41,10 @@ export interface ProductType {
     id: number,
     sub_category_name: string
   },
+  subs_category: {
+    id: number,
+    subs_category_name: string
+  },
   brand: {
     id: number,
     brand_name: string
@@ -69,6 +73,7 @@ export interface CreateProductTypes {
   product_name: string,
   category_id: number,
   sub_category_id: number,
+  subs_category_id: number,
   brand_id: number,
   product_detail: {
     product_type: string,

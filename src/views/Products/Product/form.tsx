@@ -17,11 +17,15 @@ import ImageUpload from "./image.upload";
 import Editor from "src/components/Editor";
 import { getCategory, CategoryData } from "src/redux/category";
 import { SubCategoryData } from "src/redux/subCategory";
+import {
+  SubCategoryData as SubCategoryLv3Data,
+} from "src/redux/subCategoryLevel3";
 import { getBrand, BrandData } from "src/redux/brands";
 import { createNewProducts, CreateProductTypes } from "src/redux/products";
 import { toast, ToastContainer } from "react-toastify";
 import useRedux from "src/redux/useRedux";
 import { uploadImage } from "src/helper/uploadFile";
+import CurrencyFormat from "react-currency-format";
 
 const ProductForm = () => {
   const navigate = useNavigate();
@@ -33,6 +37,8 @@ const ProductForm = () => {
   const [uploaded, setUploaded] = React.useState("");
   const [categories, setCategories] = React.useState<CategoryData[]>();
   const [subCategories, setSubCategories] = React.useState<SubCategoryData[]>();
+  const [subsCategories, setSubsCategories] =
+    React.useState<SubCategoryLv3Data[]>();
   const [brands, setBrands] = React.useState<BrandData[]>();
   const [images, setImages] = React.useState([
     {
@@ -61,6 +67,7 @@ const ProductForm = () => {
     product_name: "",
     category_id: 0,
     sub_category_id: 0,
+    subs_category_id: 0,
     brand_id: 0,
     product_detail: {
       product_type: "",
@@ -69,12 +76,11 @@ const ProductForm = () => {
       discount_type: "",
       discount: "",
       product_price_after_discount: "",
-      product_image_main:
-        "https://sandbox-merchant.stagingapps.net/image/mainimage.png",
-      product_image_1: "https://sandbox-merchant.stagingapps.net/image/1.png",
-      product_image_2: "https://sandbox-merchant.stagingapps.net/image/2.png",
-      product_image_3: "https://sandbox-merchant.stagingapps.net/image/3.png",
-      product_image_4: "https://sandbox-merchant.stagingapps.net/image/4.png",
+      product_image_main: "",
+      product_image_1: "",
+      product_image_2: "",
+      product_image_3: "",
+      product_image_4: "",
     },
     product_description: {
       short_description: "",
@@ -225,7 +231,7 @@ const ProductForm = () => {
     let formdata = new FormData();
     formdata.append("image_count", "1");
     formdata.append("image-1", file);
-    await uploadImage(formdata,'brand').then((res) => {
+    await uploadImage(formdata, "brand").then((res) => {
       if (res.status === 200) {
         var temp = [...images];
         temp[index].file = res.data.data["image-1"];
@@ -323,8 +329,34 @@ const ProductForm = () => {
                     : []
                 }
                 value={payload.sub_category_id}
+                onChange={(value: any) => {
+                  setPayload({ ...payload, sub_category_id: value });
+                  let subcategory = subCategories?.find(
+                    (x) => x.id === Number(value)
+                  );
+                  setSubsCategories(subcategory?.subsCategory ?? []);
+                }}
+              />
+              <Dropdown
+                label={"Sub Kategori Turunan"}
+                isRequired
+                validationType={
+                  firstStep && !payload.subs_category_id ? "ERROR" : ""
+                }
+                validationText="Sub kategori turunan harus diisi"
+                options={
+                  subsCategories
+                    ? subsCategories.map((x) => {
+                        return {
+                          label: x.subscategory_name,
+                          value: x.id,
+                        } as OptionProps;
+                      })
+                    : []
+                }
+                value={payload.subs_category_id}
                 onChange={(value: any) =>
-                  setPayload({ ...payload, sub_category_id: value })
+                  setPayload({ ...payload, subs_category_id: value })
                 }
               />
               <Dropdown
@@ -399,27 +431,26 @@ const ProductForm = () => {
                   />
                 </Grid>
                 <Grid item xs={12} sm={12} md={6}>
-                  <TextField
-                    label={"Harga Produk (Rp)"}
-                    isRequired
-                    validationType={
-                      secondStep && !payload.product_detail.product_price
-                        ? "ERROR"
-                        : ""
-                    }
-                    validationText={"Harga produk wajib diisi"}
+                  <NormalText fontSize={"12px"}>Harga Produk (Rp) *</NormalText>
+                  <CurrencyFormat
+                    customInput={TextField}
+                    thousandSeparator={true}
                     value={payload.product_detail.product_price}
-                    type={"number"}
-                    onChange={(e) =>
+                    onValueChange={(e: any) => {
                       setPayload({
                         ...payload,
                         product_detail: {
                           ...payload.product_detail,
-                          product_price: e.target.value,
+                          product_price: e.value,
                         },
-                      })
-                    }
-                  ></TextField>
+                      });
+                    }}
+                  />
+                  {secondStep && !payload.product_detail.product_price && (
+                    <NormalText fontSize={"12px"} color={"#f12147"}>
+                      Harga produk wajib diisi
+                    </NormalText>
+                  )}
                   <Grid container spacing={1}>
                     <Grid item xs={12} sm={6} md={6}>
                       <Dropdown
