@@ -33,7 +33,7 @@ export interface MetaProps {
 
 export interface SubCategoryData {
     id: number,
-    subcategory_name: string,
+    subscategory_name: string,
     image_web: string,
     image_mobile: string,
     is_deleted: boolean,

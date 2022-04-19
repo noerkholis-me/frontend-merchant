@@ -1,4 +1,5 @@
 import { ReduxStatus } from "../types";
+import { SubCategoryData as LeveThreeCategoryType } from "../subCategoryLevel3";
 
 export interface SubCategoryState {
     status: ReduxStatus;
@@ -38,14 +39,15 @@ export interface SubCategoryData {
     image_mobile: string,
     is_deleted: boolean,
     is_active: boolean,
+    subsCategory?: LeveThreeCategoryType[]
 }
 
 export interface CreateSubCategoryTypes {
     id: any;
     data: {
-        subcategory_name : string;
+        subcategory_name: string;
         is_active: boolean,
-        image_web : any;
+        image_web: any;
         image_mobile: any;
     };
     access_token: string;
