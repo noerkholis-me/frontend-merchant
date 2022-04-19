@@ -109,8 +109,8 @@ export const updateStore = createAsyncThunk('products/put', async (props: Create
                 token: getToken()
             }
         };
-        const { product_name, brand_id, category_id, sub_category_id, product_detail, product_description } = props
-        const response = await ApiService.put(`${process.env.REACT_APP_API_URL}/merchant/product/${props.id}`, { product_name, brand_id, category_id, sub_category_id, product_detail, product_description }, config)
+        const { product_name, brand_id, category_id, sub_category_id, subs_category_id, product_detail, product_description } = props
+        const response = await ApiService.put(`${process.env.REACT_APP_API_URL}/merchant/product/${props.id}`, { product_name, brand_id, subs_category_id, category_id, sub_category_id, product_detail, product_description }, config)
         if (response && response.data) {
             return {
                 data: response.data,

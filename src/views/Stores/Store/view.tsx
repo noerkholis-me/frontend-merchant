@@ -138,21 +138,25 @@ const DetailStorePage = () => {
         <TextField
           label={"Nomor Telepon"}
           isRequired
+          readonly
           value={detail && detail.store_phone ? detail.store_phone : ""}
         ></TextField>
         <TextField
           label={"URL Google Maps"}
           isRequired
+          readonly
           value={detail && detail.google_maps_url ? detail.google_maps_url : ""}
         ></TextField>
         <TextField
           label={"Latitude"}
           isRequired
+          readonly
           value={detail && detail.latitude ? detail.latitude : ""}
         ></TextField>
         <TextField
           label={"Longitude"}
           isRequired
+          readonly
           value={detail && detail.longitude ? detail.longitude : ""}
         ></TextField>
         <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
