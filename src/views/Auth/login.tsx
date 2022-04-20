@@ -94,7 +94,8 @@ const Login = () => {
           Lupa kata sandi
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          Masukkan alamat email Anda di bawah ini <br /> dan kami akan mengirimkan tautan untuk mereset <br /> kata sandi Anda
+          Masukkan alamat email Anda di bawah ini <br /> dan kami akan
+          mengirimkan tautan untuk mereset <br /> kata sandi Anda
         </NormalText>
         <form onSubmit={submitForgotPassword}>
           <TextField
@@ -133,16 +134,18 @@ const Login = () => {
               alignItems={"center"}
             >
               <Stack direction={"column"} alignItems={"center"}>
-                <Box>
+                <Boxs>
                   <NormalText textAlign="center" fontSize="25px">
                     Login
                   </NormalText>
                   <NormalText
                     textAlign="center"
                     margin="0 0 15px 0"
+                    wordBreak="break-word"
                     fontSize={"1.25rem"}
                   >
-                    Silakan masukkan informasi Anda di bawah ini untuk melanjutkan
+                    Silakan masukkan informasi Anda di bawah ini untuk
+                    melanjutkan
                   </NormalText>
                   {isLoginFailed && (
                     <NormalText
@@ -233,7 +236,7 @@ const Login = () => {
                       </Button>
                     </Stack>
                   </form>
-                </Box>
+                </Boxs>
               </Stack>
             </BoxRight>
           </Grid>
@@ -243,8 +246,14 @@ const Login = () => {
   );
 };
 
+const Boxs = styled(Box)`
+  @media only screen and (max-width: 786px) {
+    width: 80%;
+  }
+`;
+
 const BoxStyled = styled(Box)`
-  @media only screen and (max-width: 900px) {
+  @media only screen and (max-width: 786px) {
     height: 20vh;
   }
 `;
