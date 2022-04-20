@@ -21,6 +21,7 @@ import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
+// import "./stylesCss.css";
 
 const UserListPage = () => {
   const navigate = useNavigate();
@@ -67,7 +68,7 @@ const UserListPage = () => {
   const columns = [
     {
       name: "Nama Kategori",
-      selector: (row : any) => row.category_name,
+      selector: (row : any) => { return <span style={{ fontSize: '14px' }}>{row.category_name}</span> },
       sortable: true,
       center: true,
     },
@@ -315,6 +316,7 @@ const UserListPage = () => {
     <div>
       {row.data && row.data.subCategory && row.data.subCategory.length != 0 ? row.data.subCategory.map((x: any, y: any) => {
         return(
+        <>
          <Grid container spacing={2} style={{ margin: 10 }} key={y}>
            <Grid item 
             xs={1} 
@@ -328,19 +330,27 @@ const UserListPage = () => {
             </IconButton>
           </Grid>
           <Grid item 
-            xs={5} 
+            xs={3} 
             container
             direction="row"
             justifyContent="center"
             alignItems="center"
           >
-            <span>{x.subcategory_name}</span>
+            <span style={{ fontSize: '14px' }}>{x.subcategory_name}</span>
           </Grid>
-          <Grid item xs={2}>
+          <Grid 
+            item 
+            xs={4} 
+            sx={{ paddingLeft : '10px' }}
+            container
+            direction="row"
+            justifyContent="center"
+            alignItems="center">
             <Switch checked={x.is_active} onChange={(e: any) => handleUpdateCategory(e.target.checked, x.id, 'subcategory')}/>
           </Grid>
           <Grid item 
             xs={4} 
+            sx={{ paddingRight : '30px' }}
             container
             direction="row"
             justifyContent="center"
@@ -359,28 +369,25 @@ const UserListPage = () => {
               <Delete />
             </IconButton>
           </Grid>
+          </Grid>
           {showRowExpand && x.subsCategory && x.subsCategory.length !== 0 ?
             x.subsCategory.map((dataSub:any, index: number) => {
               return(
-              <Grid container spacing={2} style={{ margin: 10 }} key={index}>
+              <Grid container key={index}>
                 <Grid item 
-                  xs={6} 
+                  sx={{ width : '49%' }}
                   container
                   direction="row"
                   justifyContent="center"
                   alignItems="center"
                 >
-                  <span>{dataSub.subscategory_name}</span>
+                  <span style={{ fontSize: '14px' }}>{dataSub.subscategory_name}</span>
                 </Grid>
-                <Grid item xs={2}>
+                <Grid item sx={{ width : '26%', paddingLeft: '5px' }}>
                   <Switch checked={dataSub.is_active} onChange={(e: any) => handleUpdateCategory(e.target.checked, dataSub.id, 'subsubcategory')}/>
                 </Grid>
                 <Grid item 
-                  xs={4} 
-                  container
-                  direction="row"
-                  justifyContent="center"
-                  alignItems="center"
+                  sx={{ width : '25%', paddingLeft : '20px' }}
                 >
                   <IconButton aria-label="edit" color="primary" onClick={() => navigate('/products/categories/add-sub-categories', { state: { data: dataSub, statusUrl: 'edit-level-3', categoryName : row.data.category_name, subCategoryName: x.subcategory_name, idSub : x.id, idCategory : row.data.id}})}>
                     <Edit />
@@ -396,7 +403,7 @@ const UserListPage = () => {
               )
             }) 
             :null}
-        </Grid>
+        </>
       )}) : null}
     </div>
   )};
