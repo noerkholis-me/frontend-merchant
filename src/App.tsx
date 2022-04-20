@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import "./App.css";
 import LoginPage from "./views/Auth/login";
+import ActivatedPage from "./views/Auth/activated";
 import ResetPasswordPage from "./views/Auth/reset.password";
 import DashboardPage from "./views/Dashboard/dashboard";
 import RolesPage from "./views/Users/Role";
@@ -44,7 +45,11 @@ const App = () => {
     <Routes>
       <Route path="/" element={<DashboardPage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/reset-password/:token/:key" element={<ResetPasswordPage />} />
+      <Route path="/activation" element={<ActivatedPage />} />
+      <Route
+        path="/reset-password/:token/:key"
+        element={<ResetPasswordPage />}
+      />
       <Route path="/users/list" element={<UserListPage />} />
       <Route path="/users/list/add-user" element={<AddUserPage />} />
       <Route path="/users/roles" element={<RolesPage />} />
@@ -67,20 +72,50 @@ const App = () => {
       <Route path="/products/brands/view-brands" element={<ViewBrandsPage />} />
       <Route path="/products/brands/edit-brands" element={<EditBrandsPage />} />
       <Route path="/products/categories" element={<CategoryPage />} />
-      <Route path="/products/categories/add-categories" element={<AddCategoryPage />} />
-      <Route path="/products/categories/edit-categories" element={<AddCategoryPage />} />
-      <Route path="/products/categories/add-sub-categories" element={<AddSubCategoryPage />} />
-      <Route path="/products/categories/edit-sub-categories" element={<AddSubCategoryPage />} />
-      <Route path="/products/categories/view-sub-categories" element={<ViewSubCategoryPage />} />
-      <Route path="/products/categories/view-categories" element={<ViewCategoryPage />} />
+      <Route
+        path="/products/categories/add-categories"
+        element={<AddCategoryPage />}
+      />
+      <Route
+        path="/products/categories/edit-categories"
+        element={<AddCategoryPage />}
+      />
+      <Route
+        path="/products/categories/add-sub-categories"
+        element={<AddSubCategoryPage />}
+      />
+      <Route
+        path="/products/categories/edit-sub-categories"
+        element={<AddSubCategoryPage />}
+      />
+      <Route
+        path="/products/categories/view-sub-categories"
+        element={<ViewSubCategoryPage />}
+      />
+      <Route
+        path="/products/categories/view-categories"
+        element={<ViewCategoryPage />}
+      />
       <Route path="/products/categories/sequence" element={<SequencePage />} />
       <Route path="/products/store-product" element={<ProductStoreList />} />
-      <Route path="/products/store-product/:key/assign" element={<AssignStoreProduct />} />
-      <Route path="/products/store-product/:key/view" element={<DetailProductStore />} />
+      <Route
+        path="/products/store-product/:key/assign"
+        element={<AssignStoreProduct />}
+      />
+      <Route
+        path="/products/store-product/:key/view"
+        element={<DetailProductStore />}
+      />
       <Route path="/informasi/banner" element={<BannerPage />} />
       <Route path="/informasi/banner/add-banner" element={<AddBannerPage />} />
-      <Route path="/informasi/banner/view-banner" element={<ViewBannerPage />} />
-      <Route path="/informasi/banner/edit-banner" element={<EditBannerPage />} />
+      <Route
+        path="/informasi/banner/view-banner"
+        element={<ViewBannerPage />}
+      />
+      <Route
+        path="/informasi/banner/edit-banner"
+        element={<EditBannerPage />}
+      />
       {/* <Route path="*" children={<NotFound />} /> */}
     </Routes>
   );
