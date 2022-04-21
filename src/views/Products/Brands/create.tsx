@@ -32,17 +32,17 @@ const AddBrandPage = () => {
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [imagePayload, setImagePayload] = useState({
-    iconWeb: "",
-    iconMobile: "",
+    icon_web: "",
+    icon_mobile: "",
     imageWeb: "",
     imageMobile: "",
   });
   const [dataAdd, setDataAdd] = useState({
     name: statusUrl === "edit" ? data?.brand_name ?? "" : "",
     imageWeb: statusUrl === "edit" ? data?.image_web ?? "" : "",
-    imageMobile: statusUrl === "edit" ? data?.image_web ?? "" : "",
-    iconMobile: statusUrl === "edit" ? data?.icon_mobile ?? "" : "",
-    iconWeb: statusUrl === "edit" ? data?.icon_mobile ?? "" : "",
+    imageMobile: statusUrl === "edit" ? data?.image_mobile ?? "" : "",
+    icon_mobile: statusUrl === "edit" ? data?.icon_mobile ?? "" : "",
+    icon_web: statusUrl === "edit" ? data?.icon_mobile ?? "" : "",
     status: statusUrl === "edit" ? data?.is_active : false,
     brandType: statusUrl === "edit" ? data?.brand_type : "",
     brandDescription: statusUrl === "edit" ? data?.brand_description : "",
@@ -73,8 +73,8 @@ const AddBrandPage = () => {
       is_active: dataAdd.status,
       image_web: dataAdd.imageWeb,
       image_mobile: dataAdd.imageMobile,
-      icon_web: dataAdd.iconWeb,
-      icon_mobile: dataAdd.iconMobile,
+      icon_web: dataAdd.icon_web,
+      icon_mobile: dataAdd.icon_mobile,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(updateBrand(dataObject))
@@ -109,8 +109,8 @@ const AddBrandPage = () => {
       brand_description: dataAdd.brandDescription,
       image_web: dataAdd.imageWeb,
       image_mobile: dataAdd.imageMobile,
-      icon_web: dataAdd.iconWeb,
-      icon_mobile: dataAdd.iconMobile,
+      icon_web: dataAdd.icon_web,
+      icon_mobile: dataAdd.icon_mobile,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(createBrand(dataObject))
@@ -143,16 +143,16 @@ const AddBrandPage = () => {
       !dataAdd.brandDescription ||
       !dataAdd.imageWeb ||
       !dataAdd.imageMobile ||
-      !dataAdd.iconWeb ||
-      !dataAdd.iconMobile
+      !dataAdd.icon_web ||
+      !dataAdd.icon_mobile
     ) {
       setErrorValidasi({
         ...errorValidasi,
         name: !dataAdd.name ? "Nama Brand Wajib Diisi" : "",
         imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
         imageMobile: !dataAdd.imageMobile ? "Image Mobile Wajib Diisi" : "",
-        icon_web: !dataAdd.iconWeb ? "Ikon Web Wajib Diisi" : "",
-        icon_mobile: !dataAdd.iconMobile ? "Ikon Mobile Wajib Diisi" : "",
+        icon_web: !dataAdd.icon_web ? "Ikon Web Wajib Diisi" : "",
+        icon_mobile: !dataAdd.icon_mobile ? "Ikon Mobile Wajib Diisi" : "",
         brand_type: !dataAdd.brandType ? "Tipe Brand Wajib Diisi" : "",
         brand_description: !dataAdd.brandDescription
           ? "Deskripsi Brand Wajib Diisi"
@@ -199,27 +199,41 @@ const AddBrandPage = () => {
     if (e.target.files && e.target.files[0]) {
       let imageName = e.target.files[0];
       var img = new Image();
-
       img.src = window.URL.createObjectURL(e.target.files[0]);
-
+      let fileSize = imageName.size / (1024 * 1024);
       img.onload = function () {
         var width = img.naturalWidth;
         var height = img.naturalHeight;
-        let imageValidation =
-          data === "imageWeb" || data === "iconWeb" ? 1000 : 300;
-        if (width > imageValidation || height > imageValidation) {
-          setDataAdd({
-            ...dataAdd,
-            [data]: "",
-            [`${data}Name`]: "",
-          });
+        var ValidHeight = 0;
+        var ValidWidth = 0;
+        switch (data) {
+          case "imageWeb":
+            ValidHeight = 1080;
+            ValidWidth = 1755;
+            break;
+          case "imageMobile":
+            ValidHeight = 540;
+            ValidWidth = 960;
+            break;
+          case "icon_web":
+            ValidHeight = 1000;
+            ValidWidth = 1000;
+            break;
+          case "icon_mobile":
+            ValidHeight = 300;
+            ValidWidth = 300;
+            break;
+        }
+
+        if (width > ValidWidth || height > ValidHeight || fileSize > 5) {
           setErrorValidasi({
             ...errorValidasi,
-            [data]: `Dimensi tidak boleh lebih dari ${imageValidation}x${imageValidation}`,
+            [data]: `Resolusi gambar maks. ${ValidWidth}x${ValidHeight} Pixels dan ukuran file maks. 5MB`,
           });
         } else {
           handleUploadFile(imageName, data).then((r) => {
-            console.log(r);
+            console.info("OK", r);
+            console.info("Name", data);
           });
 
           setImagePayload({
@@ -362,14 +376,14 @@ const AddBrandPage = () => {
                 multiple
                 type="file"
                 onChange={(e: any) => {
-                  handleImage(e, "iconWeb").then((r: any) => {
-                    console.log("OOKKKKKK");
+                  handleImage(e, "icon_web").then((r: any) => {
+                    console.log("OK");
                   });
                 }}
               />
-              {dataAdd.iconWeb && (
+              {dataAdd.icon_web && (
                 <img
-                  src={dataAdd.iconWeb}
+                  src={dataAdd.icon_web}
                   style={{ height: 200, width: 200 }}
                   className="brand-image"
                   alt="image brand"
@@ -378,7 +392,7 @@ const AddBrandPage = () => {
               )}
             </form>
             <FormHelperText style={{ color: "#1565c0" }}>
-              Dimensi Gambar 1000x1000px
+              Resolusi gambar maks. 1000x1000 Pixels dan ukuran file maks. 5MB
             </FormHelperText>
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.icon_web}
@@ -397,14 +411,14 @@ const AddBrandPage = () => {
                 multiple
                 type="file"
                 onChange={(e: any) => {
-                  handleImage(e, "iconMobile").then((r: any) => {
-                    console.log("OOKKKKKK");
+                  handleImage(e, "icon_mobile").then((r: any) => {
+                    console.log("Ok");
                   });
                 }}
               />
-              {dataAdd.iconMobile && (
+              {dataAdd.icon_mobile && (
                 <img
-                  src={dataAdd.iconMobile}
+                  src={dataAdd.icon_mobile}
                   style={{ height: 200, width: 200 }}
                   className="brand-image"
                   alt="image brand"
@@ -413,7 +427,7 @@ const AddBrandPage = () => {
               )}
             </form>
             <FormHelperText style={{ color: "#1565c0" }}>
-              Dimensi Gambar 300x300px
+              Resolusi gambar maks. 300x300 Pixels dan ukuran file maks. 5MB
             </FormHelperText>
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.icon_mobile}
@@ -444,7 +458,7 @@ const AddBrandPage = () => {
               {dataAdd.imageWeb && (
                 <img
                   src={dataAdd.imageWeb}
-                  style={{ height: 100, width: 200 }}
+                  style={{ height: 130, width: 340 }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
@@ -452,7 +466,7 @@ const AddBrandPage = () => {
               )}
             </form>
             <FormHelperText style={{ color: "#1565c0" }}>
-              Dimensi Gambar 1000x1000px
+              Resolusi gambar maks. 1080x1755 Pixels dan ukuran file maks. 5MB
             </FormHelperText>
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imageWeb}
@@ -483,7 +497,7 @@ const AddBrandPage = () => {
               )}
             </form>
             <FormHelperText style={{ color: "#1565c0" }}>
-              Dimensi Gambar 300x300px
+              Resolusi gambar maks. 960x540 Pixels dan ukuran file maks. 5MB
             </FormHelperText>
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imageMobile}
