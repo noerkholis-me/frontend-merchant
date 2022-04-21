@@ -16,7 +16,8 @@ import {
 interface Props {
   columns?: any;
   records?: any;
-  title?: string;
+  title?: any;
+  customTitle?: boolean;
   isSearch?: boolean;
   addButton?: boolean;
   titleAdd?: string;
@@ -37,7 +38,7 @@ interface Props {
 
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
-  borderRadius: '5px',
+  borderRadius: "5px",
   border: "1px solid #e6e6e6",
   backgroundColor: alpha(theme.palette.common.white, 0.15),
   "&:hover": {
@@ -56,7 +57,7 @@ const Search = styled("div")(({ theme }) => ({
 const StyledInputBase = styled(InputBase)(({ theme }) => ({
   color: "inherit",
   "& .MuiInputBase-input": {
-    fontSize: '14px',
+    fontSize: "14px",
     padding: theme.spacing(1, 1, 1, 1),
     transition: theme.transitions.create("width"),
     width: "100%",
@@ -73,6 +74,7 @@ const Tables = ({
   title,
   isSearch,
   addButton,
+  customTitle,
   titleAdd,
   handleAddButton,
   onChangeSearch,
@@ -92,14 +94,18 @@ const Tables = ({
     <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
       <Grid container spacing={2} style={{ marginBottom: 20 }}>
         <Grid item xs={secondButton ? 8 : 9}>
-          <NormalText
-            textAlign="start"
-            fontWeight={"bold"}
-            fontSize={"18px"}
-            margin={"0 0 20px 0"}
-          >
-            {title}
-          </NormalText>
+          {customTitle ? (
+            title
+          ) : (
+            <NormalText
+              textAlign="start"
+              fontWeight={"bold"}
+              fontSize={"18px"}
+              margin={"0 0 20px 0"}
+            >
+              {title}
+            </NormalText>
+          )}
         </Grid>
         <Grid
           item
@@ -149,7 +155,7 @@ const Tables = ({
             </Grid>
           )}
         </Grid>
-        <Box sx={[styles.boxStyled]} margin={'10px 0 0 0'}>
+        <Box sx={[styles.boxStyled]} margin={"10px 0 0 0"}>
           <DataTable
             columns={columns}
             data={records}
