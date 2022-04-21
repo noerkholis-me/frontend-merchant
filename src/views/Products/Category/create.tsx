@@ -187,14 +187,16 @@ const AddBrandPage = () => {
     if(e.target.files && e.target.files[0] ){
       let imageName = e.target.files[0];
       var img = new Image();
+      let fileSize = imageName.size / (1024 * 1024);
 
       img.src = window.URL.createObjectURL( e.target.files[0] );
 
       img.onload = function() {
         var width = img.naturalWidth;
         var height = img.naturalHeight;
-        let imageValidation = data === 'imageWeb' ? 1000 : 300
-        if(width > imageValidation || height > imageValidation){
+        let imageValidationWidth = data === 'imageWeb' ? 1080 : 960
+        let imageValidationHeight = data === 'imageWeb' ? 1755 : 540
+        if(width > imageValidationWidth || height > imageValidationHeight || fileSize > 5){
           setDataAdd({
             ...dataAdd,
             [data]: "",
@@ -202,7 +204,7 @@ const AddBrandPage = () => {
           });
           setErrorValidasi({
             ...errorValidasi,
-            [data]: `Dimensi tidak boleh lebih dari ${imageValidation}x${imageValidation}`,
+            [data]: `Dimensi tidak boleh lebih dari ${imageValidationWidth}x${imageValidationHeight} & Mask 5mb`,
           });
         } else {
           handleUploadFile(imageName, data).then(
@@ -300,14 +302,14 @@ const AddBrandPage = () => {
           />
           {dataAdd.imageWeb && <img
             src={dataAdd.imageWeb}
-            style={{ height: 200, width: 200 }}
+            style={{ height: 270, width: 540 }}
             className="brand-image"
             alt="image brand"
             loading="lazy"
           />}
         </form>
         <FormHelperText style={{ color: "#1565c0" }}>
-          Dimensi Gambar 1000x1000px
+          Resolusi gambar maks. 1080x1755 Pixels {"&"} ukuran maks. 5MB
         </FormHelperText>
         <FormHelperText style={{ color: "#f12147" }}>
           {errorValidasi.imageWeb}
@@ -326,14 +328,14 @@ const AddBrandPage = () => {
           />
           {dataAdd.imageMobile && <img
             src={dataAdd.imageMobile}
-            style={{ height: 200, width: 200 }}
+            style={{ height: 270, width: 480 }}
             className="brand-image"
             alt="image brand"
             loading="lazy"
           />}
         </form>
         <FormHelperText style={{ color: "#1565c0" }}>
-          Dimensi Gambar 300x300px
+         Resolusi gambar maks. 960x540 Pixels {"&"} ukuran maks. 5MB
         </FormHelperText>
         <FormHelperText style={{ color: "#f12147" }}>
           {errorValidasi.imageMobile}

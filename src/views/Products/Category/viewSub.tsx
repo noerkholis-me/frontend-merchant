@@ -102,8 +102,8 @@ const AddBrandPage = () => {
               >
                 Gambar Web *
               </NormalText>
-              <img src={dataAdd.imageWeb} style={{ height : 100, width : 200}} className="brand-image" alt='image brand' loading="lazy"/>
-              <FormHelperText style={{ color: "#1565c0" }}>Dimensi Gambar 1000x1000px</FormHelperText>
+              <img src={dataAdd.imageWeb} style={{ height : 200, width : 540}} className="brand-image" alt='image brand' loading="lazy"/>
+              <FormHelperText style={{ color: "#1565c0" }}>Dimensi Gambar 1080x1755px</FormHelperText>
               <NormalText
                 textAlign="left"
                 margin={"20px 0 5px 0"}
@@ -111,8 +111,8 @@ const AddBrandPage = () => {
               >
                 Gambar Mobile *
               </NormalText>
-              <img src={dataAdd.imageMobile} style={{ height : 100, width : 200}} className="brand-image" alt='image brand' loading="lazy"/>
-              <FormHelperText style={{ color: "#1565c0" }}>Dimensi Gambar 300x300px</FormHelperText>
+              <img src={dataAdd.imageMobile} style={{ height : 200, width : 480}} className="brand-image" alt='image brand' loading="lazy"/>
+              <FormHelperText style={{ color: "#1565c0" }}>Dimensi Gambar 960x540px</FormHelperText>
               <NormalText
                 textAlign="left"
                 margin={"20px 0 5px 0"}
