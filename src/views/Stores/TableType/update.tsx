@@ -1,0 +1,107 @@
+import React from "react";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import { useNavigate } from "react-router-dom";
+import Card from "src/components/Cards/card";
+import { NormalText } from "src/components/styled/text.styled";
+import { Button } from "src/components/styled/button.styled";
+import TextField from "src/components/Inputs/TextField";
+import Dropdown from "src/components/Inputs/Dropdown";
+import { Stack, Grid } from "@mui/material";
+import { ToastContainer, toast } from "react-toastify";
+
+const TableTypeForm = () => {
+  const navigate = useNavigate();
+  const [isSubmit, setIsSubmit] = React.useState(false);
+  const [payload, setPayload] = React.useState({
+    type: "SMALL",
+    min: 1,
+    max: 4,
+  });
+
+  const handleSubmit = () => {
+    setIsSubmit(true);
+    if (payload.type && payload.min && payload.max != 0) {
+      toast.success("Berhasil mengubah tipe meja");
+      setTimeout(() => {
+        navigate("/stores/tabletype/list");
+      }, 1500);
+    } else {
+      toast.warning("Silahkan cek kembali inputan anda!");
+    }
+  };
+
+  return (
+    <MerchantLayout>
+      <ToastContainer />
+      <Card>
+        <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
+          Ubah Tipe Meja
+        </NormalText>
+        <Dropdown
+          label={"Tipe"}
+          validationType={isSubmit && !payload.type ? "ERROR" : ""}
+          validationText={"Tipe meja wajib diisi"}
+          isRequired
+          options={[
+            { label: "Small", value: "SMALL" },
+            { label: "Medium", value: "MEDIUM" },
+            { label: "Large", value: "LARGE" },
+          ]}
+          value={payload.type}
+          onChange={(value: any) => {
+            setPayload({ ...payload, type: value });
+          }}
+        />
+        <NormalText fontSize="13px">Jumlah Orang</NormalText>
+        <Grid container spacing={1} alignItems={"center"}>
+          <Grid item md={2}>
+            <TextField
+              isRequired
+              validationText={
+                isSubmit && !payload.min ? "Total minimal wajib diisi" : ""
+              }
+              validationType={isSubmit && !payload.min ? "ERROR" : ""}
+              value={payload.min}
+              minLength={1}
+              type={"number"}
+              onChange={(e: any) => {
+                setPayload({ ...payload, min: Number(e.target.value) });
+              }}
+            ></TextField>
+          </Grid>
+          <Grid item md={1} textAlign={"center"}>
+            Sampai
+          </Grid>
+          <Grid item md={2}>
+            <TextField
+              isRequired
+              validationText={
+                isSubmit && !payload.max ? "Total maksimal wajib diisi" : ""
+              }
+              validationType={isSubmit && !payload.max ? "ERROR" : ""}
+              value={payload.max}
+              minLength={1}
+              type={"number"}
+              onChange={(e: any) => {
+                setPayload({ ...payload, max: Number(e.target.value) });
+              }}
+            ></TextField>
+          </Grid>
+        </Grid>
+        <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
+          <Button
+            variant="danger"
+            onClick={() => navigate("/stores/tabletype/list")}
+          >
+            Batal
+          </Button>
+          <Button variant="primary" onClick={() => handleSubmit()}>
+            Simpan
+          </Button>
+        </Stack>
+      </Card>
+    </MerchantLayout>
+  );
+};
+
+export default TableTypeForm;
