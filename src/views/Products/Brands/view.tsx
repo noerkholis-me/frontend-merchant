@@ -100,9 +100,6 @@ const AddBrandPage = () => {
                   alt="image brand"
                   loading="lazy"
                 />
-                <NormalText color={"#1565c0"} fontSize={"12px"}>
-                  Dimensi Gambar 1000x1000px
-                </NormalText>
               </Grid>
               <Grid item xs={12} sm={12} md={4} textAlign={"center"}>
                 <NormalText
@@ -114,14 +111,11 @@ const AddBrandPage = () => {
                 </NormalText>
                 <img
                   src={dataAdd.iconMobile}
-                  style={{ height: 200, width: 200 }}
+                  style={{ height: 150, width: 150 }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
                 />
-                <NormalText color={"#1565c0"} fontSize={"12px"}>
-                  Dimensi Gambar 300x300px
-                </NormalText>
               </Grid>
             </Grid>
             <NormalText
@@ -143,14 +137,11 @@ const AddBrandPage = () => {
                 </NormalText>
                 <img
                   src={dataAdd.imageWeb}
-                  style={{ height: 200, width: 200 }}
+                  style={{ height: 120, width: 220 }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
                 />
-                <NormalText color={"#1565c0"} fontSize={"12px"}>
-                  Dimensi Gambar 1000x1000px
-                </NormalText>
               </Grid>
               <Grid item xs={12} sm={12} md={4} textAlign={"center"}>
                 <NormalText
@@ -162,14 +153,11 @@ const AddBrandPage = () => {
                 </NormalText>
                 <img
                   src={dataAdd.imageMobile}
-                  style={{ height: 200, width: 200 }}
+                  style={{ height: 100, width: 200 }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
                 />
-                <NormalText color={"#1565c0"} fontSize={"12px"}>
-                  Dimensi Gambar 300x300px
-                </NormalText>
               </Grid>
             </Grid>
             <Box textAlign={"start"} margin={"20px 0 0 0 "}>

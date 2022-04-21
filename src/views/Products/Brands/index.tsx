@@ -20,7 +20,7 @@ import {
   removeBrand,
   BrandData,
   UpdateStatusProps,
-  updateStatus
+  updateStatus,
 } from "src/redux/brands";
 import { deleteUser } from "src/redux/deleteUser";
 import useRedux from "src/redux/useRedux";
@@ -88,7 +88,12 @@ const UserListPage = () => {
       selector: (row: any) => row.is_active,
       center: true,
       cell: (row: any) => {
-        return <Switch checked={row.is_active} onChange={(e: any) => handleUpdate(e.target.checked, row.id)}/>;
+        return (
+          <Switch
+            checked={row.is_active}
+            onChange={(e: any) => handleUpdate(e.target.checked, row.id)}
+          />
+        );
       },
     },
     {
@@ -105,22 +110,24 @@ const UserListPage = () => {
             <IconButton
               aria-label="edit"
               color="primary"
-              onClick={() =>
+              onClick={() => {
+                console.log("EDIT ROW", row);
                 navigate("/products/brands/edit-brands", {
                   state: { data: row, statusUrl: "edit" },
-                })
-              }
+                });
+              }}
             >
               <Edit />
             </IconButton>
             <IconButton
               aria-label="search"
               color="warning"
-              onClick={() =>
+              onClick={() => {
+                console.log("VIEW ROW", row);
                 navigate("/products/brands/view-brands", {
                   state: { data: row, status: "view" },
-                })
-              }
+                });
+              }}
             >
               <Search />
             </IconButton>
@@ -207,7 +214,7 @@ const UserListPage = () => {
   }, []);
 
   const Filter = (val: any) => {
-    let tempVal = val !== '' ? val == 1 ? true : false : null;
+    let tempVal = val !== "" ? (val == 1 ? true : false) : null;
     let res =
       tempVal !== null && dataFirst.length != 0
         ? dataFirst.filter((word: any) => word.is_active == tempVal)
@@ -216,13 +223,13 @@ const UserListPage = () => {
     setStatus(val);
   };
 
-  const handleUpdate = (val : boolean, id:number) => {
+  const handleUpdate = (val: boolean, id: number) => {
     let dataUpdate = {
       id: id,
       access_token: Auth.data.access_token,
-      data : {
-        is_active : val
-      }
+      data: {
+        is_active: val,
+      },
     };
     thunkDispatch(updateStatus(dataUpdate as UpdateStatusProps))
       .unwrap()
@@ -230,7 +237,7 @@ const UserListPage = () => {
         if (res && res.status == "success") {
           setUpdate(true);
           getAll();
-          setStatusDel('success');
+          setStatusDel("success");
           setLoading(false);
         } else {
           setLoading(false);
@@ -240,12 +247,12 @@ const UserListPage = () => {
       })
       .catch((err) => {
         setLoading(false);
-        setUpdate(true)
-        setStatusDel('failed');
+        setUpdate(true);
+        setStatusDel("failed");
         console.error(err);
       });
     setLoading(false);
-  }
+  };
 
   return (
     <MerchantLayout>
@@ -271,15 +278,15 @@ const UserListPage = () => {
           fontSize={"20px"}
           margin={"0 0 20px 0"}
         >
-          {update ? 'Update Brand' : 'Hapus Brand'}
+          {update ? "Update Brand" : "Hapus Brand"}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
           {statusDel == "success" ? (
-            `Sukses ${update ? 'mengubah status' : 'menghapus'} brand`
+            `Sukses ${update ? "mengubah status" : "menghapus"} brand`
           ) : Brand?.error?.response?.data?.message ? (
             <span>{Brand.error.response.data.message}</span>
           ) : (
-            `Gagal ${update ? 'mengubah status' : 'menghapus'} brand`
+            `Gagal ${update ? "mengubah status" : "menghapus"} brand`
           )}
         </NormalText>
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
@@ -288,7 +295,7 @@ const UserListPage = () => {
             onClick={() => {
               setOpenModal(false);
               setStatusDel("");
-              setUpdate(false)
+              setUpdate(false);
             }}
             sx={{ width: 100, height: 40, marginRight: 3 }}
             color="error"
