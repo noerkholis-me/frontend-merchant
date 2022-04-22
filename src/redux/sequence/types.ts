@@ -29,7 +29,6 @@ export interface sequenceProps {
   category_id: number;
   merchant_id: number;
   subcategory_id: number;
-  category_id: number;
 }
 
 export interface updateSequenceProps{
