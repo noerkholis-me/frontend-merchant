@@ -92,6 +92,20 @@ const features: MenuTypes[] = [
                 path: '/stores/store/list',
                 type: 'item',
                 permission: 'addproduct@isView',
+            },
+            {
+                id: 'tabletype',
+                text: 'Tipe Meja',
+                path: '/stores/tabletype/list',
+                type: 'item',
+                permission: 'tabletype@isView',
+            },
+            {
+                id: 'table',
+                text: 'Meja',
+                path: '/stores/table/list',
+                type: 'item',
+                permission: 'table@isView',
             }
         ]
     },

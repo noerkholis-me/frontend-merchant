@@ -210,7 +210,7 @@ const UserListPage = () => {
                 onDragEnd={drop}
                 onDragOver={(e: any) => e.preventDefault()}
               >
-                {item.subcategory_name}
+                {item.subscategory_name}
               </div>
             ))}
           </AccordionDetails>

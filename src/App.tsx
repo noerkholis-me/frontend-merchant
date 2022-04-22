@@ -17,6 +17,12 @@ import StoreList from "./views/Stores/Store/list";
 import StoreForm from "./views/Stores/Store/form";
 import UpdateStoreForm from "./views/Stores/Store/update";
 import DetailStore from "./views/Stores/Store/view";
+import TableTypeList from "./views/Stores/TableType/list";
+import TableTypeForm from "./views/Stores/TableType/form";
+import TableTypeUpdate from "./views/Stores/TableType/update";
+import TableList from "./views/Stores/TableList/list";
+import TableForm from "./views/Stores/TableList/form";
+import TableUpdateForm from "./views/Stores/TableList/update";
 import BrandsPage from "./views/Products/Brands";
 import ProductList from "./views/Products/Product/list";
 import ProductView from "./views/Products/Product/view";
@@ -63,6 +69,15 @@ const App = () => {
       <Route path="/stores/store/form" element={<StoreForm />} />
       <Route path="/stores/store/view/:id" element={<DetailStore />} />
       <Route path="/stores/store/:id/update" element={<UpdateStoreForm />} />
+      <Route path="/stores/tabletype/list" element={<TableTypeList />} />
+      <Route path="/stores/tabletype/form" element={<TableTypeForm />} />
+      <Route
+        path="/stores/tabletype/:id/update"
+        element={<TableTypeUpdate />}
+      />
+      <Route path="/stores/table/list" element={<TableList />} />
+      <Route path="/stores/table/form" element={<TableForm />} />
+      <Route path="/stores/table/:id/update" element={<TableUpdateForm />} />
       <Route path="/products/product/list" element={<ProductList />} />
       <Route path="/products/product/form" element={<ProductForm />} />
       <Route path="/products/product/view/:id" element={<ProductView />} />
