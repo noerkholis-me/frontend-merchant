@@ -20,7 +20,7 @@ export interface metaSequenceProps{
 
 export interface sequenceProps {
   id: number;
-  subcategory_name: string;
+  subscategory_name: string;
   image_web: string;
   image_mobile: string;
   is_deleted: boolean;
@@ -28,6 +28,7 @@ export interface sequenceProps {
   sequence: number;
   category_id: number;
   merchant_id: number;
+  subcategory_id: number;
 }
 
 export interface updateSequenceProps{
