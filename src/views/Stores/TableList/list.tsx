@@ -1,18 +1,38 @@
 import React from "react";
 import Tables from "src/components/Table/tableData";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { IconButton, Grid, Switch } from "@mui/material";
+import {
+  IconButton,
+  Stack,
+  Switch,
+  FormControl,
+  Select,
+  MenuItem,
+} from "@mui/material";
 import { Delete, Edit } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
-import styled from "styled-components";
+import { toast, ToastContainer } from "react-toastify";
+import useRedux from "src/redux/useRedux";
+import {
+  CreateTableProps,
+  getAllTables,
+  TableListResponse,
+  updateTables,
+  removeTable,
+} from "src/redux/tablelist";
+import { getAllStore, ListStoreData } from "src/redux/storelist";
 
 const TableList = () => {
   const navigate = useNavigate();
-  const [page, setPage] = React.useState(1);
+  const [page, setPage] = React.useState(0);
+  const [storeId, setStoreId] = React.useState(1);
+  const { thunkDispatch } = useRedux();
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [filter, setFilter] = React.useState("");
+  const [stores, setStores] = React.useState<ListStoreData[]>();
+  const [tables, setTables] = React.useState<TableListResponse>();
   const [loading, setLoading] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const [deleteId, setDeleteId] = React.useState(0);
@@ -25,19 +45,40 @@ const TableList = () => {
     },
     {
       name: "Toko",
-      selector: (row: any) => row.store,
+      selector: (row: any) => row.store.name,
       sortable: true,
     },
     {
       name: "Tipe",
-      selector: (row: any) => row.type,
+      selector: (row: any) => row.table_type.name,
       sortable: true,
     },
     {
       name: "Status",
       center: true,
       cell: (item: any) => {
-        return <Switch defaultChecked />;
+        return (
+          <Switch
+            checked={item.status}
+            onChange={(e: any) => {
+              let reqBody: CreateTableProps = {
+                name: item.name,
+                store_id: item.store.id,
+                table_type_id: item.table_type.id,
+                status: e.target.checked,
+                id: item.id,
+              };
+              thunkDispatch(updateTables(reqBody))
+                .unwrap()
+                .then((res) => {
+                  if (res && res.status === "success") {
+                    toast.success("Berhasil mengubah status");
+                    fetchTables();
+                  }
+                });
+            }}
+          />
+        );
       },
     },
     {
@@ -45,12 +86,7 @@ const TableList = () => {
       center: true,
       cell: (item: any) => {
         return (
-          <Grid
-            container
-            direction="row"
-            justifyContent="center"
-            alignItems="center"
-          >
+          <Stack direction="row" justifyContent="center" alignItems="center">
             <IconButton
               aria-label="edit"
               color="primary"
@@ -68,29 +104,63 @@ const TableList = () => {
             >
               <Delete />
             </IconButton>
-          </Grid>
+          </Stack>
         );
       },
     },
   ];
 
-  const fetchTableTypes = () => {
+  const fetchTables = () => {
     setLoading(true);
-    console.log("Fetching Table Types");
+    thunkDispatch(
+      getAllTables({
+        filter,
+        offset: page,
+        limit: rowsPerPage,
+        storeId: storeId,
+      })
+    )
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setTables(res.data);
+        }
+      });
     setLoading(false);
   };
 
   const handleDelete = () => {
-    console.log("Delete Action");
-    setOpen(!open);
+    thunkDispatch(removeTable(deleteId))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success("Berhasil menghapus meja");
+          fetchTables();
+          setOpen(!open);
+        }
+      });
   };
 
   React.useEffect(() => {
-    fetchTableTypes();
-  }, [rowsPerPage, filter, page]);
+    thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setStores(res.data.data);
+          if (res.data.data.length > 0) {
+            setStoreId(res.data.data[0].id);
+          }
+        }
+      });
+  }, []);
+
+  React.useEffect(() => {
+    fetchTables();
+  }, [rowsPerPage, filter, page, storeId]);
 
   return (
     <MerchantLayout>
+      <ToastContainer />
       <ConfirmationModal
         open={open}
         description={"Yakin ingin menghapus tipe meja ini?"}
@@ -98,18 +168,46 @@ const TableList = () => {
         handleClose={() => setOpen(!open)}
       />
       <Tables
-        records={dummy}
+        records={tables?.data ?? []}
         columns={columns}
         title={"Daftar Meja"}
         isSearch={true}
         addButton={true}
+        filter={
+          <Stack direction={"row"} alignItems={"center"}>
+            <NormalText
+              fontSize={"16px"}
+              wordBreak={"break-word"}
+              margin={"0 10px 0 0"}
+            >
+              Filter
+            </NormalText>
+            <FormControl sx={{ minWidth: 250 }}>
+              <Select
+                value={storeId}
+                onChange={(e) => setStoreId(Number(e.target.value))}
+                displayEmpty
+                inputProps={{ "aria-label": "Without label" }}
+                sx={{ height: 40 }}
+              >
+                {stores && stores.length > 0
+                  ? stores.map((item, x) => (
+                      <MenuItem key={"storefilter-" + x} value={item.id}>
+                        {item.store_name}
+                      </MenuItem>
+                    ))
+                  : []}
+              </Select>
+            </FormControl>
+          </Stack>
+        }
         titleAdd="Tambah Meja"
         handleAddButton={() => navigate("/stores/table/form")}
         onChangeSearch={(e) => setFilter(e.target.value)}
         valueSearch={filter}
         onChangePage={(page) => setPage(page)}
         progressPending={loading}
-        totalRow={dummy.length}
+        totalRow={tables?.meta.total ?? 0}
         paginationPerPage={rowsPerPage}
         onChangeRowsPerPage={(currentRowsPerPage) =>
           setRowsPerPage(currentRowsPerPage)
@@ -118,41 +216,5 @@ const TableList = () => {
     </MerchantLayout>
   );
 };
-
-const Badge = styled.div`
-  background: #009d0e;
-  font-size: 10px !important;
-  width: fit-content;
-  padding: 5px 10px;
-  border-radius: 20px;
-  color: white;
-`;
-
-const dummy = [
-  {
-    id: "1",
-    name: "Meja 1",
-    store: "Buah Batu",
-    type: "Small (1-2)",
-  },
-  {
-    id: "2",
-    name: "Meja 2",
-    store: "Buah Batu",
-    type: "Small (1-2)",
-  },
-  {
-    id: "3",
-    name: "Meja 3",
-    store: "Buah Batu",
-    type: "Big (1-2)",
-  },
-  {
-    id: "4",
-    name: "Meja 4",
-    store: "Buah Batu",
-    type: "Small (1-2)",
-  },
-];
 
 export default TableList;
