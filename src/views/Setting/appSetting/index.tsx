@@ -262,7 +262,7 @@ const Page = () => {
           textAlign="start"
           fontWeight={"bold"}
           fontSize={"18px"}
-          margin={"15px 0 20px 0"}
+          margin={"35px 0 20px 0"}
         >
           Gambar
         </NormalText>
@@ -324,7 +324,7 @@ const Page = () => {
           textAlign="start"
           fontWeight={"bold"}
           fontSize={"18px"}
-          margin={"15px 0 20px 0"}
+          margin={"35px 0 20px 0"}
         >
           Radius Toko
         </NormalText>
