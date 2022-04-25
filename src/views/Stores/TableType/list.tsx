@@ -7,25 +7,34 @@ import { useNavigate } from "react-router-dom";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import styled from "styled-components";
+import {
+  getAllTableType,
+  removeTableType,
+  TableTypesResponse,
+} from "src/redux/tabletype";
+import { toast, ToastContainer } from "react-toastify";
+import useRedux from "src/redux/useRedux";
 
 const TableTypeList = () => {
   const navigate = useNavigate();
-  const [page, setPage] = React.useState(1);
+  const [page, setPage] = React.useState(0);
+  const { thunkDispatch } = useRedux();
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [filter, setFilter] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [open, setOpen] = React.useState(false);
+  const [tableTypes, setTableTypes] = React.useState<TableTypesResponse>();
   const [deleteId, setDeleteId] = React.useState(0);
 
   const columns = [
     {
       name: "Tipe",
-      selector: (row: any) => row.type,
+      selector: (row: any) => row.name,
       sortable: true,
     },
     {
       name: "Jumlah Orang",
-      selector: (row: any) => row.pax,
+      selector: (row: any) => row.total_person,
       sortable: true,
     },
     {
@@ -64,13 +73,28 @@ const TableTypeList = () => {
 
   const fetchTableTypes = () => {
     setLoading(true);
-    console.log("Fetching Table Types");
+    thunkDispatch(
+      getAllTableType({ offset: page, limit: rowsPerPage, filter: filter })
+    )
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setTableTypes(res.data);
+        }
+      });
     setLoading(false);
   };
 
   const handleDelete = () => {
-    console.log("Delete Action");
-    setOpen(!open);
+    thunkDispatch(removeTableType(deleteId))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          fetchTableTypes();
+          toast.success("Sukses menghapus tipe meja");
+          setOpen(!open);
+        }
+      });
   };
 
   React.useEffect(() => {
@@ -79,6 +103,7 @@ const TableTypeList = () => {
 
   return (
     <MerchantLayout>
+      <ToastContainer />
       <ConfirmationModal
         open={open}
         description={"Yakin ingin menghapus tipe meja ini?"}
@@ -86,7 +111,7 @@ const TableTypeList = () => {
         handleClose={() => setOpen(!open)}
       />
       <Tables
-        records={dummy}
+        records={tableTypes?.data}
         columns={columns}
         customTitle
         title={
@@ -105,7 +130,7 @@ const TableTypeList = () => {
         valueSearch={filter}
         onChangePage={(page) => setPage(page)}
         progressPending={loading}
-        totalRow={dummy.length}
+        totalRow={tableTypes?.meta.total ?? 0}
         paginationPerPage={rowsPerPage}
         onChangeRowsPerPage={(currentRowsPerPage) =>
           setRowsPerPage(currentRowsPerPage)
