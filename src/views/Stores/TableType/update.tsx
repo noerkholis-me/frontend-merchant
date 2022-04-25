@@ -1,6 +1,6 @@
 import React from "react";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Card from "src/components/Cards/card";
 import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
@@ -8,27 +8,64 @@ import TextField from "src/components/Inputs/TextField";
 import Dropdown from "src/components/Inputs/Dropdown";
 import { Stack, Grid } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
+import {
+  showDetailTableType,
+  updateTableType,
+  CreateTableTypeProps,
+} from "src/redux/tabletype";
+import useRedux from "src/redux/useRedux";
 
 const TableTypeForm = () => {
   const navigate = useNavigate();
+  const { thunkDispatch } = useRedux();
+  const { id } = useParams();
   const [isSubmit, setIsSubmit] = React.useState(false);
-  const [payload, setPayload] = React.useState({
-    type: "SMALL",
-    min: 1,
-    max: 4,
+  const [payload, setPayload] = React.useState<CreateTableTypeProps>({
+    name: "",
+    minimum_table_count: 0,
+    maximum_table_count: 0,
   });
 
   const handleSubmit = () => {
     setIsSubmit(true);
-    if (payload.type && payload.min && payload.max != 0) {
-      toast.success("Berhasil mengubah tipe meja");
-      setTimeout(() => {
-        navigate("/stores/tabletype/list");
-      }, 1500);
+    if (
+      payload.name &&
+      payload.minimum_table_count > 0 &&
+      payload.maximum_table_count > 0
+    ) {
+      let reqBody = { ...payload, id: id };
+      thunkDispatch(updateTableType(reqBody as CreateTableTypeProps))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            toast.success("Berhasil mengubah tipe meja");
+            setTimeout(() => {
+              navigate("/stores/tabletype/list");
+            }, 500);
+          }
+        });
     } else {
       toast.warning("Silahkan cek kembali inputan anda!");
     }
   };
+
+  React.useEffect(() => {
+    if (id) {
+      thunkDispatch(showDetailTableType(Number(id)))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            let total = res.data.data.total_person;
+            let splitted = total.split(" - ");
+            setPayload({
+              name: res.data.data.name,
+              minimum_table_count: Number(splitted[0] ?? 0),
+              maximum_table_count: Number(splitted[1] ?? 0),
+            });
+          }
+        });
+    }
+  }, []);
 
   return (
     <MerchantLayout>
@@ -39,17 +76,17 @@ const TableTypeForm = () => {
         </NormalText>
         <Dropdown
           label={"Tipe"}
-          validationType={isSubmit && !payload.type ? "ERROR" : ""}
+          validationType={isSubmit && !payload.name ? "ERROR" : ""}
           validationText={"Tipe meja wajib diisi"}
           isRequired
           options={[
-            { label: "Small", value: "SMALL" },
-            { label: "Medium", value: "MEDIUM" },
-            { label: "Large", value: "LARGE" },
+            { label: "Small", value: "Small" },
+            { label: "Medium", value: "Medium" },
+            { label: "Large", value: "Large" },
           ]}
-          value={payload.type}
+          value={payload.name}
           onChange={(value: any) => {
-            setPayload({ ...payload, type: value });
+            setPayload({ ...payload, name: value });
           }}
         />
         <NormalText fontSize="13px">Jumlah Orang</NormalText>
@@ -58,14 +95,21 @@ const TableTypeForm = () => {
             <TextField
               isRequired
               validationText={
-                isSubmit && !payload.min ? "Total minimal wajib diisi" : ""
+                isSubmit && !payload.minimum_table_count
+                  ? "Total minimal wajib diisi"
+                  : ""
               }
-              validationType={isSubmit && !payload.min ? "ERROR" : ""}
-              value={payload.min}
+              validationType={
+                isSubmit && !payload.minimum_table_count ? "ERROR" : ""
+              }
+              value={payload.minimum_table_count}
               minLength={1}
               type={"number"}
               onChange={(e: any) => {
-                setPayload({ ...payload, min: Number(e.target.value) });
+                setPayload({
+                  ...payload,
+                  minimum_table_count: Number(e.target.value),
+                });
               }}
             ></TextField>
           </Grid>
@@ -76,14 +120,21 @@ const TableTypeForm = () => {
             <TextField
               isRequired
               validationText={
-                isSubmit && !payload.max ? "Total maksimal wajib diisi" : ""
+                isSubmit && !payload.maximum_table_count
+                  ? "Total maksimal wajib diisi"
+                  : ""
               }
-              validationType={isSubmit && !payload.max ? "ERROR" : ""}
-              value={payload.max}
+              validationType={
+                isSubmit && !payload.maximum_table_count ? "ERROR" : ""
+              }
+              value={payload.maximum_table_count}
               minLength={1}
               type={"number"}
               onChange={(e: any) => {
-                setPayload({ ...payload, max: Number(e.target.value) });
+                setPayload({
+                  ...payload,
+                  maximum_table_count: Number(e.target.value),
+                });
               }}
             ></TextField>
           </Grid>

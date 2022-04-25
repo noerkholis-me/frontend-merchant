@@ -1,6 +1,6 @@
 import React from "react";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Card from "src/components/Cards/card";
 import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
@@ -8,40 +8,79 @@ import TextField from "src/components/Inputs/TextField";
 import Dropdown, { OptionProps } from "src/components/Inputs/Dropdown";
 import { Stack, Switch } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
-
 import useRedux from "src/redux/useRedux";
 import { getAllStore, ListStoreData } from "src/redux/storelist";
+import {
+  showTableDetails,
+  CreateTableProps,
+  updateTables,
+} from "src/redux/tablelist";
+import { getAllTableType, TableTypeData } from "src/redux/tabletype";
 
-const TableUpdateForm = () => {
+const TableForm = () => {
   const navigate = useNavigate();
   const { thunkDispatch } = useRedux();
+  const { id } = useParams();
   const [isSubmit, setIsSubmit] = React.useState(false);
   const [stores, setStores] = React.useState<ListStoreData[]>();
-  const [payload, setPayload] = React.useState({
-    name: "Meja 10",
-    store_id: "222",
-    type: "SMALL",
+  const [tableTypes, setTableTypes] = React.useState<TableTypeData[]>();
+  const [payload, setPayload] = React.useState<CreateTableProps>({
+    name: "",
+    store_id: 0,
+    table_type_id: 0,
     status: true,
   });
 
   const handleSubmit = () => {
     setIsSubmit(true);
-    if (payload.type && payload.name && payload.store_id) {
-      toast.success("Berhasil mengubah data meja");
-      setTimeout(() => {
-        navigate("/stores/table/list");
-      }, 1500);
+    if (
+      payload.table_type_id !== 0 &&
+      payload.name &&
+      payload.store_id !== 0 &&
+      id
+    ) {
+      thunkDispatch(updateTables({ ...payload, id: Number(id) }))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            toast.success("Berhasil mengubah data meja");
+            setTimeout(() => {
+              navigate("/stores/table/list");
+            }, 500);
+          }
+        });
     } else {
       toast.warning("Silahkan cek kembali inputan anda!");
     }
   };
 
   React.useEffect(() => {
+    if (id) {
+      thunkDispatch(showTableDetails(Number(id)))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            setPayload({
+              name: res.data.data.name,
+              store_id: res.data.data.store.id,
+              table_type_id: res.data.data.table_type.id,
+              status: res.data.data.status,
+            });
+          }
+        });
+    }
     thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
           setStores(res.data.data);
+        }
+      });
+    thunkDispatch(getAllTableType({ offset: 0, limit: 0 }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setTableTypes(res.data.data);
         }
       });
   }, []);
@@ -85,21 +124,32 @@ const TableUpdateForm = () => {
         />
         <Dropdown
           label={"Tipe"}
-          validationType={isSubmit && !payload.type ? "ERROR" : ""}
+          validationType={isSubmit && !payload.table_type_id ? "ERROR" : ""}
           validationText={"Tipe meja wajib diisi"}
           isRequired
-          options={[
-            { label: "Small (1-2)", value: "SMALL" },
-            { label: "Medium (3-5)", value: "MEDIUM" },
-            { label: "Large (5-6)", value: "LARGE" },
-          ]}
-          value={payload.type}
+          options={
+            tableTypes && tableTypes.length > 0
+              ? tableTypes.map((item) => {
+                  return {
+                    label: `${item.name} (${item.total_person})`,
+                    value: item.id,
+                  } as OptionProps;
+                })
+              : []
+          }
+          value={payload.table_type_id}
           onChange={(value: any) => {
-            setPayload({ ...payload, type: value });
+            setPayload({ ...payload, table_type_id: value });
           }}
         />
         <NormalText fontSize="12px">Status *</NormalText>
-        <Switch value={payload.status} defaultChecked />
+        <Switch
+          checked={payload.status}
+          onChange={(e: any) => {
+            console.log(e.target.checked);
+            setPayload({ ...payload, status: e.target.checked });
+          }}
+        />
         <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
           <Button
             variant="danger"
@@ -116,4 +166,4 @@ const TableUpdateForm = () => {
   );
 };
 
-export default TableUpdateForm;
+export default TableForm;
