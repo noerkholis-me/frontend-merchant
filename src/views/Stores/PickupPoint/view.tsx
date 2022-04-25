@@ -1,0 +1,83 @@
+import React, { useState, useEffect } from "react";
+import { Stack } from "../../../components/styled/layout.styled";
+import { useNavigate, useLocation } from "react-router-dom";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import styles from "./styles";
+import {
+  Box,
+  Button as ButtonMUI,
+  FormHelperText,
+  Switch,
+  Grid,
+} from "@mui/material";
+import { NormalText } from "src/components/styled/text.styled";
+import TextField from "src/components/Inputs/TextField";
+
+interface RouteState {
+  data: any;
+  status: string;
+}
+
+const AddBrandPage = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  let { data, status } = location.state as RouteState;
+  const [dataAdd, setDataAdd] = useState({
+    name: data?.brand_name ?? "",
+    store: data?.brand_name ?? "",
+    status: data?.is_active ?? false,
+  });
+
+  return (
+    <MerchantLayout>
+      <Stack direction="column">
+        <Box sx={styles.boxStyled}>
+          <NormalText
+            textAlign="start"
+            fontWeight={"bold"}
+            fontSize={"18px"}
+            margin={"0 0 20px 0"}
+          >
+            Detail Pickup Point
+          </NormalText>
+          <form>
+            <TextField
+              label="Nama"
+              isRequired
+              id="outlined-read-only-input"
+              readonly
+              value={dataAdd.name}
+            />
+            <TextField
+              label="Toko"
+              isRequired
+              id="outlined-read-only-input"
+              readonly
+              value={dataAdd.store}
+            />
+            <NormalText
+              textAlign="left"
+              margin={"20px 0 5px 0"}
+              fontSize={"14px"}
+            >
+              Status *
+            </NormalText>
+            <Switch checked={dataAdd.status} disabled />
+            <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+              <ButtonMUI
+                variant="contained"
+                onClick={() => navigate("/stores/pickup-point-list/list")}
+                sx={{ width: 100, height: 40, marginRight: 3 }}
+                color="error"
+              >
+                Kembali
+              </ButtonMUI>
+            </Box>
+          </form>
+        </Box>
+      </Stack>
+    </MerchantLayout>
+  );
+};
+
+export default AddBrandPage;

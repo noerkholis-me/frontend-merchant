@@ -1,0 +1,230 @@
+import React, { useState } from "react";
+import { Stack } from "../../../components/styled/layout.styled";
+import { useNavigate, useLocation } from "react-router-dom";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import styles from "./styles";
+import {
+  Box,
+  Button as ButtonMUI,
+  FormHelperText,
+  Switch,
+} from "@mui/material";
+import { NormalText } from "src/components/styled/text.styled";
+import TextField from "src/components/Inputs/TextField";
+import useRedux from "src/redux/useRedux";
+import PopUp from "src/components/Modal/modal";
+import Dropdown, { OptionProps } from "src/components/Inputs/Dropdown";
+
+interface RouteState {
+  data: any;
+  statusUrl: string;
+}
+
+const AddBrandPage = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  let { data, statusUrl } = location.state as RouteState;
+  const [openModal, setOpenModal] = useState(false);
+  const [statusModal, setStatusModal] = useState("");
+  const [dataAdd, setDataAdd] = useState({
+    name: statusUrl === "edit" ? data?.brand_name ?? "" : "",
+    store: statusUrl === "edit" ? data?.brand_name ?? 0 : 0,
+    status: statusUrl === "edit" ? data?.is_active : false,
+  });
+  const [errorValidasi, setErrorValidasi] = useState({
+    name: "",
+    store: "",
+    status: "",
+  });
+
+  const {
+    thunkDispatch,
+    storeState: { Auth, Brand },
+  } = useRedux();
+
+  let toko = [
+    {
+      id : 0,
+      nama : 'Silahkan Pilih'
+    },
+    {
+      id : 1,
+      nama : 'Toko A'
+    },
+    {
+      id : 2,
+      nama : 'Toko B'
+    }
+  ]
+
+ 
+  const handleValidate = () => {
+    if (
+      !dataAdd.name ||
+      !dataAdd.store 
+    ) {
+      setErrorValidasi({
+        ...errorValidasi,
+        name: !dataAdd.name ? "Nama PuP Wajib Diisi" : "",
+        store : !dataAdd.store ? "Toko Wajib Diisi" : "",
+        status: ""
+      });
+    } else if (dataAdd.name.length > 50) {
+      setErrorValidasi({
+        ...errorValidasi,
+        name: dataAdd.name.length > 50 ? "Maks 50 karakter nama brand" : "",
+        store: "",
+        status: ""
+      });
+    } else {
+      setErrorValidasi({
+        ...errorValidasi,
+        name: "",
+        store: "",
+        status: "",
+      });
+    }
+  };
+
+
+  return (
+    <MerchantLayout>
+      <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
+        <NormalText
+          textAlign="center"
+          fontWeight={"bold"}
+          fontSize={"20px"}
+          margin={"0 0 20px 0"}
+        >
+          {statusModal === "success" ? "Sukses" : "Gagal"}
+        </NormalText>
+        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
+          {statusModal === "success" ? (
+            statusUrl === "edit" ? (
+              <span>Berhasil mengupdate data Pickup Point</span>
+            ) : (
+              <span>
+                Berhasil menambahkan <br /> brand baru
+              </span>
+            )
+          ) : Brand?.error?.response?.data?.message ? (
+            <span>{Brand.error.response.data.message}</span>
+          ) : statusUrl === "edit" ? (
+            <span>
+              Gagal mengupate brand, <br /> silahkan periksa kembali data anda
+            </span>
+          ) : (
+            <span>
+              Gagal menambah brand, <br /> silahkan periksa kembali data anda
+            </span>
+          )}
+        </NormalText>
+        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
+          <ButtonMUI
+            variant="contained"
+            onClick={() =>
+              statusModal === "success"
+                ? navigate("/stores/pickup-point-list/list")
+                : setOpenModal(!openModal)
+            }
+            sx={{ width: 100, height: 40, marginRight: 3 }}
+            color="error"
+          >
+            Oke
+          </ButtonMUI>
+        </Box>
+      </PopUp>
+      <Stack direction="column">
+        <Box sx={styles.boxStyled}>
+          <NormalText
+            textAlign="start"
+            fontWeight={"bold"}
+            fontSize={"18px"}
+            margin={"0 0 20px 0"}
+          >
+            {statusUrl === "edit" ? "Edit Pickup Point" : "Tambah Pickup Point"}
+          </NormalText>
+          <form>
+            <TextField
+              type={"text"}
+              label={"Nama"}
+              isRequired
+              value={dataAdd.name}
+              onChange={(event: any) =>
+                setDataAdd({
+                  ...dataAdd,
+                  name: event.target.value,
+                })
+              }
+              validationType={
+                errorValidasi.name || dataAdd.name.length > 50 ? "ERROR" : ""
+              }
+              validationText={errorValidasi.name}
+              placeholder="Masukkan nama PuP anda"
+            />
+            <Dropdown
+              label={"Provinsi"}
+              validationType={
+                errorValidasi.store ? "ERROR" : ""
+              }
+              validationText={errorValidasi.store}
+              isRequired
+              options={
+                toko && toko.length
+                  ? toko.map((item) => {
+                      return {
+                        label: item.nama,
+                        value: item.id,
+                      } as OptionProps;
+                    })
+                  : []
+              }
+              value={dataAdd.store}
+              onChange={(value: number) => {
+                setDataAdd({ ...dataAdd, store: value });
+              }}
+            />
+            <NormalText
+              textAlign="left"
+              margin={"20px 0 5px 0"}
+              fontSize={"14px"}
+            >
+              Status *
+            </NormalText>
+            <Switch
+              checked={dataAdd.status}
+              onChange={(e: any) =>
+                setDataAdd({
+                  ...dataAdd,
+                  status: e.target.checked,
+                })
+              }
+            />
+            <FormHelperText style={{ color: "#f12147" }}>
+              {errorValidasi.status}
+            </FormHelperText>
+            <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+              <ButtonMUI
+                variant="contained"
+                onClick={() => navigate("/stores/pickup-point-list/list")}
+                sx={{ width: 100, height: 40, marginRight: 3 }}
+                color="error"
+              >
+                Kembali
+              </ButtonMUI>
+              <ButtonMUI
+                variant="contained"
+                onClick={() => handleValidate()}
+                sx={{ width: 100, height: 40 }}
+              >
+                Save
+              </ButtonMUI>
+            </Box>
+          </form>
+        </Box>
+      </Stack>
+    </MerchantLayout>
+  );
+};
+
+export default AddBrandPage;
