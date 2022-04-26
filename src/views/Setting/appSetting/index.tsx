@@ -147,6 +147,7 @@ const Page = () => {
       app_logo: data.appLogo,
       favicon: data.favIcon,
       threshold: data.thershold,
+      is_deleted : false,
     };
     thunkDispatch(createAppSetting(dataObject))
       .unwrap()
@@ -176,6 +177,7 @@ const Page = () => {
       app_logo: data.appLogo,
       favicon: data.favIcon,
       threshold: data.thershold,
+      is_deleted : false,
     };
     thunkDispatch(updateAppSetting(dataObject))
       .unwrap()
@@ -486,14 +488,14 @@ const Page = () => {
           Radius Toko
         </NormalText>
         <TextField
-          type={"text"}
+          type={"number"}
           label={"Thesrhold"}
           isRequired
           value={data.thershold}
           onChange={(event: any) =>
             setData({
               ...data,
-              thershold: parseInt(event.target.value),
+              thershold: event.target.value,
             })
           }
           validationType={

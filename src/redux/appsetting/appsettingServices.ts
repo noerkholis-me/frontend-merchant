@@ -73,8 +73,8 @@ export const createAppSetting = createAsyncThunk('AppSettings/post', async (prop
 
 export const updateAppSetting = createAsyncThunk('AppSettings/update', async (props: CreateAppSettingTypes) => {
     try {
-        const {merchant_name, primary_color, secondary_color, app_logo, favicon, threshold } = props;
-        const response = await axios.put(`${process.env.REACT_APP_API_URL}/merchant/appsetting/${props.id}/update`, { merchant_name, primary_color, secondary_color, app_logo, favicon, threshold }, {
+        const {merchant_name, primary_color, secondary_color, app_logo, favicon, threshold, is_deleted } = props;
+        const response = await axios.put(`${process.env.REACT_APP_API_URL}/merchant/appsetting/${props.id}/update`, { merchant_name, primary_color, secondary_color, app_logo, favicon, threshold, is_deleted }, {
             headers: {
                 api_key: process.env.REACT_APP_API_KEY,
                 token: getToken(),

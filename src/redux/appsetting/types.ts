@@ -50,6 +50,7 @@ export interface CreateAppSettingTypes {
     primary_color: string;
     secondary_color: string;
     app_logo: string;
-    favicon: string,
+    favicon: string;
     threshold: any;
+    is_deleted : boolean;
 }
