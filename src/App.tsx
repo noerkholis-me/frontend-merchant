@@ -45,6 +45,7 @@ import AddBannerPage from "./views/Informasi/Banner/create";
 import ViewBannerPage from "./views/Informasi/Banner/view";
 import EditBannerPage from "./views/Informasi/Banner/create";
 import AppSettingPage from "./views/Setting/appSetting";
+import FeeSettingPage from "./views/Setting/feeSetting";
 // import NotFound from "./views/NotFound";
 
 const App = () => {
@@ -135,6 +136,10 @@ const App = () => {
       <Route
         path="/setting/appsetting"
         element={<AppSettingPage />}
+      />
+      <Route
+        path="/setting/feesetting"
+        element={<FeeSettingPage />}
       />
       {/* <Route path="*" children={<NotFound />} /> */}
     </Routes>

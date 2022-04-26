@@ -17,6 +17,7 @@ interface Props {
   columns?: any;
   records?: any;
   title?: any;
+  hasContainer?: boolean;
   customTitle?: boolean;
   isSearch?: boolean;
   addButton?: boolean;
@@ -75,6 +76,7 @@ const Tables = ({
   isSearch,
   addButton,
   customTitle,
+  hasContainer = true,
   titleAdd,
   handleAddButton,
   onChangeSearch,
@@ -91,7 +93,13 @@ const Tables = ({
   secondButton,
 }: Props) => {
   return (
-    <Box sx={[styles.boxStyled, styles.width100p, styles.padding20]}>
+    <Box
+      sx={[
+        hasContainer ? styles.boxStyled : {},
+        styles.width100p,
+        styles.padding20,
+      ]}
+    >
       <Grid container spacing={2} style={{ marginBottom: 20 }}>
         <Grid item xs={secondButton ? 8 : 9}>
           {customTitle ? (
