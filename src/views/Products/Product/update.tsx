@@ -296,6 +296,18 @@ const ProductUpdate = () => {
     return false;
   };
 
+  React.useEffect(() => {
+    if (Number(payload.product_detail.discount) > 100) {
+      setPayload({
+        ...payload,
+        product_detail: {
+          ...payload.product_detail,
+          discount: 99,
+        },
+      });
+    }
+  }, [payload.product_detail.discount_type]);
+
   return (
     <MerchantLayout>
       <ToastContainer />
@@ -536,15 +548,38 @@ const ProductUpdate = () => {
                             : "Silahkan pilih tipe diskon"
                         }
                         value={payload.product_detail.discount}
-                        onChange={(e) =>
+                        onChange={(e: any) => {
+                          let val = Number(e.target.value);
+                          if (
+                            payload.product_detail.discount_type === "percent"
+                          ) {
+                            if (Number(val) >= 100) {
+                              val = 99;
+                            }
+                          } else if (
+                            payload.product_detail.discount_type === "discount"
+                          ) {
+                            if (
+                              val > Number(payload.product_detail.product_price)
+                            ) {
+                              val = Number(
+                                payload.product_detail.product_price
+                              );
+                            }
+                          }
+
+                          if (val < 0) {
+                            val = 0;
+                          }
+
                           setPayload({
                             ...payload,
                             product_detail: {
                               ...payload.product_detail,
-                              discount: Number(e.target.value),
+                              discount: String(val),
                             },
-                          })
-                        }
+                          });
+                        }}
                       ></TextField>
                     </Grid>
                   </Grid>

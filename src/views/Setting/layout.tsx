@@ -21,8 +21,8 @@ const UserGroups = ({ tabActive, children }: Props) => {
   return (
     <TabsUnstyled defaultValue={tabActive}>
       <TabsList>
-        <Tab onClick={() => navigate("/setting/appsetting")}>Pengaturan Applikasi</Tab>
-        <Tab onClick={() => navigate("/setting/appsetting")}>Pengaturan Biaya</Tab>
+        <Tab onClick={() => navigate("/setting/appsetting")}>Pengaturan Aplikasi</Tab>
+        <Tab onClick={() => navigate("/setting/feesetting")}>Pengaturan Biaya</Tab>
         <Tab onClick={() => navigate("/setting/appsetting")}>Pengaturan Loyalti</Tab>
       </TabsList>
       <TabPanel value={0}>

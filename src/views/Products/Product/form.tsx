@@ -17,9 +17,7 @@ import ImageUpload from "./image.upload";
 import Editor from "src/components/Editor";
 import { getCategory, CategoryData } from "src/redux/category";
 import { SubCategoryData } from "src/redux/subCategory";
-import {
-  SubCategoryData as SubCategoryLv3Data,
-} from "src/redux/subCategoryLevel3";
+import { SubCategoryData as SubCategoryLv3Data } from "src/redux/subCategoryLevel3";
 import { getBrand, BrandData } from "src/redux/brands";
 import { createNewProducts, CreateProductTypes } from "src/redux/products";
 import { toast, ToastContainer } from "react-toastify";
@@ -240,6 +238,18 @@ const ProductForm = () => {
       }
     });
   };
+
+  React.useEffect(() => {
+    if (Number(payload.product_detail.discount) > 100) {
+      setPayload({
+        ...payload,
+        product_detail: {
+          ...payload.product_detail,
+          discount: 99,
+        },
+      });
+    }
+  }, [payload.product_detail.discount_type]);
 
   return (
     <MerchantLayout>
@@ -471,6 +481,7 @@ const ProductForm = () => {
                     <Grid item xs={12} sm={6} md={6}>
                       <TextField
                         label={"Diskon"}
+                        type={'number'}
                         placeholder={
                           payload.product_detail.discount_type
                             ? payload.product_detail.discount_type === "percent"
@@ -479,15 +490,47 @@ const ProductForm = () => {
                             : "Silahkan pilih tipe diskon"
                         }
                         value={payload.product_detail.discount}
-                        onChange={(e) =>
+                        onChange={(e: any) => {
+                          let val = Number(e.target.value);
+                          if (
+                            payload.product_detail.discount_type === "percent"
+                          ) {
+                            if (Number(val) >= 100) {
+                              val = 99;
+                            }
+                          } else if (
+                            payload.product_detail.discount_type === "discount"
+                          ) {
+                            if (
+                              val > Number(payload.product_detail.product_price)
+                            ) {
+                              val = Number(
+                                payload.product_detail.product_price
+                              );
+                            }
+                          }
+
+                          if (val < 0) {
+                            val = 0;
+                          }
+
                           setPayload({
                             ...payload,
                             product_detail: {
                               ...payload.product_detail,
-                              discount: Number(e.target.value),
+                              discount: String(val),
                             },
-                          })
-                        }
+                          });
+                        }}
+                        // onChange={(e) =>
+                        //   setPayload({
+                        //     ...payload,
+                        //     product_detail: {
+                        //       ...payload.product_detail,
+                        //       discount: Number(e.target.value),
+                        //     },
+                        //   })
+                        // }
                       ></TextField>
                     </Grid>
                   </Grid>

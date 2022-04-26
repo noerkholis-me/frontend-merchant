@@ -183,6 +183,13 @@ const features: MenuTypes[] = [
                 type: 'item',
                 permission: 'appsetting@isView',
             },
+            {
+                id: 'feesetting',
+                text: 'Pengaturan Biaya',
+                path: '/setting/feesetting',
+                type: 'item',
+                permission: 'feesetting@isView',
+            },
         ]
     },
 ]
