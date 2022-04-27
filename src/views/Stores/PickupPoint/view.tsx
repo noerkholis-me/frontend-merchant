@@ -23,8 +23,8 @@ const AddBrandPage = () => {
   const location = useLocation();
   let { data, status } = location.state as RouteState;
   const [dataAdd, setDataAdd] = useState({
-    name: data?.brand_name ?? "",
-    store: data?.brand_name ?? "",
+    name: data?.pupoint_name ?? "",
+    store: data?.store_id ?? "",
     status: data?.is_active ?? false,
   });
 

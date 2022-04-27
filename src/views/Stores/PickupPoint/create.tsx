@@ -14,6 +14,7 @@ import TextField from "src/components/Inputs/TextField";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import Dropdown, { OptionProps } from "src/components/Inputs/Dropdown";
+import { createPuplist, updatePuplist } from "src/redux/puplist";
 
 interface RouteState {
   data: any;
@@ -27,8 +28,8 @@ const AddBrandPage = () => {
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
-    name: statusUrl === "edit" ? data?.brand_name ?? "" : "",
-    store: statusUrl === "edit" ? data?.brand_name ?? 0 : 0,
+    name: statusUrl === "edit" ? data?.pupoint_name ?? "" : "",
+    store: statusUrl === "edit" ? data?.store_id ?? 0 : 0,
     status: statusUrl === "edit" ? data?.is_active : false,
   });
   const [errorValidasi, setErrorValidasi] = useState({
@@ -39,7 +40,7 @@ const AddBrandPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Brand },
+    storeState: { Auth, Puplist },
   } = useRedux();
 
   let toko = [
@@ -56,7 +57,55 @@ const AddBrandPage = () => {
       nama : 'Toko B'
     }
   ]
+  const handleEditUser = () => {
+    let dataObject = {
+      id: data?.id ?? "",
+      pupoint_name: dataAdd.name,
+      store_id: dataAdd.store,
+      is_active: dataAdd.status,
+    };
+    thunkDispatch(updatePuplist(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err) => {
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+  };
 
+  const handleAddUser = () => {
+    let dataObject = {
+      id: "",
+      pupoint_name: dataAdd.name,
+      store_id: dataAdd.store,
+      is_active: dataAdd.status,
+    };
+    thunkDispatch(createPuplist(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err) => {
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+  };
  
   const handleValidate = () => {
     if (
@@ -72,7 +121,7 @@ const AddBrandPage = () => {
     } else if (dataAdd.name.length > 50) {
       setErrorValidasi({
         ...errorValidasi,
-        name: dataAdd.name.length > 50 ? "Maks 50 karakter nama brand" : "",
+        name: dataAdd.name.length > 50 ? "Maks 50 karakter nama Pup" : "",
         store: "",
         status: ""
       });
@@ -83,6 +132,7 @@ const AddBrandPage = () => {
         store: "",
         status: "",
       });
+      statusUrl === "edit" ? handleEditUser() : handleAddUser();
     }
   };
 
@@ -104,18 +154,18 @@ const AddBrandPage = () => {
               <span>Berhasil mengupdate data Pickup Point</span>
             ) : (
               <span>
-                Berhasil menambahkan <br /> brand baru
+                Berhasil menambahkan <br /> Pickup Point baru
               </span>
             )
-          ) : Brand?.error?.response?.data?.message ? (
-            <span>{Brand.error.response.data.message}</span>
+          ) : Puplist?.error?.response?.data?.message ? (
+            <span>{Puplist.error.response.data.message}</span>
           ) : statusUrl === "edit" ? (
             <span>
-              Gagal mengupate brand, <br /> silahkan periksa kembali data anda
+              Gagal mengupate Pickup point, <br /> silahkan periksa kembali data anda
             </span>
           ) : (
             <span>
-              Gagal menambah brand, <br /> silahkan periksa kembali data anda
+              Gagal menambah Pickup point, <br /> silahkan periksa kembali data anda
             </span>
           )}
         </NormalText>
