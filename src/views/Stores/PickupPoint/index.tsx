@@ -14,14 +14,11 @@ import {
 } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import {
-  DeleteBrandProps,
-  getBrand,
-  removeBrand,
-  BrandData,
-  UpdateStatusProps,
-  updateStatus,
-} from "src/redux/brands";
-import { deleteUser } from "src/redux/deleteUser";
+  DeletePuplistProps,
+  getPuplist,
+  removePuplist,
+  PuplistData,
+} from "src/redux/puplist";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
@@ -40,8 +37,8 @@ const statusFilter = [
 
 const UserListPage = () => {
   const navigate = useNavigate();
-  const [data, setData] = useState<BrandData[]>([]);
-  const [dataFirst, setDataFirst] = useState<BrandData[]>([]);
+  const [data, setData] = useState<PuplistData[]>([]);
+  const [dataFirst, setDataFirst] = useState<PuplistData[]>([]);
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
@@ -62,23 +59,13 @@ const UserListPage = () => {
   const columns = [
     {
       name: "Nama",
-      selector: (row: any) => row.brand_name,
+      selector: (row: any) => row.pupoint_name,
       sortable: true,
       center: true,
     },
     {
       name: "Toko",
-      selector: (row: any) => {
-        return (
-          <img
-            style={{ width: "50px", height: "50px" }}
-            src={row.icon_mobile}
-            className="brand-image"
-            alt="image brand"
-            loading="lazy"
-          />
-        );
-      },
+      selector: (row: any) => row.store_id,
       sortable: true,
       center: true,
     },
@@ -90,7 +77,7 @@ const UserListPage = () => {
         return (
           <Switch
             checked={row.is_active}
-            onChange={(e: any) => handleUpdate(e.target.checked, row.id)}
+            disabled
           />
         );
       },
@@ -149,12 +136,7 @@ const UserListPage = () => {
   } = useRedux();
 
   const getAll = () => {
-    let dataObject = {
-      offset: offset - 1,
-      limit: limit,
-      filter: filter,
-    };
-    thunkDispatch(getBrand(dataObject))
+    thunkDispatch(getPuplist())
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
@@ -174,16 +156,12 @@ const UserListPage = () => {
     setLoading(false);
   };
 
-  React.useEffect(() => {
-    getAll();
-  }, [filter, limit, offset]);
-
   const handleDelete = () => {
     let dataDelete = {
-      brand_id: idUser,
+      id: idUser,
       access_token: Auth.data.access_token,
     };
-    thunkDispatch(removeBrand(dataDelete as DeleteBrandProps))
+    thunkDispatch(removePuplist(dataDelete as DeletePuplistProps))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
@@ -222,36 +200,6 @@ const UserListPage = () => {
     setStatus(val);
   };
 
-  const handleUpdate = (val: boolean, id: number) => {
-    let dataUpdate = {
-      id: id,
-      access_token: Auth.data.access_token,
-      data: {
-        is_active: val,
-      },
-    };
-    thunkDispatch(updateStatus(dataUpdate as UpdateStatusProps))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status == "success") {
-          setUpdate(true);
-          getAll();
-          setStatusDel("success");
-          setLoading(false);
-        } else {
-          setLoading(false);
-          setUpdate(true);
-          setStatusDel("failed");
-        }
-      })
-      .catch((err) => {
-        setLoading(false);
-        setUpdate(true);
-        setStatusDel("failed");
-        console.error(err);
-      });
-    setLoading(false);
-  };
 
   return (
     <MerchantLayout>
