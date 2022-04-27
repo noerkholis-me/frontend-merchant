@@ -22,6 +22,7 @@ import {
 import useRedux from "src/redux/useRedux";
 import { ToastContainer, toast } from "react-toastify";
 import { NormalText } from "src/components/styled/text.styled";
+import { formatCurrency } from "src/helper/generalFunction";
 
 const ProductList = () => {
   const navigate = useNavigate();
@@ -56,8 +57,10 @@ const ProductList = () => {
       sortable: true,
     },
     {
-      name: "Harga (Rp)",
-      selector: (row: any) => row.product_detail.product_price,
+      name: "Harga",
+      cell: (row: any) => {
+        return formatCurrency(row.product_detail.product_price);
+      },
       sortable: true,
     },
     {

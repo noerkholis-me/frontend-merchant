@@ -260,6 +260,12 @@ const AssignStoreProduct = () => {
     getTotalDisc();
   }, [payload.store_price, payload.discount, payload.discount_type]);
 
+  React.useEffect(() => {
+    if (Number(payload.discount) > 100) {
+      setPayload({ ...payload, discount: "99" });
+    }
+  }, [payload.discount_type]);
+
   return (
     <MerchantLayout>
       <ToastContainer />
@@ -333,10 +339,32 @@ const AssignStoreProduct = () => {
               </Grid>
               <Grid item xs={12} sm={6} md={6}>
                 <TextField
+                  type={"number"}
                   value={payload.discount}
-                  onChange={(e: any) =>
-                    setPayload({ ...payload, discount: e.target.value })
+                  validationType={
+                    payload.discount_type === "percent" &&
+                    Number(payload.discount) >= 100
+                      ? "ERROR"
+                      : ""
                   }
+                  validationText={"Presentase diskon tidak boleh melebihi 99"}
+                  onChange={(e: any) => {
+                    let val = Number(e.target.value);
+                    if (payload.discount_type === "percent") {
+                      if (Number(val) >= 100) {
+                        val = 99;
+                      }
+                    } else if (payload.discount_type === "discount") {
+                      if (val > Number(payload.store_price)) {
+                        val = Number(payload.store_price);
+                      }
+                    }
+
+                    if (val < 0) {
+                      val = 0;
+                    }
+                    setPayload({ ...payload, discount: String(val) });
+                  }}
                   label={"Diskon"}
                 ></TextField>
               </Grid>

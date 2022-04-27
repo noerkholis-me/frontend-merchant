@@ -176,6 +176,29 @@ const features: MenuTypes[] = [
             }
         ]
     },
+    {
+        id: 'setting',
+        text: 'Pengaturan',
+        path: '#',
+        type: 'collapse',
+        permission: 'setting@isView',
+        children: [
+            {
+                id: 'appsetting',
+                text: 'Pengaturan Aplikasi',
+                path: '/setting/appsetting',
+                type: 'item',
+                permission: 'appsetting@isView',
+            },
+            {
+                id: 'feesetting',
+                text: 'Pengaturan Biaya',
+                path: '/setting/feesetting',
+                type: 'item',
+                permission: 'feesetting@isView',
+            },
+        ]
+    },
 ]
 
 export default features;

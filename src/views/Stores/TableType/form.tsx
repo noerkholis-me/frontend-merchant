@@ -8,23 +8,36 @@ import TextField from "src/components/Inputs/TextField";
 import Dropdown from "src/components/Inputs/Dropdown";
 import { Stack, Grid } from "@mui/material";
 import { ToastContainer, toast } from "react-toastify";
+import { CreateTableTypeProps, createNewTableType } from "src/redux/tabletype";
+import useRedux from "src/redux/useRedux";
 
 const TableTypeForm = () => {
   const navigate = useNavigate();
   const [isSubmit, setIsSubmit] = React.useState(false);
-  const [payload, setPayload] = React.useState({
-    type: "",
-    min: 0,
-    max: 0,
+  const { thunkDispatch } = useRedux();
+  const [payload, setPayload] = React.useState<CreateTableTypeProps>({
+    name: "",
+    maximum_table_count: 0,
+    minimum_table_count: 0,
   });
 
   const handleSubmit = () => {
     setIsSubmit(true);
-    if (payload.type && payload.min && payload.max != 0) {
-      toast.success("Berhasil menambahkan tipe meja");
-      setTimeout(() => {
-        navigate("/stores/tabletype/list");
-      }, 1500);
+    if (
+      payload.name &&
+      payload.minimum_table_count > 0 &&
+      payload.maximum_table_count > 0
+    ) {
+      thunkDispatch(createNewTableType(payload))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            toast.success("Berhasil menambahkan tipe meja");
+            setTimeout(() => {
+              navigate("/stores/tabletype/list");
+            }, 1500);
+          }
+        });
     } else {
       toast.warning("Silahkan cek kembali inputan anda!");
     }
@@ -39,17 +52,17 @@ const TableTypeForm = () => {
         </NormalText>
         <Dropdown
           label={"Tipe"}
-          validationType={isSubmit && !payload.type ? "ERROR" : ""}
+          validationType={isSubmit && !payload.name ? "ERROR" : ""}
           validationText={"Tipe meja wajib diisi"}
           isRequired
           options={[
-            { label: "Small", value: "SMALL" },
-            { label: "Medium", value: "MEDIUM" },
-            { label: "Large", value: "LARGE" },
+            { label: "Small", value: "Small" },
+            { label: "Medium", value: "Medium" },
+            { label: "Large", value: "Large" },
           ]}
-          value={payload.type}
+          value={payload.name}
           onChange={(value: any) => {
-            setPayload({ ...payload, type: value });
+            setPayload({ ...payload, name: value });
           }}
         />
         <NormalText fontSize="13px">Jumlah Orang</NormalText>
@@ -58,14 +71,21 @@ const TableTypeForm = () => {
             <TextField
               isRequired
               validationText={
-                isSubmit && !payload.min ? "Total minimal wajib diisi" : ""
+                isSubmit && payload.minimum_table_count <= 0
+                  ? "Total minimal wajib diisi"
+                  : ""
               }
-              validationType={isSubmit && !payload.min ? "ERROR" : ""}
-              value={payload.min}
+              validationType={
+                isSubmit && payload.minimum_table_count <= 0 ? "ERROR" : ""
+              }
+              value={payload.minimum_table_count}
               minLength={1}
               type={"number"}
               onChange={(e: any) => {
-                setPayload({ ...payload, min: Number(e.target.value) });
+                setPayload({
+                  ...payload,
+                  minimum_table_count: Number(e.target.value),
+                });
               }}
             ></TextField>
           </Grid>
@@ -76,14 +96,21 @@ const TableTypeForm = () => {
             <TextField
               isRequired
               validationText={
-                isSubmit && !payload.max ? "Total maksimal wajib diisi" : ""
+                isSubmit && payload.maximum_table_count <= 0
+                  ? "Total maksimal wajib diisi"
+                  : ""
               }
-              validationType={isSubmit && !payload.max ? "ERROR" : ""}
-              value={payload.max}
+              validationType={
+                isSubmit && payload.maximum_table_count <= 0 ? "ERROR" : ""
+              }
+              value={payload.maximum_table_count}
               minLength={1}
               type={"number"}
               onChange={(e: any) => {
-                setPayload({ ...payload, max: Number(e.target.value) });
+                setPayload({
+                  ...payload,
+                  maximum_table_count: Number(e.target.value),
+                });
               }}
             ></TextField>
           </Grid>
