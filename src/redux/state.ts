@@ -15,6 +15,7 @@ import { BannerState } from "./banner/types"
 import { SubSubCategoryState } from "./subCategoryLevel3/types"
 import { AppSettingState } from "./appsetting/types"
 import { PuplistState } from "./puplist/types"
+import { PuplistSetupState } from "./puplistsetup/types"
 export default interface StoreState {
     Auth: AuthState;
     Role: RoleState;
@@ -33,4 +34,5 @@ export default interface StoreState {
     SubSubCategory: SubSubCategoryState;
     AppSetting: AppSettingState;
     Puplist : PuplistState;
+    PuplistsSetup: PuplistSetupState;
 }

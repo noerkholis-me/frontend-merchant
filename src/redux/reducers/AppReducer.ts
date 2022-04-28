@@ -19,6 +19,7 @@ import { SequenceReducer } from "../sequence"
 import { BannerReducer } from "../banner"
 import { AppSettingReducer } from "../appsetting"
 import { PuplistsReducer } from "../puplist"
+import { PuplistsSetupReducer } from "../puplistsetup"
 import StoreState from '../state'
 
 const AppReducer = persistCombineReducers<StoreState>({
@@ -54,6 +55,7 @@ const AppReducer = persistCombineReducers<StoreState>({
     SubSubCategory : SubSubCategoryReducer,
     AppSetting: AppSettingReducer,
     Puplist: PuplistsReducer,
+    PuplistsSetup : PuplistsSetupReducer,
 })
 
 export default AppReducer

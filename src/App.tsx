@@ -50,6 +50,13 @@ import ViewPickupPointPage  from "./views/Stores/PickupPoint/view";
 import UpdatePickupPointPage  from "./views/Stores/PickupPoint/create";
 import AppSettingPage from "./views/Setting/appSetting";
 import FeeSettingPage from "./views/Setting/feeSetting";
+
+//setup PUP
+
+import PickupPointSetupPage  from "./views/Stores/PickupPointSetup";
+import CreatePickupPointSetupPage  from "./views/Stores/PickupPointSetup/create";
+import ViewPickupPointSetupPage  from "./views/Stores/PickupPointSetup/view";
+import UpdatePickupPointSetupPage  from "./views/Stores/PickupPointSetup/create";
 // import NotFound from "./views/NotFound";
 
 const App = () => {
@@ -151,6 +158,13 @@ const App = () => {
         path="/setting/feesetting"
         element={<FeeSettingPage />}
       />
+
+      {/* pup setup */}
+      <Route path="/stores/pickup-point-setup/list" element={<PickupPointSetupPage />} />
+      <Route path="/stores/pickup-point-setup/add-pickup-point" element={<CreatePickupPointSetupPage />} />
+      <Route path="/stores/pickup-point-setup/view-pickup-point" element={<ViewPickupPointSetupPage />} />
+      <Route path="/stores/pickup-point-setup/edit-pickup-point" element={<UpdatePickupPointSetupPage />} />
+      
       {/* <Route path="*" children={<NotFound />} /> */}
     </Routes>
   );
