@@ -14,6 +14,7 @@ import { SequenceState } from "./sequence/types"
 import { BannerState } from "./banner/types"
 import { SubSubCategoryState } from "./subCategoryLevel3/types"
 import { AppSettingState } from "./appsetting/types"
+import { PuplistState } from "./puplist/types"
 export default interface StoreState {
     Auth: AuthState;
     Role: RoleState;
@@ -31,4 +32,5 @@ export default interface StoreState {
     Banner: BannerState;
     SubSubCategory: SubSubCategoryState;
     AppSetting: AppSettingState;
+    Puplist : PuplistState;
 }

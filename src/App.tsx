@@ -44,6 +44,10 @@ import BannerPage from "./views/Informasi/Banner";
 import AddBannerPage from "./views/Informasi/Banner/create";
 import ViewBannerPage from "./views/Informasi/Banner/view";
 import EditBannerPage from "./views/Informasi/Banner/create";
+import PickupPointPage  from "./views/Stores/PickupPoint";
+import CreatePickupPointPage  from "./views/Stores/PickupPoint/create";
+import ViewPickupPointPage  from "./views/Stores/PickupPoint/view";
+import UpdatePickupPointPage  from "./views/Stores/PickupPoint/create";
 import AppSettingPage from "./views/Setting/appSetting";
 import FeeSettingPage from "./views/Setting/feeSetting";
 // import NotFound from "./views/NotFound";
@@ -133,6 +137,12 @@ const App = () => {
         path="/informasi/banner/edit-banner"
         element={<EditBannerPage />}
       />
+
+     {/* PickupPoint */}
+      <Route path="/stores/pickup-point-list/list" element={<PickupPointPage />} />
+      <Route path="/stores/pickup-point-list/add-pickup-point" element={<CreatePickupPointPage />} />
+      <Route path="/stores/pickup-point-list/view-pickup-point" element={<ViewPickupPointPage />} />
+      <Route path="/stores/pickup-point-list/edit-pickup-point" element={<UpdatePickupPointPage />} />
       <Route
         path="/setting/appsetting"
         element={<AppSettingPage />}
