@@ -25,12 +25,25 @@ const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   let { data, statusUrl } = location.state as RouteState;
+
+  const {
+    thunkDispatch,
+    storeState: { Auth, Puplist, StoreList },
+  } = useRedux();
+
+
+  const convertNamaStore = (id : number) => {
+    let res = id && StoreList.data && StoreList.data.data && StoreList.data.data.length !== 0 ? StoreList.data.data.find((element: any) => element.id === id) : null
+    return res ? res.store_name : "";
+  }
+
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
     name: statusUrl === "edit" ? data?.pupoint_name ?? "" : "",
     store: statusUrl === "edit" ? data?.store_id ?? 0 : 0,
     status: statusUrl === "edit" ? data?.is_active : false,
+    store_name : statusUrl === "edit" ? convertNamaStore(data?.store_id ?? null) : 0,
   });
   const [errorValidasi, setErrorValidasi] = useState({
     name: "",
@@ -38,25 +51,7 @@ const AddBrandPage = () => {
     status: "",
   });
 
-  const {
-    thunkDispatch,
-    storeState: { Auth, Puplist },
-  } = useRedux();
 
-  let toko = [
-    {
-      id : 0,
-      nama : 'Silahkan Pilih'
-    },
-    {
-      id : 1,
-      nama : 'Toko A'
-    },
-    {
-      id : 2,
-      nama : 'Toko B'
-    }
-  ]
   const handleEditUser = () => {
     let dataObject = {
       id: data?.id ?? "",
@@ -213,17 +208,17 @@ const AddBrandPage = () => {
               placeholder="Masukkan nama PuP anda"
             />
             <Dropdown
-              label={"Provinsi"}
+              label={"Toko"}
               validationType={
                 errorValidasi.store ? "ERROR" : ""
               }
               validationText={errorValidasi.store}
               isRequired
               options={
-                toko && toko.length
-                  ? toko.map((item) => {
+                StoreList.data && StoreList.data.data && StoreList.data.data.length !== 0 
+                  ? StoreList.data.data.map((item) => {
                       return {
-                        label: item.nama,
+                        label: item.store_name,
                         value: item.id,
                       } as OptionProps;
                     })
@@ -231,7 +226,11 @@ const AddBrandPage = () => {
               }
               value={dataAdd.store}
               onChange={(value: number) => {
-                setDataAdd({ ...dataAdd, store: value });
+                setDataAdd({ 
+                  ...dataAdd, 
+                  store: value,
+                  store_name: convertNamaStore(value)
+                 });
               }}
             />
             <NormalText

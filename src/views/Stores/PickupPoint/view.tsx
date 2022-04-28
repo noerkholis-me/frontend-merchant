@@ -12,6 +12,8 @@ import {
 } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
+import { ListStoreData } from "src/redux/storelist";
+import useRedux from "src/redux/useRedux";
 
 interface RouteState {
   data: any;
@@ -27,6 +29,17 @@ const AddBrandPage = () => {
     store: data?.store_id ?? "",
     status: data?.is_active ?? false,
   });
+
+
+  const {
+    thunkDispatch,
+    storeState: { Auth, StoreList },
+  } = useRedux();
+
+  const convertNamaStore = (id : number) => {
+    let res = StoreList.data && StoreList.data.data && StoreList.data.data.length !== 0 ? StoreList.data.data.find((element: any) => element.id === id) : null
+    return res ? res.store_name : "";
+  }
 
   return (
     <MerchantLayout>
@@ -53,7 +66,7 @@ const AddBrandPage = () => {
               isRequired
               id="outlined-read-only-input"
               readonly
-              value={dataAdd.store}
+              value={convertNamaStore(dataAdd.store)}
             />
             <NormalText
               textAlign="left"

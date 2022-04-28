@@ -23,6 +23,8 @@ import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
+import { getStore } from './getStore';
+import { ListStoreData } from "src/redux/storelist";
 
 const statusFilter = [
   {
@@ -50,11 +52,17 @@ const UserListPage = () => {
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [totalData, setTotalData] = useState(0);
   const [update, setUpdate] = useState(false);
+  const [listStore, setListStore] = useState<ListStoreData[]>([]);
 
   const handleDeleteUser = (id: any) => {
     setIdUser(id);
     setOpenConfirmation(true);
   };
+
+  const convertNamaStore = (id : number) => {
+    let res = listStore && listStore.length ? listStore.find((element: any) => element.id === id) : null
+    return res ? res.store_name : "";
+  }
 
   const columns = [
     {
@@ -65,7 +73,7 @@ const UserListPage = () => {
     },
     {
       name: "Toko",
-      selector: (row: any) => row.store_id,
+      selector: (row: any) => convertNamaStore(row.store_id),
       sortable: true,
       center: true,
     },
@@ -132,7 +140,7 @@ const UserListPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Brand },
+    storeState: { Auth, Brand, StoreList},
   } = useRedux();
 
   const getAll = () => {
@@ -186,8 +194,17 @@ const UserListPage = () => {
     setLoading(false);
   };
 
+  const getAllStore = async () => {
+    await getStore(Auth.data.access_token).then((res : any) => {
+      if (res.status === 200) {
+        setListStore(res.data.data);
+      }
+    });
+  };
+
   useEffect(() => {
     getAll();
+    getAllStore();
   }, []);
 
   const Filter = (val: any) => {
