@@ -7,7 +7,7 @@ export const getStore = async (token: any) => {
             token : token,
         }
     };
-    let response = await axios.get(`${process.env.REACT_APP_API_URL}/merchant/store?offset=0&limit=0`, config)
+    let response = await axios.get(`${process.env.REACT_APP_API_URL}/merchant/allstore`, config)
 
     return response;
 }
