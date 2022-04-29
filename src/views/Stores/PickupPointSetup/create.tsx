@@ -32,25 +32,30 @@ const AddBrandPage = () => {
     storeState: { Auth, PuplistsSetup, StoreList },
   } = useRedux();
 
-
-  const convertNamaStore = (id : number) => {
-    let res = id && StoreList.data && StoreList.data.data && StoreList.data.data.length !== 0 ? StoreList.data.data.find((element: any) => element.id === id) : null
+  const convertNamaStore = (id: number) => {
+    let res =
+      id &&
+      StoreList.data &&
+      StoreList.data.data &&
+      StoreList.data.data.length !== 0
+        ? StoreList.data.data.find((element: any) => element.id === id)
+        : null;
     return res ? res.store_name : "";
-  }
+  };
 
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
     name: statusUrl === "edit" ? data?.image_pupoint_setup ?? "" : "",
     store: statusUrl === "edit" ? data?.store_id ?? 0 : 0,
-    store_name : statusUrl === "edit" ? convertNamaStore(data?.store_id ?? null) : 0,
+    store_name:
+      statusUrl === "edit" ? convertNamaStore(data?.store_id ?? null) : 0,
   });
   const [errorValidasi, setErrorValidasi] = useState({
     name: "",
     store: "",
     status: "",
   });
-
 
   const handleEditUser = () => {
     let dataObject = {
@@ -60,7 +65,7 @@ const AddBrandPage = () => {
     };
     thunkDispatch(updatePuplistSetup(dataObject))
       .unwrap()
-      .then((res :any) => {
+      .then((res: any) => {
         if (res && res.status == "success") {
           setOpenModal(true);
           setStatusModal("success");
@@ -69,7 +74,7 @@ const AddBrandPage = () => {
           setStatusModal("failed");
         }
       })
-      .catch((err :any) => {
+      .catch((err: any) => {
         setStatusModal("failed");
         setOpenModal(true);
         console.error(err);
@@ -84,7 +89,7 @@ const AddBrandPage = () => {
     };
     thunkDispatch(createPuplistSetup(dataObject))
       .unwrap()
-      .then((res :any) => {
+      .then((res: any) => {
         if (res && res.status == "success") {
           setOpenModal(true);
           setStatusModal("success");
@@ -93,7 +98,7 @@ const AddBrandPage = () => {
           setStatusModal("failed");
         }
       })
-      .catch((err : any) => {
+      .catch((err: any) => {
         setStatusModal("failed");
         setOpenModal(true);
         console.error(err);
@@ -133,26 +138,23 @@ const AddBrandPage = () => {
     let formdata = new FormData();
     formdata.append("image_count", "1");
     formdata.append("image-1", file);
-    await uploadImage(formdata, "setup").then((res) => {
+    await uploadImage(formdata, "pickuppoint").then((res) => {
       if (res.status === 200) {
         setDataAdd({
           ...dataAdd,
-          [typeUpload]: res.data.data["image-1"]
+          [typeUpload]: res.data.data["image-1"],
         });
       }
     });
   };
- 
+
   const handleValidate = () => {
-    if (
-      !dataAdd.name ||
-      !dataAdd.store 
-    ) {
+    if (!dataAdd.name || !dataAdd.store) {
       setErrorValidasi({
         ...errorValidasi,
         name: !dataAdd.name ? "Image PuP Wajib Diisi" : "",
-        store : !dataAdd.store ? "Toko Wajib Diisi" : "",
-        status: ""
+        store: !dataAdd.store ? "Toko Wajib Diisi" : "",
+        status: "",
       });
     } else {
       setErrorValidasi({
@@ -164,7 +166,6 @@ const AddBrandPage = () => {
       statusUrl === "edit" ? handleEditUser() : handleAddUser();
     }
   };
-
 
   return (
     <MerchantLayout>
@@ -190,11 +191,13 @@ const AddBrandPage = () => {
             <span>{PuplistsSetup.error.response.data.message}</span>
           ) : statusUrl === "edit" ? (
             <span>
-              Gagal mengupate Pickup point Setup, <br /> silahkan periksa kembali data anda
+              Gagal mengupate Pickup point Setup, <br /> silahkan periksa
+              kembali data anda
             </span>
           ) : (
             <span>
-              Gagal menambah Pickup point Setup, <br /> silahkan periksa kembali data anda
+              Gagal menambah Pickup point Setup, <br /> silahkan periksa kembali
+              data anda
             </span>
           )}
         </NormalText>
@@ -224,7 +227,7 @@ const AddBrandPage = () => {
             {statusUrl === "edit" ? "Edit Pickup Point" : "Tambah Pickup Point"}
           </NormalText>
           <form>
-          <NormalText
+            <NormalText
               textAlign="left"
               margin={"20px 0 5px 0"}
               fontSize={"14px"}
@@ -257,13 +260,13 @@ const AddBrandPage = () => {
             </FormHelperText>
             <Dropdown
               label={"Toko"}
-              validationType={
-                errorValidasi.store ? "ERROR" : ""
-              }
+              validationType={errorValidasi.store ? "ERROR" : ""}
               validationText={errorValidasi.store}
               isRequired
               options={
-                StoreList.data && StoreList.data.data && StoreList.data.data.length !== 0 
+                StoreList.data &&
+                StoreList.data.data &&
+                StoreList.data.data.length !== 0
                   ? StoreList.data.data.map((item) => {
                       return {
                         label: item.store_name,
@@ -274,11 +277,11 @@ const AddBrandPage = () => {
               }
               value={dataAdd.store}
               onChange={(value: number) => {
-                setDataAdd({ 
-                  ...dataAdd, 
+                setDataAdd({
+                  ...dataAdd,
                   store: value,
-                  store_name: convertNamaStore(value)
-                 });
+                  store_name: convertNamaStore(value),
+                });
               }}
             />
             <Box textAlign={"start"} margin={"20px 0 0 0 "}>
