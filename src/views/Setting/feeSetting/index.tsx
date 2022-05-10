@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import TextField from "src/components/Inputs/TextField";
 import UserGroups from "../layout";
@@ -7,15 +6,113 @@ import { Stack, RadioGroup, FormControlLabel, Radio } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
 import Tables from "src/components/Table/tableData";
+import useRedux from "src/redux/useRedux";
+import {
+  getSandboxFeeConfig,
+  getFeeSetting,
+  PlatformFee,
+  FeeSettingResponseProps,
+  createFeeSetting,
+  CreateFeeSettingTypes,
+} from "src/redux/feesetting";
+import { formatCurrency } from "src/helper/generalFunction";
+import { toast, ToastContainer } from "react-toastify";
 
 const FeeSettingPage = () => {
-  const navigate = useNavigate();
+  const {
+    thunkDispatch,
+    storeState: {
+      Auth: {
+        data: {
+          profile_data: { full_name },
+        },
+      },
+    },
+  } = useRedux();
+  const [search, setSearch] = useState("");
+  const [offset, setOffset] = useState(0);
+  const [limit, setLimit] = useState(10);
+  const [platformFee, setPlatformFee] = useState<PlatformFee>();
+  const [histories, setHistories] = useState<FeeSettingResponseProps>();
   const [payload, setPayload] = useState({
     tax: "",
     service: "",
     platform_fee_type: "",
     payment_fee_type: "",
+    updated_by: "",
   });
+
+  const fetchFeeSettings = () => {
+    thunkDispatch(
+      getFeeSetting({
+        filter: search,
+        limit: limit,
+        offset: offset,
+      })
+    )
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          if (res.data.data.length > 0) {
+            if (search === "" && offset === 0) {
+              let current = res.data.data[0];
+              setPayload({
+                payment_fee_type: current.payment_fee_type,
+                platform_fee_type: current.platform_fee_type,
+                tax: String(current.tax),
+                service: String(current.service),
+                updated_by: current.updated_by,
+              });
+            }
+          }
+          setHistories(res.data);
+          console.log("Fee Setting History", res.data.data);
+        }
+      });
+  };
+
+  React.useEffect(() => {
+    thunkDispatch(getSandboxFeeConfig())
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setPlatformFee(res.data.data);
+          console.log(res.data.data);
+        }
+      });
+  }, []);
+
+  React.useEffect(() => {
+    fetchFeeSettings();
+  }, [search, limit, offset]);
+
+  const saveSetting = () => {
+    if (full_name) {
+      setPayload({ ...payload, updated_by: full_name });
+    }
+
+    let form: CreateFeeSettingTypes = {
+      platform_fee_type: payload.platform_fee_type,
+      payment_fee_type: payload.payment_fee_type,
+      tax: Number(payload.tax),
+      service: Number(payload.service),
+      updated_by: payload.updated_by,
+    };
+
+    thunkDispatch(createFeeSetting(form))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          fetchFeeSettings();
+          toast.success(res.data.message);
+        }
+      })
+      .catch((e) => {
+        if (e.response) {
+          console.log("ERR RESPO", e);
+        }
+      });
+  };
 
   const columns = [
     {
@@ -40,12 +137,12 @@ const FeeSettingPage = () => {
     },
     {
       name: "Tipe Biaya Platform",
-      selector: (row: any) => row.platform_fee,
+      selector: (row: any) => row.platform_fee_type,
       sortable: true,
     },
     {
       name: "Tipe Biaya Pembayaran",
-      selector: (row: any) => row.payment_fee,
+      selector: (row: any) => row.payment_fee_type,
       sortable: true,
     },
     {
@@ -57,6 +154,7 @@ const FeeSettingPage = () => {
 
   return (
     <MerchantLayout>
+      <ToastContainer />
       <UserGroups tabActive={1}>
         <NormalText
           textAlign="start"
@@ -114,10 +212,10 @@ const FeeSettingPage = () => {
             })
           }
         >
-          <FormControlLabel value="split" control={<Radio />} label="Split" />
-          <FormControlLabel value="owner" control={<Radio />} label="Owner" />
+          <FormControlLabel value="SPLIT" control={<Radio />} label="Split" />
+          <FormControlLabel value="OWNER" control={<Radio />} label="Owner" />
           <FormControlLabel
-            value="customer"
+            value="CUSTOMER"
             control={<Radio />}
             label="Customer"
           />
@@ -138,14 +236,14 @@ const FeeSettingPage = () => {
           }
         >
           <FormControlLabel
-            value="split"
+            value="SPLIT"
             control={<Radio />}
             label="Split"
             sx={{ fontSize: "12px" }}
           />
-          <FormControlLabel value="owner" control={<Radio />} label="Owner" />
+          <FormControlLabel value="OWNER" control={<Radio />} label="Owner" />
           <FormControlLabel
-            value="customer"
+            value="CUSTOMER"
             control={<Radio />}
             label="Customer"
           />
@@ -161,10 +259,14 @@ const FeeSettingPage = () => {
         </NormalText>
         <Stack direction={"row"} spacing={4}>
           <NormalText textAlign="start" fontWeight="bold" fontSize={"12px"}>
-            Biaya Layanan (Rp)
+            Biaya Layanan
           </NormalText>
           <NormalText textAlign="start" fontWeight={"bold"} fontSize={"12px"}>
-            5.000
+            {formatCurrency(
+              platformFee && platformFee?.platform_fee
+                ? Number(platformFee?.platform_fee)
+                : 0
+            )}
           </NormalText>
         </Stack>
         <Stack direction={"row"} spacing={4} margin={"20px 0 0 0"}>
@@ -184,45 +286,34 @@ const FeeSettingPage = () => {
             Klik link berikut
           </NormalText>
         </Stack>
-        <Button variant="primary" margin="20px 0 20px">
+        <Button
+          variant="primary"
+          margin="20px 0 20px"
+          onClick={() => saveSetting()}
+        >
           Update
         </Button>
         <Tables
           hasContainer={false}
           isSearch={true}
-          records={histories}
+          records={histories && histories.data ? histories.data : []}
           columns={columns}
+          onChangeSearch={(e) => setSearch(e.target.value)}
+          valueSearch={search}
+          totalRow={
+            histories && histories.meta && histories.meta.total
+              ? histories.meta.total
+              : 0
+          }
+          paginationPerPage={limit}
+          onChangePage={(page) => setOffset(page - 1)}
+          onChangeRowsPerPage={(currentRowsPerPage) =>
+            setLimit(currentRowsPerPage)
+          }
         />
       </UserGroups>
     </MerchantLayout>
   );
 };
-
-const histories = [
-  {
-    date: "10-01-2022 09:33:23",
-    tax: 10,
-    service: 5,
-    platform_fee: "Split",
-    payment_fee: "Split",
-    updated_by: "Admmin",
-  },
-  {
-    date: "10-01-2022 10:33:23",
-    tax: 10,
-    service: 25,
-    platform_fee: "Split",
-    payment_fee: "Split",
-    updated_by: "Admmin",
-  },
-  {
-    date: "12-01-2022 12:33:23",
-    tax: 10,
-    service: 15,
-    platform_fee: "Owner",
-    payment_fee: "Split",
-    updated_by: "Admmin",
-  },
-];
 
 export default FeeSettingPage;
