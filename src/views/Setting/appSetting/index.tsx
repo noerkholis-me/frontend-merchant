@@ -264,9 +264,12 @@ const Page = () => {
   return (
     <MerchantLayout>
       <Confirmation
-        handleConfirm={() =>
-          statusModal === "success" ? getAll() : setOpenModal(false)
-        }
+        handleConfirm={() => {
+          if (statusModal === "success") {
+            getAll();
+          }
+          setOpenModal(false);
+        }}
         open={openModal}
         handleClose={() => {
           setOpenModal(false);
