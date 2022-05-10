@@ -23,7 +23,7 @@ import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
-import { getStore } from './getStore';
+import { getStore } from "./getStore";
 import { ListStoreData } from "src/redux/storelist";
 
 const statusFilter = [
@@ -59,10 +59,13 @@ const UserListPage = () => {
     setOpenConfirmation(true);
   };
 
-  const convertNamaStore = (id : number) => {
-    let res = listStore && listStore.length ? listStore.find((element: any) => element.id === id) : null
+  const convertNamaStore = (id: number) => {
+    let res =
+      listStore && listStore.length
+        ? listStore.find((element: any) => element.id === id)
+        : null;
     return res ? res.store_name : "";
-  }
+  };
 
   const columns = [
     {
@@ -127,7 +130,7 @@ const UserListPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Brand, StoreList},
+    storeState: { Auth, Brand, StoreList },
   } = useRedux();
 
   const getAll = () => {
@@ -182,7 +185,7 @@ const UserListPage = () => {
   };
 
   const getAllStore = async () => {
-    await getStore(Auth.data.access_token).then((res : any) => {
+    await getStore(Auth.data.access_token).then((res: any) => {
       if (res.status === 200) {
         setListStore(res.data.data);
       }
@@ -194,6 +197,9 @@ const UserListPage = () => {
     getAllStore();
   }, []);
 
+  useEffect(() => {
+    getAll();
+  }, [filter, limit, offset]);
 
   return (
     <MerchantLayout>
@@ -223,11 +229,15 @@ const UserListPage = () => {
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
           {statusDel == "success" ? (
-            `Sukses ${update ? "mengubah status" : "menghapus"} Pickup Point Setup`
+            `Sukses ${
+              update ? "mengubah status" : "menghapus"
+            } Pickup Point Setup`
           ) : Brand?.error?.response?.data?.message ? (
             <span>{Brand.error.response.data.message}</span>
           ) : (
-            `Gagal ${update ? "mengubah status" : "menghapus"} Pickup Point Setup`
+            `Gagal ${
+              update ? "mengubah status" : "menghapus"
+            } Pickup Point Setup`
           )}
         </NormalText>
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
@@ -266,7 +276,7 @@ const UserListPage = () => {
         onChangeRowsPerPage={(currentRowsPerPage) =>
           setLimit(currentRowsPerPage)
         }
-        />
+      />
     </MerchantLayout>
   );
 };

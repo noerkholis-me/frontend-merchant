@@ -23,7 +23,7 @@ import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
-import { getStore } from './getStore';
+import { getStore } from "./getStore";
 import { ListStoreData } from "src/redux/storelist";
 
 const statusFilter = [
@@ -59,10 +59,13 @@ const UserListPage = () => {
     setOpenConfirmation(true);
   };
 
-  const convertNamaStore = (id : number) => {
-    let res = listStore && listStore.length ? listStore.find((element: any) => element.id === id) : null
+  const convertNamaStore = (id: number) => {
+    let res =
+      listStore && listStore.length
+        ? listStore.find((element: any) => element.id === id)
+        : null;
     return res ? res.store_name : "";
-  }
+  };
 
   const columns = [
     {
@@ -82,12 +85,7 @@ const UserListPage = () => {
       selector: (row: any) => row.is_active,
       center: true,
       cell: (row: any) => {
-        return (
-          <Switch
-            checked={row.is_active}
-            disabled
-          />
-        );
+        return <Switch checked={row.is_active} disabled />;
       },
     },
     {
@@ -140,7 +138,7 @@ const UserListPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Brand, StoreList},
+    storeState: { Auth, Brand, StoreList },
   } = useRedux();
 
   const getAll = () => {
@@ -195,7 +193,7 @@ const UserListPage = () => {
   };
 
   const getAllStore = async () => {
-    await getStore(Auth.data.access_token).then((res : any) => {
+    await getStore(Auth.data.access_token).then((res: any) => {
       if (res.status === 200) {
         setListStore(res.data.data);
       }
@@ -207,6 +205,10 @@ const UserListPage = () => {
     getAllStore();
   }, []);
 
+  useEffect(() => {
+    getAll();
+  }, [filter, limit, offset]);
+
   const Filter = (val: any) => {
     let tempVal = val !== "" ? (val == 1 ? true : false) : null;
     let res =
@@ -216,7 +218,6 @@ const UserListPage = () => {
     setData(res);
     setStatus(val);
   };
-
 
   return (
     <MerchantLayout>
