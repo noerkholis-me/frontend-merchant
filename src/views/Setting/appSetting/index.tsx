@@ -5,41 +5,49 @@ import {
   Box,
   Button as ButtonMUI,
   FormHelperText,
-  Grid
+  Grid,
+  Stack,
 } from "@mui/material";
 import TextField from "src/components/Inputs/TextField";
 import UserGroups from "../layout";
 import useRedux from "src/redux/useRedux";
 import { uploadImage } from "src/helper/uploadFile";
-import { getAppSetting, createAppSetting, updateAppSetting, AppSettingData} from "src/redux/appsetting";
+import {
+  getAppSetting,
+  createAppSetting,
+  updateAppSetting,
+  AppSettingData,
+} from "src/redux/appsetting";
 // import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import Confirmation from "src/components/Modal/confirmation";
-import { SketchPicker } from 'react-color';
+import { SketchPicker } from "react-color";
 
 const Page = () => {
   const navigate = useNavigate();
-  const [displayPrimaryColorPicker, setDisplayPrimaryColorPicker] = useState(false);
-  const [displaySecondaryColorPicker, setDisplaySecondaryColorPicker] = useState(false);
+  const [displayPrimaryColorPicker, setDisplayPrimaryColorPicker] =
+    useState(false);
+  const [displaySecondaryColorPicker, setDisplaySecondaryColorPicker] =
+    useState(false);
   const [data, setData] = useState({
-    name : '',
-    primaryColor: '#252525',
-    secondaryColor: '#353535',
-    appLogo: '',
-    favIcon : '',
+    name: "",
+    primaryColor: "#252525",
+    secondaryColor: "#353535",
+    appLogo: "",
+    favIcon: "",
     thershold: 0,
   });
 
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
-  const [dataFirst, setDataFirst] = useState<AppSettingData>()
+  const [dataFirst, setDataFirst] = useState<AppSettingData>();
   const [errorValidasi, setErrorValidasi] = useState({
-    name : '',
-    primaryColor: '',
-    secondaryColor: '',
-    appLogo: '',
-    favIcon : '',
-    thershold: '',
+    name: "",
+    primaryColor: "",
+    secondaryColor: "",
+    appLogo: "",
+    favIcon: "",
+    thershold: "",
   });
 
   const {
@@ -48,16 +56,16 @@ const Page = () => {
   } = useRedux();
 
   const handleClick = () => {
-    setDisplayPrimaryColorPicker(!displayPrimaryColorPicker)
+    setDisplayPrimaryColorPicker(!displayPrimaryColorPicker);
   };
 
   const handleClickSecondary = () => {
-    setDisplaySecondaryColorPicker(!displaySecondaryColorPicker)
+    setDisplaySecondaryColorPicker(!displaySecondaryColorPicker);
   };
 
   const handleClose = () => {
-    setDisplayPrimaryColorPicker(false)
-    setDisplaySecondaryColorPicker(false)
+    setDisplayPrimaryColorPicker(false);
+    setDisplaySecondaryColorPicker(false);
   };
 
   const getAll = () => {
@@ -65,33 +73,38 @@ const Page = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          console.log(res.data.data)
-          res.data.data && setData({
-            ...data,
-            name : res.data.data.merchant_name ?? "",
-            primaryColor: res.data.data.primary_color ?? "",
-            secondaryColor: res.data.data.secondary_color ?? "",
-            appLogo: res.data.data.app_logo ?? "",
-            favIcon : res.data.data.favicon ?? "",
-            thershold: res.data.data.threshold ?? "",
-          });
-          setDataFirst(res.data.data)
+          console.log(res.data.data);
+          res.data.data &&
+            setData({
+              ...data,
+              name: res.data.data.merchant_name ?? "",
+              primaryColor: res.data.data.primary_color ?? "",
+              secondaryColor: res.data.data.secondary_color ?? "",
+              appLogo: res.data.data.app_logo ?? "",
+              favIcon: res.data.data.favicon ?? "",
+              thershold: res.data.data.threshold ?? "",
+            });
+          setDataFirst(res.data.data);
           // setData(res.data.data);
         }
       })
       .catch((err) => {
         console.error(err);
       });
-  }
+  };
 
   React.useEffect(() => {
     getAll();
+    console.log("Auth", Auth);
   }, []);
 
   const handleImage = (e: any, data: string) => {
     if (e.target.files && e.target.files[0]) {
       let imageName = e.target.files[0];
-      let fileSize = data === "applogo" ? imageName.size / (1024 * 1024) : imageName.size / (1024);
+      let fileSize =
+        data === "applogo"
+          ? imageName.size / (1024 * 1024)
+          : imageName.size / 1024;
       var img = new Image();
       img.src = window.URL.createObjectURL(imageName);
       img.onload = function () {
@@ -99,16 +112,22 @@ const Page = () => {
         var height = img.naturalHeight;
         var ValidHeight = data === "applogo" ? 300 : 64;
         var ValidWidth = data === "applogo" ? 300 : 64;
-        if (data === "applogo" && ( width > ValidWidth || height > ValidHeight || fileSize > 2)) {
+        if (
+          data === "applogo" &&
+          (width > ValidWidth || height > ValidHeight || fileSize > 2)
+        ) {
           setErrorValidasi({
-              ...errorValidasi,
-              appLogo: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 2MB`,
+            ...errorValidasi,
+            appLogo: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 2MB`,
           });
-        } else if (data === "favicon" && (width > ValidWidth || height > ValidHeight || fileSize > 100)) {
+        } else if (
+          data === "favicon" &&
+          (width > ValidWidth || height > ValidHeight || fileSize > 100)
+        ) {
           setErrorValidasi({
-              ...errorValidasi,
-              favIcon: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 100kb`,
-            });
+            ...errorValidasi,
+            favIcon: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 100kb`,
+          });
         } else {
           handleUploadFile(imageName, data).then((res: any) => {
             console.log("OK");
@@ -124,7 +143,7 @@ const Page = () => {
   };
 
   const handleUploadFile = async (file: any, typeUpload: string) => {
-    let nameUpload = typeUpload === 'applogo' ? 'appLogo' : 'favIcon';
+    let nameUpload = typeUpload === "applogo" ? "appLogo" : "favIcon";
     let formdata = new FormData();
     formdata.append("image_count", "1");
     formdata.append("image-1", file);
@@ -147,13 +166,13 @@ const Page = () => {
       app_logo: data.appLogo,
       favicon: data.favIcon,
       threshold: data.thershold,
-      is_deleted : false,
+      is_deleted: false,
     };
     thunkDispatch(createAppSetting(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          getAll()
+          getAll();
           setOpenModal(true);
           setStatusModal("success");
         } else {
@@ -170,20 +189,20 @@ const Page = () => {
 
   const handleUpdate = () => {
     let dataObject = {
-      id: dataFirst?.id?? "",
+      id: dataFirst?.id ?? "",
       merchant_name: data.name,
       primary_color: data.primaryColor,
       secondary_color: data.secondaryColor,
       app_logo: data.appLogo,
       favicon: data.favIcon,
       threshold: data.thershold,
-      is_deleted : false,
+      is_deleted: false,
     };
     thunkDispatch(updateAppSetting(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          getAll()
+          getAll();
           setOpenModal(true);
           setStatusModal("success");
         } else {
@@ -199,34 +218,43 @@ const Page = () => {
   };
 
   const handleValidate = () => {
-    if (!data.name || !data.primaryColor || !data.secondaryColor || !data.appLogo || !data.favIcon || !data.thershold) {
+    if (
+      !data.name ||
+      !data.primaryColor ||
+      !data.secondaryColor ||
+      !data.appLogo ||
+      !data.favIcon ||
+      !data.thershold
+    ) {
       setErrorValidasi({
         ...errorValidasi,
         name: !data.name ? "Nama Merchant Wajib Diisi" : "",
         primaryColor: !data.primaryColor ? "Primary Color Wajib Diisi" : "",
-        secondaryColor: !data.secondaryColor ? "Secondary Color Wajib Diisi" : "",
+        secondaryColor: !data.secondaryColor
+          ? "Secondary Color Wajib Diisi"
+          : "",
         appLogo: !data.appLogo ? "App Logo Wajib Diisi" : "",
-        favIcon :  !data.favIcon ? "Favicon Wajib Diisi" : "",
-        thershold:  !data.thershold ? "Thershold Wajib Diisi" : "",
+        favIcon: !data.favIcon ? "Favicon Wajib Diisi" : "",
+        thershold: !data.thershold ? "Thershold Wajib Diisi" : "",
       });
     } else if (data.name.length > 32) {
       setErrorValidasi({
         ...errorValidasi,
         name: data.name.length > 32 ? "Maks 32 karakter nama merchant" : "",
-        primaryColor:  "",
-        secondaryColor:  "",
+        primaryColor: "",
+        secondaryColor: "",
         appLogo: "",
-        favIcon : "",
+        favIcon: "",
         thershold: "",
       });
     } else {
       setErrorValidasi({
         ...errorValidasi,
         name: "",
-        primaryColor:  "",
-        secondaryColor:  "",
+        primaryColor: "",
+        secondaryColor: "",
         appLogo: "",
-        favIcon : "",
+        favIcon: "",
         thershold: "",
       });
       dataFirst ? handleUpdate() : handleAdd();
@@ -237,13 +265,11 @@ const Page = () => {
     <MerchantLayout>
       <Confirmation
         handleConfirm={() =>
-          statusModal === "success"
-            ? getAll()
-            : setOpenModal(false)
+          statusModal === "success" ? getAll() : setOpenModal(false)
         }
         open={openModal}
         handleClose={() => {
-          setOpenModal(false)
+          setOpenModal(false);
         }}
         hasCancel={false}
         title={statusModal === "success" ? "Sukses" : "Gagal"}
@@ -281,141 +307,141 @@ const Page = () => {
           validationText={errorValidasi.name}
           placeholder="Masukkan nama merchant anda"
         />
-        <Grid direction='row' container sx={{ marginTop : '10px' }}>
-          <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-            Primary Color *
-          </NormalText>
-          <div
-            style={{
-              padding: "5px",
-              background: "#fff",
-              borderRadius: "1px",
-              boxShadow: "0 0 0 1px rgba(0,0,0,.1)",
-              display: "inline-block",
-              cursor: "pointer",
-              height: '25px',
-              margin: '20px'
-            }}
-            onClick={() => handleClick()}
-          >
+        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
+          Primary Color *
+        </NormalText>
+        <Grid direction="row" container sx={{ marginTop: "10px" }}>
+          <Stack direction={"row"} alignItems={"center"}>
             <div
               style={{
-                width: "36px",
-                height: "14px",
-                borderRadius: "2px",
-                background: data.primaryColor,
+                padding: "5px",
+                background: "#fff",
+                borderRadius: "1px",
+                boxShadow: "0 0 0 1px rgba(0,0,0,.1)",
+                display: "inline-block",
+                cursor: "pointer",
+                height: "30px",
+                margin: "0 20px 0 20px",
               }}
-            />
-          </div>
-          {displayPrimaryColorPicker ? (
-            <div style={{ position: "absolute", zIndex: "2" }}>
+              onClick={() => handleClick()}
+            >
               <div
                 style={{
-                  position: "fixed",
-                  top: "0px",
-                  right: "0px",
-                  bottom: "0px",
-                  left: "0px",
+                  width: "36px",
+                  height: "20px",
+                  borderRadius: "2px",
+                  background: data.primaryColor,
                 }}
-                onClick={() => handleClose()}
-              />
-              <SketchPicker
-                color={data.primaryColor}
-                onChangeComplete={(color: any) =>
-                  setData({
-                    ...data,
-                    primaryColor: color.hex,
-                  })
-                }
               />
             </div>
-          ) : null}
-          <TextField
-            type={"text"}
-            label={""}
-            isRequired
-            value={data.primaryColor}
-            onChange={(event: any) =>
-              setData({
-                ...data,
-                primaryColor: event.target.value,
-              })
-            }
-            style={{ width : '80px'}}
-            validationType={
-              errorValidasi.primaryColor ? "ERROR" : ""
-            }
-            validationText={errorValidasi.primaryColor}
-            placeholder="Masukkan primary color anda"
-          />
+            {displayPrimaryColorPicker ? (
+              <div style={{ position: "absolute", zIndex: "2" }}>
+                <div
+                  style={{
+                    position: "fixed",
+                    top: "0px",
+                    right: "0px",
+                    bottom: "0px",
+                    left: "0px",
+                  }}
+                  onClick={() => handleClose()}
+                />
+                <SketchPicker
+                  color={data.primaryColor}
+                  onChangeComplete={(color: any) =>
+                    setData({
+                      ...data,
+                      primaryColor: color.hex,
+                    })
+                  }
+                />
+              </div>
+            ) : null}
+            <TextField
+              type={"text"}
+              label={""}
+              isRequired
+              value={data.primaryColor}
+              onChange={(event: any) =>
+                setData({
+                  ...data,
+                  primaryColor: event.target.value,
+                })
+              }
+              style={{ height: "30px", width: "90px", margin: "5px 0 0 0px" }}
+              validationType={errorValidasi.primaryColor ? "ERROR" : ""}
+              validationText={errorValidasi.primaryColor}
+              placeholder="Masukkan primary color anda"
+            />
+          </Stack>
         </Grid>
-        <Grid direction='row' container>
-          <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-            Secondary Color *
-          </NormalText>
-          <div
-            style={{
-              padding: "5px",
-              background: "#fff",
-              borderRadius: "1px",
-              boxShadow: "0 0 0 1px rgba(0,0,0,.1)",
-              display: "inline-block",
-              cursor: "pointer",
-              height: '25px',
-              margin: '20px'
-            }}
-            onClick={() => handleClickSecondary()}
-          >
+        <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
+          Secondary Color *
+        </NormalText>
+        <Grid direction="row" container>
+          <Stack direction={"row"} alignItems={"center"}>
             <div
               style={{
-                width: "36px",
-                height: "14px",
-                borderRadius: "2px",
-                background: data.secondaryColor,
+                padding: "5px",
+                background: "#fff",
+                borderRadius: "1px",
+                boxShadow: "0 0 0 1px rgba(0,0,0,.1)",
+                display: "inline-block",
+                cursor: "pointer",
+                height: "30px",
+                margin: "0 20px 0 20px",
               }}
-            />
-          </div>
-          {displaySecondaryColorPicker ? (
-            <div style={{ position: "absolute", zIndex: "2" }}>
+              onClick={() => handleClickSecondary()}
+            >
               <div
                 style={{
-                  position: "fixed",
-                  top: "0px",
-                  right: "0px",
-                  bottom: "0px",
-                  left: "0px",
+                  width: "36px",
+                  height: "20px",
+                  borderRadius: "2px",
+                  background: data.secondaryColor,
                 }}
-                onClick={() => handleClose()}
-              />
-              <SketchPicker
-                color={data.secondaryColor}
-                onChangeComplete={(color: any) =>
-                  setData({
-                    ...data,
-                    secondaryColor: color.hex,
-                  })
-                }
               />
             </div>
-          ) : null}
-          <TextField
-            type={"text"}
-            label={""}
-            isRequired
-            value={data.secondaryColor}
-            onChange={(event: any) =>
-              setData({
-                ...data,
-                secondaryColor: event.target.value,
-              })
-            }
-            style={{ width : '80px'}}
-            validationType={
-              errorValidasi.secondaryColor ? "ERROR" : ""
-            }
-            validationText={errorValidasi.secondaryColor}
-            placeholder="Masukkan secondary color anda"
-          />
+            {displaySecondaryColorPicker ? (
+              <div style={{ position: "absolute", zIndex: "2" }}>
+                <div
+                  style={{
+                    position: "fixed",
+                    top: "0px",
+                    right: "0px",
+                    bottom: "0px",
+                    left: "0px",
+                  }}
+                  onClick={() => handleClose()}
+                />
+                <SketchPicker
+                  color={data.secondaryColor}
+                  onChangeComplete={(color: any) =>
+                    setData({
+                      ...data,
+                      secondaryColor: color.hex,
+                    })
+                  }
+                />
+              </div>
+            ) : null}
+            <TextField
+              type={"text"}
+              label={""}
+              style={{ height: "30px", width: "90px", margin: "5px 0 0 0px" }}
+              isRequired
+              value={data.secondaryColor}
+              onChange={(event: any) =>
+                setData({
+                  ...data,
+                  secondaryColor: event.target.value,
+                })
+              }
+              validationType={errorValidasi.secondaryColor ? "ERROR" : ""}
+              validationText={errorValidasi.secondaryColor}
+              placeholder="Masukkan secondary color anda"
+            />
+          </Stack>
         </Grid>
         <NormalText
           textAlign="start"
@@ -439,7 +465,7 @@ const Page = () => {
           {data.appLogo && (
             <img
               src={data.appLogo}
-              style={{ height: 130, width: 340 }}
+              style={{ height: 200, width: 200 }}
               className="brand-image"
               alt="image brand"
               loading="lazy"
@@ -466,7 +492,7 @@ const Page = () => {
           {data.favIcon && (
             <img
               src={data.favIcon}
-              style={{ height: 100, width: 220 }}
+              style={{ height: 65, width: 65 }}
               className="brand-image"
               alt="image brand"
               loading="lazy"
@@ -498,9 +524,7 @@ const Page = () => {
               thershold: event.target.value,
             })
           }
-          validationType={
-            errorValidasi.thershold ? "ERROR" : ""
-          }
+          validationType={errorValidasi.thershold ? "ERROR" : ""}
           validationText={errorValidasi.name}
           placeholder="Masukkan thesrhold anda"
         />
@@ -515,7 +539,7 @@ const Page = () => {
         </Box>
       </UserGroups>
     </MerchantLayout>
-  );  
+  );
 };
 
 export default Page;
