@@ -142,7 +142,12 @@ const UserListPage = () => {
   } = useRedux();
 
   const getAll = () => {
-    thunkDispatch(getPuplist())
+    let dataObject = {
+      offset: offset - 1,
+      limit: limit,
+      filter: filter,
+    };
+    thunkDispatch(getPuplist(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
