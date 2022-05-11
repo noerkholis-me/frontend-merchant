@@ -177,3 +177,48 @@ export const removePuplist = createAsyncThunk(
     }
   }
 );
+
+export interface UpdateStatusProps {
+  id: number;
+  data: any;
+  access_token: string;
+}
+
+export const updateStatus = createAsyncThunk(
+  "pickpup/updatestatus",
+  async (props: UpdateStatusProps) => {
+    try {
+      const response = await axios.put(
+        `${process.env.REACT_APP_API_URL}/merchant/pickuppoint/${props.id}/status`,
+        props.data,
+        {
+          headers: {
+            api_key: process.env.REACT_APP_API_KEY,
+            token: props.access_token,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response && response.data) {
+        return {
+          data: response.data,
+          status: "success",
+          error: null,
+        } as unknown as PuplistState;
+      } else {
+        return {
+          data: response.data?.message,
+          status: "empty",
+          error: null,
+        } as unknown as PuplistState;
+      }
+    } catch (err) {
+      if (err)
+        return {
+          data: "Something went wrong!",
+          status: "error",
+          error: err,
+        } as unknown as PuplistState;
+    }
+  }
+);
