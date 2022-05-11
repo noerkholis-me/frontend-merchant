@@ -18,6 +18,8 @@ import {
   getPuplist,
   removePuplist,
   PuplistData,
+  UpdateStatusProps,
+  updateStatus,
 } from "src/redux/puplist";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
@@ -85,7 +87,12 @@ const UserListPage = () => {
       selector: (row: any) => row.is_active,
       center: true,
       cell: (row: any) => {
-        return <Switch checked={row.is_active} disabled />;
+        return (
+          <Switch
+            checked={row.is_active}
+            onChange={(e: any) => handleUpdate(e.target.checked, row.id)}
+          />
+        );
       },
     },
     {
@@ -222,6 +229,37 @@ const UserListPage = () => {
         : dataFirst;
     setData(res);
     setStatus(val);
+  };
+
+  const handleUpdate = (val: boolean, id: number) => {
+    let dataUpdate = {
+      id: id,
+      access_token: Auth.data.access_token,
+      data: {
+        is_active: val,
+      },
+    };
+    thunkDispatch(updateStatus(dataUpdate as UpdateStatusProps))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setUpdate(true);
+          getAll();
+          setStatusDel("success");
+          setLoading(false);
+        } else {
+          setLoading(false);
+          setUpdate(true);
+          setStatusDel("failed");
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setUpdate(true);
+        setStatusDel("failed");
+        console.error(err);
+      });
+    setLoading(false);
   };
 
   return (
