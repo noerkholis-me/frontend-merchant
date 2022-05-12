@@ -40,23 +40,26 @@ import ViewSubCategoryPage from "./views/Products/Category/viewSub";
 import ViewCategoryPage from "./views/Products/Category/view";
 import SequencePage from "./views/Products/Category/sequence";
 import ProductUpdate from "./views/Products/Product/update";
+import ProductAddOnList from "./views/Products/ProductAddOn/list";
+import AssignProductAddOn from "./views/Products/ProductAddOn/assign";
+import ViewProductAddOn from "./views/Products/ProductAddOn/view";
 import BannerPage from "./views/Informasi/Banner";
 import AddBannerPage from "./views/Informasi/Banner/create";
 import ViewBannerPage from "./views/Informasi/Banner/view";
 import EditBannerPage from "./views/Informasi/Banner/create";
-import PickupPointPage  from "./views/Stores/PickupPoint";
-import CreatePickupPointPage  from "./views/Stores/PickupPoint/create";
-import ViewPickupPointPage  from "./views/Stores/PickupPoint/view";
-import UpdatePickupPointPage  from "./views/Stores/PickupPoint/create";
+import PickupPointPage from "./views/Stores/PickupPoint";
+import CreatePickupPointPage from "./views/Stores/PickupPoint/create";
+import ViewPickupPointPage from "./views/Stores/PickupPoint/view";
+import UpdatePickupPointPage from "./views/Stores/PickupPoint/create";
 import AppSettingPage from "./views/Setting/appSetting";
 import FeeSettingPage from "./views/Setting/feeSetting";
 
 //setup PUP
 
-import PickupPointSetupPage  from "./views/Stores/PickupPointSetup";
-import CreatePickupPointSetupPage  from "./views/Stores/PickupPointSetup/create";
-import ViewPickupPointSetupPage  from "./views/Stores/PickupPointSetup/view";
-import UpdatePickupPointSetupPage  from "./views/Stores/PickupPointSetup/create";
+import PickupPointSetupPage from "./views/Stores/PickupPointSetup";
+import CreatePickupPointSetupPage from "./views/Stores/PickupPointSetup/create";
+import ViewPickupPointSetupPage from "./views/Stores/PickupPointSetup/view";
+import UpdatePickupPointSetupPage from "./views/Stores/PickupPointSetup/create";
 // import NotFound from "./views/NotFound";
 
 const App = () => {
@@ -134,6 +137,15 @@ const App = () => {
         path="/products/store-product/:key/view"
         element={<DetailProductStore />}
       />
+      <Route path="/products/product-addon" element={<ProductAddOnList />} />
+      <Route
+        path="/products/product-addon/:key/assign"
+        element={<AssignProductAddOn />}
+      />
+      <Route
+        path="/products/product-addon/:key/view"
+        element={<ViewProductAddOn />}
+      />
       <Route path="/informasi/banner" element={<BannerPage />} />
       <Route path="/informasi/banner/add-banner" element={<AddBannerPage />} />
       <Route
@@ -145,26 +157,44 @@ const App = () => {
         element={<EditBannerPage />}
       />
 
-     {/* PickupPoint */}
-      <Route path="/stores/pickup-point-list/list" element={<PickupPointPage />} />
-      <Route path="/stores/pickup-point-list/add-pickup-point" element={<CreatePickupPointPage />} />
-      <Route path="/stores/pickup-point-list/view-pickup-point" element={<ViewPickupPointPage />} />
-      <Route path="/stores/pickup-point-list/edit-pickup-point" element={<UpdatePickupPointPage />} />
+      {/* PickupPoint */}
       <Route
-        path="/setting/appsetting"
-        element={<AppSettingPage />}
+        path="/stores/pickup-point-list/list"
+        element={<PickupPointPage />}
       />
       <Route
-        path="/setting/feesetting"
-        element={<FeeSettingPage />}
+        path="/stores/pickup-point-list/add-pickup-point"
+        element={<CreatePickupPointPage />}
       />
+      <Route
+        path="/stores/pickup-point-list/view-pickup-point"
+        element={<ViewPickupPointPage />}
+      />
+      <Route
+        path="/stores/pickup-point-list/edit-pickup-point"
+        element={<UpdatePickupPointPage />}
+      />
+      <Route path="/setting/appsetting" element={<AppSettingPage />} />
+      <Route path="/setting/feesetting" element={<FeeSettingPage />} />
 
       {/* pup setup */}
-      <Route path="/stores/pickup-point-setup/list" element={<PickupPointSetupPage />} />
-      <Route path="/stores/pickup-point-setup/add-pickup-point" element={<CreatePickupPointSetupPage />} />
-      <Route path="/stores/pickup-point-setup/view-pickup-point" element={<ViewPickupPointSetupPage />} />
-      <Route path="/stores/pickup-point-setup/edit-pickup-point" element={<UpdatePickupPointSetupPage />} />
-      
+      <Route
+        path="/stores/pickup-point-setup/list"
+        element={<PickupPointSetupPage />}
+      />
+      <Route
+        path="/stores/pickup-point-setup/add-pickup-point"
+        element={<CreatePickupPointSetupPage />}
+      />
+      <Route
+        path="/stores/pickup-point-setup/view-pickup-point"
+        element={<ViewPickupPointSetupPage />}
+      />
+      <Route
+        path="/stores/pickup-point-setup/edit-pickup-point"
+        element={<UpdatePickupPointSetupPage />}
+      />
+
       {/* <Route path="*" children={<NotFound />} /> */}
     </Routes>
   );

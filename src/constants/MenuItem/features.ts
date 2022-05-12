@@ -71,11 +71,18 @@ const features: MenuTypes[] = [
                 permission: 'brands@isView',
             },
             {
-                id: 'products',
+                id: 'productsstrore',
                 text: 'Produk toko',
                 path: '/products/store-product',
                 type: 'item',
                 permission: 'productStore@isView',
+            },
+            {
+                id: 'productaddon',
+                text: 'Produk Add-On',
+                path: '/products/product-addon',
+                type: 'item',
+                permission: 'productAddOn@isView',
             }
         ]
     },

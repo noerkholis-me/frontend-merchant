@@ -180,7 +180,7 @@ const TableList = () => {
               wordBreak={"break-word"}
               margin={"0 10px 0 0"}
             >
-              Filter
+              Filter Toko
             </NormalText>
             <FormControl sx={{ minWidth: 250 }}>
               <Select
