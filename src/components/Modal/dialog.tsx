@@ -11,6 +11,7 @@ interface Props {
 const Dialog = ({ open, handleClose, children }: Props) => {
   return (
     <Modal
+      sx={{ minHeight: "auto" }}
       open={open}
       onClose={handleClose}
       aria-labelledby="modal-modal-description"

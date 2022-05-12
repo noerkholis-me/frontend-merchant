@@ -112,7 +112,7 @@ const UserListPage = () => {
               onClick={() => {
                 console.log("EDIT ROW", row);
                 navigate("/stores/pickup-point-list/edit-pickup-point", {
-                  state: { data: row, statusUrl: "edit" },
+                  state: { data: row, statusUrl: "edit", dataStore: listStore },
                 });
               }}
             >
@@ -124,7 +124,7 @@ const UserListPage = () => {
               onClick={() => {
                 console.log("VIEW ROW", row);
                 navigate("/stores/pickup-point-list/view-pickup-point", {
-                  state: { data: row, status: "view" },
+                  state: { data: row, status: "view", dataStore: listStore },
                 });
               }}
             >
@@ -323,7 +323,7 @@ const UserListPage = () => {
         valueSearch={filter}
         handleAddButton={() =>
           navigate("/stores/pickup-point-list/add-pickup-point", {
-            state: { data: null, statusUrl: "add" },
+            state: { data: null, statusUrl: "add", dataStore: listStore },
           })
         }
         progressPending={loading}

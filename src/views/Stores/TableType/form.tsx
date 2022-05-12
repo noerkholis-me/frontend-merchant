@@ -36,6 +36,8 @@ const TableTypeForm = () => {
             setTimeout(() => {
               navigate("/stores/tabletype/list");
             }, 1500);
+          } else {
+            toast.warning(res?.error.response.data.message);
           }
         });
     } else {

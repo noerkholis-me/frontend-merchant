@@ -70,7 +70,17 @@ const UserListPage = () => {
   const columns = [
     {
       name: "Gambar Pup setup",
-      selector: (row: any) => row.image_pupoint_setup,
+      selector: (row: any) => {
+        return (
+          <img
+            style={{ width: "100px", height: "100px", margin: 5 }}
+            src={row.image_pupoint_setup}
+            className="pup-image"
+            alt="image pup"
+            loading="lazy"
+          />
+        );
+      },
       sortable: true,
       center: true,
     },
@@ -97,7 +107,7 @@ const UserListPage = () => {
               onClick={() => {
                 console.log("EDIT ROW", row);
                 navigate("/stores/pickup-point-setup/edit-pickup-point", {
-                  state: { data: row, statusUrl: "edit" },
+                  state: { data: row, statusUrl: "edit", dataStore: listStore },
                 });
               }}
             >
@@ -109,7 +119,7 @@ const UserListPage = () => {
               onClick={() => {
                 console.log("VIEW ROW", row);
                 navigate("/stores/pickup-point-setup/view-pickup-point", {
-                  state: { data: row, status: "view" },
+                  state: { data: row, status: "view", dataStore: listStore },
                 });
               }}
             >
@@ -206,6 +216,15 @@ const UserListPage = () => {
     getAll();
   }, [filter, limit, offset]);
 
+  const Filter = (val: any) => {
+    let res =
+      val && dataFirst.length != 0
+        ? dataFirst.filter((word: any) => word.store_id === val)
+        : dataFirst;
+    setData(res);
+    setStatus(val);
+  };
+
   return (
     <MerchantLayout>
       <ConfirmationModal
@@ -271,7 +290,7 @@ const UserListPage = () => {
         valueSearch={filter}
         handleAddButton={() =>
           navigate("/stores/pickup-point-setup/add-pickup-point", {
-            state: { data: null, statusUrl: "add" },
+            state: { data: null, statusUrl: "add", dataStore: listStore },
           })
         }
         progressPending={loading}
@@ -280,6 +299,44 @@ const UserListPage = () => {
         onChangePage={(page) => setOffset(page)}
         onChangeRowsPerPage={(currentRowsPerPage) =>
           setLimit(currentRowsPerPage)
+        }
+        filter={
+          <div
+            style={{
+              flexDirection: "row",
+              width: "100%",
+              display: "flex",
+              marginBottom: 10,
+            }}
+          >
+            <NormalText
+              textAlign="start"
+              fontSize={"16px"}
+              margin={"0 20px 20px 0"}
+            >
+              Filter Toko
+            </NormalText>
+            <FormControl sx={{ minWidth: 250 }}>
+              <Select
+                value={status}
+                onChange={(e) => Filter(e.target.value)}
+                displayEmpty
+                inputProps={{ "aria-label": "Without label" }}
+                sx={{ height: 40 }}
+              >
+                <MenuItem value="">
+                  <em>Pilih Toko</em>
+                </MenuItem>
+                {listStore &&
+                  listStore.length !== 0 &&
+                  listStore.map((value, index) => {
+                    return (
+                      <MenuItem value={value.id}>{value.store_name}</MenuItem>
+                    );
+                  })}
+              </Select>
+            </FormControl>
+          </div>
         }
       />
     </MerchantLayout>

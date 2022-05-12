@@ -125,7 +125,13 @@ const TableTypeList = () => {
         isSearch={true}
         addButton={true}
         titleAdd="Tambah Tipe"
-        handleAddButton={() => navigate("/stores/tabletype/form")}
+        handleAddButton={() => {
+          if (tableTypes && tableTypes.data && tableTypes.data.length < 3) {
+            navigate("/stores/tabletype/form");
+          } else {
+            toast.warning("Anda telah menambahkan 3 meja.");
+          }
+        }}
         onChangeSearch={(e) => setFilter(e.target.value)}
         valueSearch={filter}
         onChangePage={(page) => setPage(page)}
