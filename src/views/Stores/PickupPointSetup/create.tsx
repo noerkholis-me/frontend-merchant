@@ -20,12 +20,13 @@ import { uploadImage } from "src/helper/uploadFile";
 interface RouteState {
   data: any;
   statusUrl: string;
+  dataStore: any;
 }
 
 const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  let { data, statusUrl } = location.state as RouteState;
+  let { data, statusUrl, dataStore } = location.state as RouteState;
 
   const {
     thunkDispatch,
@@ -34,11 +35,8 @@ const AddBrandPage = () => {
 
   const convertNamaStore = (id: number) => {
     let res =
-      id &&
-      StoreList.data &&
-      StoreList.data.data &&
-      StoreList.data.data.length !== 0
-        ? StoreList.data.data.find((element: any) => element.id === id)
+      id && dataStore && dataStore.length !== 0
+        ? dataStore.find((element: any) => element.id === id)
         : null;
     return res ? res.store_name : "";
   };
@@ -264,10 +262,8 @@ const AddBrandPage = () => {
               validationText={errorValidasi.store}
               isRequired
               options={
-                StoreList.data &&
-                StoreList.data.data &&
-                StoreList.data.data.length !== 0
-                  ? StoreList.data.data.map((item) => {
+                dataStore && dataStore.length !== 0
+                  ? dataStore.map((item: any) => {
                       return {
                         label: item.store_name,
                         value: item.id,
