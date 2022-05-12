@@ -19,23 +19,26 @@ import { createPuplist, updatePuplist } from "src/redux/puplist";
 interface RouteState {
   data: any;
   statusUrl: string;
+  dataStore: any;
 }
 
 const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  let { data, statusUrl } = location.state as RouteState;
+  let { data, statusUrl, dataStore } = location.state as RouteState;
 
   const {
     thunkDispatch,
     storeState: { Auth, Puplist, StoreList },
   } = useRedux();
 
-
-  const convertNamaStore = (id : number) => {
-    let res = id && StoreList.data && StoreList.data.data && StoreList.data.data.length !== 0 ? StoreList.data.data.find((element: any) => element.id === id) : null
+  const convertNamaStore = (id: number) => {
+    let res =
+      id && dataStore && dataStore.length !== 0
+        ? dataStore.find((element: any) => element.id === id)
+        : null;
     return res ? res.store_name : "";
-  }
+  };
 
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
@@ -43,14 +46,14 @@ const AddBrandPage = () => {
     name: statusUrl === "edit" ? data?.pupoint_name ?? "" : "",
     store: statusUrl === "edit" ? data?.store_id ?? 0 : 0,
     status: statusUrl === "edit" ? data?.is_active : false,
-    store_name : statusUrl === "edit" ? convertNamaStore(data?.store_id ?? null) : 0,
+    store_name:
+      statusUrl === "edit" ? convertNamaStore(data?.store_id ?? null) : 0,
   });
   const [errorValidasi, setErrorValidasi] = useState({
     name: "",
     store: "",
     status: "",
   });
-
 
   const handleEditUser = () => {
     let dataObject = {
@@ -101,24 +104,21 @@ const AddBrandPage = () => {
         console.error(err);
       });
   };
- 
+
   const handleValidate = () => {
-    if (
-      !dataAdd.name ||
-      !dataAdd.store 
-    ) {
+    if (!dataAdd.name || !dataAdd.store) {
       setErrorValidasi({
         ...errorValidasi,
         name: !dataAdd.name ? "Nama PuP Wajib Diisi" : "",
-        store : !dataAdd.store ? "Toko Wajib Diisi" : "",
-        status: ""
+        store: !dataAdd.store ? "Toko Wajib Diisi" : "",
+        status: "",
       });
     } else if (dataAdd.name.length > 50) {
       setErrorValidasi({
         ...errorValidasi,
         name: dataAdd.name.length > 50 ? "Maks 50 karakter nama Pup" : "",
         store: "",
-        status: ""
+        status: "",
       });
     } else {
       setErrorValidasi({
@@ -130,7 +130,6 @@ const AddBrandPage = () => {
       statusUrl === "edit" ? handleEditUser() : handleAddUser();
     }
   };
-
 
   return (
     <MerchantLayout>
@@ -156,11 +155,13 @@ const AddBrandPage = () => {
             <span>{Puplist.error.response.data.message}</span>
           ) : statusUrl === "edit" ? (
             <span>
-              Gagal mengupate Pickup point, <br /> silahkan periksa kembali data anda
+              Gagal mengupate Pickup point, <br /> silahkan periksa kembali data
+              anda
             </span>
           ) : (
             <span>
-              Gagal menambah Pickup point, <br /> silahkan periksa kembali data anda
+              Gagal menambah Pickup point, <br /> silahkan periksa kembali data
+              anda
             </span>
           )}
         </NormalText>
@@ -209,14 +210,12 @@ const AddBrandPage = () => {
             />
             <Dropdown
               label={"Toko"}
-              validationType={
-                errorValidasi.store ? "ERROR" : ""
-              }
+              validationType={errorValidasi.store ? "ERROR" : ""}
               validationText={errorValidasi.store}
               isRequired
               options={
-                StoreList.data && StoreList.data.data && StoreList.data.data.length !== 0 
-                  ? StoreList.data.data.map((item) => {
+                dataStore && dataStore.length !== 0
+                  ? dataStore.map((item: any) => {
                       return {
                         label: item.store_name,
                         value: item.id,
@@ -226,11 +225,11 @@ const AddBrandPage = () => {
               }
               value={dataAdd.store}
               onChange={(value: number) => {
-                setDataAdd({ 
-                  ...dataAdd, 
+                setDataAdd({
+                  ...dataAdd,
                   store: value,
-                  store_name: convertNamaStore(value)
-                 });
+                  store_name: convertNamaStore(value),
+                });
               }}
             />
             <NormalText

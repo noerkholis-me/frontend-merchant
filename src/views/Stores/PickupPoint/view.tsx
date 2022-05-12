@@ -18,28 +18,31 @@ import useRedux from "src/redux/useRedux";
 interface RouteState {
   data: any;
   status: string;
+  dataStore: any;
 }
 
 const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  let { data, status } = location.state as RouteState;
+  let { data, status, dataStore } = location.state as RouteState;
   const [dataAdd, setDataAdd] = useState({
     name: data?.pupoint_name ?? "",
     store: data?.store_id ?? "",
     status: data?.is_active ?? false,
   });
 
-
   const {
     thunkDispatch,
     storeState: { Auth, StoreList },
   } = useRedux();
 
-  const convertNamaStore = (id : number) => {
-    let res = StoreList.data && StoreList.data.data && StoreList.data.data.length !== 0 ? StoreList.data.data.find((element: any) => element.id === id) : null
+  const convertNamaStore = (id: number) => {
+    let res =
+      dataStore && dataStore.length !== 0
+        ? dataStore.find((element: any) => element.id === id)
+        : null;
     return res ? res.store_name : "";
-  }
+  };
 
   return (
     <MerchantLayout>
