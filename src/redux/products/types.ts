@@ -18,6 +18,43 @@ export interface ProductDetailState {
   data: ProductResponse;
 }
 
+export interface ProductAdditionalState {
+  status: ReduxStatus;
+  error: any;
+  data: ProductAdditionalResponse;
+}
+
+export interface ProductAdditionalResponse {
+  meta: MetaType;
+  data: ProductAdditional[];
+  message: string;
+}
+
+export interface ProductAdditional {
+  id: number,
+  product_name: string,
+  merchant_id: number
+
+}
+export interface ProductTypeState {
+  status: ReduxStatus;
+  error: any;
+  data: ProductTypeResponse;
+}
+
+export interface ProductTypeResponse {
+  meta: MetaType;
+  data: ProductType[];
+  message: string;
+}
+
+export interface ProductType {
+  id: number,
+  product_type: string,
+  is_active: boolean,
+  merchant_id: number
+}
+
 export interface ProductResponse {
   meta: MetaType;
   data: ProductType;

@@ -1,5 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { ProductsState, CreateProductTypes, ProductDetailState } from "./types";
+import { ProductsState, CreateProductTypes, ProductDetailState, ProductAdditionalState, ProductTypeState, ProductType } from "./types";
 import { PaginationProps } from "src/redux/types";
 import ApiService from "src/services/ApiService";
 import { getToken } from 'src/helper/generalFunction';
@@ -202,6 +202,102 @@ export const removeProduct = createAsyncThunk('products/delete', async (product_
                 status: "error",
                 error: err
             } as unknown as ProductsState;
+
+    }
+})
+
+export const getAdditionalProduct = createAsyncThunk('products/additional', async () => {
+    try {
+        const config = {
+            headers: {
+                token: getToken()
+            }
+        };
+        const response = await ApiService.get(`${process.env.REACT_APP_API_URL}/merchant/product/list/additional`, config)
+        if (response && response.data) {
+            return {
+                data: response.data,
+                status: "success",
+                error: null
+            } as unknown as ProductAdditionalState;
+        } else {
+            return {
+                data: response.data?.message,
+                status: "empty",
+                error: null
+            } as unknown as ProductAdditionalState;
+        }
+    } catch (err) {
+        if (err)
+            return {
+                data: 'Something went wrong!',
+                status: "error",
+                error: err
+            } as unknown as ProductAdditionalState;
+
+    }
+})
+
+export const getProductType = createAsyncThunk('products/type', async () => {
+    try {
+        const config = {
+            headers: {
+                token: getToken()
+            }
+        };
+        const response = await ApiService.get(`${process.env.REACT_APP_API_URL}/merchant/product/type/list?limit=0&offset=0`, config)
+        if (response && response.data) {
+            return {
+                data: response.data,
+                status: "success",
+                error: null
+            } as unknown as ProductTypeState;
+        } else {
+            return {
+                data: response.data?.message,
+                status: "empty",
+                error: null
+            } as unknown as ProductTypeState;
+        }
+    } catch (err) {
+        if (err)
+            return {
+                data: 'Something went wrong!',
+                status: "error",
+                error: err
+            } as unknown as ProductTypeState;
+
+    }
+})
+
+export const createNewProductType = createAsyncThunk('products/create/type', async ({ product_type }: { product_type: string }) => {
+    try {
+        const config = {
+            headers: {
+                token: getToken()
+            }
+        };
+        const response = await ApiService.post(process.env.REACT_APP_API_URL + '/merchant/product/type/create', { product_type }, config)
+        if (response && response.data) {
+            return {
+                data: response.data,
+                status: "success",
+                error: null
+            } as unknown as ProductTypeState;
+        } else {
+            return {
+                data: response.data?.message,
+                status: "empty",
+                error: null
+            } as unknown as ProductTypeState;
+        }
+    } catch (err) {
+        if (err)
+            return {
+                data: err,
+                status: "error",
+                error: err
+            } as unknown as ProductTypeState;
 
     }
 })
