@@ -19,8 +19,18 @@ import {
 } from "src/redux/productStore";
 import {
   getDetailProductAddOns,
-  ProductAddOnsDetailReponse,
+  ProductAddOnDataDetailReponse,
+  CreateproductAddOns,
+  assignProductStore,
+  removeProductStore,
 } from "src/redux/productAddon";
+import {
+  getAdditionalProduct,
+  ProductAdditional,
+  getProductType,
+  ProductType,
+  createNewProductType,
+} from "src/redux/products";
 import { ToastContainer, toast } from "react-toastify";
 import DataTable from "react-data-table-component";
 import Dialog from "src/components/Modal/dialog";
@@ -28,17 +38,9 @@ import { IconX, IconPlus } from "@tabler/icons";
 import { IconButton } from "@mui/material";
 import { Delete, Edit } from "@mui/icons-material";
 import ConfirmationModal from "src/components/Modal/confirmation";
+import { createFilterOptions } from "@mui/material/Autocomplete";
 
-const initial = {
-  id: "",
-  store_id: "",
-  product_id: "",
-  is_active: true,
-  store_price: "",
-  discount_type: "",
-  discount: "",
-  final_price: 0,
-};
+const filter = createFilterOptions();
 
 const AssignProductAddOn = () => {
   const navigate = useNavigate();
@@ -52,9 +54,19 @@ const AssignProductAddOn = () => {
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [deleteID, setDeleteID] = React.useState(0);
   const [product, setProduct] = React.useState<ProductStoreType>();
-  const [payload, setPayload] = React.useState(initial);
+  const [payload, setPayload] = React.useState<CreateproductAddOns>({
+    is_active: true,
+    product_assign_id: 0,
+    product_id: 0,
+    product_type: "",
+  });
   const [productAddons, setProductAddons] =
-    React.useState<ProductAddOnsDetailReponse>();
+    React.useState<ProductAddOnDataDetailReponse>();
+  const [additionals, setAdditionals] = React.useState<ProductAdditional[]>();
+  const [productTypes, setProductTypes] = React.useState<ProductType[]>();
+  const [val, setVal] = React.useState<ProductType>();
+  const [product_type_name, setProductTypeName] = React.useState("");
+  const [canCreateProductType, setCanCreateProductType] = React.useState(false);
 
   const handleUpdateStatus = (id: number, status: boolean) => {
     console.log("Handle product assign");
@@ -72,7 +84,15 @@ const AssignProductAddOn = () => {
   };
 
   const handleDelete = () => {
-    console.log("Handle Delete");
+    thunkDispatch(removeProductStore(deleteID))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success("Berhasil menghapus produk add on");
+          setDeleteModal(false);
+          fetchListAssignedAddon(Number(key));
+        }
+      });
   };
 
   const columns = [
@@ -132,7 +152,72 @@ const AssignProductAddOn = () => {
 
   const handleSave = () => {
     setSubmit(true);
-    console.log("Handle Save");
+    thunkDispatch(assignProductStore(payload))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success("Berhasil menambah produk add-on");
+          fetchListAssignedAddon(payload.product_id);
+          setOpen(false);
+        }
+      });
+    console.log("Handle Save", payload);
+  };
+
+  const fetchProductType = () => {
+    thunkDispatch(getProductType())
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setProductTypes(res.data.data);
+        }
+      });
+  };
+
+  const handleSaveProdcutType = () => {
+    thunkDispatch(createNewProductType({ product_type: product_type_name }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success("Berhasil manambahkan tipe produk");
+          setPayload({ ...payload, product_type: product_type_name });
+          if (
+            productTypes &&
+            productTypes.find((x) => x.product_name === product_type_name)
+          ) {
+            console.log(
+              "ASA",
+              productTypes.find((x) => x.product_name === product_type_name)
+            );
+            setVal(
+              productTypes.find((x) => x.product_name === product_type_name)
+            );
+          }
+        } else {
+          console.log("ddd", res?.error.response);
+          toast.warning(res?.error.response.data.message);
+        }
+      })
+      .catch((e) => {
+        console.log("ERROR", e);
+      });
+  };
+
+  const fetchListAssignedAddon = (id: number) => {
+    thunkDispatch(
+      getDetailProductAddOns({
+        product_id: id,
+        limit: limit,
+        offset: page,
+      })
+    )
+      .unwrap()
+      .then((response) => {
+        if (response && response.status === "success") {
+          console.log("AAA", response.data);
+          setProductAddons(response.data);
+        }
+      });
   };
 
   const fetchDetail = () => {
@@ -141,13 +226,8 @@ const AssignProductAddOn = () => {
       .then((res) => {
         if (res && res.status === "success") {
           setProduct(res.data.data);
-          thunkDispatch(getDetailProductAddOns(res.data.data.product_id))
-            .unwrap()
-            .then((res) => {
-              if (res && res.status === "success") {
-                setProductAddons(res.data);
-              }
-            });
+          setPayload({ ...payload, product_id: res.data.data.product_id });
+          fetchListAssignedAddon(res.data.data.product_id);
         }
       });
   };
@@ -159,10 +239,19 @@ const AssignProductAddOn = () => {
   }, []);
 
   React.useEffect(() => {
-    if (Number(payload.discount) > 100) {
-      setPayload({ ...payload, discount: "99" });
-    }
-  }, [payload.discount_type]);
+    fetchListAssignedAddon(Number(key));
+  }, [limit, page]);
+
+  React.useEffect(() => {
+    fetchProductType();
+    thunkDispatch(getAdditionalProduct())
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setAdditionals(res.data.data);
+        }
+      });
+  }, []);
 
   return (
     <MerchantLayout>
@@ -198,9 +287,11 @@ const AssignProductAddOn = () => {
           </NormalText>
           <Autocomplete
             id="combo-box-product-additional"
-            options={["A", "B", "C"]}
-            getOptionLabel={(option) => option || ""}
-            onChange={(event: any, value: any) => console.log("VALUE", value)}
+            options={additionals ?? []}
+            getOptionLabel={(option) => option.product_name || ""}
+            onChange={(event: any, value: any) =>
+              setPayload({ ...payload, product_assign_id: value.id ?? 0 })
+            }
             sx={{ width: "100%" }}
             renderInput={(params) => (
               <TextField
@@ -222,26 +313,40 @@ const AssignProductAddOn = () => {
           <Grid container spacing={1} alignItems={"center"}>
             <Grid item xs={10} sm={10} md={10}>
               <Autocomplete
-                id="combo-box-product-additional"
-                options={["A", "B", "C"]}
-                getOptionLabel={(option) => option || ""}
-                onChange={(event: any, value: any) =>
-                  console.log("VALUE", value)
-                }
+                id="combo-box-product-type"
+                value={val}
+                options={productTypes ?? []}
+                getOptionLabel={(option) => option.product_type || ""}
+                onChange={(event: any, value: any) => {
+                  setPayload({
+                    ...payload,
+                    product_type: value.product_type,
+                  });
+                }}
+                selectOnFocus
+                clearOnBlur
+                handleHomeEndKeys
                 sx={{ width: "100%" }}
+                noOptionsText={
+                  "Anda dapat menambah tipe produk baru dengan menekan tombol + disamping"
+                }
                 renderInput={(params) => (
                   <TextField
                     {...params}
                     style={{ fontSize: 12 }}
                     size="small"
+                    value={payload.product_type}
                     placeholder="Cari / Tambah produk"
-                    value={""}
+                    onChange={(e) => setProductTypeName(e.target.value)}
                   />
                 )}
               />
             </Grid>
             <Grid item xs={1} sm={1} md={1}>
-              <Button onClick={() => setOpen(false)} width={"50px !important"}>
+              <Button
+                onClick={() => handleSaveProdcutType()}
+                width={"50px !important"}
+              >
                 <IconPlus />
               </Button>
             </Grid>
@@ -285,11 +390,8 @@ const AssignProductAddOn = () => {
         <DataTable
           columns={columns}
           data={
-            productAddons &&
-            productAddons.data &&
-            productAddons.data.productAddOn &&
-            productAddons.data.productAddOn.length > 0
-              ? productAddons.data.productAddOn
+            productAddons && productAddons.data && productAddons.data.length > 0
+              ? productAddons.data
               : []
           }
           responsive
@@ -298,10 +400,10 @@ const AssignProductAddOn = () => {
           paginationRowsPerPageOptions={[5, 10, 25, 50]}
           paginationTotalRows={
             productAddons &&
-            productAddons.data &&
-            productAddons.data.productAddOn &&
-            productAddons.data.productAddOn.length > 0
-              ? productAddons.data.productAddOn.length
+            productAddons.meta &&
+            productAddons.meta &&
+            productAddons.meta.total
+              ? productAddons.meta.total
               : 0
           }
           paginationPerPage={limit}

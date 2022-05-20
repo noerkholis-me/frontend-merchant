@@ -47,6 +47,26 @@ export interface productAddOn {
       product_assign_id: number,
       product_name: string,
       product_type: string
-    }
-  ]
+    }]
+}
+
+export interface ProductAddOnDataDetailState {
+  status: ReduxStatus;
+  data: ProductAddOnDataDetailReponse;
+  error: any;
+}
+
+export interface ProductAddOnDataDetailReponse {
+  meta: MetaType;
+  data: ProductAssignListTypes[];
+  message: string;
+}
+
+export interface ProductAssignListTypes {
+  id: number,
+  is_active: boolean,
+  product_assign_id: number,
+  product_name: string,
+  product_type: string
+
 }

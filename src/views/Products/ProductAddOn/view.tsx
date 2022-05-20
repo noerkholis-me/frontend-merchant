@@ -12,7 +12,7 @@ import {
 } from "src/redux/productStore";
 import {
   getDetailProductAddOns,
-  ProductAddOnsDetailReponse,
+  ProductAddOnDataDetailReponse,
 } from "src/redux/productAddon";
 import DataTable from "react-data-table-component";
 
@@ -24,7 +24,7 @@ const AssignProductAddOn = () => {
   const [limit, setLimit] = React.useState(5);
   const [product, setProduct] = React.useState<ProductStoreType>();
   const [productAddons, setProductAddons] =
-    React.useState<ProductAddOnsDetailReponse>();
+    React.useState<ProductAddOnDataDetailReponse>();
 
   const columns = [
     {
@@ -41,12 +41,27 @@ const AssignProductAddOn = () => {
       name: "Status",
       center: true,
       cell: (row: any) => {
-        return (
-          <Switch checked={row.is_active} disabled onChange={() => null} />
-        );
+        return <Switch checked={row.is_active} onChange={() => null} />;
       },
     },
   ];
+
+  const fetchListAssignedAddon = (id: number) => {
+    thunkDispatch(
+      getDetailProductAddOns({
+        product_id: id,
+        limit: limit,
+        offset: page,
+      })
+    )
+      .unwrap()
+      .then((response) => {
+        if (response && response.status === "success") {
+          console.log("AAA", response.data);
+          setProductAddons(response.data);
+        }
+      });
+  };
 
   const fetchDetail = () => {
     thunkDispatch(getDetailProductStore(Number(key)))
@@ -54,14 +69,7 @@ const AssignProductAddOn = () => {
       .then((res) => {
         if (res && res.status === "success") {
           setProduct(res.data.data);
-          thunkDispatch(getDetailProductAddOns(res.data.data.product_id))
-            .unwrap()
-            .then((res) => {
-              if (res && res.status === "success") {
-                setProductAddons(res.data);
-                console.log("Assigned", res.data);
-              }
-            });
+          fetchListAssignedAddon(res.data.data.product_id);
         }
       });
   };
@@ -72,11 +80,15 @@ const AssignProductAddOn = () => {
     }
   }, []);
 
+  React.useEffect(() => {
+    fetchListAssignedAddon(Number(key));
+  }, [limit, page]);
+
   return (
     <MerchantLayout>
       <Card>
         <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
-          Detail Produk Add-Ons
+          Assign Produk Add-On
         </NormalText>
         <NormalText fontSize="12px">Nama Produk</NormalText>
         <NormalText fontWeight="bold" fontSize="14px">
@@ -84,16 +96,13 @@ const AssignProductAddOn = () => {
         </NormalText>
 
         <NormalText fontWeight="bold" fontSize="20px" margin="20px 0 10px 0">
-          Daftar Produk Add-Ons
+          Daftar Produk Add-On
         </NormalText>
         <DataTable
           columns={columns}
           data={
-            productAddons &&
-            productAddons.data &&
-            productAddons.data.productAddOn &&
-            productAddons.data.productAddOn.length > 0
-              ? productAddons.data.productAddOn
+            productAddons && productAddons.data && productAddons.data.length > 0
+              ? productAddons.data
               : []
           }
           responsive
@@ -102,10 +111,10 @@ const AssignProductAddOn = () => {
           paginationRowsPerPageOptions={[5, 10, 25, 50]}
           paginationTotalRows={
             productAddons &&
-            productAddons.data &&
-            productAddons.data.productAddOn &&
-            productAddons.data.productAddOn.length > 0
-              ? productAddons.data.productAddOn.length
+            productAddons.meta &&
+            productAddons.meta &&
+            productAddons.meta.total
+              ? productAddons.meta.total
               : 0
           }
           paginationPerPage={limit}
