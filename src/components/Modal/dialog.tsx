@@ -27,7 +27,7 @@ const Container = styled(Box)`
   top: 50%;
   left: 50%;
   background: white;
-  min-height: 300px;
+  min-height: 200px;
   transform: translate(-50%, -50%);
   min-width: 400px;
   width: 600px;

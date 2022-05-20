@@ -8,7 +8,7 @@ export const initialState: ProductAddOnsState = {
     error: {}
 }
 
-export const ProductStoreSlice = createSlice({
+export const ProductAddOns = createSlice({
     name: 'productaddons',
     initialState,
     reducers: {},
@@ -31,4 +31,4 @@ export const ProductStoreSlice = createSlice({
     }
 })
 
-export const ProductStoreReducer = ProductStoreSlice.reducer
+export const ProductAddOnReducer = ProductAddOns.reducer
