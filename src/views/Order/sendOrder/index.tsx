@@ -9,7 +9,6 @@ import { NormalText } from "src/components/styled/text.styled";
 import Confirmation from "src/components/Modal/confirmation";
 import Tables from "src/components/Table/tableData";
 import { records } from "../dummy";
-import { Button as ButtonMUI } from "@mui/material";
 
 const Page = () => {
   const navigate = useNavigate();
@@ -46,13 +45,6 @@ const Page = () => {
             <NormalText margin={"0px 0px 15px 0px"} fontSize={"12px"}>
               {row.status}
             </NormalText>
-            <ButtonMUI
-              variant="contained"
-              onClick={() => console.log("proses")}
-              sx={{ width: 80, height: 30, fontSize: 12 }}
-            >
-              Proses
-            </ButtonMUI>
           </div>
         );
       },
