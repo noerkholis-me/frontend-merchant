@@ -26,7 +26,7 @@ export interface OrderProps {
   order_type: string;
   status_order: string;
   order_queue: number;
-  order_detail: updateOrderProps[];
+  order_detail: orderDetailProps[];
   status: string;
   payment_type: string;
   payment_channel: string;
@@ -42,11 +42,5 @@ export interface orderDetailProps {
 }
 
 export interface updateOrderProps {
-  access_token: string;
-  data: dataUpdate[];
-}
-
-export interface dataUpdate {
-  id: number;
-  Order: number;
+  data: { order_number: string; status_order: string };
 }

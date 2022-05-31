@@ -49,18 +49,18 @@ export const getList = createAsyncThunk(
   }
 );
 
-export const updateList = createAsyncThunk(
-  "categories/Order/update",
+export const updateStatus = createAsyncThunk(
+  "Order/update",
   async (props: updateOrderProps) => {
     const config = {
       headers: {
         api_key: "Basic 15cb7ebf9-3dcc-h28s-b056-2522c1eed03e",
-        token: props.access_token,
+        token: getToken(),
       },
     };
     try {
       const response = await axios.put(
-        `${process.env.REACT_APP_API_URL}/merchant/category/Order`,
+        `${process.env.REACT_APP_API_URL}/merchant/order/changestatus`,
         props.data,
         config
       );

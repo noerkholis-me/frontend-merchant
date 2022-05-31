@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import UserGroups from "../layout";
 import useRedux from "src/redux/useRedux";
-import { getList, OrderProps } from "src/redux/order";
+import { getList, OrderProps, updateStatus } from "src/redux/order";
 // import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import Confirmation from "src/components/Modal/confirmation";
@@ -19,6 +19,7 @@ const Page = () => {
   const [loading, setLoading] = useState(false);
   const [totalData, setTotalData] = useState(0);
   const [data, setData] = useState<OrderProps[]>();
+  const [changeStatus, setChangeStatus] = useState(false);
 
   const columns = [
     {
@@ -162,6 +163,10 @@ const Page = () => {
               variant="contained"
               onClick={() => console.log("proses")}
               sx={{ width: 80, height: 20, fontSize: 10, marginBottom: "5px" }}
+              onChange={() => {
+                setOrderNo(row.order_number);
+                setChangeStatus(true);
+              }}
             >
               Proses
             </ButtonMUI>
@@ -180,15 +185,7 @@ const Page = () => {
 
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
-  const [errorValidasi, setErrorValidasi] = useState({
-    name: "",
-    primaryColor: "",
-    secondaryColor: "",
-    appLogo: "",
-    favIcon: "",
-    thershold: "",
-  });
-
+  const [orderNo, setOrderNo] = useState("");
   const {
     thunkDispatch,
     storeState: { Auth, AppSetting },
@@ -222,6 +219,32 @@ const Page = () => {
       });
   };
 
+  const handleStatus = () => {
+    let dataObject = {
+      data: { order_number: orderNo, status_order: "PROCESS" },
+    };
+    thunkDispatch(updateStatus(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
   React.useEffect(() => {
     getAll();
     console.log("Auth", Auth);
@@ -231,23 +254,35 @@ const Page = () => {
     <MerchantLayout>
       <Confirmation
         handleConfirm={() => {
-          if (statusModal === "success") {
+          if (changeStatus) {
+            handleStatus();
+          } else if (statusModal === "success") {
             getAll();
           }
           setOpenModal(false);
+          setChangeStatus(false);
         }}
         open={openModal}
         handleClose={() => {
           setOpenModal(false);
+          setChangeStatus(false);
         }}
         hasCancel={false}
-        title={statusModal === "success" ? "Sukses" : "Gagal"}
+        title={
+          changeStatus
+            ? "Apa anda yakin?"
+            : statusModal === "success"
+            ? "Sukses"
+            : "Gagal"
+        }
         description={
-          statusModal === "success"
-            ? "Berhasil menyimpan data app setting"
+          changeStatus
+            ? "Apakah kamu ingin ubah status jadi Proses?"
+            : statusModal === "success"
+            ? "Berhasil mengubah status"
             : AppSetting?.error?.response?.data?.message
             ? AppSetting.error.response.data.message
-            : "Gagal menyimpan data, silahkan periksa kembali data anda"
+            : "Gagal mengubah status"
         }
       ></Confirmation>
       <UserGroups tabActive={0}>

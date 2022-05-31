@@ -1,6 +1,6 @@
 import { OrderResponseProps, OrderState } from "./types";
 import { createSlice } from "@reduxjs/toolkit";
-import { getList, updateList } from "./orderService";
+import { getList, updateStatus } from "./orderService";
 // create user
 export const initialState: OrderState = {
   data: {} as OrderResponseProps,
@@ -28,17 +28,17 @@ export const OrderSlice = createSlice({
         state.status = "error";
         state.error = action.error;
       })
-      .addCase(updateList.pending, (state) => {
+      .addCase(updateStatus.pending, (state) => {
         state.status = "loading";
       })
-      .addCase(updateList.fulfilled, (state, action) => {
+      .addCase(updateStatus.fulfilled, (state, action) => {
         if (action.payload) {
           state.data = action.payload.data;
           state.status = action.payload.status;
           state.error = action.payload.error;
         }
       })
-      .addCase(updateList.rejected, (state, action) => {
+      .addCase(updateStatus.rejected, (state, action) => {
         state.status = "error";
         state.error = action.error;
       });
