@@ -161,13 +161,6 @@ const Page = () => {
             <ButtonMUI
               variant="contained"
               onClick={() => console.log("proses")}
-              sx={{ width: 80, height: 20, fontSize: 10, marginBottom: "5px" }}
-            >
-              Proses
-            </ButtonMUI>
-            <ButtonMUI
-              variant="contained"
-              onClick={() => console.log("proses")}
               sx={{ width: 80, height: 20, fontSize: 10 }}
             >
               Cetak
