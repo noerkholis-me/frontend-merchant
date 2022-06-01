@@ -202,7 +202,7 @@ const Page = () => {
 
   const handleStatus = () => {
     let dataObject = {
-      data: { order_number: orderNo, status_order: "DELIVERY" },
+      data: { order_number: orderNo, status_order: "CLOSED" },
     };
     thunkDispatch(updateStatus(dataObject))
       .unwrap()
@@ -261,27 +261,6 @@ const Page = () => {
 
   return (
     <MerchantLayout>
-      <Confirmation
-        handleConfirm={() => {
-          if (statusModal === "success") {
-            getAll();
-          }
-          setOpenModal(false);
-        }}
-        open={openModal}
-        handleClose={() => {
-          setOpenModal(false);
-        }}
-        hasCancel={false}
-        title={statusModal === "success" ? "Sukses" : "Gagal"}
-        description={
-          statusModal === "success"
-            ? "Berhasil menyimpan data app setting"
-            : AppSetting?.error?.response?.data?.message
-            ? AppSetting.error.response.data.message
-            : "Gagal menyimpan data, silahkan periksa kembali data anda"
-        }
-      ></Confirmation>{" "}
       <Confirmation
         handleConfirm={() => {
           if (changeStatus) {

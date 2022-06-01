@@ -26,7 +26,7 @@ const style = {
   bgcolor: "background.paper",
   borderRadius: "10px",
   boxShadow: 24,
-  textAlign: 'center',
+  textAlign: "center",
   p: 4,
 };
 
@@ -60,7 +60,12 @@ const ConfirmationModal = ({
             {description}
           </NormalText>
         )}
-        <Stack direction={"row"} spacing={1} margin={"10px 0 0 0"} justifyContent={'center'}>
+        <Stack
+          direction={"row"}
+          spacing={1}
+          margin={"10px 0 0 0"}
+          justifyContent={"center"}
+        >
           <Button variant="primary" onClick={handleConfirm}>
             {confirmText ?? "Oke"}
           </Button>
