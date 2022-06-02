@@ -3,13 +3,13 @@ import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import UserGroups from "../layout";
 import useRedux from "src/redux/useRedux";
-import { getAppSetting, AppSettingData } from "src/redux/appsetting";
+import { getList, OrderProps, updateStatus } from "src/redux/order";
 // import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import Confirmation from "src/components/Modal/confirmation";
 import Tables from "src/components/Table/tableData";
 import { records } from "../dummy";
-import { Button as ButtonMUI } from "@mui/material";
+import { Button as ButtonMUI, Grid } from "@mui/material";
 
 const Page = () => {
   const navigate = useNavigate();
@@ -18,16 +18,20 @@ const Page = () => {
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(false);
   const [totalData, setTotalData] = useState(0);
-  const [data, setData] = useState(records);
+  const [data, setData] = useState<OrderProps[]>();
+  const [changeStatus, setChangeStatus] = useState(false);
+  const [orderNo, setOrderNo] = useState("");
 
   const columns = [
     {
       name: "Ringkasan Pesanan",
+      width: "23%", // added line here
+      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
       selector: (row: any) => {
         return (
-          <div style={{ width: "715px" }}>
+          <div>
             <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
-              Order No. {row.order_no}
+              Order No. {row.order_number}
             </NormalText>
             <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
               Payment Date {row.payment_date}
@@ -40,19 +44,14 @@ const Page = () => {
     },
     {
       name: "Status Pesanan",
+      width: "15%", // added line here
+      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
       selector: (row: any) => {
         return (
           <div>
             <NormalText margin={"0px 0px 15px 0px"} fontSize={"12px"}>
               {row.status}
             </NormalText>
-            <ButtonMUI
-              variant="contained"
-              onClick={() => console.log("proses")}
-              sx={{ width: 80, height: 30, fontSize: 12 }}
-            >
-              Proses
-            </ButtonMUI>
           </div>
         );
       },
@@ -61,29 +60,31 @@ const Page = () => {
     },
     {
       name: "Produk & Qty",
+      width: "15%", // added line here
+      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
       selector: (row: any) => {
         return (
           <div style={{ paddingTop: 10, paddingBottom: 10, height: "100%" }}>
-            {row.product && row.product.length !== 0
-              ? row.product.map((item: any, i: number) => {
+            {row.order_detail && row.order_detail.length !== 0
+              ? row.order_detail.map((item: any, i: number) => {
                   return (
                     <div key={i}>
                       <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
-                        {item.name} ({item.qty}x)
+                        {item.product_name} ({item.product_qty}x)
                       </NormalText>
                       <NormalText fontSize={"12px"} margin={"5px 0px 0px 0px"}>
-                        {item.addOn && item.addOn.length !== 0
+                        {item.productAddOn && item.productAddOn.length !== 0
                           ? "Additional:"
                           : ""}
                       </NormalText>
-                      {item.addOn && item.addOn.length !== 0
-                        ? item.addOn.map((x: any, y: number) => {
+                      {item.productAddOn && item.productAddOn.length !== 0
+                        ? item.productAddOn.map((x: any, y: number) => {
                             return (
                               <NormalText
                                 fontSize={"12px"}
                                 margin={"5px 0px 5px 15px"}
                               >
-                                - {x.name}
+                                - {x.product_name} ({x.product_qty}x)
                               </NormalText>
                             );
                           })
@@ -100,10 +101,12 @@ const Page = () => {
     },
     {
       name: "Antrian",
+      width: "10%", // added line here
+      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
       selector: (row: any) => {
         return (
           <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
-            {row.queue}
+            {row.order_queue}
           </NormalText>
         );
       },
@@ -113,10 +116,17 @@ const Page = () => {
 
     {
       name: "Customer",
+      width: "18%", // added line here
+      style: {
+        textAlign: "left",
+        paddingLeft: "5px",
+        paddingRight: "5px",
+        flexWrap: "wrap",
+      },
       selector: (row: any) => {
         return (
           <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
-            {row.customer}
+            {row.customer_name}
           </NormalText>
         );
       },
@@ -125,21 +135,57 @@ const Page = () => {
     },
     {
       name: "Tipe",
+      width: "9%", // added line here
+      style: { textAlign: "center", paddingLeft: "5px", paddingRight: "5px" },
       selector: (row: any) => {
         return (
           <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
-            {row.type}
+            {row.order_type}
           </NormalText>
         );
       },
       sortable: true,
       center: true,
     },
+    {
+      name: "Aksi",
+      center: true,
+      width: "10%", // added line here
+      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
+      cell: (row: any) => {
+        return (
+          <Grid
+            container
+            direction="column"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <ButtonMUI
+              variant="contained"
+              onClick={() => console.log("proses")}
+              sx={{ width: 80, height: 20, fontSize: 10, marginBottom: "5px" }}
+              onChange={() => {
+                setOrderNo(row.order_number);
+                setChangeStatus(true);
+              }}
+            >
+              Proses
+            </ButtonMUI>
+            <ButtonMUI
+              variant="contained"
+              onClick={() => console.log("proses")}
+              sx={{ width: 80, height: 20, fontSize: 10 }}
+            >
+              Cetak
+            </ButtonMUI>
+          </Grid>
+        );
+      },
+    },
   ];
 
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
-  const [dataFirst, setDataFirst] = useState<AppSettingData>();
   const [errorValidasi, setErrorValidasi] = useState({
     name: "",
     primaryColor: "",
@@ -154,14 +200,53 @@ const Page = () => {
     storeState: { Auth, AppSetting },
   } = useRedux();
 
+  const handleStatus = () => {
+    let dataObject = {
+      data: { order_number: orderNo, status_order: "CLOSED" },
+    };
+    thunkDispatch(updateStatus(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
   const getAll = () => {
-    thunkDispatch(getAppSetting())
+    let dataObject = {
+      offset: offset - 1,
+      limit: limit,
+      filter: filter,
+      store_id: "",
+      status: "READY_TO_PICKUP",
+    };
+    thunkDispatch(getList(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
           console.log(res.data.data);
-          res.data.data && setDataFirst(res.data.data);
-          // setData(res.data.data);
+          if (res.data.data && res.data.data.length !== 0) {
+            setData(res.data.data);
+          }
+          setTotalData(
+            res.data && res.data.meta && res.data.meta.total
+              ? res.data.meta.total
+              : 0
+          );
         }
       })
       .catch((err) => {
@@ -178,23 +263,35 @@ const Page = () => {
     <MerchantLayout>
       <Confirmation
         handleConfirm={() => {
-          if (statusModal === "success") {
+          if (changeStatus) {
+            handleStatus();
+          } else if (statusModal === "success") {
             getAll();
           }
           setOpenModal(false);
+          setChangeStatus(false);
         }}
         open={openModal}
         handleClose={() => {
           setOpenModal(false);
+          setChangeStatus(false);
         }}
         hasCancel={false}
-        title={statusModal === "success" ? "Sukses" : "Gagal"}
+        title={
+          changeStatus
+            ? "Apa anda yakin?"
+            : statusModal === "success"
+            ? "Sukses"
+            : "Gagal"
+        }
         description={
-          statusModal === "success"
-            ? "Berhasil menyimpan data app setting"
+          changeStatus
+            ? "Apakah kamu ingin ubah status jadi Dikirim?"
+            : statusModal === "success"
+            ? "Berhasil mengubah status"
             : AppSetting?.error?.response?.data?.message
             ? AppSetting.error.response.data.message
-            : "Gagal menyimpan data, silahkan periksa kembali data anda"
+            : "Gagal mengubah status"
         }
       ></Confirmation>
       <UserGroups tabActive={2}>
@@ -205,8 +302,8 @@ const Page = () => {
           isSearch={true}
           addButton={false}
           titleAdd=""
-          // onChangeSearch={(e) => setFilter(e.target.value)}
-          // valueSearch={filter}
+          onChangeSearch={(e) => setFilter(e.target.value)}
+          valueSearch={filter}
           handleAddButton={() => console.log("tambah")}
           progressPending={loading}
           paginationPerPage={limit}

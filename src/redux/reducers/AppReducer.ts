@@ -12,19 +12,21 @@ import { DeleteUserReducer } from "../deleteUser";
 import { CustomizeReducer } from "../customize/customize.reducer";
 import { StoreListReducer } from "../storelist";
 import { BrandsReducer } from "../brands";
-import { CategoryReducer } from "../category"
-import { SubCategoryReducer } from "../subCategory"
-import { SubSubCategoryReducer } from "../subCategoryLevel3"
-import { SequenceReducer } from "../sequence"
-import { BannerReducer } from "../banner"
-import { AppSettingReducer } from "../appsetting"
-import { PuplistsReducer } from "../puplist"
-import { PuplistsSetupReducer } from "../puplistsetup"
-import StoreState from '../state'
+import { CategoryReducer } from "../category";
+import { SubCategoryReducer } from "../subCategory";
+import { SubSubCategoryReducer } from "../subCategoryLevel3";
+import { SequenceReducer } from "../sequence";
+import { BannerReducer } from "../banner";
+import { AppSettingReducer } from "../appsetting";
+import { PuplistsReducer } from "../puplist";
+import { PuplistsSetupReducer } from "../puplistsetup";
+import { OrderReducer } from "../order";
+import StoreState from "../state";
 
-const AppReducer = persistCombineReducers<StoreState>({
-    keyPrefix: '@',
-    key: 'sandboxdata',
+const AppReducer = persistCombineReducers<StoreState>(
+  {
+    keyPrefix: "@",
+    key: "sandboxdata",
     stateReconciler: autoMergeLevel2,
     storage,
     timeout: 0,
@@ -37,7 +39,8 @@ const AppReducer = persistCombineReducers<StoreState>({
     //         }
     //     })
     // ] : undefined,
-}, {
+  },
+  {
     Auth: AuthReducer,
     Role: RoleReducer,
     User: ListUserReducer,
@@ -52,10 +55,12 @@ const AppReducer = persistCombineReducers<StoreState>({
     SubCategory: SubCategoryReducer,
     Sequence: SequenceReducer,
     Banner: BannerReducer,
-    SubSubCategory : SubSubCategoryReducer,
+    SubSubCategory: SubSubCategoryReducer,
     AppSetting: AppSettingReducer,
     Puplist: PuplistsReducer,
-    PuplistsSetup : PuplistsSetupReducer,
-})
+    PuplistsSetup: PuplistsSetupReducer,
+    Order: OrderReducer,
+  }
+);
 
-export default AppReducer
+export default AppReducer;
