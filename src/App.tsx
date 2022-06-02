@@ -70,6 +70,9 @@ import SendOrders from "./views/Order/sendOrder";
 import CompleteOrders from "./views/Order/completeOrder";
 import CancelOrders from "./views/Order/cancelOrder";
 
+//store access
+import StoreAccessAddPage from "./views/Users/StoreAccess/create";
+
 const App = () => {
   return (
     <Routes>
@@ -212,6 +215,9 @@ const App = () => {
       <Route path="/orders/send" element={<SendOrders />} />
       <Route path="/orders/complete" element={<CompleteOrders />} />
       <Route path="/orders/cancel" element={<CancelOrders />} />
+
+      {/* store akses */}
+      <Route path="/users/store-access/add" element={<StoreAccessAddPage />} />
     </Routes>
   );
 };
