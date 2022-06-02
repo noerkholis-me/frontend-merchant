@@ -302,8 +302,8 @@ const Page = () => {
       ></Confirmation>
       <UserGroups tabActive={0}>
         <Tables
-          // records={data}
-          records={records}
+          records={data}
+          // records={records}
           columns={columns}
           title=""
           isSearch={true}
