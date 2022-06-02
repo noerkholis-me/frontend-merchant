@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { renderToString } from "react-dom/server";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import UserGroups from "../layout";
 import useRedux from "src/redux/useRedux";
@@ -10,6 +11,8 @@ import Confirmation from "src/components/Modal/confirmation";
 import Tables from "src/components/Table/tableData";
 import { records } from "../dummy";
 import { Button as ButtonMUI, Grid } from "@mui/material";
+import { PdfDocument } from "../generatePDf";
+import jsPDF from "jspdf";
 
 const Page = () => {
   const navigate = useNavigate();
@@ -20,6 +23,17 @@ const Page = () => {
   const [totalData, setTotalData] = useState(0);
   const [data, setData] = useState<OrderProps[]>();
   const [changeStatus, setChangeStatus] = useState(false);
+
+  const print = (data: any) => {
+    const string = renderToString(<PdfDocument data={data} />);
+    const pdf = new jsPDF();
+    // pdf.html(string);
+    pdf.html(string, {
+      callback: function (pdf) {
+        pdf.save("newOrder");
+      },
+    });
+  };
 
   const columns = [
     {
@@ -161,19 +175,15 @@ const Page = () => {
           >
             <ButtonMUI
               variant="contained"
-              onClick={() => console.log("proses")}
               sx={{ width: 80, height: 20, fontSize: 10, marginBottom: "5px" }}
-              onChange={() => {
-                setOrderNo(row.order_number);
-                setChangeStatus(true);
-              }}
+              onClick={() => handleProses(row.order_number)}
             >
               Proses
             </ButtonMUI>
             <ButtonMUI
               variant="contained"
-              onClick={() => console.log("proses")}
               sx={{ width: 80, height: 20, fontSize: 10 }}
+              onClick={() => print(row)}
             >
               Cetak
             </ButtonMUI>
@@ -182,6 +192,11 @@ const Page = () => {
       },
     },
   ];
+
+  const handleProses = (orderNo: any) => {
+    setOrderNo(orderNo);
+    setChangeStatus(true);
+  };
 
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
@@ -262,12 +277,12 @@ const Page = () => {
           setOpenModal(false);
           setChangeStatus(false);
         }}
-        open={openModal}
+        open={changeStatus}
         handleClose={() => {
           setOpenModal(false);
           setChangeStatus(false);
         }}
-        hasCancel={false}
+        hasCancel={true}
         title={
           changeStatus
             ? "Apa anda yakin?"
@@ -287,7 +302,8 @@ const Page = () => {
       ></Confirmation>
       <UserGroups tabActive={0}>
         <Tables
-          records={data}
+          // records={data}
+          records={records}
           columns={columns}
           title=""
           isSearch={true}
