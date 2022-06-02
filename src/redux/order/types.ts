@@ -22,6 +22,7 @@ export interface OrderProps {
   invoice_number: string;
   order_number: string;
   merchant_name: string;
+  customer_name: string;
   total_amount: string;
   order_type: string;
   status_order: string;
@@ -36,6 +37,16 @@ export interface OrderProps {
 
 export interface orderDetailProps {
   product_id: number;
+  product_name: string;
+  product_price: string;
+  product_qty: number;
+  notes: string;
+  productAddOn: productAddOnProps[];
+}
+
+export interface productAddOnProps {
+  product_id: number;
+  product_name: string;
   product_price: string;
   product_qty: number;
   notes: string;

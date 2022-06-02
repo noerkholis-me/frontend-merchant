@@ -68,21 +68,21 @@ const Page = () => {
                   return (
                     <div key={i}>
                       <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
-                        {item.name} ({item.product_qty}x)
+                        {item.product_name} ({item.product_qty}x)
                       </NormalText>
                       <NormalText fontSize={"12px"} margin={"5px 0px 0px 0px"}>
-                        {item.addOn && item.addOn.length !== 0
+                        {item.productAddOn && item.productAddOn.length !== 0
                           ? "Additional:"
                           : ""}
                       </NormalText>
-                      {item.addOn && item.addOn.length !== 0
-                        ? item.addOn.map((x: any, y: number) => {
+                      {item.productAddOn && item.productAddOn.length !== 0
+                        ? item.productAddOn.map((x: any, y: number) => {
                             return (
                               <NormalText
                                 fontSize={"12px"}
                                 margin={"5px 0px 5px 15px"}
                               >
-                                - {x.name}
+                                - {x.product_name}
                               </NormalText>
                             );
                           })
@@ -124,7 +124,7 @@ const Page = () => {
       selector: (row: any) => {
         return (
           <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
-            {row.customer}
+            {row.customer_name}
           </NormalText>
         );
       },
