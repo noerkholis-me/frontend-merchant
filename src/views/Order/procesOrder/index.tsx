@@ -10,6 +10,9 @@ import Confirmation from "src/components/Modal/confirmation";
 import Tables from "src/components/Table/tableData";
 import { records } from "../dummy";
 import { Button as ButtonMUI, Grid } from "@mui/material";
+import jsPDF from "jspdf";
+import { PdfDocument } from "../generatePDf";
+import { renderToString } from "react-dom/server";
 
 const Page = () => {
   const navigate = useNavigate();
@@ -21,6 +24,17 @@ const Page = () => {
   const [data, setData] = useState<OrderProps[]>();
   const [changeStatus, setChangeStatus] = useState(false);
   const [orderNo, setOrderNo] = useState("");
+
+  const print = (data: any) => {
+    const string = renderToString(<PdfDocument data={data} />);
+    const pdf = new jsPDF();
+    // pdf.html(string);
+    pdf.html(string, {
+      callback: function (pdf) {
+        pdf.save("newOrder");
+      },
+    });
+  };
 
   const columns = [
     {
@@ -162,9 +176,8 @@ const Page = () => {
           >
             <ButtonMUI
               variant="contained"
-              onClick={() => console.log("proses")}
               sx={{ width: 80, height: 20, fontSize: 10, marginBottom: "5px" }}
-              onChange={() => {
+              onClick={() => {
                 setOrderNo(row.order_number);
                 setChangeStatus(true);
               }}
@@ -173,7 +186,7 @@ const Page = () => {
             </ButtonMUI>
             <ButtonMUI
               variant="contained"
-              onClick={() => console.log("proses")}
+              onClick={() => print(row)}
               sx={{ width: 80, height: 20, fontSize: 10 }}
             >
               Cetak
@@ -271,12 +284,12 @@ const Page = () => {
           setOpenModal(false);
           setChangeStatus(false);
         }}
-        open={openModal}
+        open={changeStatus}
         handleClose={() => {
           setOpenModal(false);
           setChangeStatus(false);
         }}
-        hasCancel={false}
+        hasCancel={true}
         title={
           changeStatus
             ? "Apa anda yakin?"
@@ -286,7 +299,7 @@ const Page = () => {
         }
         description={
           changeStatus
-            ? "Apakah kamu ingin ubah status jadi Siap di pickup?"
+            ? "Apakah kamu ingin ubah status jadi Proses?"
             : statusModal === "success"
             ? "Berhasil mengubah status"
             : AppSetting?.error?.response?.data?.message
