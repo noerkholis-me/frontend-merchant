@@ -27,11 +27,16 @@ const Page = () => {
 
   const print = (data: any) => {
     const string = renderToString(<PdfDocument data={data} />);
-    const pdf = new jsPDF();
-    // pdf.html(string);
+    const pdf = new jsPDF({
+      orientation: "p",
+      unit: "px",
+      format: "a4",
+    });
+    pdf.setFont("arial", "bold");
+    pdf.setFontSize(14);
     pdf.html(string, {
       callback: function (pdf) {
-        pdf.save("newOrder");
+        pdf.save(`processOrder-${data.order_number}`);
       },
     });
   };
