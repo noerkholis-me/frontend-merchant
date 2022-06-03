@@ -1,0 +1,156 @@
+import React, { CSSProperties, ReactNode } from "react";
+import styled, { css } from "styled-components";
+import { Stack, Box } from "@mui/material";
+import { NormalText } from "src/components/styled/text.styled";
+
+interface Props {
+  id?: string;
+  IconComponent?: any;
+  placeholder?: string;
+  label?: string;
+  minLength?: number;
+  maxLength?: number;
+  isRequired?: boolean;
+  value?: string | number | readonly string[] | undefined;
+  type?: string;
+  variant?: string;
+  margin?: string;
+  onChange?: React.ChangeEventHandler<HTMLInputElement> | undefined;
+  onInvalid?: React.FormEventHandler<HTMLInputElement> | undefined;
+  validationText?: string;
+  validationType?: "ERROR" | "WARNING" | "INFO" | string | undefined;
+  disabled?: boolean | undefined;
+  readonly?: boolean | undefined;
+  defaultValue?: any;
+  style?: CSSProperties;
+}
+
+const TextField = ({
+  id,
+  IconComponent,
+  validationType,
+  validationText,
+  type,
+  placeholder,
+  onChange,
+  onInvalid,
+  disabled,
+  readonly,
+  style,
+  variant,
+  value,
+  maxLength,
+  minLength,
+  isRequired,
+  label,
+  ...params
+}: Props) => {
+  return (
+    <Box flexDirection={"column"} margin={"0 0 5px 0"}>
+      {label && (
+        <NormalText fontSize={"12px"} margin="0 0 5px 0">
+          {label} {isRequired ? "*" : ""}
+        </NormalText>
+      )}
+      <Stack direction={"row"}>
+        <Input
+          id={id}
+          readOnly={readonly}
+          required={isRequired}
+          value={value}
+          type={type && type === "tel" ? "number" : type}
+          placeholder={placeholder}
+          onChange={onChange}
+          onInvalid={onInvalid}
+          disabled={disabled}
+          maxLength={maxLength}
+          variant={variant}
+          minLength={minLength}
+          style={{ height: 45, ...style }}
+          IconComponent={IconComponent}
+          {...params}
+        />
+        {IconComponent && <BoxIcon>{IconComponent}</BoxIcon>}
+      </Stack>
+      {validationType && (
+        <Stack>
+          <NormalText
+            color={
+              validationType === "ERROR"
+                ? "#f12147"
+                : validationType === "WARNING"
+                ? "#E7B450"
+                : validationType === "INFO"
+                ? "#DDD8D8"
+                : "white"
+            }
+            fontSize="12px"
+            fontStyle="normal"
+            fontWeight="400"
+            margin={"0 0 5px 0"}
+          >
+            {validationText}
+          </NormalText>
+        </Stack>
+      )}
+    </Box>
+  );
+};
+
+const BoxIcon = styled.div<Props>`
+  width: 30px;
+  background: #e9ecef;
+  justify-content: center;
+  padding: 5px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  border-radius: 0 5px 5px 0;
+`;
+
+const Input = styled.input<Props>`
+  background: transparent;
+  border: 1px solid #ced4da;
+  border-radius: ${({ IconComponent }) =>
+    IconComponent ? "5px 0 0 5px" : "5px"};
+  width: 100%;
+  min-height: 30px;
+  padding: 5px;
+
+  ${(props) =>
+    props.variant === "tel" &&
+    css`
+      &::-webkit-outer-spin-button,
+      &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      & {
+        -moz-appearance: textfield;
+      }
+    `}
+
+  ${(props) =>
+    props.readOnly &&
+    css`
+      background: #f1f1f1;
+    `}
+
+  ${(props) =>
+    props.disabled &&
+    css`
+      cursor: not-allowed;
+      background: #f1f1f1;
+    `}
+
+  :active {
+    border: 1px solid #80bdff;
+  }
+
+  :focus {
+    outline: none;
+    border: 1px solid #80bdff;
+  }
+`;
+
+export default TextField;

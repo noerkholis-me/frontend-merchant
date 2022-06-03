@@ -1,0 +1,149 @@
+import React from "react";
+import Tables from "src/components/Table/tableData";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import { IconButton, Grid } from "@mui/material";
+import { Delete, Edit, Search } from "@mui/icons-material";
+import { useNavigate } from "react-router-dom";
+import "react-toastify/dist/ReactToastify.css";
+import ConfirmationModal from "src/components/Modal/confirmation";
+import useRedux from "src/redux/useRedux";
+import {
+  getAllStore,
+  removeStore,
+  StoreResponseProps,
+} from "src/redux/storelist";
+
+const StoreList = () => {
+  const navigate = useNavigate();
+  const { thunkDispatch } = useRedux();
+  const [page, setPage] = React.useState(1);
+  const [rowsPerPage, setRowsPerPage] = React.useState(10);
+  const [filter, setFilter] = React.useState("");
+  const [loading, setLoading] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
+  const [stores, setStores] = React.useState({} as StoreResponseProps);
+  const [deleteId, setDeleteId] = React.useState(0);
+
+  const columns = [
+    {
+      name: "Store Name",
+      selector: (row: any) => row.store_name,
+      sortable: true,
+    },
+    {
+      name: "Address",
+      selector: (row: any) => row.address,
+      sortable: true,
+    },
+    {
+      name: "City",
+      selector: (row: any) => row.city.city_name,
+      sortable: true,
+    },
+    {
+      name: "Phone",
+      selector: (row: any) => row.store_phone,
+      sortable: true,
+    },
+    {
+      name: "Action",
+      center: true,
+      cell: (item: any) => {
+        return (
+          <Grid
+            container
+            direction="row"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <IconButton
+              aria-label="edit"
+              color="primary"
+              onClick={() => navigate(`/stores/store/${item.id}/update`)}
+            >
+              <Edit />
+            </IconButton>
+            <IconButton
+              aria-label="edit"
+              color="warning"
+              onClick={() => navigate(`/stores/store/view/${item.id}`)}
+            >
+              <Search />
+            </IconButton>
+            <IconButton
+              aria-label="delete"
+              color="error"
+              onClick={() => {
+                setDeleteId(item.id);
+                setOpen(!open);
+              }}
+            >
+              <Delete />
+            </IconButton>
+          </Grid>
+        );
+      },
+    },
+  ];
+
+  const fetchStores = () => {
+    setLoading(true);
+    thunkDispatch(
+      getAllStore({ filter: filter, limit: rowsPerPage, offset: page - 1 })
+    )
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setStores(res.data);
+        }
+      });
+    setLoading(false);
+  };
+
+  const handleDelete = () => {
+    thunkDispatch(removeStore(deleteId))
+      .unwrap()
+      .then((res) => {
+        console.log(res);
+        setOpen(false);
+        fetchStores();
+      });
+  };
+
+  React.useEffect(() => {
+    fetchStores();
+  }, [rowsPerPage, filter, page]);
+
+  return (
+    <MerchantLayout>
+      <ConfirmationModal
+        open={open}
+        description={"Yakin ingin menghapus toko ini?"}
+        handleConfirm={() => handleDelete()}
+        handleClose={() => setOpen(!open)}
+      />
+      <Tables
+        records={stores.data}
+        columns={columns}
+        title="Daftar Toko"
+        isSearch={true}
+        addButton={true}
+        titleAdd="Tambah Toko"
+        handleAddButton={() => navigate("/stores/store/form")}
+        onChangeSearch={(e) => setFilter(e.target.value)}
+        valueSearch={filter}
+        onChangePage={(page) => setPage(page)}
+        progressPending={loading}
+        totalRow={
+          stores && stores.meta && stores.meta.total ? stores.meta.total : 0
+        }
+        paginationPerPage={rowsPerPage}
+        onChangeRowsPerPage={(currentRowsPerPage) =>
+          setRowsPerPage(currentRowsPerPage)
+        }
+      />
+    </MerchantLayout>
+  );
+};
+
+export default StoreList;

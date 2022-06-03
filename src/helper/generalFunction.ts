@@ -1,0 +1,59 @@
+export const searchFunc = (data: any, query: string, key: string) => {
+  let res = data.filter((text: any) =>
+    text[key].toLowerCase().includes(query.toLowerCase())
+  );
+  return res;
+}
+
+export const getDecryptedUser = () => {
+  const localStorage =
+    window.localStorage.getItem('@sandboxdata',
+    ) ?? undefined;
+  return JSON.parse(localStorage ?? '{}');
+};
+
+export const isAuthenticated = () => {
+  let isAuth = false
+  const decrypt = getDecryptedUser()
+  if (decrypt && decrypt.Auth) {
+    const auth = JSON.parse(decrypt.Auth)
+    if (auth && auth.data && auth.data.expired_date > new Date().toISOString()) {
+      isAuth = true;
+    }
+  }
+
+  return isAuth;
+};
+
+export const getToken = () => {
+  let token = ''
+  const decrypt = getDecryptedUser()
+  if (decrypt && decrypt.Auth) {
+    const auth = JSON.parse(decrypt.Auth)
+    if (auth && auth.data && auth.data.access_token) {
+      token = auth.data.access_token
+    }
+  }
+
+  return token;
+};
+
+export const validateEmail = (email: string) => {
+  return String(email)
+    .toLowerCase()
+    .match(
+      /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    );
+};
+
+export const convertToValidDate = (val: any) => {
+  let parts = val.split('-');
+  let mydate = new Date(parts[2], parts[1] - 1, parts[0]);
+  return mydate;
+}
+
+export const formatCurrency = (money: number) => {
+  return new Intl.NumberFormat('id-ID',
+    { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }
+  ).format(money);
+}

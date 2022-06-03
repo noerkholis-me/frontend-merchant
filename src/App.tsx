@@ -1,12 +1,223 @@
-import * as React from "react";
 import { Routes, Route } from "react-router-dom";
 import "./App.css";
-import HomePage from "./views/Home/home";
+import LoginPage from "./views/Auth/login";
+import ActivatedPage from "./views/Auth/activated";
+import ResetPasswordPage from "./views/Auth/reset.password";
+import DashboardPage from "./views/Dashboard/dashboard";
+import RolesPage from "./views/Users/Role";
+import AddRolePage from "./views/Users/Role/create";
+import UpdateRolePage from "./views/Users/Role/update";
+import StoreAccessPage from "./views/Users/StoreAccess";
+import UserListPage from "./views/Users/User";
+import AddUserPage from "./views/Users/User/create";
+import ViewUserPage from "./views/Users/User/view";
+import EditUserPage from "./views/Users/User/edit";
+import CreatePasswordPage from "./views/Users/User/create.password";
+import StoreList from "./views/Stores/Store/list";
+import StoreForm from "./views/Stores/Store/form";
+import UpdateStoreForm from "./views/Stores/Store/update";
+import DetailStore from "./views/Stores/Store/view";
+import TableTypeList from "./views/Stores/TableType/list";
+import TableTypeForm from "./views/Stores/TableType/form";
+import TableTypeUpdate from "./views/Stores/TableType/update";
+import TableList from "./views/Stores/TableList/list";
+import TableForm from "./views/Stores/TableList/form";
+import TableUpdateForm from "./views/Stores/TableList/update";
+import BrandsPage from "./views/Products/Brands";
+import ProductList from "./views/Products/Product/list";
+import ProductView from "./views/Products/Product/view";
+import ProductForm from "./views/Products/Product/form";
+import ProductStoreList from "./views/Products/ProductStore/list";
+import AssignStoreProduct from "./views/Products/ProductStore/assign";
+import DetailProductStore from "./views/Products/ProductStore/view";
+import AddBrandsPage from "./views/Products/Brands/create";
+import ViewBrandsPage from "./views/Products/Brands/view";
+import EditBrandsPage from "./views/Products/Brands/create";
+import CategoryPage from "./views/Products/Category";
+import AddCategoryPage from "./views/Products/Category/create";
+import AddSubCategoryPage from "./views/Products/Category/createSub";
+import ViewSubCategoryPage from "./views/Products/Category/viewSub";
+import ViewCategoryPage from "./views/Products/Category/view";
+import SequencePage from "./views/Products/Category/sequence";
+import ProductUpdate from "./views/Products/Product/update";
+import ProductAddOnList from "./views/Products/ProductAddOn/list";
+import AssignProductAddOn from "./views/Products/ProductAddOn/assign";
+import ViewProductAddOn from "./views/Products/ProductAddOn/view";
+import BannerPage from "./views/Informasi/Banner";
+import AddBannerPage from "./views/Informasi/Banner/create";
+import ViewBannerPage from "./views/Informasi/Banner/view";
+import EditBannerPage from "./views/Informasi/Banner/create";
+import PickupPointPage from "./views/Stores/PickupPoint";
+import CreatePickupPointPage from "./views/Stores/PickupPoint/create";
+import ViewPickupPointPage from "./views/Stores/PickupPoint/view";
+import UpdatePickupPointPage from "./views/Stores/PickupPoint/create";
+import AppSettingPage from "./views/Setting/appSetting";
+import FeeSettingPage from "./views/Setting/feeSetting";
+
+//setup PUP
+
+import PickupPointSetupPage from "./views/Stores/PickupPointSetup";
+import CreatePickupPointSetupPage from "./views/Stores/PickupPointSetup/create";
+import ViewPickupPointSetupPage from "./views/Stores/PickupPointSetup/view";
+import UpdatePickupPointSetupPage from "./views/Stores/PickupPointSetup/create";
+// import NotFound from "./views/NotFound";
+
+//orders
+import NewOrders from "./views/Order/newOrder";
+import ProcesOrders from "./views/Order/procesOrder";
+import ReadyOrders from "./views/Order/readyOrder";
+import SendOrders from "./views/Order/sendOrder";
+import CompleteOrders from "./views/Order/completeOrder";
+import CancelOrders from "./views/Order/cancelOrder";
+
+//store access
+import StoreAccessAddPage from "./views/Users/StoreAccess/create";
 
 const App = () => {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route path="/" element={<DashboardPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/activation" element={<ActivatedPage />} />
+      <Route
+        path="/reset-password/:token/:key"
+        element={<ResetPasswordPage />}
+      />
+      <Route path="/users/list" element={<UserListPage />} />
+      <Route path="/users/list/add-user" element={<AddUserPage />} />
+      <Route path="/users/roles" element={<RolesPage />} />
+      <Route path="/users/roles/add-role" element={<AddRolePage />} />
+      <Route path="/users/roles/:id/update" element={<UpdateRolePage />} />
+      <Route path="/users/store-access" element={<StoreAccessPage />} />
+      <Route path="/users/list/view-user" element={<ViewUserPage />} />
+      <Route path="/users/list/edit-user" element={<EditUserPage />} />
+      <Route path="/account-activation/:key" element={<CreatePasswordPage />} />
+      <Route path="/stores/store/list" element={<StoreList />} />
+      <Route path="/stores/store/form" element={<StoreForm />} />
+      <Route path="/stores/store/view/:id" element={<DetailStore />} />
+      <Route path="/stores/store/:id/update" element={<UpdateStoreForm />} />
+      <Route path="/stores/tabletype/list" element={<TableTypeList />} />
+      <Route path="/stores/tabletype/form" element={<TableTypeForm />} />
+      <Route
+        path="/stores/tabletype/:id/update"
+        element={<TableTypeUpdate />}
+      />
+      <Route path="/stores/table/list" element={<TableList />} />
+      <Route path="/stores/table/form" element={<TableForm />} />
+      <Route path="/stores/table/:id/update" element={<TableUpdateForm />} />
+      <Route path="/products/product/list" element={<ProductList />} />
+      <Route path="/products/product/form" element={<ProductForm />} />
+      <Route path="/products/product/view/:id" element={<ProductView />} />
+      <Route path="/products/product/:id/update" element={<ProductUpdate />} />
+      <Route path="/products/brands" element={<BrandsPage />} />
+      <Route path="/products/brands/add-brands" element={<AddBrandsPage />} />
+      <Route path="/products/brands/view-brands" element={<ViewBrandsPage />} />
+      <Route path="/products/brands/edit-brands" element={<EditBrandsPage />} />
+      <Route path="/products/categories" element={<CategoryPage />} />
+      <Route
+        path="/products/categories/add-categories"
+        element={<AddCategoryPage />}
+      />
+      <Route
+        path="/products/categories/edit-categories"
+        element={<AddCategoryPage />}
+      />
+      <Route
+        path="/products/categories/add-sub-categories"
+        element={<AddSubCategoryPage />}
+      />
+      <Route
+        path="/products/categories/edit-sub-categories"
+        element={<AddSubCategoryPage />}
+      />
+      <Route
+        path="/products/categories/view-sub-categories"
+        element={<ViewSubCategoryPage />}
+      />
+      <Route
+        path="/products/categories/view-categories"
+        element={<ViewCategoryPage />}
+      />
+      <Route path="/products/categories/sequence" element={<SequencePage />} />
+      <Route path="/products/store-product" element={<ProductStoreList />} />
+      <Route
+        path="/products/store-product/:key/assign"
+        element={<AssignStoreProduct />}
+      />
+      <Route
+        path="/products/store-product/:key/view"
+        element={<DetailProductStore />}
+      />
+      <Route path="/products/product-addon" element={<ProductAddOnList />} />
+      <Route
+        path="/products/product-addon/:key/assign"
+        element={<AssignProductAddOn />}
+      />
+      <Route
+        path="/products/product-addon/:key/view"
+        element={<ViewProductAddOn />}
+      />
+      <Route path="/informasi/banner" element={<BannerPage />} />
+      <Route path="/informasi/banner/add-banner" element={<AddBannerPage />} />
+      <Route
+        path="/informasi/banner/view-banner"
+        element={<ViewBannerPage />}
+      />
+      <Route
+        path="/informasi/banner/edit-banner"
+        element={<EditBannerPage />}
+      />
+
+      {/* PickupPoint */}
+      <Route
+        path="/stores/pickup-point-list/list"
+        element={<PickupPointPage />}
+      />
+      <Route
+        path="/stores/pickup-point-list/add-pickup-point"
+        element={<CreatePickupPointPage />}
+      />
+      <Route
+        path="/stores/pickup-point-list/view-pickup-point"
+        element={<ViewPickupPointPage />}
+      />
+      <Route
+        path="/stores/pickup-point-list/edit-pickup-point"
+        element={<UpdatePickupPointPage />}
+      />
+      <Route path="/setting/appsetting" element={<AppSettingPage />} />
+      <Route path="/setting/feesetting" element={<FeeSettingPage />} />
+
+      {/* pup setup */}
+      <Route
+        path="/stores/pickup-point-setup/list"
+        element={<PickupPointSetupPage />}
+      />
+      <Route
+        path="/stores/pickup-point-setup/add-pickup-point"
+        element={<CreatePickupPointSetupPage />}
+      />
+      <Route
+        path="/stores/pickup-point-setup/view-pickup-point"
+        element={<ViewPickupPointSetupPage />}
+      />
+      <Route
+        path="/stores/pickup-point-setup/edit-pickup-point"
+        element={<UpdatePickupPointSetupPage />}
+      />
+
+      {/* <Route path="*" children={<NotFound />} /> */}
+
+      {/* route orders */}
+      <Route path="/orders/new" element={<NewOrders />} />
+      <Route path="/orders/process" element={<ProcesOrders />} />
+      <Route path="/orders/ready" element={<ReadyOrders />} />
+      <Route path="/orders/send" element={<SendOrders />} />
+      <Route path="/orders/complete" element={<CompleteOrders />} />
+      <Route path="/orders/cancel" element={<CancelOrders />} />
+
+      {/* store akses */}
+      <Route path="/users/store-access/add" element={<StoreAccessAddPage />} />
     </Routes>
   );
 };

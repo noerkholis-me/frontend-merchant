@@ -1,0 +1,189 @@
+import React from "react";
+// import ReactDatatable from '@ashvin27/react-datatable';
+import DataTable from "react-data-table-component";
+import { Box, InputBase, Grid } from "@mui/material";
+import styles from "./styles";
+import { NormalText } from "src/components/styled/text.styled";
+import { styled, alpha } from "@mui/material/styles";
+import { Button } from "src/components/styled/button.styled";
+import TablePaginationActions from "@mui/material/TablePagination/TablePaginationActions";
+import { TablePagination } from "@mui/material";
+import {
+  PaginationChangePage,
+  ExpandableRowsComponent,
+} from "react-data-table-component/dist/src/DataTable/types";
+
+interface Props {
+  columns?: any;
+  records?: any;
+  title?: any;
+  hasContainer?: boolean;
+  customTitle?: boolean;
+  isSearch?: boolean;
+  addButton?: boolean;
+  titleAdd?: string;
+  handleAddButton?(): any;
+  onChangeSearch?(e: any): any;
+  valueSearch?: any;
+  progressPending?: boolean;
+  paginationPerPage?: number;
+  onChangeRowsPerPage?(currentRowsPerPage: number, currentPage: number): any;
+  onChangePage?: PaginationChangePage | undefined;
+  totalRow?: number;
+  filter?: React.ReactNode | undefined;
+  expandableRows?: boolean | false;
+  expandableRowDisabled?(e: any): any | false;
+  expandableRowsComponent?: ExpandableRowsComponent<any> | undefined;
+  secondButton?: React.ReactNode | undefined;
+}
+
+const Search = styled("div")(({ theme }) => ({
+  position: "relative",
+  borderRadius: "5px",
+  border: "1px solid #e6e6e6",
+  backgroundColor: alpha(theme.palette.common.white, 0.15),
+  "&:hover": {
+    backgroundColor: alpha(theme.palette.common.white, 0.25),
+  },
+  marginLeft: 0,
+  width: "100%",
+  marginTop: "10px",
+  [theme.breakpoints.down("sm")]: {
+    marginTop: "10px",
+    maxWidth: "unset",
+    width: "100%",
+  },
+}));
+
+const StyledInputBase = styled(InputBase)(({ theme }) => ({
+  color: "inherit",
+  "& .MuiInputBase-input": {
+    fontSize: "14px",
+    padding: theme.spacing(1, 1, 1, 1),
+    transition: theme.transitions.create("width"),
+    width: "100%",
+    [theme.breakpoints.down("sm")]: {
+      maxWidth: "unset",
+      width: "100%",
+    },
+  },
+}));
+
+const Tables = ({
+  records,
+  columns,
+  title,
+  isSearch,
+  addButton,
+  customTitle,
+  hasContainer = true,
+  titleAdd,
+  handleAddButton,
+  onChangeSearch,
+  valueSearch,
+  progressPending,
+  paginationPerPage,
+  onChangeRowsPerPage,
+  onChangePage,
+  totalRow,
+  filter,
+  expandableRows,
+  expandableRowDisabled,
+  expandableRowsComponent,
+  secondButton,
+}: Props) => {
+  return (
+    <Box
+      sx={[
+        hasContainer ? styles.boxStyled : {},
+        styles.width100p,
+        styles.padding20,
+      ]}
+    >
+      <Grid container spacing={2} style={{ marginBottom: 20 }}>
+        <Grid item xs={secondButton ? 8 : 9}>
+          {customTitle ? (
+            title
+          ) : (
+            <NormalText
+              textAlign="start"
+              fontWeight={"bold"}
+              fontSize={"18px"}
+              margin={"0 0 20px 0"}
+            >
+              {title}
+            </NormalText>
+          )}
+        </Grid>
+        <Grid
+          item
+          xs={secondButton ? 4 : 3}
+          container
+          direction="row"
+          justifyContent={"flex-end"}
+          alignItems="flex-start"
+          style={{ paddingRight: 15 }}
+        >
+          {secondButton && <div>{secondButton}</div>}
+          {addButton && (
+            <Button
+              onClick={handleAddButton}
+              variant="primary"
+              width={secondButton ? "50%" : "50%"}
+              margin={secondButton ? "0 0 0 10px" : "0 0 0 0"}
+            >
+              {titleAdd}
+            </Button>
+          )}
+        </Grid>
+      </Grid>
+      <Box sx={[styles.width98p, styles.margin10]}>
+        <Grid
+          container
+          direction="row"
+          justifyContent={filter ? "space-between" : "flex-end"}
+          alignItems="center"
+          spacing={2}
+        >
+          {filter && (
+            <Grid item xs={12} sm={12} md={8} alignItems={"center"}>
+              {filter}
+            </Grid>
+          )}
+          {isSearch && (
+            <Grid xs={12} sm={12} md={2}>
+              <Search>
+                <StyledInputBase
+                  placeholder="Search…"
+                  inputProps={{ "aria-label": "search" }}
+                  value={valueSearch}
+                  onChange={onChangeSearch}
+                />
+              </Search>
+            </Grid>
+          )}
+        </Grid>
+        <Box sx={[styles.boxStyled]} margin={"10px 0 0 0"}>
+          <DataTable
+            columns={columns}
+            data={records}
+            responsive
+            pagination
+            striped
+            paginationTotalRows={totalRow}
+            progressPending={progressPending}
+            paginationPerPage={paginationPerPage}
+            onChangeRowsPerPage={onChangeRowsPerPage}
+            onChangePage={onChangePage}
+            paginationServer
+            expandableRows={expandableRows}
+            expandableRowDisabled={expandableRowDisabled}
+            expandableRowsComponent={expandableRowsComponent}
+          />
+        </Box>
+      </Box>
+    </Box>
+  );
+};
+
+export default Tables;

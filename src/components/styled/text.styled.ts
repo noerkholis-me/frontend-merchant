@@ -11,19 +11,21 @@ interface TextProps {
   color?: string | undefined;
   textAlign?: 'start' | 'end' | 'left' | 'right' | 'center' | 'justify' | 'match-parent';
   fontStyle?: string | undefined;
-  textDecoration?: 'none'| 'underline' | 'overline' | 'line-through'| 'blink' | 'spelling-error' | 'grammar-error';
+  textDecoration?: 'none' | 'underline' | 'overline' | 'line-through' | 'blink' | 'spelling-error' | 'grammar-error';
   opacity?: string | undefined;
   disableSelectText?: boolean;
   disableDrag?: boolean;
   isPressable?: boolean;
   maxWidth?: string;
+  fontFamily?: string;
   wordWrap?: 'normal' | 'break-word' | 'inherit' | 'initial' | undefined | null;
   textJustify?: 'auto' | 'inter-character' | 'inter-word' | 'none';
+  wordBreak?: string;
 }
 
 export const NormalText = styled.p<TextProps>`
   position: ${({ position }) => position};
-  font-family: 'Roboto';
+  font-family: ${({ fontFamily }) => fontFamily ?? 'sans-serif'};
   font-weight: ${({ fontWeight }) => fontWeight};
   font-style: ${({ fontStyle }) => fontStyle};
   font-size: ${({ fontSize }) => fontSize};
@@ -38,6 +40,7 @@ export const NormalText = styled.p<TextProps>`
   text-decoration-line: ${({ textDecoration }) => textDecoration ?? 'none'};
   opacity: ${({ opacity }) => opacity};
   word-wrap: ${({ wordWrap }) => wordWrap};
+  word-break: ${({ wordBreak }) => wordBreak ?? 'break-all'};
   ${p =>
     p.disableSelectText === true &&
     css`
@@ -62,6 +65,14 @@ export const NormalText = styled.p<TextProps>`
         opacity: 0.7;
       }
     `}
+  &::-moz-selection {
+    color: white;
+    background: #FCB017;
+  }
+  &::selection {
+    color: white;
+    background: #FCB017;
+  }
 `;
 
 export const SpanText = styled.span<TextProps>`

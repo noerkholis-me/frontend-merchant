@@ -1,0 +1,312 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import UserGroups from "../layout";
+import useRedux from "src/redux/useRedux";
+import { getList, OrderProps, updateStatus } from "src/redux/order";
+// import PopUp from "src/components/Modal/modal";
+import { NormalText } from "src/components/styled/text.styled";
+import Confirmation from "src/components/Modal/confirmation";
+import Tables from "src/components/Table/tableData";
+import { records } from "../dummy";
+import { Button as ButtonMUI, Grid } from "@mui/material";
+
+const Page = () => {
+  const navigate = useNavigate();
+  const [offset, setOffset] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [filter, setFilter] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [totalData, setTotalData] = useState(0);
+  const [data, setData] = useState<OrderProps[]>();
+  const [changeStatus, setChangeStatus] = useState(false);
+
+  const columns = [
+    {
+      name: "Ringkasan Pesanan",
+      width: "23%", // added line here
+      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
+      selector: (row: any) => {
+        return (
+          <div>
+            <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
+              Order No. {row.order_number}
+            </NormalText>
+            <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
+              Payment Date {row.payment_date}
+            </NormalText>
+          </div>
+        );
+      },
+      sortable: true,
+      center: true,
+    },
+    {
+      name: "Status Pesanan",
+      width: "15%", // added line here
+      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
+      selector: (row: any) => {
+        return (
+          <div>
+            <NormalText margin={"0px 0px 15px 0px"} fontSize={"12px"}>
+              {row.status}
+            </NormalText>
+          </div>
+        );
+      },
+      sortable: true,
+      center: true,
+    },
+    {
+      name: "Produk & Qty",
+      width: "15%", // added line here
+      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
+      selector: (row: any) => {
+        return (
+          <div style={{ paddingTop: 10, paddingBottom: 10, height: "100%" }}>
+            {row.order_detail && row.order_detail.length !== 0
+              ? row.order_detail.map((item: any, i: number) => {
+                  return (
+                    <div key={i}>
+                      <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
+                        {item.product_name} ({item.product_qty}x)
+                      </NormalText>
+                      <NormalText fontSize={"12px"} margin={"5px 0px 0px 0px"}>
+                        {item.productAddOn && item.productAddOn.length !== 0
+                          ? "Additional:"
+                          : ""}
+                      </NormalText>
+                      {item.productAddOn && item.productAddOn.length !== 0
+                        ? item.productAddOn.map((x: any, y: number) => {
+                            return (
+                              <NormalText
+                                fontSize={"12px"}
+                                margin={"5px 0px 5px 15px"}
+                              >
+                                - {x.product_name} ({x.product_qty}x)
+                              </NormalText>
+                            );
+                          })
+                        : null}
+                    </div>
+                  );
+                })
+              : null}
+          </div>
+        );
+      },
+      sortable: true,
+      center: true,
+    },
+    {
+      name: "Antrian",
+      width: "10%", // added line here
+      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
+      selector: (row: any) => {
+        return (
+          <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
+            {row.order_queue}
+          </NormalText>
+        );
+      },
+      sortable: true,
+      center: true,
+    },
+
+    {
+      name: "Customer",
+      width: "18%", // added line here
+      style: {
+        textAlign: "left",
+        paddingLeft: "5px",
+        paddingRight: "5px",
+        flexWrap: "wrap",
+      },
+      selector: (row: any) => {
+        return (
+          <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
+            {row.customer_name}
+          </NormalText>
+        );
+      },
+      sortable: true,
+      center: true,
+    },
+    {
+      name: "Tipe",
+      width: "9%", // added line here
+      style: { textAlign: "center", paddingLeft: "5px", paddingRight: "5px" },
+      selector: (row: any) => {
+        return (
+          <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
+            {row.order_type}
+          </NormalText>
+        );
+      },
+      sortable: true,
+      center: true,
+    },
+    {
+      name: "Aksi",
+      center: true,
+      width: "10%", // added line here
+      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
+      cell: (row: any) => {
+        return (
+          <Grid
+            container
+            direction="column"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <ButtonMUI
+              variant="contained"
+              onClick={() => console.log("proses")}
+              sx={{ width: 80, height: 20, fontSize: 10, marginBottom: "5px" }}
+              onChange={() => {
+                setOrderNo(row.order_number);
+                setChangeStatus(true);
+              }}
+            >
+              Proses
+            </ButtonMUI>
+            <ButtonMUI
+              variant="contained"
+              onClick={() => console.log("proses")}
+              sx={{ width: 80, height: 20, fontSize: 10 }}
+            >
+              Cetak
+            </ButtonMUI>
+          </Grid>
+        );
+      },
+    },
+  ];
+
+  const [openModal, setOpenModal] = useState(false);
+  const [statusModal, setStatusModal] = useState("");
+  const [orderNo, setOrderNo] = useState("");
+  const {
+    thunkDispatch,
+    storeState: { Auth, AppSetting },
+  } = useRedux();
+
+  const getAll = () => {
+    let dataObject = {
+      offset: offset - 1,
+      limit: limit,
+      filter: filter,
+      store_id: "",
+      status: "NEW_ORDER",
+    };
+    thunkDispatch(getList(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          console.log(res.data.data);
+          if (res.data.data && res.data.data.length !== 0) {
+            setData(res.data.data);
+          }
+          setTotalData(
+            res.data && res.data.meta && res.data.meta.total
+              ? res.data.meta.total
+              : 0
+          );
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+  };
+
+  const handleStatus = () => {
+    let dataObject = {
+      data: { order_number: orderNo, status_order: "PROCESS" },
+    };
+    thunkDispatch(updateStatus(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
+  React.useEffect(() => {
+    getAll();
+    console.log("Auth", Auth);
+  }, []);
+
+  return (
+    <MerchantLayout>
+      <Confirmation
+        handleConfirm={() => {
+          if (changeStatus) {
+            handleStatus();
+          } else if (statusModal === "success") {
+            getAll();
+          }
+          setOpenModal(false);
+          setChangeStatus(false);
+        }}
+        open={openModal}
+        handleClose={() => {
+          setOpenModal(false);
+          setChangeStatus(false);
+        }}
+        hasCancel={false}
+        title={
+          changeStatus
+            ? "Apa anda yakin?"
+            : statusModal === "success"
+            ? "Sukses"
+            : "Gagal"
+        }
+        description={
+          changeStatus
+            ? "Apakah kamu ingin ubah status jadi Proses?"
+            : statusModal === "success"
+            ? "Berhasil mengubah status"
+            : AppSetting?.error?.response?.data?.message
+            ? AppSetting.error.response.data.message
+            : "Gagal mengubah status"
+        }
+      ></Confirmation>
+      <UserGroups tabActive={0}>
+        <Tables
+          records={data}
+          columns={columns}
+          title=""
+          isSearch={true}
+          addButton={false}
+          titleAdd=""
+          onChangeSearch={(e) => setFilter(e.target.value)}
+          valueSearch={filter}
+          handleAddButton={() => console.log("tambah")}
+          progressPending={loading}
+          paginationPerPage={limit}
+          totalRow={totalData}
+          onChangePage={(page) => setOffset(page)}
+          onChangeRowsPerPage={(currentRowsPerPage) =>
+            setLimit(currentRowsPerPage)
+          }
+        />
+      </UserGroups>
+    </MerchantLayout>
+  );
+};
+
+export default Page;

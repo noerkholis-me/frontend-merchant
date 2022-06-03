@@ -1,0 +1,175 @@
+import React from "react";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import { useNavigate, useParams } from "react-router-dom";
+import Card from "src/components/Cards/card";
+import { NormalText } from "src/components/styled/text.styled";
+import { Button } from "src/components/styled/button.styled";
+import TextField from "src/components/Inputs/TextField";
+import { Stack, Box, Grid } from "@mui/material";
+import { ListStoreData, showDetailStore } from "src/redux/storelist";
+import useRedux from "src/redux/useRedux";
+import QRCode from "qrcode.react";
+
+const DetailStorePage = () => {
+  const navigate = useNavigate();
+  const { thunkDispatch } = useRedux();
+  const { id } = useParams();
+  const [detail, setDetail] = React.useState<ListStoreData>();
+
+  React.useEffect(() => {
+    thunkDispatch(showDetailStore(id ? parseInt(id) : 0))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") setDetail(res.data.data);
+      });
+  }, []);
+
+  const downloadQR = () => {
+    var canvas = document.querySelector(
+      "#qrcode > canvas"
+    ) as HTMLCanvasElement;
+    console.log(canvas);
+    const pngUrl = canvas
+      .toDataURL("image/png")
+      .replace("image/png", "image/octet-stream");
+    let downloadLink = document.createElement("a");
+    downloadLink.href = pngUrl;
+    downloadLink.download = `QR-${
+      detail && detail.store_name ? detail.store_name : "Code"
+    }.png`;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+  };
+
+  return (
+    <MerchantLayout>
+      <Card>
+        <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
+          Detail Toko
+        </NormalText>
+        <TextField
+          label={"Nama Toko"}
+          isRequired
+          value={detail && detail.store_name ? detail.store_name : ""}
+          disabled
+        ></TextField>
+        <TextField
+          label={"Alamat"}
+          isRequired
+          readonly
+          value={detail && detail.address ? detail.address : ""}
+          disabled
+        ></TextField>
+        <Grid container spacing={2}>
+          <Grid item xs={12} md={6}>
+            <TextField
+              label={"Provinsi"}
+              isRequired
+              readonly
+              value={
+                detail && detail.province.province_name
+                  ? detail.province.province_name
+                  : ""
+              }
+              disabled
+            ></TextField>
+            <TextField
+              label={"Kota"}
+              isRequired
+              readonly
+              value={
+                detail && detail.city.city_name ? detail.city.city_name : ""
+              }
+              disabled
+            ></TextField>
+            <TextField
+              label={"Kecamatan"}
+              isRequired
+              readonly
+              value={
+                detail && detail.suburb.suburbName
+                  ? detail.suburb.suburbName
+                  : ""
+              }
+              disabled
+            ></TextField>
+            <TextField
+              label={"Kelurahan"}
+              isRequired
+              readonly
+              value={
+                detail && detail.area.area_name ? detail.area.area_name : ""
+              }
+              disabled
+            ></TextField>
+          </Grid>
+          <Grid item xs={12} md={6}>
+            <Box
+              width={"100%"}
+              height={"100%"}
+              justifyContent={"center"}
+              alignItems={"center"}
+              display={"flex"}
+            >
+              {detail && detail.store_qr_code && (
+                <Stack direction={"column"} alignItems={'center'}>
+                  <div id="qrcode">
+                    <QRCode
+                      value={
+                        detail && detail.store_qr_code
+                          ? detail.store_qr_code
+                          : ""
+                      }
+                      size={220}
+                      level={"H"}
+                      renderAs={"canvas"}
+                      includeMargin={true}
+                    />
+                  </div>
+                  <Button width="180px" variant={"primary"} onClick={() => downloadQR()}>
+                    Download QR
+                  </Button>
+                </Stack>
+              )}
+            </Box>
+          </Grid>
+        </Grid>
+        <TextField
+          label={"Nomor Telepon"}
+          isRequired
+          readonly
+          value={detail && detail.store_phone ? detail.store_phone : ""}
+        ></TextField>
+        <TextField
+          label={"URL Google Maps"}
+          isRequired
+          readonly
+          value={detail && detail.google_maps_url ? detail.google_maps_url : ""}
+        ></TextField>
+        <TextField
+          label={"Latitude"}
+          isRequired
+          readonly
+          value={detail && detail.latitude ? detail.latitude : ""}
+        ></TextField>
+        <TextField
+          label={"Longitude"}
+          isRequired
+          readonly
+          value={detail && detail.longitude ? detail.longitude : ""}
+        ></TextField>
+        <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
+          <Button
+            variant="primary"
+            onClick={() => navigate("/stores/store/list")}
+          >
+            Kembali
+          </Button>
+        </Stack>
+      </Card>
+    </MerchantLayout>
+  );
+};
+
+export default DetailStorePage;
