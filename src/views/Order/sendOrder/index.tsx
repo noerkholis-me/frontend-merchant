@@ -10,6 +10,9 @@ import Confirmation from "src/components/Modal/confirmation";
 import Tables from "src/components/Table/tableData";
 import { records } from "../dummy";
 import { Button as ButtonMUI, Grid } from "@mui/material";
+import { PdfDocument } from "../generatePDf";
+import jsPDF from "jspdf";
+import { renderToString } from "react-dom/server";
 
 const Page = () => {
   const navigate = useNavigate();
@@ -19,6 +22,22 @@ const Page = () => {
   const [loading, setLoading] = useState(false);
   const [totalData, setTotalData] = useState(0);
   const [data, setData] = useState<OrderProps[]>();
+
+  const print = (data: any) => {
+    const string = renderToString(<PdfDocument data={data} />);
+    const pdf = new jsPDF({
+      orientation: "p",
+      unit: "px",
+      format: "a4",
+    });
+    pdf.setFont("arial", "bold");
+    pdf.setFontSize(14);
+    pdf.html(string, {
+      callback: function (pdf) {
+        pdf.save(`sendOrder-${data.order_number}`);
+      },
+    });
+  };
 
   const columns = [
     {
@@ -160,7 +179,7 @@ const Page = () => {
           >
             <ButtonMUI
               variant="contained"
-              onClick={() => console.log("proses")}
+              onClick={() => print(row)}
               sx={{ width: 80, height: 20, fontSize: 10 }}
             >
               Cetak
