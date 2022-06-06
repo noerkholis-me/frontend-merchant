@@ -4,7 +4,7 @@ services:
    sandboxapi:
         image: _IMAGE:VERSION_
         volumes:
-       - assets:/usr/share/nginx/html/public/assets
+           - assets:/usr/share/nginx/html/public/assets
         restart: always
         ports:
             - "80:80"
