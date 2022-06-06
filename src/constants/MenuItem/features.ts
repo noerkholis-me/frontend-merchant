@@ -180,11 +180,20 @@ const features: MenuTypes[] = [
     ],
   },
   {
-    id: "topsalesreport",
-    text: "Laporan Penjualan Teratas",
+    id: "finances",
+    text: "Keuangan",
     path: "#",
-    type: "item",
-    permission: "topSales@isView",
+    type: "collapse",
+    permission: "keuangan@isView",
+    children: [
+      {
+        id: "banks",
+        text: "Bank",
+        path: "/finance/bank",
+        type: "item",
+        permission: "bank@isView",
+      },
+    ],
   },
   {
     id: "users",

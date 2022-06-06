@@ -35,6 +35,7 @@ export interface ListStoreData {
   id: number,
   store_name: string,
   store_phone: string,
+  store_code: string,
   address: string,
   province: ProvinceProps,
   city: CityProps,

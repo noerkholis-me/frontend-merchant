@@ -53,7 +53,8 @@ import ViewPickupPointPage from "./views/Stores/PickupPoint/view";
 import UpdatePickupPointPage from "./views/Stores/PickupPoint/create";
 import AppSettingPage from "./views/Setting/appSetting";
 import FeeSettingPage from "./views/Setting/feeSetting";
-
+// Finances
+import BankPage from "./views/Finance/Bank/bank.page";
 //setup PUP
 
 import PickupPointSetupPage from "./views/Stores/PickupPointSetup";
@@ -215,6 +216,9 @@ const App = () => {
       <Route path="/orders/send" element={<SendOrders />} />
       <Route path="/orders/complete" element={<CompleteOrders />} />
       <Route path="/orders/cancel" element={<CancelOrders />} />
+
+      {/* Finances Route */}
+      <Route path="/finance/bank" element={<BankPage />} />
 
       {/* store akses */}
       <Route path="/users/store-access/add" element={<StoreAccessAddPage />} />
