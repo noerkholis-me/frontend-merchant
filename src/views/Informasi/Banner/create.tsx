@@ -67,6 +67,9 @@ const AddBrandPage = () => {
     imageMobileName:
       statusUrl === "edit" ? data?.banner_image_mobile ?? "" : "",
     imageMobile: statusUrl === "edit" ? data?.banner_image_mobile ?? "" : "",
+    imagePotrait: statusUrl === "edit" ? data?.banner_image_kiosk ?? "" : "",
+    imagePotraitName:
+      statusUrl === "edit" ? data?.banner_image_kiosk ?? "" : "",
     status: statusUrl === "edit" ? data?.is_active : false,
   });
   const [loading, setLoading] = useState(true);
@@ -74,6 +77,7 @@ const AddBrandPage = () => {
     name: "",
     imageWeb: "",
     imageMobile: "",
+    imagePotrait: "",
     status: "",
   });
 
@@ -87,6 +91,7 @@ const AddBrandPage = () => {
       banner_name: dataAdd.name,
       banner_image_web: dataAdd.imageWeb,
       banner_image_mobile: dataAdd.imageMobile,
+      banner_image_kiosk: dataAdd.imagePotrait,
       is_active: dataAdd.status,
       is_deleted: false,
       date_from: `${moment(dataAdd.dateFrom).format("DD-MM-YYYY")} ${
@@ -128,6 +133,7 @@ const AddBrandPage = () => {
       banner_name: dataAdd.name,
       banner_image_web: dataAdd.imageWeb,
       banner_image_mobile: dataAdd.imageMobile,
+      banner_image_kiosk: dataAdd.imagePotrait,
       is_active: dataAdd.status,
       is_deleted: false,
       date_from: `${moment(dataAdd.dateFrom).format("DD-MM-YYYY")} ${
@@ -165,12 +171,18 @@ const AddBrandPage = () => {
   };
 
   const handleValidate = () => {
-    if (!dataAdd.name || !dataAdd.imageWeb || !dataAdd.imageMobile) {
+    if (
+      !dataAdd.name ||
+      !dataAdd.imageWeb ||
+      !dataAdd.imageMobile ||
+      !dataAdd.imagePotrait
+    ) {
       setErrorValidasi({
         ...errorValidasi,
         name: !dataAdd.name ? "Nama Brands Wajib Diisi" : "",
         imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
         imageMobile: !dataAdd.imageMobile ? "Image Mobile Wajib Diisi" : "",
+        imagePotrait: !dataAdd.imagePotrait ? "Image Potrait Wajib Diisi" : "",
       });
     } else if (dataAdd.name.length > 50) {
       setErrorValidasi({
@@ -178,6 +190,7 @@ const AddBrandPage = () => {
         name: dataAdd.name.length > 50 ? "Maks 50 karakter nama brands" : "",
         imageWeb: "",
         imageMobile: "",
+        imagePotrait: "",
       });
     } else {
       setErrorValidasi({
@@ -185,6 +198,7 @@ const AddBrandPage = () => {
         name: "",
         imageWeb: "",
         imageMobile: "",
+        imagePotrait: "",
         status: "",
       });
       statusUrl === "edit" ? handleEditUser() : handleAddUser();
@@ -200,8 +214,10 @@ const AddBrandPage = () => {
       img.onload = function () {
         var width = img.naturalWidth;
         var height = img.naturalHeight;
-        var ValidHeight = data === "imageWeb" ? 1080 : 540;
-        var ValidWidth = data === "imageWeb" ? 1755 : 960;
+        var ValidHeight =
+          data === "imageWeb" || data === "imagePotrait" ? 1080 : 540;
+        var ValidWidth =
+          data === "imageWeb" ? 1755 : data === "imagePotrait" ? 1720 : 960;
         if (width > ValidWidth || height > ValidHeight || fileSize > 5) {
           setErrorValidasi({
             ...errorValidasi,
@@ -352,6 +368,37 @@ const AddBrandPage = () => {
             </FormHelperText>
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imageMobile}
+            </FormHelperText>
+            <NormalText
+              textAlign="left"
+              margin={"20px 0 5px 0"}
+              fontSize={"14px"}
+            >
+              Gambar Potrait *
+            </NormalText>
+            <form>
+              <input
+                accept="image/*"
+                id="contained-button-file"
+                multiple
+                type="file"
+                onChange={(e: any) => handleImage(e, "imagePotrait")}
+              />
+              {dataAdd.imagePotrait && (
+                <img
+                  src={dataAdd.imagePotrait}
+                  style={{ height: 130, width: 340 }}
+                  className="brand-image"
+                  alt="image brand"
+                  loading="lazy"
+                />
+              )}
+            </form>
+            <FormHelperText style={{ color: "#1565c0" }}>
+              Resolusi gambar maks. 1080x1720 Pixels {"&"} ukuran maks. 5MB
+            </FormHelperText>
+            <FormHelperText style={{ color: "#f12147" }}>
+              {errorValidasi.imagePotrait}
             </FormHelperText>
             <NormalText
               textAlign="left"
