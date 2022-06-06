@@ -25,6 +25,8 @@ import {
   updateAssign,
 } from "src/redux/storeAccess";
 import useRedux from "src/redux/useRedux";
+import { getAllStore, ListStoreData } from "src/redux/storelist";
+import { getListUser, ListUserData } from "src/redux/user";
 
 const StoreAccessPage = () => {
   const navigate = useNavigate();
@@ -48,6 +50,49 @@ const StoreAccessPage = () => {
     user: 0,
     store: [],
   });
+
+  const [stores, setStores] = React.useState<ListStoreData[]>([]);
+
+  React.useEffect(() => {
+    handleGetList();
+    fetchStores();
+  }, []);
+
+  const fetchStores = () => {
+    setLoading(true);
+    thunkDispatch(getAllStore({ filter: "", limit: 100, offset: 0 }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setStores(res.data.data);
+        }
+      });
+    setLoading(false);
+  };
+
+  const [dataUser, setDataUser] = useState<ListUserData[]>([]);
+
+  const handleGetList = () => {
+    let dataObject = {
+      offset: 0,
+      limit: 100,
+      filter: "",
+      access_token: Auth.data.access_token,
+    };
+    thunkDispatch(getListUser(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setDataUser(res.data.data);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        console.error(err);
+      });
+    setLoading(false);
+  };
 
   const columns = [
     {
@@ -304,15 +349,14 @@ const StoreAccessPage = () => {
               <>
                 <Autocomplete
                   id="combo-box-demo"
-                  // options={top100Films}
-                  options={[]}
-                  // getOptionLabel={(option) => option.name || ""}
-                  // onChange={(event: any, value: any) =>
-                  //   setDataAdd({
-                  //     ...dataAdd,
-                  //     role: value,
-                  //   })
-                  // }
+                  options={dataUser}
+                  getOptionLabel={(option) => option.full_name || ""}
+                  onChange={(event: any, value: any) =>
+                    setData({
+                      ...data,
+                      user: value,
+                    })
+                  }
                   sx={{ width: "100%" }}
                   renderInput={(params) => (
                     <TextFieldMUI
@@ -348,15 +392,14 @@ const StoreAccessPage = () => {
               <>
                 <Autocomplete
                   id="combo-box-demo"
-                  // options={top100Films}
-                  options={[]}
-                  // getOptionLabel={(option) => option.name || ""}
-                  // onChange={(event: any, value: any) =>
-                  //   setDataAdd({
-                  //     ...dataAdd,
-                  //     role: value,
-                  //   })
-                  // }
+                  options={stores}
+                  getOptionLabel={(option) => option.store_name || ""}
+                  onChange={(event: any, value: any) =>
+                    setData({
+                      ...data,
+                      store: value,
+                    })
+                  }
                   sx={{ width: "100%" }}
                   renderInput={(params) => (
                     <TextFieldMUI
@@ -398,7 +441,7 @@ const StoreAccessPage = () => {
                 </ButtonMUI>
                 <ButtonMUI
                   variant="contained"
-                  // onClick={() => handleValidate()}
+                  onClick={() => (idUser ? updateAssign() : createAssing())}
                   sx={{ width: 100, height: 40 }}
                 >
                   Simpan
