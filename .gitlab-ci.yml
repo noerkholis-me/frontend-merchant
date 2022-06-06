@@ -2,6 +2,7 @@ stages:
   - prepare
   - build
   - deploy
+  - deploy_production
 cache:
   key: "$CI_BUILD_REF_NAME"
   untracked: true    
@@ -17,6 +18,7 @@ prepare:
    - ls -lah
   only:
     - staging
+    - prod-do
   artifacts:
     paths:
       - "build"
@@ -36,6 +38,7 @@ build:
     - docker push "${CI_REGISTRY_IMAGE}:$CI_BUILD_REF"
   only:
     - staging 
+    - prod-do
 
 deploy_staging:
   image: registry.stagingapps.net/build/kubectl:1.16.6
@@ -68,3 +71,16 @@ deploy_staging:
     - kubectl get all,ing  -n "${KUBE_NAMESPACE}"
   only:
     - staging
+
+deploy_production:
+  stage: deploy_production
+  script:
+    - sed -i "s,_IMAGE:VERSION_,${CI_REGISTRY_IMAGE}:$CI_BUILD_REF," docker-compose.yml
+    - scp -P 222 docker-compose.yml deploy@159.223.41.108:~/merchant/
+    - ssh -p 222 deploy@159.223.41.108 docker login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" registry.stagingapps.net
+    - ssh -p 222 deploy@159.223.41.108 "cd api && docker compose up -d"
+  only:
+    - prod-do
+  tags:
+    - production
+  when: manual
