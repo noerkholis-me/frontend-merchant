@@ -34,5 +34,17 @@ export interface StoreAccessDetailProps {
 }
 
 export interface updateStoreAccessProps {
-  data: { StoreAccess_number: string; status_StoreAccess: string };
+  data: {
+    user_merchant_id: number;
+    store_id: detailDataAccess[];
+  };
+  id_assign: any;
+}
+
+export interface detailDataAccess {
+  id: number;
+}
+
+export interface DeleteAssignProps {
+  id_assign: any;
 }

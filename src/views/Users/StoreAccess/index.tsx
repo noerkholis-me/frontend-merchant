@@ -17,7 +17,13 @@ import { Delete, Edit, Search } from "@mui/icons-material";
 import Confirmation from "src/components/Modal/confirmation";
 import Modal from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
-import { getList, StoreAccessProps } from "src/redux/storeAccess";
+import {
+  getList,
+  StoreAccessProps,
+  deleteAssign,
+  createAssign,
+  updateAssign,
+} from "src/redux/storeAccess";
 import useRedux from "src/redux/useRedux";
 
 const StoreAccessPage = () => {
@@ -32,15 +38,15 @@ const StoreAccessPage = () => {
   const [loading, setLoading] = useState(false);
   const [editUser, setEditUser] = useState(false);
   const [deleteUser, setDeleteUser] = useState(false);
-  const [idUser, setIdUser] = useState("");
+  const [idUser, setIdUser] = useState();
   const [viewUser, setViewUser] = useState(false);
   const [errorValidasi, setErrorValidasi] = useState({
     user: "",
     store: "",
   });
   const [data, setData] = useState({
-    user: "",
-    store: "",
+    user: 0,
+    store: [],
   });
 
   const columns = [
@@ -72,6 +78,7 @@ const StoreAccessPage = () => {
               color="primary"
               onClick={() => {
                 setData({ ...data, user: row.name, store: row.store_name });
+                setIdUser(row.id);
                 setEditUser(true);
               }}
             >
@@ -91,7 +98,7 @@ const StoreAccessPage = () => {
               aria-label="delete"
               color="error"
               onClick={() => {
-                setIdUser("");
+                setIdUser(row.id);
                 setDeleteUser(true);
               }}
             >
@@ -105,7 +112,7 @@ const StoreAccessPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Role },
+    storeState: { Auth, StoreAccess },
   } = useRedux();
 
   const getAll = () => {
@@ -128,6 +135,93 @@ const StoreAccessPage = () => {
     setLoading(false);
   };
 
+  const [openModal, setOpenModal] = useState(false);
+  const [statusDel, setStatusDel] = useState("");
+
+  const deleteAccess = () => {
+    let dataDel = {
+      id_assign: idUser,
+    };
+    thunkDispatch(deleteAssign(dataDel))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setOpenModal(true);
+          getAll();
+          setStatusDel("success");
+        } else {
+          setOpenModal(true);
+          setStatusDel("failed");
+        }
+      })
+      .catch((err) => {
+        setOpenModal(true);
+        setStatusDel("failed");
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
+  const [createStatus, setCreateStatus] = useState("");
+
+  const createAccess = () => {
+    let dataCreate = {
+      id_assign: "",
+      data: {
+        user_merchant_id: data.user,
+        store_id: data.store,
+      },
+    };
+    thunkDispatch(createAssign(dataCreate))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setOpenModal(true);
+          getAll();
+          setCreateStatus("success");
+        } else {
+          setOpenModal(true);
+          setCreateStatus("failed");
+        }
+      })
+      .catch((err) => {
+        setOpenModal(true);
+        setCreateStatus("failed");
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
+  const [statusEdit, setStatusEdit] = useState("");
+
+  const editAccess = () => {
+    let dataCreate = {
+      id_assign: idUser,
+      data: {
+        user_merchant_id: data.user,
+        store_id: data.store,
+      },
+    };
+    thunkDispatch(updateAssign(dataCreate))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setOpenModal(true);
+          getAll();
+          setStatusEdit("success");
+        } else {
+          setOpenModal(true);
+          setStatusEdit("failed");
+        }
+      })
+      .catch((err) => {
+        setOpenModal(true);
+        setStatusEdit("failed");
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
   React.useEffect(() => {
     getAll();
   }, [filter, limit, offset]);
@@ -137,7 +231,10 @@ const StoreAccessPage = () => {
     setAddUser(false);
     setEditUser(false);
     setDeleteUser(false);
-    setIdUser("");
+    setOpenModal(false);
+    setStatusDel("");
+    setCreateStatus("");
+    setStatusEdit("");
     setViewUser(false);
   };
 
@@ -145,9 +242,9 @@ const StoreAccessPage = () => {
     <MerchantLayout>
       <Confirmation
         handleConfirm={() => {
-          handleCloseModal();
+          deleteUser ? deleteAccess() : handleCloseModal();
         }}
-        open={deleteUser}
+        open={deleteUser || openModal}
         handleClose={() => {
           handleCloseModal();
         }}
@@ -155,15 +252,23 @@ const StoreAccessPage = () => {
         title={
           deleteUser
             ? "Konfirmasi"
-            : statusModal === "success"
+            : statusModal === "success" || statusDel === "success"
             ? "Sukses"
             : "Gagal"
         }
         description={
           deleteUser
             ? "Apakah kamu yakin menghapus akses toko ini?"
-            : statusModal === "success"
+            : createStatus === "success"
             ? "Berhasil menyimpan data pengguna"
+            : statusDel === "success"
+            ? "Berhasil menghapus assign toko"
+            : statusEdit === "success"
+            ? "Berhasil mengubah data pengguna"
+            : StoreAccess?.error?.response?.data?.message
+            ? StoreAccess.error.response.data.message
+            : statusDel === "failed"
+            ? "Gagal menghapus"
             : "Gagal menyimpan data, silahkan periksa kembali data anda"
         }
       ></Confirmation>

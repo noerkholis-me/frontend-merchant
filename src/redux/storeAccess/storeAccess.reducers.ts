@@ -1,6 +1,11 @@
 import { StoreAccessResponseProps, StoreAccessState } from "./types";
 import { createSlice } from "@reduxjs/toolkit";
-import { getList, updateStatus } from "./storeAccessService";
+import {
+  getList,
+  createAssign,
+  updateAssign,
+  deleteAssign,
+} from "./storeAccessService";
 // create user
 export const initialState: StoreAccessState = {
   data: {} as StoreAccessResponseProps,
@@ -28,17 +33,45 @@ export const StoreAccessSlice = createSlice({
         state.status = "error";
         state.error = action.error;
       })
-      .addCase(updateStatus.pending, (state) => {
+      .addCase(createAssign.pending, (state) => {
         state.status = "loading";
       })
-      .addCase(updateStatus.fulfilled, (state, action) => {
+      .addCase(createAssign.fulfilled, (state, action) => {
         if (action.payload) {
           state.data = action.payload.data;
           state.status = action.payload.status;
           state.error = action.payload.error;
         }
       })
-      .addCase(updateStatus.rejected, (state, action) => {
+      .addCase(createAssign.rejected, (state, action) => {
+        state.status = "error";
+        state.error = action.error;
+      })
+      .addCase(updateAssign.pending, (state) => {
+        state.status = "loading";
+      })
+      .addCase(updateAssign.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.data = action.payload.data;
+          state.status = action.payload.status;
+          state.error = action.payload.error;
+        }
+      })
+      .addCase(updateAssign.rejected, (state, action) => {
+        state.status = "error";
+        state.error = action.error;
+      })
+      .addCase(deleteAssign.pending, (state) => {
+        state.status = "loading";
+      })
+      .addCase(deleteAssign.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.data = action.payload.data;
+          state.status = action.payload.status;
+          state.error = action.payload.error;
+        }
+      })
+      .addCase(deleteAssign.rejected, (state, action) => {
         state.status = "error";
         state.error = action.error;
       });
