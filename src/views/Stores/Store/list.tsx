@@ -26,27 +26,32 @@ const StoreList = () => {
 
   const columns = [
     {
-      name: "Store Name",
+      name: "Nama Toko",
       selector: (row: any) => row.store_name,
       sortable: true,
     },
     {
-      name: "Address",
+      name: "Kode Toko",
+      selector: (row: any) => row.store_code,
+      sortable: true,
+    },
+    {
+      name: "Alamat",
       selector: (row: any) => row.address,
       sortable: true,
     },
     {
-      name: "City",
+      name: "Kota",
       selector: (row: any) => row.city.city_name,
       sortable: true,
     },
     {
-      name: "Phone",
+      name: "No. Telepon",
       selector: (row: any) => row.store_phone,
       sortable: true,
     },
     {
-      name: "Action",
+      name: "Aksi",
       center: true,
       cell: (item: any) => {
         return (
