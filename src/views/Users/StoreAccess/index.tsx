@@ -441,7 +441,7 @@ const StoreAccessPage = () => {
                 </ButtonMUI>
                 <ButtonMUI
                   variant="contained"
-                  onClick={() => (idUser ? updateAssign() : createAssing())}
+                  onClick={() => (idUser ? editAccess() : createAccess())}
                   sx={{ width: 100, height: 40 }}
                 >
                   Simpan
