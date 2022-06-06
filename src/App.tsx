@@ -62,6 +62,17 @@ import ViewPickupPointSetupPage from "./views/Stores/PickupPointSetup/view";
 import UpdatePickupPointSetupPage from "./views/Stores/PickupPointSetup/create";
 // import NotFound from "./views/NotFound";
 
+//orders
+import NewOrders from "./views/Order/newOrder";
+import ProcesOrders from "./views/Order/procesOrder";
+import ReadyOrders from "./views/Order/readyOrder";
+import SendOrders from "./views/Order/sendOrder";
+import CompleteOrders from "./views/Order/completeOrder";
+import CancelOrders from "./views/Order/cancelOrder";
+
+//store access
+import StoreAccessAddPage from "./views/Users/StoreAccess/create";
+
 const App = () => {
   return (
     <Routes>
@@ -196,6 +207,17 @@ const App = () => {
       />
 
       {/* <Route path="*" children={<NotFound />} /> */}
+
+      {/* route orders */}
+      <Route path="/orders/new" element={<NewOrders />} />
+      <Route path="/orders/process" element={<ProcesOrders />} />
+      <Route path="/orders/ready" element={<ReadyOrders />} />
+      <Route path="/orders/send" element={<SendOrders />} />
+      <Route path="/orders/complete" element={<CompleteOrders />} />
+      <Route path="/orders/cancel" element={<CancelOrders />} />
+
+      {/* store akses */}
+      <Route path="/users/store-access/add" element={<StoreAccessAddPage />} />
     </Routes>
   );
 };
