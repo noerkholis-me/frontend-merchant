@@ -78,7 +78,7 @@ deploy_production:
     - sed -i "s,_IMAGE:VERSION_,${CI_REGISTRY_IMAGE}:$CI_BUILD_REF," docker-compose.yml
     - scp -P 222 docker-compose.yml deploy@159.223.41.108:~/merchant/
     - ssh -p 222 deploy@159.223.41.108 docker login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" registry.stagingapps.net
-    - ssh -p 222 deploy@159.223.41.108 "cd api && docker compose up -d"
+    - ssh -p 222 deploy@159.223.41.108 "cd frontend-merchant && docker compose up -d"
   only:
     - prod-do
   tags:
