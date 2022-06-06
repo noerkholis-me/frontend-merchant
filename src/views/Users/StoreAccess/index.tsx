@@ -23,6 +23,7 @@ import {
   deleteAssign,
   createAssign,
   updateAssign,
+  detailDataAccess,
 } from "src/redux/storeAccess";
 import useRedux from "src/redux/useRedux";
 import { getAllStore, ListStoreData } from "src/redux/storelist";
@@ -210,11 +211,15 @@ const StoreAccessPage = () => {
   const [createStatus, setCreateStatus] = useState("");
 
   const createAccess = () => {
+    let storeId: detailDataAccess[] = [];
+    data.store && data.store.length !== 0
+      ? data.store.map((item) => storeId.push({ id: item.id }))
+      : null;
     let dataCreate = {
       id_assign: "",
       data: {
-        user_merchant_id: data.user,
-        store_id: data.store,
+        user_merchant_id: data.user.id,
+        store_id: storeId,
       },
     };
     thunkDispatch(createAssign(dataCreate))
@@ -240,11 +245,15 @@ const StoreAccessPage = () => {
   const [statusEdit, setStatusEdit] = useState("");
 
   const editAccess = () => {
+    let storeId: detailDataAccess[] = [];
+    data.store && data.store.length !== 0
+      ? data.store.map((item, i) => storeId.push({ id: item.id }))
+      : null;
     let dataCreate = {
-      id_assign: idUser,
+      id_assign: "",
       data: {
-        user_merchant_id: data.user,
-        store_id: data.store,
+        user_merchant_id: data.user.id,
+        store_id: storeId,
       },
     };
     thunkDispatch(updateAssign(dataCreate))
@@ -392,6 +401,7 @@ const StoreAccessPage = () => {
               <>
                 <Autocomplete
                   id="combo-box-demo"
+                  multiple={true}
                   options={stores}
                   getOptionLabel={(option) => option.store_name || ""}
                   onChange={(event: any, value: any) =>
