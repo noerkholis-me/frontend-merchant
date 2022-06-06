@@ -7,6 +7,6 @@ services:
            - assets:/usr/share/nginx/html/public/assets
         restart: always
         ports:
-           - "80:80"
+           - "8081:80"
 volumes:
    assets:
