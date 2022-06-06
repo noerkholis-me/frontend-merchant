@@ -96,8 +96,8 @@ const Tables = ({
     <Box
       sx={[
         hasContainer ? styles.boxStyled : {},
-        styles.width100p,
-        styles.padding20,
+        hasContainer ? styles.width100p : {},
+        hasContainer ? styles.padding20 : {},
       ]}
     >
       <Grid container spacing={2} style={{ marginBottom: 20 }}>
