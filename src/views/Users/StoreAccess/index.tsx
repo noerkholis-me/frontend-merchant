@@ -17,6 +17,8 @@ import { Delete, Edit, Search } from "@mui/icons-material";
 import Confirmation from "src/components/Modal/confirmation";
 import Modal from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
+import { getList, StoreAccessProps } from "src/redux/storeAccess";
+import useRedux from "src/redux/useRedux";
 
 const StoreAccessPage = () => {
   const navigate = useNavigate();
@@ -24,6 +26,7 @@ const StoreAccessPage = () => {
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
   const [totalData, setTotalData] = useState(0);
+  const [dataList, setDataList] = useState<StoreAccessProps[]>();
   const [statusModal, setStatusModal] = useState("");
   const [addUser, setAddUser] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -99,6 +102,35 @@ const StoreAccessPage = () => {
       },
     },
   ];
+
+  const {
+    thunkDispatch,
+    storeState: { Auth, Role },
+  } = useRedux();
+
+  const getAll = () => {
+    thunkDispatch(
+      getList({
+        filter: filter,
+        limit: limit,
+        offset: offset,
+      })
+    )
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setDataList(res.data.data);
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
+  React.useEffect(() => {
+    getAll();
+  }, [filter, limit, offset]);
 
   const handleCloseModal = () => {
     setStatusModal("");
@@ -273,7 +305,7 @@ const StoreAccessPage = () => {
       </Modal>
       <UserGroups tabActive={2}>
         <Tables
-          records={records}
+          records={dataList}
           columns={columns}
           title="Daftar Akses Toko"
           isSearch={true}
