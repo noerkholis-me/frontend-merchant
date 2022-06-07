@@ -17,6 +17,8 @@ import { AppSettingState } from "./appsetting/types";
 import { PuplistState } from "./puplist/types";
 import { PuplistSetupState } from "./puplistsetup/types";
 import { OrderState } from "./order/types";
+import { StoreAccessState } from "./storeAccess/types";
+
 export default interface StoreState {
   Auth: AuthState;
   Role: RoleState;
@@ -37,4 +39,5 @@ export default interface StoreState {
   Puplist: PuplistState;
   PuplistsSetup: PuplistSetupState;
   Order: OrderState;
+  StoreAccess: StoreAccessState;
 }
