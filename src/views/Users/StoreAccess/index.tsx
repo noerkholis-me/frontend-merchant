@@ -48,7 +48,9 @@ const StoreAccessPage = () => {
     store: "",
   });
   const [data, setData] = useState({
-    user: 0,
+    user: {
+      id: 0,
+    },
     store: [],
   });
 
@@ -166,7 +168,7 @@ const StoreAccessPage = () => {
       getList({
         filter: filter,
         limit: limit,
-        offset: offset,
+        offset: offset - 1,
       })
     )
       .unwrap()
@@ -213,12 +215,12 @@ const StoreAccessPage = () => {
   const createAccess = () => {
     let storeId: detailDataAccess[] = [];
     data.store && data.store.length !== 0
-      ? data.store.map((item) => storeId.push({ id: item.id }))
+      ? data.store.map((item: any, i: number) => storeId.push({ id: item.id }))
       : null;
     let dataCreate = {
       id_assign: "",
       data: {
-        user_merchant_id: data.user.id,
+        user_merchant_id: data.user && data.user.id ? data.user.id : "",
         store_id: storeId,
       },
     };
@@ -247,12 +249,12 @@ const StoreAccessPage = () => {
   const editAccess = () => {
     let storeId: detailDataAccess[] = [];
     data.store && data.store.length !== 0
-      ? data.store.map((item, i) => storeId.push({ id: item.id }))
+      ? data.store.map((item: any, i: number) => storeId.push({ id: item.id }))
       : null;
     let dataCreate = {
       id_assign: "",
       data: {
-        user_merchant_id: data.user.id,
+        user_merchant_id: data.user && data.user.id ? data.user.id : "",
         store_id: storeId,
       },
     };
@@ -306,7 +308,9 @@ const StoreAccessPage = () => {
         title={
           deleteUser
             ? "Konfirmasi"
-            : statusModal === "success" || statusDel === "success"
+            : statusModal === "success" ||
+              statusDel === "success" ||
+              createStatus === "success"
             ? "Sukses"
             : "Gagal"
         }
