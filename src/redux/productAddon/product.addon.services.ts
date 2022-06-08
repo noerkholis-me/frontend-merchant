@@ -104,14 +104,19 @@ export const assignProductStore = createAsyncThunk('products-addons/assign', asy
     }
 })
 
-export const updateProductStore = createAsyncThunk('products-store/update', async (props: CreateproductAddOns) => {
+export const updateProductStore = createAsyncThunk('products-addons/update', async (props: CreateproductAddOns) => {
     try {
         const config = {
             headers: {
                 token: getToken()
             }
         };
-        const response = await ApiService.put(process.env.REACT_APP_API_URL + '/merchant/productstore/' + props.product_id, props, config)
+        const response = await ApiService.put(process.env.REACT_APP_API_URL + '/merchant/productassign/' + props.id + '/update', {
+            product_assign_id: props.product_assign_id,
+            product_id: props.product_id,
+            is_active: props.is_active,
+            product_type: props.product_type
+        }, config)
 
         if (response && response.data) {
             return {
