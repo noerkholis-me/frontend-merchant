@@ -34,6 +34,7 @@ export interface CreateproductAddOns {
   product_assign_id: number,
   product_id: number,
   is_active: boolean,
+  id?: number;
   product_type: string
 }
 

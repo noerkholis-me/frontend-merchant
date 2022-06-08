@@ -216,6 +216,7 @@ const features: MenuTypes[] = [
     path: "#",
     type: "collapse",
     permission: "Report@isView",
+    icon: IcReport,
     children: [
       {
         id: "transactionreport",
