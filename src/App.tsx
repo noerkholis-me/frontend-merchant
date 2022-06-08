@@ -70,6 +70,8 @@ import ReadyOrders from "./views/Order/readyOrder";
 import SendOrders from "./views/Order/sendOrder";
 import CompleteOrders from "./views/Order/completeOrder";
 import CancelOrders from "./views/Order/cancelOrder";
+// Report
+import TransactionReportPage from "./views/Report/Transaction/transaction.page";
 
 //store access
 import StoreAccessAddPage from "./views/Users/StoreAccess/create";
@@ -219,6 +221,9 @@ const App = () => {
 
       {/* Finances Route */}
       <Route path="/finance/bank" element={<BankPage />} />
+
+      {/* Report Router */}
+      <Route path="/report/transaction" element={<TransactionReportPage />} />
 
       {/* store akses */}
       <Route path="/users/store-access/add" element={<StoreAccessAddPage />} />

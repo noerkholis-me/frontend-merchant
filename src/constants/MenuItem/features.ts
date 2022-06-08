@@ -211,6 +211,22 @@ const features: MenuTypes[] = [
     ],
   },
   {
+    id: "reports",
+    text: "Report",
+    path: "#",
+    type: "collapse",
+    permission: "Report@isView",
+    children: [
+      {
+        id: "transactionreport",
+        text: "Transaksi",
+        path: "/report/transaction",
+        type: "item",
+        permission: "transactionReport@isView",
+      },
+    ],
+  },
+  {
     id: "users",
     text: "Pengguna",
     path: "#",
