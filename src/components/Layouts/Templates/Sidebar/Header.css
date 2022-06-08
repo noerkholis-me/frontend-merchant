@@ -75,6 +75,15 @@
   background-color: rgba(220, 220, 220, 0.9) !important;
 }
 
+.pro-sidebar.collapsed
+  .pro-menu
+  ul
+  .pro-menu-item.pro-sub-menu
+  .pro-inner-list-item
+  .popper-inner {
+  background-color: rgba(220, 220, 220, 0.9) !important;
+}
+
 #header .logo {
   padding: 20px;
 }
