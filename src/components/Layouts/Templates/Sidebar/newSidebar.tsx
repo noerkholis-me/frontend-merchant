@@ -39,47 +39,50 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
       <div id="header">
         <ProSidebar collapsed={sidebar}>
           <SidebarHeader>
-            <div
-              className="brand-link"
-              style={{ borderBottom: "1px solid #dee2e6" }}
-            >
-              <img src={IconSandboxSmall} className="brand-image" />
-              <span className="brand-text font-weight-light">Sandbox</span>
-            </div>
-
-            <div className="logotext">
-              {sidebar ? (
-                <div className="image text-center">
+            {sidebar ? (
+              <div className="logotext">
+                <div
+                  className="image text-center"
+                  style={{ marginTop: 50, marginBottom: 10 }}
+                >
                   <img
                     src={IconSandboxSmall}
                     className="brand-image"
-                    style={{ width: 50, height: 50, marginTop: 10 }}
+                    style={{ width: 50, height: 100 }}
                   />
                 </div>
-              ) : (
-                <div className="image text-center">
+              </div>
+            ) : (
+              <div className="logotext">
+                <div className="image text-left">
                   <img
-                    style={{ height: "5rem", width: "5rem", marginTop: 10 }}
+                    style={{
+                      height: "4rem",
+                      width: "4rem",
+                      marginTop: 30,
+                      borderRadius: 10,
+                      marginLeft: 20,
+                    }}
                     src={SandboxLogo}
-                    className="img-circle elevation-2"
+                    className="elevation-2"
                     alt="User Image"
                   />
                 </div>
-              )}
-              <div
-                className="info text-center mt-2"
-                style={{ marginBottom: 10 }}
-              >
-                <span className="d-block">
-                  {Auth &&
-                  Auth.data &&
-                  Auth.data.profile_data &&
-                  Auth.data.profile_data.full_name
-                    ? Auth.data.profile_data.full_name
-                    : ""}
-                </span>
+                <div
+                  className="info text-left mt-2"
+                  style={{ marginBottom: 10, marginLeft: 20 }}
+                >
+                  <span className="d-block">
+                    {Auth &&
+                    Auth.data &&
+                    Auth.data.profile_data &&
+                    Auth.data.profile_data.full_name
+                      ? Auth.data.profile_data.full_name
+                      : ""}
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
             <div className="closemenu" onClick={handleClickSideBar}>
               {sidebar ? <FiArrowRightCircle /> : <FiArrowLeftCircle />}
             </div>
