@@ -19,10 +19,6 @@
   cursor: pointer;
 }
 
-.pro-sidebar .pro-sidebar-inner .pro-sidebar-layout .pro-sidebar-content {
-  overflow-y: scroll;
-}
-
 #header .pro-sidebar {
   width: 100%;
   min-width: 100%;
@@ -106,4 +102,8 @@
   html {
     overflow: hidden;
   }
+}
+
+.pro-sidebar .pro-sidebar-inner .pro-sidebar-layout .pro-sidebar-content {
+  overflow-y: auto;
 }
