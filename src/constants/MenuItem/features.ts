@@ -1,3 +1,11 @@
+import IcDashboard from "../../assets/icons/dashboard.svg";
+import IcInfo from "../../assets/icons/information.svg";
+import IcOrder from "../../assets/icons/order.svg";
+import IcProduct from "../../assets/icons/product.svg";
+import IcReport from "../../assets/icons/report.svg";
+import IcSetting from "../../assets/icons/settings.svg";
+import IcStore from "../../assets/icons/store.svg";
+import IcUser from "../../assets/icons/user.svg";
 export interface MenuTypes {
   id: string;
   type: string;
@@ -5,6 +13,7 @@ export interface MenuTypes {
   permission: string;
   text: string;
   children?: Children[];
+  icon?: any;
 }
 
 interface Children {
@@ -23,6 +32,7 @@ const features: MenuTypes[] = [
     path: "/",
     type: "item",
     permission: "dashboard@isView",
+    icon: IcDashboard,
   },
   {
     id: "informasi",
@@ -30,6 +40,7 @@ const features: MenuTypes[] = [
     path: "#",
     type: "collapse",
     permission: "informasi@isView",
+    icon: IcInfo,
     children: [
       {
         id: "banner",
@@ -46,6 +57,7 @@ const features: MenuTypes[] = [
     path: "#",
     type: "collapse",
     permission: "products@isView",
+    icon: IcProduct,
     children: [
       {
         id: "products",
@@ -90,6 +102,7 @@ const features: MenuTypes[] = [
     path: "#",
     type: "collapse",
     permission: "stores@isView",
+    icon: IcStore,
     children: [
       {
         id: "storelist",
@@ -134,6 +147,7 @@ const features: MenuTypes[] = [
     path: "#",
     type: "collapse",
     permission: "Orders@isView",
+    icon: IcOrder,
     children: [
       {
         id: "newOrders",
@@ -185,6 +199,7 @@ const features: MenuTypes[] = [
     path: "#",
     type: "collapse",
     permission: "keuangan@isView",
+    icon: IcReport,
     children: [
       {
         id: "banks",
@@ -196,11 +211,28 @@ const features: MenuTypes[] = [
     ],
   },
   {
+    id: "reports",
+    text: "Report",
+    path: "#",
+    type: "collapse",
+    permission: "Report@isView",
+    children: [
+      {
+        id: "transactionreport",
+        text: "Transaksi",
+        path: "/report/transaction",
+        type: "item",
+        permission: "transactionReport@isView",
+      },
+    ],
+  },
+  {
     id: "users",
     text: "Pengguna",
     path: "#",
     type: "collapse",
     permission: "users@isView",
+    icon: IcUser,
     children: [
       {
         id: "userList",
@@ -231,6 +263,7 @@ const features: MenuTypes[] = [
     path: "#",
     type: "collapse",
     permission: "setting@isView",
+    icon: IcSetting,
     children: [
       {
         id: "appsetting",
