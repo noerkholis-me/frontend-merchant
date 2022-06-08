@@ -32,13 +32,13 @@ const Header = ({ open, onHamburgerClick }: HeaderProps) => {
       open={open}
       className={`main-header navbar navbar-expand navbar-white navbar-light`}
     >
-      <ul className="navbar-nav">
+      {/* <ul className="navbar-nav">
         <li className="nav-item" onClick={onHamburgerClick}>
           <a className="nav-link" role="button">
             <FontAwesomeIcon icon={faBars}></FontAwesomeIcon>
           </a>
         </li>
-      </ul>
+      </ul> */}
 
       <ul className="navbar-nav ml-auto">
         <li className="nav-item">

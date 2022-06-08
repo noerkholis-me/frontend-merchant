@@ -1,0 +1,145 @@
+import React, { useState } from "react";
+
+import {
+  ProSidebar,
+  Menu,
+  MenuItem,
+  SidebarHeader,
+  SidebarContent,
+  SubMenu,
+} from "react-pro-sidebar";
+import { Link } from "react-router-dom";
+import { FiArrowLeftCircle, FiArrowRightCircle } from "react-icons/fi";
+
+import "react-pro-sidebar/dist/css/styles.css";
+import "./Header.css";
+import useRedux from "src/redux/useRedux";
+import SandboxLogo from "src/assets/media/images/sandbox.svg";
+import features from "src/constants/MenuItem/features";
+import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
+
+export interface SidebarProps {
+  sidebar: boolean;
+  handleClickSideBar: () => void;
+}
+
+const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
+  const [menuCollapse, setMenuCollapse] = useState(false);
+
+  const {
+    storeState: { Auth },
+  } = useRedux();
+
+  const menuIconClick = () => {
+    menuCollapse ? setMenuCollapse(false) : setMenuCollapse(true);
+  };
+
+  return (
+    <>
+      <div id="header">
+        <ProSidebar collapsed={sidebar}>
+          <SidebarHeader>
+            <div
+              className="brand-link"
+              style={{ borderBottom: "1px solid #dee2e6" }}
+            >
+              <img src={IconSandboxSmall} className="brand-image" />
+              <span className="brand-text font-weight-light">Sandbox</span>
+            </div>
+
+            <div className="logotext">
+              {sidebar ? (
+                <div className="image text-center">
+                  <img
+                    src={IconSandboxSmall}
+                    className="brand-image"
+                    style={{ width: 50, height: 50, marginTop: 10 }}
+                  />
+                </div>
+              ) : (
+                <div className="image text-center">
+                  <img
+                    style={{ height: "5rem", width: "5rem", marginTop: 10 }}
+                    src={SandboxLogo}
+                    className="img-circle elevation-2"
+                    alt="User Image"
+                  />
+                </div>
+              )}
+              <div
+                className="info text-center mt-2"
+                style={{ marginBottom: 10 }}
+              >
+                <span className="d-block">
+                  {Auth &&
+                  Auth.data &&
+                  Auth.data.profile_data &&
+                  Auth.data.profile_data.full_name
+                    ? Auth.data.profile_data.full_name
+                    : ""}
+                </span>
+              </div>
+            </div>
+            <div className="closemenu" onClick={handleClickSideBar}>
+              {sidebar ? <FiArrowRightCircle /> : <FiArrowLeftCircle />}
+            </div>
+          </SidebarHeader>
+          <SidebarContent>
+            <Menu iconShape="square">
+              {features &&
+                features.map((item, index) =>
+                  item.type === "collapse" ? (
+                    <SubMenu
+                      title={item.text}
+                      icon={
+                        <img
+                          src={item.icon}
+                          alt="icon"
+                          style={{ width: "20px", height: "20px" }}
+                        />
+                      }
+                    >
+                      {item.children && item.children.length !== 0
+                        ? item.children.map((x, y) => {
+                            return (
+                              <MenuItem
+                                active={
+                                  window.location.pathname === x.path
+                                    ? true
+                                    : false
+                                }
+                              >
+                                {x.text}
+                                <Link to={x.path} />
+                              </MenuItem>
+                            );
+                          })
+                        : null}
+                    </SubMenu>
+                  ) : (
+                    <MenuItem
+                      active={
+                        window.location.pathname === item.path ? true : false
+                      }
+                      icon={
+                        <img
+                          src={item.icon}
+                          alt="icon"
+                          style={{ width: "20px", height: "20px" }}
+                        />
+                      }
+                    >
+                      {item.text}
+                      <Link to={item.path} />
+                    </MenuItem>
+                  )
+                )}
+            </Menu>
+          </SidebarContent>
+        </ProSidebar>
+      </div>
+    </>
+  );
+};
+
+export default Header;
