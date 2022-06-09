@@ -72,6 +72,7 @@ import CompleteOrders from "./views/Order/completeOrder";
 import CancelOrders from "./views/Order/cancelOrder";
 // Report
 import TransactionReportPage from "./views/Report/Transaction/transaction.page";
+import OrderReportPage from "./views/Report/Order/order.page";
 
 //store access
 import StoreAccessAddPage from "./views/Users/StoreAccess/create";
@@ -224,6 +225,7 @@ const App = () => {
 
       {/* Report Router */}
       <Route path="/report/transaction" element={<TransactionReportPage />} />
+      <Route path="/report/order" element={<OrderReportPage />} />
 
       {/* store akses */}
       <Route path="/users/store-access/add" element={<StoreAccessAddPage />} />

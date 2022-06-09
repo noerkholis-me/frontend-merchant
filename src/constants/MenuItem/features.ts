@@ -219,6 +219,13 @@ const features: MenuTypes[] = [
     icon: IcReport,
     children: [
       {
+        id: "orderreport",
+        text: "Order",
+        path: "/report/order",
+        type: "item",
+        permission: "orderReport@isView",
+      },
+      {
         id: "transactionreport",
         text: "Transaksi",
         path: "/report/transaction",
