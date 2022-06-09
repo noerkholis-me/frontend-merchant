@@ -250,7 +250,7 @@ const Page = () => {
       limit: limit,
       filter: filter,
       store_id: "",
-      status: "READY_TO_PICKUP",
+      status: "CLOSED",
     };
     thunkDispatch(getList(dataObject))
       .unwrap()
@@ -304,7 +304,7 @@ const Page = () => {
         }
         description={
           changeStatus
-            ? "Apakah kamu ingin ubah status jadi Proses?"
+            ? "Apakah kamu ingin ubah status jadi Selesai?"
             : statusModal === "success"
             ? "Berhasil mengubah status"
             : AppSetting?.error?.response?.data?.message
