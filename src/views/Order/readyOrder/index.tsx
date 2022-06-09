@@ -186,8 +186,9 @@ const Page = () => {
                 setOrderNo(row.order_number);
                 setChangeStatus(true);
               }}
+              color="success"
             >
-              Proses
+              Selesai
             </ButtonMUI>
             <ButtonMUI
               variant="contained"
