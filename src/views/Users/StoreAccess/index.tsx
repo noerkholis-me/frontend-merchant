@@ -50,6 +50,7 @@ const StoreAccessPage = () => {
   const [data, setData] = useState({
     user: {
       id: 0,
+      full_name: "",
     },
     store: [],
   });
@@ -97,16 +98,58 @@ const StoreAccessPage = () => {
     setLoading(false);
   };
 
+  const handleButtonEdit = (row: any) => {
+    let dataTempStore: any = [];
+    row.data_store.length && row.data_store.length !== 0
+      ? row.data_store.map((temp: any, z: number) => {
+          let findIndexStore =
+            stores && stores.length !== 0
+              ? stores.findIndex((element) => element.id == temp.store_id)
+              : -1;
+          findIndexStore >= 0
+            ? dataTempStore.push(stores[findIndexStore])
+            : null;
+        })
+      : null;
+    let findIndexUser =
+      dataUser && dataUser.length !== 0
+        ? dataUser.findIndex((element) => element.id == row.user_merchant_id)
+        : -1;
+    let dataTempUser =
+      findIndexUser >= 0 ? dataUser[findIndexUser] : { id: 0, full_name: "" };
+    setData({
+      ...data,
+      user: dataTempUser,
+      store: dataTempStore,
+    });
+    setIdUser(row.id);
+    setEditUser(true);
+  };
+
   const columns = [
     {
       name: "Nama",
-      selector: (row: any) => row.name,
+      selector: (row: any) => {
+        return (
+          <NormalText textAlign="center" fontSize={"12px"}>
+            {row.user_name}
+          </NormalText>
+        );
+      },
       sortable: true,
       center: true,
     },
     {
       name: "Toko",
-      selector: (row: any) => row.store_name,
+      selector: (row: any) => {
+        return row.data_store && row.data_store.length !== 0
+          ? row.data_store.map((item: any, i: number) => (
+              <NormalText textAlign="center" fontSize={"12px"}>
+                - {item.store_name}
+              </NormalText>
+            ))
+          : null;
+      },
       sortable: true,
       center: true,
     },
@@ -124,11 +167,7 @@ const StoreAccessPage = () => {
             <IconButton
               aria-label="edit"
               color="primary"
-              onClick={() => {
-                setData({ ...data, user: row.name, store: row.store_name });
-                setIdUser(row.id);
-                setEditUser(true);
-              }}
+              onClick={() => handleButtonEdit(row)}
             >
               <Edit />
             </IconButton>
@@ -136,7 +175,11 @@ const StoreAccessPage = () => {
               aria-label="search"
               color="warning"
               onClick={() => {
-                setData({ ...data, user: row.name, store: row.store_name });
+                setData({
+                  ...data,
+                  user: { id: row.user_merchant_id, full_name: row.user_name },
+                  store: row.data_store,
+                });
                 setViewUser(true);
               }}
             >
@@ -356,7 +399,7 @@ const StoreAccessPage = () => {
                 fontSize={"16px"}
                 fontWeight={"bold"}
               >
-                {data.user}
+                {data.user.full_name}
               </NormalText>
             ) : (
               <>
@@ -364,6 +407,7 @@ const StoreAccessPage = () => {
                   id="combo-box-demo"
                   options={dataUser}
                   getOptionLabel={(option) => option.full_name || ""}
+                  defaultValue={data.user}
                   onChange={(event: any, value: any) =>
                     setData({
                       ...data,
@@ -394,13 +438,17 @@ const StoreAccessPage = () => {
               Pilih Toko *
             </NormalText>
             {viewUser ? (
-              <NormalText
-                textAlign="left"
-                fontSize={"16px"}
-                fontWeight={"bold"}
-              >
-                {data.store}
-              </NormalText>
+              data.store && data.store.length !== 0 ? (
+                data.store.map((x: any, y: number) => (
+                  <NormalText
+                    textAlign="left"
+                    fontSize={"16px"}
+                    fontWeight={"bold"}
+                  >
+                    {x.store_name}
+                  </NormalText>
+                ))
+              ) : null
             ) : (
               <>
                 <Autocomplete
@@ -408,6 +456,7 @@ const StoreAccessPage = () => {
                   multiple={true}
                   options={stores}
                   getOptionLabel={(option) => option.store_name || ""}
+                  defaultValue={data.store}
                   onChange={(event: any, value: any) =>
                     setData({
                       ...data,
