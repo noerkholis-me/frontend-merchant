@@ -44,11 +44,11 @@ export interface ProductTypeState {
 
 export interface ProductTypeResponse {
   meta: MetaType;
-  data: ProductType[];
+  data: ProductTypeProps[];
   message: string;
 }
 
-export interface ProductType {
+export interface ProductTypeProps {
   id: number,
   product_type: string,
   is_active: boolean,

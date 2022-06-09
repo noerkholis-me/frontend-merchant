@@ -22,14 +22,15 @@ import {
   ProductAddOnDataDetailReponse,
   CreateproductAddOns,
   assignProductStore,
+  updateProductStore,
   removeProductStore,
 } from "src/redux/productAddon";
 import {
   getAdditionalProduct,
   ProductAdditional,
   getProductType,
-  ProductType,
   createNewProductType,
+  ProductTypeProps,
 } from "src/redux/products";
 import { ToastContainer, toast } from "react-toastify";
 import DataTable from "react-data-table-component";
@@ -38,9 +39,6 @@ import { IconX, IconPlus } from "@tabler/icons";
 import { IconButton } from "@mui/material";
 import { Delete, Edit } from "@mui/icons-material";
 import ConfirmationModal from "src/components/Modal/confirmation";
-import { createFilterOptions } from "@mui/material/Autocomplete";
-
-const filter = createFilterOptions();
 
 const AssignProductAddOn = () => {
   const navigate = useNavigate();
@@ -63,13 +61,32 @@ const AssignProductAddOn = () => {
   const [productAddons, setProductAddons] =
     React.useState<ProductAddOnDataDetailReponse>();
   const [additionals, setAdditionals] = React.useState<ProductAdditional[]>();
-  const [productTypes, setProductTypes] = React.useState<ProductType[]>();
-  const [val, setVal] = React.useState<ProductType>();
+  const [productTypes, setProductTypes] = React.useState<ProductTypeProps[]>();
+  const [val, setVal] = React.useState<ProductTypeProps>();
   const [product_type_name, setProductTypeName] = React.useState("");
-  const [canCreateProductType, setCanCreateProductType] = React.useState(false);
 
-  const handleUpdateStatus = (id: number, status: boolean) => {
-    console.log("Handle product assign");
+  const handleUpdateStatus = (row: any) => {
+    console.log("Handle product assign", row);
+    thunkDispatch(
+      updateProductStore({
+        ...row,
+        product_id: Number(key),
+        is_active: !row.is_active,
+      })
+    )
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          console.log("RESPONSE", res.data);
+          toast.success("Berhasil mengubah status");
+          fetchListAssignedAddon(Number(key));
+        }
+      })
+      .catch((err) => {
+        if (err.error) {
+          console.log("err", err.error);
+        }
+      });
   };
 
   const handleUpdateClick = (store: any) => {
@@ -79,8 +96,20 @@ const AssignProductAddOn = () => {
   };
 
   const handleUpdate = () => {
-    setSubmit(true);
-    console.log("Handle Update");
+    thunkDispatch(updateProductStore({ ...payload, product_id: Number(key) }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success("Berhasil mengubah  data");
+          fetchListAssignedAddon(Number(key));
+          setOpen(false);
+        }
+      })
+      .catch((err) => {
+        if (err.error) {
+          console.log("err", err.error);
+        }
+      });
   };
 
   const handleDelete = () => {
@@ -113,7 +142,7 @@ const AssignProductAddOn = () => {
         return (
           <Switch
             checked={row.is_active}
-            onChange={() => handleUpdateStatus(row.id, !row.is_active)}
+            onChange={() => handleUpdateStatus(row)}
           />
         );
       },
@@ -128,7 +157,6 @@ const AssignProductAddOn = () => {
               aria-label="edit"
               color="primary"
               onClick={() => {
-                setSubmit(false);
                 handleUpdateClick(row);
               }}
             >
@@ -151,7 +179,6 @@ const AssignProductAddOn = () => {
   ];
 
   const handleSave = () => {
-    setSubmit(true);
     thunkDispatch(assignProductStore(payload))
       .unwrap()
       .then((res) => {
@@ -175,32 +202,37 @@ const AssignProductAddOn = () => {
   };
 
   const handleSaveProdcutType = () => {
-    thunkDispatch(createNewProductType({ product_type: product_type_name }))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status === "success") {
-          toast.success("Berhasil manambahkan tipe produk");
-          setPayload({ ...payload, product_type: product_type_name });
-          if (
-            productTypes &&
-            productTypes.find((x) => x.product_name === product_type_name)
-          ) {
-            console.log(
-              "ASA",
-              productTypes.find((x) => x.product_name === product_type_name)
-            );
-            setVal(
-              productTypes.find((x) => x.product_name === product_type_name)
-            );
+    if (product_type_name && product_type_name.length > 0) {
+      thunkDispatch(createNewProductType({ product_type: product_type_name }))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            toast.success("Berhasil manambahkan tipe produk");
+            setPayload({ ...payload, product_type: product_type_name });
+            fetchProductType();
+            if (
+              productTypes &&
+              productTypes.find((x) => x.product_type === product_type_name)
+            ) {
+              console.log(
+                "ASA",
+                productTypes.find((x) => x.product_type === product_type_name)
+              );
+              setVal(
+                productTypes.find((x) => x.product_type === product_type_name)
+              );
+            }
+          } else {
+            console.log("ddd", res?.error.response);
+            toast.warning(res?.error.response.data.message);
           }
-        } else {
-          console.log("ddd", res?.error.response);
-          toast.warning(res?.error.response.data.message);
-        }
-      })
-      .catch((e) => {
-        console.log("ERROR", e);
-      });
+        })
+        .catch((e) => {
+          console.log("ERROR", e);
+        });
+    } else {
+      toast.warning("Produk tipe tidak boleh kosong");
+    }
   };
 
   const fetchListAssignedAddon = (id: number) => {
@@ -293,13 +325,16 @@ const AssignProductAddOn = () => {
               setPayload({ ...payload, product_assign_id: value.id ?? 0 })
             }
             sx={{ width: "100%" }}
+            defaultChecked
+            value={additionals?.find((x) => x.id === payload.product_assign_id)}
             renderInput={(params) => (
               <TextField
                 {...params}
                 style={{ fontSize: 12 }}
                 size="small"
                 placeholder="Cari produk"
-                value={""}
+                value={payload.product_assign_id}
+                defaultValue={payload.product_assign_id}
               />
             )}
           />
@@ -314,7 +349,6 @@ const AssignProductAddOn = () => {
             <Grid item xs={10} sm={10} md={10}>
               <Autocomplete
                 id="combo-box-product-type"
-                value={val}
                 options={productTypes ?? []}
                 getOptionLabel={(option) => option.product_type || ""}
                 onChange={(event: any, value: any) => {
@@ -325,7 +359,10 @@ const AssignProductAddOn = () => {
                 }}
                 selectOnFocus
                 clearOnBlur
-                handleHomeEndKeys
+                value={productTypes?.find(
+                  (x) => x.product_type === payload.product_type
+                )}
+                defaultChecked={true}
                 sx={{ width: "100%" }}
                 noOptionsText={
                   "Anda dapat menambah tipe produk baru dengan menekan tombol + disamping"
@@ -335,6 +372,7 @@ const AssignProductAddOn = () => {
                     {...params}
                     style={{ fontSize: 12 }}
                     size="small"
+                    defaultValue={payload.product_type}
                     value={payload.product_type}
                     placeholder="Cari / Tambah produk"
                     onChange={(e) => setProductTypeName(e.target.value)}
@@ -375,7 +413,6 @@ const AssignProductAddOn = () => {
         <Button
           variant="primary"
           onClick={() => {
-            setSubmit(false);
             setOpen(true);
             setIsCreate(true);
           }}
