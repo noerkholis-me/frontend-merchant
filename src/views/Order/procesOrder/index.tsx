@@ -181,7 +181,13 @@ const Page = () => {
           >
             <ButtonMUI
               variant="contained"
-              sx={{ width: 80, height: 20, fontSize: 10, marginBottom: "5px" }}
+              sx={{
+                width: 85,
+                height: 40,
+                fontSize: 10,
+                marginBottom: "5px",
+                marginTop: "5px",
+              }}
               onClick={() => {
                 setOrderNo(row.order_number);
                 setChangeStatus(true);
@@ -193,7 +199,7 @@ const Page = () => {
             <ButtonMUI
               variant="contained"
               onClick={() => print(row)}
-              sx={{ width: 80, height: 20, fontSize: 10 }}
+              sx={{ width: 80, height: 20, fontSize: 10, marginBottom: "5px" }}
             >
               Cetak
             </ButtonMUI>
@@ -305,7 +311,7 @@ const Page = () => {
         }
         description={
           changeStatus
-            ? "Apakah kamu ingin ubah status jadi Dikirim?"
+            ? "Apakah kamu ingin ubah status jadi Siap dipickup?"
             : statusModal === "success"
             ? "Berhasil mengubah status"
             : AppSetting?.error?.response?.data?.message
