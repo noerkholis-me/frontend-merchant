@@ -19,7 +19,7 @@ const OrderGroups = ({ tabActive, children }: Props) => {
     <TabsUnstyled defaultValue={tabActive}>
       <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
         <TabsList>
-          <Tab onClick={() => null}>Laporan Order</Tab>
+          <Tab onClick={() => navigate("/report/order")}>Laporan Order</Tab>
           <Tab onClick={() => navigate("/report/transaction")}>
             Laporan Transaksi
           </Tab>
