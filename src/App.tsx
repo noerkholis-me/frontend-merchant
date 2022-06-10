@@ -53,7 +53,8 @@ import ViewPickupPointPage from "./views/Stores/PickupPoint/view";
 import UpdatePickupPointPage from "./views/Stores/PickupPoint/create";
 import AppSettingPage from "./views/Setting/appSetting";
 import FeeSettingPage from "./views/Setting/feeSetting";
-
+// Finances
+import BankPage from "./views/Finance/Bank/bank.page";
 //setup PUP
 
 import PickupPointSetupPage from "./views/Stores/PickupPointSetup";
@@ -69,6 +70,9 @@ import ReadyOrders from "./views/Order/readyOrder";
 import SendOrders from "./views/Order/sendOrder";
 import CompleteOrders from "./views/Order/completeOrder";
 import CancelOrders from "./views/Order/cancelOrder";
+// Report
+import TransactionReportPage from "./views/Report/Transaction/transaction.page";
+import OrderReportPage from "./views/Report/Order/order.page";
 
 //store access
 import StoreAccessAddPage from "./views/Users/StoreAccess/create";
@@ -215,6 +219,13 @@ const App = () => {
       <Route path="/orders/send" element={<SendOrders />} />
       <Route path="/orders/complete" element={<CompleteOrders />} />
       <Route path="/orders/cancel" element={<CancelOrders />} />
+
+      {/* Finances Route */}
+      <Route path="/finance/bank" element={<BankPage />} />
+
+      {/* Report Router */}
+      <Route path="/report/transaction" element={<TransactionReportPage />} />
+      <Route path="/report/order" element={<OrderReportPage />} />
 
       {/* store akses */}
       <Route path="/users/store-access/add" element={<StoreAccessAddPage />} />

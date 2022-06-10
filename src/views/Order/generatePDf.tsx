@@ -6,27 +6,26 @@ const styles = {
   container: {
     backgroundColor: "#ffff",
     display: "flex",
-    flexDirection: "row",
     padding: 5,
   },
   details: {
-    display: "flex",
-    marginLeft: 5,
+    marginLeft: "5px",
+    marginBottom: "10px",
+    flexDirection: "row",
   },
   movieTitle: {
-    fontSize: 15,
-    marginBottom: 10,
+    fontSize: "13px",
     color: "black",
+    marginRight: "5px",
   },
   subtitle: {
     display: "flex",
     flexDirection: "column",
-    width: 150,
     alignItems: "center",
     marginBottom: 12,
   },
   vote_text: {
-    fontSize: 10,
+    fontSize: "13px",
   },
 };
 
@@ -70,16 +69,37 @@ interface productAddOnProps {
 
 export function PdfDocument({ data }: PdfProps) {
   return (
-    <Box sx={styles.container}>
-      <Grid>
-        <Grid sx={styles.details}>
-          <p style={styles.movieTitle}>Menu</p>
+    <div
+      style={{
+        backgroundColor: "#ffff",
+        display: "flex",
+        flexDirection: "column",
+        padding: 25,
+        width: "2400px",
+      }}
+    >
+      <div
+        style={{
+          flexDirection: "row",
+          marginBottom: "10px",
+          display: "flex",
+          marginLeft: "5px",
+        }}
+      >
+        <p style={styles.movieTitle}>Menu :</p>
+        <div
+          style={{
+            flexDirection: "column",
+            display: "flex",
+            width: "2000px",
+          }}
+        >
           {data && data.order_detail && data.order_detail.length !== 0
             ? data.order_detail.map((item, i) => {
                 return (
-                  <Grid sx={styles.subtitle} key={i}>
+                  <div style={{ marginBottom: "2px" }} key={i}>
                     <p style={styles.vote_text}>
-                      {item.product_name} ({item.product_qty})x
+                      {item.product_name} ({item.product_qty}x)
                     </p>
                     {item.productAddOn && item.productAddOn.length !== 0 && (
                       <p style={styles.vote_text}>Additional:</p>
@@ -88,35 +108,50 @@ export function PdfDocument({ data }: PdfProps) {
                       ? item.productAddOn.map((x, y) => {
                           return (
                             <p style={styles.vote_text} key={y}>
-                              {x.product_name} ({x.product_qty})x
+                              {x.product_name} ({x.product_qty}x)
                             </p>
                           );
                         })
                       : null}
-                  </Grid>
+                  </div>
                 );
               })
             : null}
-        </Grid>
-        <Grid sx={styles.details}>
-          <p style={styles.movieTitle}>Nama Pelanggan</p>
-          <Grid sx={styles.subtitle}>
-            <p style={styles.vote_text}>{data && data.customer_name}</p>
-          </Grid>
-        </Grid>
-        <Grid sx={styles.details}>
-          <p style={styles.movieTitle}>Antrian</p>
-          <Grid sx={styles.subtitle}>
-            <p style={styles.vote_text}>{data && data.order_queue}</p>
-          </Grid>
-        </Grid>
-        <Grid sx={styles.details}>
-          <p style={styles.movieTitle}>Tipe</p>
-          <Grid sx={styles.subtitle}>
-            <p style={styles.vote_text}>{data && data.order_type}</p>
-          </Grid>
-        </Grid>
-      </Grid>
-    </Box>
+        </div>
+      </div>
+      <div
+        style={{
+          flexDirection: "row",
+          marginBottom: "10px",
+          display: "flex",
+          marginLeft: "5px",
+        }}
+      >
+        <p style={styles.movieTitle}>Nama Pelanggan : </p>
+        <p style={styles.vote_text}>{data && data.customer_name}</p>
+      </div>
+      <div
+        style={{
+          flexDirection: "row",
+          marginBottom: "10px",
+          display: "flex",
+          marginLeft: "5px",
+        }}
+      >
+        <p style={styles.movieTitle}>Antrian : </p>
+        <p style={styles.vote_text}>{data && data.order_queue}</p>
+      </div>
+      <div
+        style={{
+          flexDirection: "row",
+          marginBottom: "10px",
+          display: "flex",
+          marginLeft: "5px",
+        }}
+      >
+        <p style={styles.movieTitle}>Tipe :</p>
+        <p style={styles.vote_text}>{data && data.order_type}</p>
+      </div>
+    </div>
   );
 }

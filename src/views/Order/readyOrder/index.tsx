@@ -69,7 +69,7 @@ const Page = () => {
         return (
           <div>
             <NormalText margin={"0px 0px 15px 0px"} fontSize={"12px"}>
-              {row.status}
+              {row.status_order}
             </NormalText>
           </div>
         );
@@ -181,18 +181,25 @@ const Page = () => {
           >
             <ButtonMUI
               variant="contained"
-              sx={{ width: 80, height: 20, fontSize: 10, marginBottom: "5px" }}
+              sx={{
+                width: 80,
+                height: 20,
+                fontSize: 10,
+                marginBottom: "5px",
+                marginTop: "5px",
+              }}
               onClick={() => {
                 setOrderNo(row.order_number);
                 setChangeStatus(true);
               }}
+              color="success"
             >
-              Proses
+              Selesai
             </ButtonMUI>
             <ButtonMUI
               variant="contained"
               onClick={() => print(row)}
-              sx={{ width: 80, height: 20, fontSize: 10 }}
+              sx={{ width: 80, height: 20, fontSize: 10, marginBottom: "5px" }}
             >
               Cetak
             </ButtonMUI>
@@ -250,7 +257,7 @@ const Page = () => {
       limit: limit,
       filter: filter,
       store_id: "",
-      status: "READY_TO_PICKUP",
+      status: "CLOSED",
     };
     thunkDispatch(getList(dataObject))
       .unwrap()
@@ -304,7 +311,7 @@ const Page = () => {
         }
         description={
           changeStatus
-            ? "Apakah kamu ingin ubah status jadi Proses?"
+            ? "Apakah kamu ingin ubah status jadi Selesai?"
             : statusModal === "success"
             ? "Berhasil mengubah status"
             : AppSetting?.error?.response?.data?.message

@@ -67,7 +67,7 @@ const Page = () => {
         return (
           <div>
             <NormalText margin={"0px 0px 15px 0px"} fontSize={"12px"}>
-              {row.status}
+              {row.status_order}
             </NormalText>
           </div>
         );
