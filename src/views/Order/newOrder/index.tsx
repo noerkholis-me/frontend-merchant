@@ -68,7 +68,7 @@ const Page = () => {
         return (
           <div>
             <NormalText margin={"0px 0px 15px 0px"} fontSize={"12px"}>
-              {row.status}
+              {row.status_order}
             </NormalText>
           </div>
         );
@@ -182,6 +182,7 @@ const Page = () => {
               variant="contained"
               sx={{ width: 80, height: 20, fontSize: 10, marginBottom: "5px" }}
               onClick={() => handleProses(row.order_number)}
+              color="success"
             >
               Proses
             </ButtonMUI>
@@ -306,6 +307,7 @@ const Page = () => {
         }
       ></Confirmation>
       <UserGroups tabActive={0}>
+        {/* <PdfDocument data={data && data.length !== 0 ? data[0] : null} /> */}
         <Tables
           records={data}
           // records={records}
