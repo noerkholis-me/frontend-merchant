@@ -237,9 +237,10 @@ const StoreAccessPage = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          setOpenModal(true);
           getAll();
           setStatusDel("success");
+          setOpenModal(false);
+          setDeleteUser(false);
         } else {
           setOpenModal(true);
           setStatusDel("failed");
