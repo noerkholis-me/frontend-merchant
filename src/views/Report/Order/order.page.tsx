@@ -105,7 +105,7 @@ const OrderReportPage = () => {
       cell: (row: any) => {
         return (
           <NormalText textAlign="center" fontSize={"12px"}>
-            {row.status}
+            {row.status_order}
           </NormalText>
         );
       },
