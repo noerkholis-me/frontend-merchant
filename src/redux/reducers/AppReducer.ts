@@ -23,6 +23,7 @@ import { PuplistsSetupReducer } from "../puplistsetup";
 import { OrderReducer } from "../order";
 import { StoreAccessReducer } from "../storeAccess";
 import { OrderReportReducer } from "../orderReport";
+import { LoyaltyReducer } from "../loyaltySettings";
 import StoreState from "../state";
 
 const AppReducer = persistCombineReducers<StoreState>(
@@ -64,6 +65,7 @@ const AppReducer = persistCombineReducers<StoreState>(
     Order: OrderReducer,
     StoreAccess: StoreAccessReducer,
     OrderReport: OrderReportReducer,
+    LoyaltySetting: LoyaltyReducer,
   }
 );
 
