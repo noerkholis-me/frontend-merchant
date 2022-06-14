@@ -8,7 +8,7 @@ export interface TransactionState {
 
 export interface TransactionResponse {
   meta: MetaProps;
-  data: TransactionDataProps;
+  data: TransactionData[];
   message: string;
 }
 
@@ -18,15 +18,30 @@ export interface MetaProps {
   limit: number;
 }
 
-export interface TransactionDataProps {
-  active_balance: string,
-  transaction_responses: TransactionData[]
-}
-
 export interface TransactionData {
   reference_number: string,
   date: Date,
   transaction_type: string,
   status: string,
   amount: string
+}
+
+// Active Balance
+export interface ActiveBalanceState {
+  status: ReduxStatus;
+  error: any;
+  data: ActiveBalanceResponse
+}
+
+export interface ActiveBalanceResponse {
+  meta: {
+    total: number,
+    offset: number,
+    limit: number
+  },
+  message: string,
+  data: {
+    active_balance: string,
+    total_active_balance: string
+  }
 }

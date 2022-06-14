@@ -14,6 +14,8 @@ import {
   getTransactions,
   TransactionData,
   TransactionResponse,
+  getActiveBalance,
+  ActiveBalanceResponse,
 } from "src/redux/transaction";
 import moment from "moment";
 import "moment/locale/id";
@@ -22,11 +24,11 @@ moment.locale("id");
 
 const TransactionReportPage = () => {
   const { thunkDispatch } = useRedux();
-
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [limit, setLimit] = useState(10);
   const [transactions, setTransactions] = useState<TransactionResponse>();
+  const [activeBalance, setActiveBalance] = useState<ActiveBalanceResponse>();
   const [filterPayload, setFilterPayload] = React.useState<{
     start_date?: string;
     end_date?: string;
@@ -95,15 +97,28 @@ const TransactionReportPage = () => {
         if (res && res.status === "success") {
           setLoading(false);
           setTransactions(res.data);
-        }else {
+        } else {
           setLoading(false);
         }
       });
   };
 
   React.useEffect(() => {
-    fetchTransactions();
+    thunkDispatch(getActiveBalance("121"))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setActiveBalance(res.data);
+        }
+      })
+      .catch((err) => {
+        console.log("ERR", err);
+      });
   }, []);
+
+  React.useEffect(() => {
+    fetchTransactions();
+  }, [limit, offset]);
 
   const columns = [
     {
@@ -157,10 +172,10 @@ const TransactionReportPage = () => {
         >
           <NormalText fontSize="20px" fontWeight="bold" margin={"0 0 20px 0"}>
             Saldo anda:{" "}
-            {transactions &&
-              transactions.data &&
-              transactions.data.active_balance &&
-              formatCurrency(Number(transactions.data.active_balance))}
+            {activeBalance &&
+              activeBalance.data &&
+              activeBalance.data.total_active_balance &&
+              formatCurrency(Number(activeBalance.data.total_active_balance))}
           </NormalText>
           <Grid container>
             <Grid item md={2} xs={12} sm={12}>
@@ -232,11 +247,8 @@ const TransactionReportPage = () => {
             progressPending={loading}
             hasContainer={false}
             records={
-              transactions &&
-              transactions.data &&
-              transactions.data.transaction_responses &&
-              transactions.data.transaction_responses.length > 0
-                ? transactions.data.transaction_responses
+              transactions && transactions.data && transactions.data.length > 0
+                ? transactions.data
                 : []
             }
             columns={columns}
@@ -252,29 +264,5 @@ const TransactionReportPage = () => {
     </MerchantLayout>
   );
 };
-
-const dummy = [
-  {
-    trx_id: "A1230001",
-    date: "10-12-2022 12:10",
-    type: "Transaksi",
-    status: true,
-    total: 127000,
-  },
-  {
-    trx_id: "A1230002",
-    date: "11-12-2022 12:!2",
-    type: "Penarikan Dana",
-    status: false,
-    total: 50000,
-  },
-  {
-    trx_id: "A1230003",
-    date: "11-12-2022 12:30",
-    type: "Transaksi",
-    status: true,
-    total: 100000,
-  },
-];
 
 export default TransactionReportPage;
