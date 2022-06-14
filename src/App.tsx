@@ -77,6 +77,10 @@ import OrderReportPage from "./views/Report/Order/order.page";
 //store access
 import StoreAccessAddPage from "./views/Users/StoreAccess/create";
 
+//loyalty
+import LoyaltyPageList from "./views/Setting/loyalty";
+import LoyaltyPageCreate from "./views/Setting/loyalty/create";
+
 const App = () => {
   return (
     <Routes>
@@ -171,7 +175,6 @@ const App = () => {
         path="/informasi/banner/edit-banner"
         element={<EditBannerPage />}
       />
-
       {/* PickupPoint */}
       <Route
         path="/stores/pickup-point-list/list"
@@ -191,7 +194,6 @@ const App = () => {
       />
       <Route path="/setting/appsetting" element={<AppSettingPage />} />
       <Route path="/setting/feesetting" element={<FeeSettingPage />} />
-
       {/* pup setup */}
       <Route
         path="/stores/pickup-point-setup/list"
@@ -209,9 +211,7 @@ const App = () => {
         path="/stores/pickup-point-setup/edit-pickup-point"
         element={<UpdatePickupPointSetupPage />}
       />
-
       {/* <Route path="*" children={<NotFound />} /> */}
-
       {/* route orders */}
       <Route path="/orders/new" element={<NewOrders />} />
       <Route path="/orders/process" element={<ProcesOrders />} />
@@ -219,16 +219,23 @@ const App = () => {
       <Route path="/orders/send" element={<SendOrders />} />
       <Route path="/orders/complete" element={<CompleteOrders />} />
       <Route path="/orders/cancel" element={<CancelOrders />} />
-
       {/* Finances Route */}
       <Route path="/finance/bank" element={<BankPage />} />
-
       {/* Report Router */}
       <Route path="/report/transaction" element={<TransactionReportPage />} />
       <Route path="/report/order" element={<OrderReportPage />} />
-
       {/* store akses */}
       <Route path="/users/store-access/add" element={<StoreAccessAddPage />} />
+      {/* loyalty */}
+      <Route path="/setting/loyaltysetting" element={<LoyaltyPageList />} />
+      <Route
+        path="/setting/loyaltysetting/create"
+        element={<LoyaltyPageCreate />}
+      />
+      <Route
+        path="/setting/loyaltysetting/edit"
+        element={<LoyaltyPageCreate />}
+      />
     </Routes>
   );
 };
