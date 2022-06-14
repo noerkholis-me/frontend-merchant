@@ -287,6 +287,13 @@ const features: MenuTypes[] = [
         type: "item",
         permission: "feesetting@isView",
       },
+      {
+        id: "loyaltysetting",
+        text: "Pengaturan Loyalti",
+        path: "/setting/loyaltysetting",
+        type: "item",
+        permission: "loyaltysetting@isView",
+      },
     ],
   },
 ];

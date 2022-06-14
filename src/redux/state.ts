@@ -19,6 +19,7 @@ import { PuplistSetupState } from "./puplistsetup/types";
 import { OrderState } from "./order/types";
 import { StoreAccessState } from "./storeAccess/types";
 import { OrderReportState } from "./orderReport/types";
+import { LoyaltyState } from "./loyaltySettings/types";
 
 export default interface StoreState {
   Auth: AuthState;
@@ -42,4 +43,5 @@ export default interface StoreState {
   Order: OrderState;
   StoreAccess: StoreAccessState;
   OrderReport: OrderReportState;
+  LoyaltySetting: LoyaltyState;
 }

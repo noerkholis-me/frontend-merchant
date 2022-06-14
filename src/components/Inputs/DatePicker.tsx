@@ -8,20 +8,24 @@ interface DatePickerProps {
   value: any;
   onChange: any;
   minDate?: Date;
+  disableFuture?: boolean;
 }
 
 export default function InputDate({
   value,
   onChange,
   minDate,
+  disableFuture
 }: DatePickerProps) {
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <DesktopDatePicker
-        value={value}
-        onError={() => null}
+        value={value ?? null}
+        disableFuture={disableFuture}
+        onError={(ev) => console.log("Error callback", ev)}
         minDate={minDate}
         onChange={onChange}
+        onMonthChange={(ev) => console.log("EVENT ON Month Change", ev)}
         InputProps={{
           sx: { height: 45 },
         }}
