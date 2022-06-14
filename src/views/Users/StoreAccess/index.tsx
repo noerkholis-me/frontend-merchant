@@ -525,7 +525,17 @@ const StoreAccessPage = () => {
           titleAdd="Tambah Pengguna"
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
-          handleAddButton={() => setAddUser(true)}
+          handleAddButton={() => {
+            setData({
+              ...data,
+              user: {
+                id: 0,
+                full_name: "",
+              },
+              store: [],
+            });
+            setAddUser(true);
+          }}
           progressPending={loading}
           paginationPerPage={limit}
           totalRow={totalData}
