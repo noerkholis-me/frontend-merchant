@@ -1,5 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { TransactionState } from "./types";
+import { TransactionState, ActiveBalanceState } from "./types";
 import ApiService from "src/services/ApiService";
 import { getToken } from "src/helper/generalFunction";
 
@@ -27,7 +27,6 @@ export const getTransactions = createAsyncThunk(
         config
       );
       if (response && response.data) {
-        console.log('ASDAS', response.data)
         return {
           data: response.data,
           status: "success",
@@ -47,6 +46,43 @@ export const getTransactions = createAsyncThunk(
           status: "error",
           error: err,
         } as unknown as TransactionState;
+    }
+  }
+);
+
+export const getActiveBalance = createAsyncThunk(
+  "transaction/activebalance",
+  async (store_id?: string) => {
+    try {
+      const config = {
+        headers: {
+          token: getToken(),
+        },
+      };
+      const response = await ApiService.get(
+        `${process.env.REACT_APP_API_URL}/merchant/finance/transaction/active-balance${store_id ? '?store_id=' + store_id : ''}`,
+        config
+      );
+      if (response && response.data) {
+        return {
+          data: response.data,
+          status: "success",
+          error: null,
+        } as unknown as ActiveBalanceState;
+      } else {
+        return {
+          data: response.data?.message,
+          status: "empty",
+          error: null,
+        } as unknown as ActiveBalanceState;
+      }
+    } catch (err) {
+      if (err)
+        return {
+          data: "Something went wrong!",
+          status: "error",
+          error: err,
+        } as unknown as ActiveBalanceState;
     }
   }
 );
