@@ -170,6 +170,7 @@ const Tables = ({
             responsive
             pagination
             striped
+            noHeader={false}
             paginationTotalRows={totalRow}
             progressPending={progressPending}
             paginationPerPage={paginationPerPage}
