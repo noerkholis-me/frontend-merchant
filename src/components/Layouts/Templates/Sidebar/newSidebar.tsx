@@ -34,6 +34,20 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
     menuCollapse ? setMenuCollapse(false) : setMenuCollapse(true);
   };
 
+  const checkFeatures = (permission: string[]) => {
+    let result = false;
+    if (Auth && Auth.data && Auth.data.features_and_permissions) {
+      Auth.data.features_and_permissions.some((r) =>
+        permission.includes(`${r.feature_name}@is_view`)
+      );
+      result = true;
+    }
+
+    return result;
+  };
+
+  console.log("AUTHHHHHHH", Auth);
+
   return (
     <>
       <div id="header">
@@ -90,53 +104,59 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
           <SidebarContent>
             <Menu iconShape="square">
               {features &&
-                features.map((item, index) =>
-                  item.type === "collapse" ? (
-                    <SubMenu
-                      title={item.text}
-                      icon={
-                        <img
-                          src={item.icon}
-                          alt="icon"
-                          style={{ width: "20px", height: "20px" }}
-                        />
-                      }
-                    >
-                      {item.children && item.children.length !== 0
-                        ? item.children.map((x, y) => {
-                            return (
-                              <MenuItem
-                                active={
-                                  window.location.pathname === x.path
-                                    ? true
-                                    : false
-                                }
-                              >
-                                {x.text}
-                                <Link to={x.path} />
-                              </MenuItem>
-                            );
-                          })
-                        : null}
-                    </SubMenu>
-                  ) : (
-                    <MenuItem
-                      active={
-                        window.location.pathname === item.path ? true : false
-                      }
-                      icon={
-                        <img
-                          src={item.icon}
-                          alt="icon"
-                          style={{ width: "20px", height: "20px" }}
-                        />
-                      }
-                    >
-                      {item.text}
-                      <Link to={item.path} />
-                    </MenuItem>
-                  )
-                )}
+                features.map((item, index) => (
+                  <div key={"menu-" + index}>
+                    {checkFeatures(item.permission) &&
+                      (item.type === "collapse" ? (
+                        <SubMenu
+                          title={item.text}
+                          icon={
+                            <img
+                              src={item.icon}
+                              alt="icon"
+                              style={{ width: "20px", height: "20px" }}
+                            />
+                          }
+                        >
+                          {item.children &&
+                            item.children.length !== 0 &&
+                            item.children.map(
+                              (x, y) =>
+                                checkFeatures(x.permission) && (
+                                  <MenuItem
+                                    active={
+                                      window.location.pathname === x.path
+                                        ? true
+                                        : false
+                                    }
+                                  >
+                                    {x.text}
+                                    <Link to={x.path} />
+                                  </MenuItem>
+                                )
+                            )}
+                        </SubMenu>
+                      ) : (
+                        <MenuItem
+                          active={
+                            window.location.pathname === item.path
+                              ? true
+                              : false
+                          }
+                          icon={
+                            <img
+                              src={item.icon}
+                              alt="icon"
+                              style={{ width: "20px", height: "20px" }}
+                            />
+                          }
+                        >
+                          {item.text}
+                          <Link to={item.path} />
+                        </MenuItem>
+                      ))}
+                  </div>
+                ))}
             </Menu>
           </SidebarContent>
         </ProSidebar>

@@ -10,7 +10,7 @@ export interface MenuTypes {
   id: string;
   type: string;
   path: string;
-  permission: string;
+  permission: string[];
   text: string;
   children?: Children[];
   icon?: any;
@@ -20,7 +20,7 @@ interface Children {
   id: string;
   type: string;
   path: string;
-  permission: string;
+  permission: string[];
   text: string;
   children?: any;
 }
@@ -31,7 +31,7 @@ const features: MenuTypes[] = [
     text: "Dasbor",
     path: "/",
     type: "item",
-    permission: "dashboard@isView",
+    permission: ["Dashboard Merchant@is_view"],
     icon: IcDashboard,
   },
   {
@@ -39,7 +39,7 @@ const features: MenuTypes[] = [
     text: "Informasi",
     path: "#",
     type: "collapse",
-    permission: "informasi@isView",
+    permission: ["Banner@is_view"],
     icon: IcInfo,
     children: [
       {
@@ -47,7 +47,7 @@ const features: MenuTypes[] = [
         text: "Banner",
         path: "/informasi/banner",
         type: "item",
-        permission: "banner@isView",
+        permission: ["Banner@is_view"],
       },
     ],
   },
@@ -56,7 +56,7 @@ const features: MenuTypes[] = [
     text: "Produk",
     path: "#",
     type: "collapse",
-    permission: "products@isView",
+    permission: ["Product@is_view"],
     icon: IcProduct,
     children: [
       {
@@ -64,35 +64,35 @@ const features: MenuTypes[] = [
         text: "Daftar Produk",
         path: "/products/product/list",
         type: "item",
-        permission: "manageProduct@isView",
+        permission: ["Product@is_view"],
       },
       {
         id: "brands",
         text: "Brands",
         path: "/products/brands",
         type: "item",
-        permission: "brands@isView",
+        permission: ["Brand@is_view"],
       },
       {
-        id: "brands",
+        id: "category",
         text: "Kategori",
         path: "/products/categories",
         type: "item",
-        permission: "brands@isView",
+        permission: ["Category@is_view"],
       },
       {
         id: "productsstrore",
         text: "Produk toko",
         path: "/products/store-product",
         type: "item",
-        permission: "productStore@isView",
+        permission: ["Product Store@is_view"],
       },
       {
         id: "productaddon",
         text: "Produk Add-On",
         path: "/products/product-addon",
         type: "item",
-        permission: "productAddOn@isView",
+        permission: ["Product Store@is_view"],
       },
     ],
   },
@@ -101,7 +101,7 @@ const features: MenuTypes[] = [
     text: "Toko",
     path: "#",
     type: "collapse",
-    permission: "stores@isView",
+    permission: [],
     icon: IcStore,
     children: [
       {
@@ -109,35 +109,35 @@ const features: MenuTypes[] = [
         text: "Daftar Toko",
         path: "/stores/store/list",
         type: "item",
-        permission: "addproduct@isView",
+        permission: ["Store@is_view"],
       },
       {
         id: "tabletype",
         text: "Tipe Meja",
         path: "/stores/tabletype/list",
         type: "item",
-        permission: "tabletype@isView",
+        permission: ["Table Type@is_view"],
       },
       {
         id: "table",
         text: "Meja",
         path: "/stores/table/list",
         type: "item",
-        permission: "table@isView",
+        permission: ["Table@is_view"],
       },
       {
         id: "pickuppoint",
-        text: "List PuP",
+        text: "Pickup Point",
         path: "/stores/pickup-point-list/list",
         type: "item",
-        permission: "pickuppoint@isView",
+        permission: ["Pickup Point@is_view"],
       },
       {
         id: "pupsetup",
-        text: "List PuP Setup",
+        text: "Pickup Point Setuo",
         path: "/stores/pickup-point-setup/list",
         type: "item",
-        permission: "pupsetup@isView",
+        permission: ["Pickup Point Store@is_view"],
       },
     ],
   },
@@ -146,7 +146,7 @@ const features: MenuTypes[] = [
     text: "Penjualan",
     path: "#",
     type: "collapse",
-    permission: "Orders@isView",
+    permission: ['Order@is_view'],
     icon: IcOrder,
     children: [
       {
@@ -154,42 +154,42 @@ const features: MenuTypes[] = [
         text: "Baru",
         path: "/orders/new",
         type: "item",
-        permission: "newOrders@isView",
+        permission: ['Order@is_view'],
       },
       {
         id: "prosesOrders",
         text: "Proses",
         path: "/orders/process",
         type: "item",
-        permission: "prosesOrders@isView",
+        permission: ['Order@is_view'],
       },
       {
         id: "readyOrders",
         text: "Siap di pickup",
         path: "/orders/ready",
         type: "item",
-        permission: "readyOrders@isView",
+        permission: ['Order@is_view'],
       },
       {
         id: "sendOrders",
         text: "Dikirim",
         path: "/orders/send",
         type: "item",
-        permission: "sendOrders@isView",
+        permission: ['Order@is_view'],
       },
       {
         id: "completeOrders",
         text: "Selesai",
         path: "/orders/complete",
         type: "item",
-        permission: "completeOrders@isView",
+        permission: ['Order@is_view'],
       },
       {
         id: "cancelOrders",
         text: "Batal",
         path: "/orders/cancel",
         type: "item",
-        permission: "cancelOrders@isView",
+        permission: ['Order@is_view'],
       },
     ],
   },
@@ -198,7 +198,7 @@ const features: MenuTypes[] = [
     text: "Keuangan",
     path: "#",
     type: "collapse",
-    permission: "keuangan@isView",
+    permission: ['Bank@is_view'],
     icon: IcReport,
     children: [
       {
@@ -206,7 +206,7 @@ const features: MenuTypes[] = [
         text: "Bank",
         path: "/finance/bank",
         type: "item",
-        permission: "bank@isView",
+        permission: ["Bank@is_view"],
       },
     ],
   },
@@ -215,7 +215,7 @@ const features: MenuTypes[] = [
     text: "Report",
     path: "#",
     type: "collapse",
-    permission: "Report@isView",
+    permission: [],
     icon: IcReport,
     children: [
       {
@@ -223,14 +223,14 @@ const features: MenuTypes[] = [
         text: "Order",
         path: "/report/order",
         type: "item",
-        permission: "orderReport@isView",
+        permission: [],
       },
       {
         id: "transactionreport",
         text: "Transaksi",
         path: "/report/transaction",
         type: "item",
-        permission: "transactionReport@isView",
+        permission: [],
       },
     ],
   },
@@ -239,7 +239,7 @@ const features: MenuTypes[] = [
     text: "Pengguna",
     path: "#",
     type: "collapse",
-    permission: "users@isView",
+    permission: ["User@is_view", "Role@is_view"],
     icon: IcUser,
     children: [
       {
@@ -247,21 +247,21 @@ const features: MenuTypes[] = [
         text: "Pengguna",
         path: "/users/list",
         type: "item",
-        permission: "listusers@isView",
+        permission: ["User@is_view"],
       },
       {
         id: "role",
         text: "Role",
         path: "/users/roles",
         type: "item",
-        permission: "role@isView",
+        permission: ["Role@is_view"],
       },
       {
         id: "storeaccesslist",
         text: "Akses Toko",
         path: "/users/store-access",
         type: "item",
-        permission: "storeaccess@isView",
+        permission: ["Store Access@is_view"],
       },
     ],
   },
@@ -270,7 +270,7 @@ const features: MenuTypes[] = [
     text: "Pengaturan",
     path: "#",
     type: "collapse",
-    permission: "setting@isView",
+    permission: ["Fee Setting@is_view", "Fee Setting@is_view", "Loyalty Setting@is_view"],
     icon: IcSetting,
     children: [
       {
@@ -278,21 +278,21 @@ const features: MenuTypes[] = [
         text: "Pengaturan Aplikasi",
         path: "/setting/appsetting",
         type: "item",
-        permission: "appsetting@isView",
+        permission: ["App Setting@is_view"],
       },
       {
         id: "feesetting",
         text: "Pengaturan Biaya",
         path: "/setting/feesetting",
         type: "item",
-        permission: "feesetting@isView",
+        permission: ["Fee Setting@is_view"],
       },
       {
         id: "loyaltysetting",
         text: "Pengaturan Loyalti",
         path: "/setting/loyaltysetting",
         type: "item",
-        permission: "loyaltysetting@isView",
+        permission: ["Loyalty Setting@is_view"],
       },
     ],
   },
