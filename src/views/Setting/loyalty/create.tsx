@@ -142,9 +142,6 @@ const AddBrandPage = () => {
 
   const handleValidate = () => {
     if (
-      !dataAdd.usage_type ||
-      !dataAdd.loyalty_usage_value ||
-      !dataAdd.max_loyalty_usage_value ||
       !dataAdd.cashback_type ||
       !dataAdd.cashback_value ||
       !dataAdd.max_cashback_value ||
@@ -152,13 +149,6 @@ const AddBrandPage = () => {
     ) {
       setErrorValidasi({
         ...errorValidasi,
-        usage_type: !dataAdd.usage_type ? "Tipe Pemakaian Wajib Diisi" : "",
-        loyalty_usage_value: !dataAdd.loyalty_usage_value
-          ? "Nilai Pemakaian Loyalti Wajib Diisi"
-          : "",
-        max_loyalty_usage_value: !dataAdd.max_loyalty_usage_value
-          ? "Maks Nilai Pemakaian Loyalti Wajib Diisi"
-          : "",
         cashback_type: !dataAdd.cashback_type
           ? "Tipe Cashback Wajib Diisi"
           : "",
@@ -276,15 +266,15 @@ const AddBrandPage = () => {
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.sub_category_id}
             </FormHelperText>
-            <NormalText
+            {/* <NormalText
               textAlign="start"
               fontWeight={"bold"}
               fontSize={"14px"}
               margin={"20px 0 20px 0"}
             >
               Pengaturan Pemakaian
-            </NormalText>
-            <NormalText
+            </NormalText> */}
+            {/* <NormalText
               textAlign="start"
               fontSize={"16px"}
               margin={"0 20px 20px 0"}
@@ -346,7 +336,7 @@ const AddBrandPage = () => {
                 errorValidasi.max_loyalty_usage_value ? "ERROR" : ""
               }
               validationText={errorValidasi.max_loyalty_usage_value}
-            />
+            /> */}
             <NormalText
               textAlign="left"
               fontWeight="bold"
