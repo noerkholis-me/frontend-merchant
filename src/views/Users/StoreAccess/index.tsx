@@ -381,7 +381,7 @@ const StoreAccessPage = () => {
         user: "",
         store: "",
       });
-      idUser ? editAccess() : createAccess();
+      idUser && !addUser ? editAccess() : createAccess();
     }
   };
 
