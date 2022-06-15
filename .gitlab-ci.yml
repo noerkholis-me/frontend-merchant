@@ -13,7 +13,7 @@ prepare:
   image: registry.stagingapps.net/build/node:16
   script:
    - yarn install
-   - CI=false REACT_APP_API_URL=http://165.22.252.218:9001 yarn build
+   - CI=false REACT_APP_API_URL=https://sandbox-api.sandbox.co.id yarn build
    - ls -lah
   only:
     - prod-do
