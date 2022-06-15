@@ -98,13 +98,12 @@ const AddBrandPage = () => {
         setLoading(false);
         console.error(err);
       });
-    console.log(Brand);
     setLoading(false);
   }, []);
 
   const {
     thunkDispatch,
-    storeState: { Auth, Brand },
+    storeState: { Auth, LoyaltySetting },
   } = useRedux();
 
   const handleAddNewBrand = () => {
@@ -117,7 +116,7 @@ const AddBrandPage = () => {
         cashback_value: dataAdd.cashback_value,
         max_cashback_value: dataAdd.max_cashback_value,
       },
-      sub_category_id: dataAdd.sub_category_id,
+      sub_category_id: dataAdd.sub_category_id.id,
     };
     thunkDispatch(createBrand(dataObject))
       .unwrap()
@@ -138,7 +137,6 @@ const AddBrandPage = () => {
         setOpenModal(true);
         console.error(err);
       });
-    console.log(Brand);
     setLoading(false);
   };
 
@@ -206,18 +204,18 @@ const AddBrandPage = () => {
               <span>Berhasil mengupdate data brands</span>
             ) : (
               <span>
-                Berhasil menambahkan <br /> brand baru
+                Berhasil menambahkan <br /> loyalti baru
               </span>
             )
-          ) : Brand?.error?.response?.data?.message ? (
-            <span>{Brand.error.response.data.message}</span>
+          ) : LoyaltySetting?.error?.response?.data?.message ? (
+            <span>{LoyaltySetting.error.response.data.message}</span>
           ) : statusUrl === "edit" ? (
             <span>
-              Gagal mengupate brand, <br /> silahkan periksa kembali data anda
+              Gagal mengupate loyalti, <br /> silahkan periksa kembali data anda
             </span>
           ) : (
             <span>
-              Gagal menambah brand, <br /> silahkan periksa kembali data anda
+              Gagal menambah loyalti, <br /> silahkan periksa kembali data anda
             </span>
           )}
         </NormalText>
@@ -226,7 +224,7 @@ const AddBrandPage = () => {
             variant="contained"
             onClick={() =>
               statusModal === "success"
-                ? navigate("/products/brands")
+                ? navigate("/setting/loyaltysetting")
                 : setOpenModal(!openModal)
             }
             sx={{ width: 100, height: 40, marginRight: 3 }}
@@ -421,7 +419,7 @@ const AddBrandPage = () => {
             <Box textAlign={"start"} margin={"20px 0 0 0 "}>
               <ButtonMUI
                 variant="contained"
-                onClick={() => navigate("/products/brands")}
+                onClick={() => navigate("/setting/loyaltysetting")}
                 sx={{ width: 100, height: 40, marginRight: 3 }}
                 color="error"
               >
