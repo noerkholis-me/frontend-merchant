@@ -80,6 +80,17 @@ const AddBrandPage = () => {
           setLoading(false);
           if (res.data.data && res.data.data.length !== 0) {
             setSub(res.data.data);
+            if (statusUrl === "edit" && data.sub_category_id) {
+              let findIndex = res.data.data.findIndex(
+                (element) => element.id == data.sub_category_id
+              );
+              findIndex > 0
+                ? setDataAdd({
+                    ...dataAdd,
+                    sub_category_id: res.data.data[findIndex],
+                  })
+                : null;
+            }
           }
         }
       })
@@ -100,7 +111,7 @@ const AddBrandPage = () => {
     let dataObject = {
       data: {
         usage_type: dataAdd.usage_type,
-        loyalty_usage_value: data.loyalty_usage_value,
+        loyalty_usage_value: dataAdd.loyalty_usage_value,
         max_loyalty_usage_value: dataAdd.max_loyalty_usage_value,
         cashback_type: dataAdd.cashback_type,
         cashback_value: dataAdd.cashback_value,
