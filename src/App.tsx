@@ -55,8 +55,8 @@ import AppSettingPage from "./views/Setting/appSetting";
 import FeeSettingPage from "./views/Setting/feeSetting";
 // Finances
 import BankPage from "./views/Finance/Bank/bank.page";
+import WithdrawPage from "./views/Finance/Withdraw/withdraw.page";
 //setup PUP
-
 import PickupPointSetupPage from "./views/Stores/PickupPointSetup";
 import CreatePickupPointSetupPage from "./views/Stores/PickupPointSetup/create";
 import ViewPickupPointSetupPage from "./views/Stores/PickupPointSetup/view";
@@ -80,6 +80,7 @@ import StoreAccessAddPage from "./views/Users/StoreAccess/create";
 //loyalty
 import LoyaltyPageList from "./views/Setting/loyalty";
 import LoyaltyPageCreate from "./views/Setting/loyalty/create";
+import RequestWithdrawPage from "./views/Finance/Withdraw/request.page";
 
 const App = () => {
   return (
@@ -221,6 +222,8 @@ const App = () => {
       <Route path="/orders/cancel" element={<CancelOrders />} />
       {/* Finances Route */}
       <Route path="/finance/bank" element={<BankPage />} />
+      <Route path="/finance/withdraw" element={<WithdrawPage />} />
+      <Route path="/finance/withdraw/request" element={<RequestWithdrawPage />} />
       {/* Report Router */}
       <Route path="/report/transaction" element={<TransactionReportPage />} />
       <Route path="/report/order" element={<OrderReportPage />} />
