@@ -1,0 +1,284 @@
+import React, { useState } from "react";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import { Stack, Grid, Box, Autocomplete, TextField } from "@mui/material";
+import { NormalText } from "src/components/styled/text.styled";
+import { Button } from "src/components/styled/button.styled";
+import Tables from "src/components/Table/tableData";
+import {
+  formatCurrency,
+  getToken,
+  objectToParams,
+} from "src/helper/generalFunction";
+import InputDate from "src/components/Inputs/DatePicker";
+import useRedux from "src/redux/useRedux";
+import { getActiveBalance } from "src/redux/transaction";
+import moment from "moment";
+import { getAllStore, ListStoreData } from "src/redux/storelist";
+import { getWithdrawHistories, WithdrawResponse } from "src/redux/withdraw";
+import { useNavigate } from "react-router-dom";
+import axios, { AxiosRequestConfig } from "axios";
+
+const WithdrawPage = () => {
+  const { thunkDispatch } = useRedux();
+  const navigate = useNavigate();
+  const [offset, setOffset] = useState(0);
+  const [limit, setLimit] = useState(10);
+  const [stores, setStores] = useState<ListStoreData[]>();
+  const [histories, setHistories] = useState<WithdrawResponse>();
+  const [balances, setBalances] = useState({ active: "", total_balance: "" });
+  const [filterPayload, setFilterPayload] = React.useState<{
+    start_date?: string;
+    end_date?: string;
+    store_id?: string;
+  }>({
+    start_date: undefined,
+    end_date: undefined,
+    store_id: undefined,
+  });
+
+  const fetchWithdraws = () => {
+    thunkDispatch(
+      getWithdrawHistories({
+        limit: limit,
+        offset: offset,
+        store_id: filterPayload.store_id,
+        start_date: filterPayload.start_date
+          ? moment(filterPayload.start_date).format("YYYY-MM-DD")
+          : "",
+        end_date: filterPayload.end_date
+          ? moment(filterPayload.end_date).format("YYYY-MM-DD")
+          : "",
+      })
+    )
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setHistories(res.data);
+        }
+      });
+  };
+
+  const handleExport = async () => {
+    // Its important to set the 'Content-Type': 'blob' and responseType:'arraybuffer'.
+    const headers = {
+      "Content-Type": "blob",
+      api_key: `${process.env.REACT_APP_API_KEY}`,
+      token: getToken(),
+    };
+
+    const params: {
+      end_date?: string;
+      start_date?: string;
+      store_id?: string;
+    } = {};
+
+    if (filterPayload.end_date) {
+      params.end_date = moment(filterPayload.end_date).format("YYYY-MM-DD");
+    }
+    if (filterPayload.start_date) {
+      params.start_date = moment(filterPayload.start_date).format("YYYY-MM-DD");
+    }
+    if (filterPayload.store_id) {
+      params.store_id = filterPayload.store_id;
+    }
+    const query = objectToParams(params);
+    const config: AxiosRequestConfig = {
+      method: "GET",
+      url: `${process.env.REACT_APP_API_URL}/merchant/finance/withdraw/download?${query}`,
+      responseType: "arraybuffer",
+      headers,
+    };
+
+    try {
+      const response = await axios(config);
+      const outputFilename = `Laporan Withdraw-${moment().format(
+        "DD MMMM YYYY"
+      )}.xlsx`;
+
+      // If you want to download file automatically using link attribute.
+      const url = URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", outputFilename);
+      document.body.appendChild(link);
+      link.click();
+    } catch (error) {
+      alert(error);
+    }
+  };
+
+  React.useEffect(() => {
+    thunkDispatch(getActiveBalance("121"))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setBalances({
+            active: res.data.data.active_balance,
+            total_balance: res.data.data.total_active_balance,
+          });
+        }
+      });
+    thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setStores(res.data.data);
+        }
+      });
+  }, []);
+
+  React.useEffect(() => {
+    fetchWithdraws();
+  }, [limit, offset]);
+
+  const columns = [
+    {
+      name: "#No Request",
+      selector: (row: any) => row.request_number,
+      sortable: true,
+    },
+    {
+      name: "Tanggal",
+      selector: (row: any) => row.date,
+      sortable: true,
+    },
+    {
+      name: "Status",
+      selector: (row: any) => row.status,
+      sortable: true,
+    },
+    {
+      name: "Jumlah",
+      cell: (row: any) => formatCurrency(Number(row.amount)),
+      sortable: false,
+    },
+    {
+      name: "Toko",
+      selector: (row: any) => row.account_name ?? "-",
+      sortable: true,
+    },
+    {
+      name: "User",
+      selector: (row: any) => row.account_name ?? "-",
+      sortable: true,
+    },
+  ];
+
+  return (
+    <MerchantLayout>
+      <Box sx={{ background: "white", borderRadius: "10px" }} padding={"20px"}>
+        <NormalText fontSize="20px" fontWeight="bold" margin={"0 0 20px 0"}>
+          Penarikan Dana
+        </NormalText>
+        <Stack
+          direction={"row"}
+          justifyContent={"space-between"}
+          margin={"0 0 20px 0"}
+          alignItems={"center"}
+        >
+          <NormalText fontSize="20px" fontWeight="bold">
+            Saldo Anda: {formatCurrency(Number(balances.active ?? 0))}
+          </NormalText>
+          <Button
+            variant="primary"
+            background="#21a421 !important"
+            onClick={() => navigate("/finance/withdraw/request")}
+          >
+            Tarik Dana
+          </Button>
+        </Stack>
+        <Grid container>
+          <Grid item md={2} xs={12} sm={12}>
+            <NormalText fontSize="15px" fontWeight="bold">
+              Pilih Tanggal
+            </NormalText>
+          </Grid>
+          <Grid md={6}>
+            <Stack direction={"row"} spacing={2} alignItems={"çenter"}>
+              <InputDate
+                value={filterPayload.start_date}
+                disableFuture
+                onChange={(v: any) =>
+                  setFilterPayload({ ...filterPayload, start_date: v })
+                }
+              />
+              <InputDate
+                disableFuture
+                value={filterPayload.end_date}
+                onChange={(v: any) =>
+                  setFilterPayload({ ...filterPayload, end_date: v })
+                }
+              />
+            </Stack>
+          </Grid>
+        </Grid>
+        <Grid container margin={"20px 0 0 0"}>
+          <Grid item xs={12} sm={12} md={2}>
+            <NormalText fontSize="15px" fontWeight="bold">
+              Pilih Toko
+            </NormalText>
+          </Grid>
+          <Grid item xs={12} sm={12} md={6}>
+            <Box width={"250px"}>
+              <Autocomplete
+                id="combo-box-store-list"
+                options={stores && stores.length > 0 ? stores : []}
+                getOptionLabel={(option) => option.store_name || ""}
+                onChange={(event: any, value: any) =>
+                  setFilterPayload({ ...filterPayload, store_id: value.id })
+                }
+                disableClearable
+                sx={{ width: "100%" }}
+                defaultChecked
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    style={{ fontSize: 12 }}
+                    size="small"
+                    placeholder="Pilih Toko"
+                    value={filterPayload.store_id}
+                    defaultValue={filterPayload.store_id}
+                  />
+                )}
+              />
+            </Box>
+          </Grid>
+        </Grid>
+        <Grid container margin={"20px 0 0 0"}>
+          <Grid item xs={12} sm={12} md={2}></Grid>
+          <Grid item xs={12} sm={12} md={6}>
+            <Button variant="primary" onClick={() => fetchWithdraws()}>
+              Filter
+            </Button>
+            <Button
+              variant="primary"
+              background="#21a421 !important"
+              margin="0 0 0 10px"
+              onClick={() => handleExport()}
+            >
+              Download Excel
+            </Button>
+          </Grid>
+        </Grid>
+        <Tables
+          hasContainer={false}
+          records={histories && histories.data ? histories.data : []}
+          columns={columns}
+          isSearch={false}
+          totalRow={
+            histories && histories.meta && histories.meta.total
+              ? histories.meta.total
+              : 0
+          }
+          paginationPerPage={limit}
+          onChangePage={(page) => setOffset(page - 1)}
+          onChangeRowsPerPage={(currentRowsPerPage) =>
+            setLimit(currentRowsPerPage)
+          }
+        />
+      </Box>
+    </MerchantLayout>
+  );
+};
+
+export default WithdrawPage;

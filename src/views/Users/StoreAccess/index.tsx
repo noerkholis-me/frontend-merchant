@@ -12,7 +12,6 @@ import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import UserGroups from "../layout";
 import Tables from "src/components/Table/tableData";
-import { records } from "./dummy";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import Confirmation from "src/components/Modal/confirmation";
 import Modal from "src/components/Modal/modal";
@@ -29,8 +28,15 @@ import useRedux from "src/redux/useRedux";
 import { getAllStore, ListStoreData } from "src/redux/storelist";
 import { getListUser, ListUserData } from "src/redux/user";
 
+type ExampleData = {
+  user: {
+    id: any;
+    full_name: any;
+  };
+  store: any[];
+};
+
 const StoreAccessPage = () => {
-  const navigate = useNavigate();
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
@@ -47,7 +53,7 @@ const StoreAccessPage = () => {
     user: "",
     store: "",
   });
-  const [data, setData] = useState({
+  const [data, setData] = useState<ExampleData>({
     user: {
       id: 0,
       full_name: "",
@@ -129,6 +135,8 @@ const StoreAccessPage = () => {
   const columns = [
     {
       name: "Nama",
+      width: "25%", // added line here
+      style: { textAlign: "left", paddingLeft: "20px", paddingRight: "5px" },
       selector: (row: any) => {
         return (
           <NormalText textAlign="center" fontSize={"12px"}>
@@ -137,24 +145,47 @@ const StoreAccessPage = () => {
         );
       },
       sortable: true,
-      center: true,
     },
     {
       name: "Toko",
+      center: false,
+      style: { display: "block" },
       selector: (row: any) => {
-        return row.data_store && row.data_store.length !== 0
-          ? row.data_store.map((item: any, i: number) => (
-              <NormalText textAlign="center" fontSize={"12px"}>
-                - {item.store_name}
-              </NormalText>
-            ))
-          : null;
+        return (
+          <Grid
+            container
+            spacing={1}
+            sx={{ marginTop: "5px", marginBottom: "5px" }}
+          >
+            {row.data_store && row.data_store.length !== 0
+              ? row.data_store.map((item: any, i: number) => (
+                  <Grid item xs={12} sm={6} md={3} key={"store-" + i}>
+                    <div
+                      style={{
+                        borderRadius: 20,
+                        padding: "8px",
+                        backgroundColor: "#fefefe",
+                        // minWidth: "100px",
+                        boxShadow: "0 0 1px 0 rgb(0 0 0 / 0.2)",
+                        border: "1px solid #eee",
+                      }}
+                    >
+                      <NormalText textAlign="center" fontSize={"12px"}>
+                        {item.store_name}
+                      </NormalText>
+                    </div>
+                  </Grid>
+                ))
+              : null}
+          </Grid>
+        );
       },
       sortable: true,
-      center: true,
     },
     {
       name: "Aksi",
+      width: "25%", // added line here
+      style: { paddingLeft: "5px", paddingRight: "5px" },
       center: true,
       cell: (row: any) => {
         return (
@@ -296,7 +327,7 @@ const StoreAccessPage = () => {
       ? data.store.map((item: any, i: number) => storeId.push({ id: item.id }))
       : null;
     let dataCreate = {
-      id_assign: "",
+      id_assign: idUser,
       data: {
         user_merchant_id: data.user && data.user.id ? data.user.id : "",
         store_id: storeId,
@@ -326,6 +357,28 @@ const StoreAccessPage = () => {
     getAll();
   }, [filter, limit, offset]);
 
+  const handleValidate = () => {
+    if (
+      (!data.user.id && !data.user.full_name) ||
+      !data.store ||
+      (Array.isArray(data.store) && data.store.length === 0)
+    ) {
+      setErrorValidasi({
+        ...errorValidasi,
+        user:
+          !data.user.id && !data.user.full_name ? "Pengguna Wajib Diisi" : "",
+        store: data.store && data.store.length !== 0 ? "" : "Toko Wajib Diisi",
+      });
+    } else {
+      setErrorValidasi({
+        ...errorValidasi,
+        user: "",
+        store: "",
+      });
+      idUser && !addUser ? editAccess() : createAccess();
+    }
+  };
+
   const handleCloseModal = () => {
     setStatusModal("");
     setAddUser(false);
@@ -354,7 +407,8 @@ const StoreAccessPage = () => {
             ? "Konfirmasi"
             : statusModal === "success" ||
               statusDel === "success" ||
-              createStatus === "success"
+              createStatus === "success" ||
+              statusEdit === "success"
             ? "Sukses"
             : "Gagal"
         }
@@ -364,7 +418,7 @@ const StoreAccessPage = () => {
             : createStatus === "success"
             ? "Berhasil menyimpan data pengguna"
             : statusDel === "success"
-            ? "Berhasil menghapus assign toko"
+            ? "Berhasil menghapus data akses"
             : statusEdit === "success"
             ? "Berhasil mengubah data pengguna"
             : StoreAccess?.error?.response?.data?.message
@@ -505,7 +559,7 @@ const StoreAccessPage = () => {
                 </ButtonMUI>
                 <ButtonMUI
                   variant="contained"
-                  onClick={() => (idUser ? editAccess() : createAccess())}
+                  onClick={() => handleValidate()}
                   sx={{ width: 100, height: 40 }}
                 >
                   Simpan
@@ -525,7 +579,17 @@ const StoreAccessPage = () => {
           titleAdd="Tambah Pengguna"
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
-          handleAddButton={() => setAddUser(true)}
+          handleAddButton={() => {
+            setData({
+              ...data,
+              user: {
+                id: 0,
+                full_name: "",
+              },
+              store: [],
+            });
+            setAddUser(true);
+          }}
           progressPending={loading}
           paginationPerPage={limit}
           totalRow={totalData}

@@ -12,7 +12,7 @@ export interface MenuTypes {
   id: string;
   type: string;
   path: string;
-  permission: string;
+  permission: string[];
   text: string;
   children?: Children[];
 }
@@ -21,7 +21,7 @@ interface Children {
   id: string;
   type: string;
   path: string;
-  permission: string;
+  permission: string[];
   text: string;
   children?: any;
 }

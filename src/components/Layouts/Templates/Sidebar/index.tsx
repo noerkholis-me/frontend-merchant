@@ -1,3 +1,4 @@
+import React from "react";
 import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
 import SandboxLogo from "src/assets/media/images/sandbox.svg";
 import features from "src/constants/MenuItem/features";
@@ -14,8 +15,12 @@ export interface SidebarProps {
 
 const Sidebar = ({ sidebar }: SidebarProps) => {
   const {
-    storeState: { Auth },
+    storeState: { Auth, User },
   } = useRedux();
+
+  React.useEffect(() => {
+    console.log("USERRRR", User);
+  }, []);
   return (
     <SidebarContainer
       sidebar={sidebar}

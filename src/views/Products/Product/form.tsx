@@ -66,7 +66,7 @@ const ProductForm = () => {
     brand_id: 0,
     product_detail: {
       product_type: "",
-      is_customizable: true,
+      is_customizable: false,
       product_price: "",
       discount_type: "",
       discount: "",
