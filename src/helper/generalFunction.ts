@@ -57,3 +57,12 @@ export const formatCurrency = (money: number) => {
     { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }
   ).format(money);
 }
+
+export const objectToParams = (obj: any) => {
+  var str = [];
+  for (var p in obj)
+    if (obj.hasOwnProperty(p)) {
+      str.push(encodeURIComponent(p) + "=" + encodeURIComponent(obj[p]));
+    }
+  return str.join("&");
+}

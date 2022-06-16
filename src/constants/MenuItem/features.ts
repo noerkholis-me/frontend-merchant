@@ -208,6 +208,13 @@ const features: MenuTypes[] = [
         type: "item",
         permission: ["Bank@is_view"],
       },
+      {
+        id: "withdraw",
+        text: "Withdraw",
+        path: "/finance/withdraw",
+        type: "item",
+        permission: ["Withdraw@is_view"],
+      },
     ],
   },
   {

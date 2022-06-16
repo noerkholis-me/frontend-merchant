@@ -46,8 +46,6 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
     return result;
   };
 
-  console.log("AUTHHHHHHH", Auth);
-
   return (
     <>
       <div id="header">

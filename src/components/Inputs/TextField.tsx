@@ -66,7 +66,7 @@ const TextField = ({
           maxLength={maxLength}
           variant={variant}
           minLength={minLength}
-          style={{ height: 45, ...style }}
+          style={{ height: 40, ...style }}
           IconComponent={IconComponent}
           {...params}
         />
