@@ -80,6 +80,17 @@ const AddBrandPage = () => {
           setLoading(false);
           if (res.data.data && res.data.data.length !== 0) {
             setSub(res.data.data);
+            if (statusUrl === "edit" && data.sub_category_id) {
+              let findIndex = res.data.data.findIndex(
+                (element) => element.id == data.sub_category_id
+              );
+              findIndex > 0
+                ? setDataAdd({
+                    ...dataAdd,
+                    sub_category_id: res.data.data[findIndex],
+                  })
+                : null;
+            }
           }
         }
       })
@@ -87,26 +98,25 @@ const AddBrandPage = () => {
         setLoading(false);
         console.error(err);
       });
-    console.log(Brand);
     setLoading(false);
   }, []);
 
   const {
     thunkDispatch,
-    storeState: { Auth, Brand },
+    storeState: { Auth, LoyaltySetting },
   } = useRedux();
 
   const handleAddNewBrand = () => {
     let dataObject = {
       data: {
         usage_type: dataAdd.usage_type,
-        loyalty_usage_value: data.loyalty_usage_value,
+        loyalty_usage_value: dataAdd.loyalty_usage_value,
         max_loyalty_usage_value: dataAdd.max_loyalty_usage_value,
         cashback_type: dataAdd.cashback_type,
         cashback_value: dataAdd.cashback_value,
         max_cashback_value: dataAdd.max_cashback_value,
       },
-      sub_category_id: dataAdd.sub_category_id,
+      sub_category_id: dataAdd.sub_category_id.id,
     };
     thunkDispatch(createBrand(dataObject))
       .unwrap()
@@ -127,15 +137,11 @@ const AddBrandPage = () => {
         setOpenModal(true);
         console.error(err);
       });
-    console.log(Brand);
     setLoading(false);
   };
 
   const handleValidate = () => {
     if (
-      !dataAdd.usage_type ||
-      !dataAdd.loyalty_usage_value ||
-      !dataAdd.max_loyalty_usage_value ||
       !dataAdd.cashback_type ||
       !dataAdd.cashback_value ||
       !dataAdd.max_cashback_value ||
@@ -143,13 +149,6 @@ const AddBrandPage = () => {
     ) {
       setErrorValidasi({
         ...errorValidasi,
-        usage_type: !dataAdd.usage_type ? "Tipe Pemakaian Wajib Diisi" : "",
-        loyalty_usage_value: !dataAdd.loyalty_usage_value
-          ? "Nilai Pemakaian Loyalti Wajib Diisi"
-          : "",
-        max_loyalty_usage_value: !dataAdd.max_loyalty_usage_value
-          ? "Maks Nilai Pemakaian Loyalti Wajib Diisi"
-          : "",
         cashback_type: !dataAdd.cashback_type
           ? "Tipe Cashback Wajib Diisi"
           : "",
@@ -195,18 +194,18 @@ const AddBrandPage = () => {
               <span>Berhasil mengupdate data brands</span>
             ) : (
               <span>
-                Berhasil menambahkan <br /> brand baru
+                Berhasil menambahkan <br /> loyalti baru
               </span>
             )
-          ) : Brand?.error?.response?.data?.message ? (
-            <span>{Brand.error.response.data.message}</span>
+          ) : LoyaltySetting?.error?.response?.data?.message ? (
+            <span>{LoyaltySetting.error.response.data.message}</span>
           ) : statusUrl === "edit" ? (
             <span>
-              Gagal mengupate brand, <br /> silahkan periksa kembali data anda
+              Gagal mengupate loyalti, <br /> silahkan periksa kembali data anda
             </span>
           ) : (
             <span>
-              Gagal menambah brand, <br /> silahkan periksa kembali data anda
+              Gagal menambah loyalti, <br /> silahkan periksa kembali data anda
             </span>
           )}
         </NormalText>
@@ -215,7 +214,7 @@ const AddBrandPage = () => {
             variant="contained"
             onClick={() =>
               statusModal === "success"
-                ? navigate("/products/brands")
+                ? navigate("/setting/loyaltysetting")
                 : setOpenModal(!openModal)
             }
             sx={{ width: 100, height: 40, marginRight: 3 }}
@@ -267,15 +266,15 @@ const AddBrandPage = () => {
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.sub_category_id}
             </FormHelperText>
-            <NormalText
+            {/* <NormalText
               textAlign="start"
               fontWeight={"bold"}
               fontSize={"14px"}
               margin={"20px 0 20px 0"}
             >
               Pengaturan Pemakaian
-            </NormalText>
-            <NormalText
+            </NormalText> */}
+            {/* <NormalText
               textAlign="start"
               fontSize={"16px"}
               margin={"0 20px 20px 0"}
@@ -337,7 +336,7 @@ const AddBrandPage = () => {
                 errorValidasi.max_loyalty_usage_value ? "ERROR" : ""
               }
               validationText={errorValidasi.max_loyalty_usage_value}
-            />
+            /> */}
             <NormalText
               textAlign="left"
               fontWeight="bold"
@@ -410,7 +409,7 @@ const AddBrandPage = () => {
             <Box textAlign={"start"} margin={"20px 0 0 0 "}>
               <ButtonMUI
                 variant="contained"
-                onClick={() => navigate("/products/brands")}
+                onClick={() => navigate("/setting/loyaltysetting")}
                 sx={{ width: 100, height: 40, marginRight: 3 }}
                 color="error"
               >
