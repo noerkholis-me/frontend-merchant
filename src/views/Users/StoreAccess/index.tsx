@@ -7,13 +7,11 @@ import {
   Button as ButtonMUI,
   TextField as TextFieldMUI,
   FormHelperText,
-  Card,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import UserGroups from "../layout";
 import Tables from "src/components/Table/tableData";
-import { records } from "./dummy";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import Confirmation from "src/components/Modal/confirmation";
 import Modal from "src/components/Modal/modal";
@@ -39,7 +37,6 @@ type ExampleData = {
 };
 
 const StoreAccessPage = () => {
-  const navigate = useNavigate();
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
@@ -139,7 +136,7 @@ const StoreAccessPage = () => {
     {
       name: "Nama",
       width: "25%", // added line here
-      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
+      style: { textAlign: "left", paddingLeft: "20px", paddingRight: "5px" },
       selector: (row: any) => {
         return (
           <NormalText textAlign="center" fontSize={"12px"}>
@@ -151,27 +148,24 @@ const StoreAccessPage = () => {
     },
     {
       name: "Toko",
-      width: "50%", // added line here
-      style: { paddingLeft: "5px", paddingRight: "5px" },
       center: false,
+      style: { display: "block" },
       selector: (row: any) => {
         return (
           <Grid
             container
-            spacing={2}
-            direction="row"
+            spacing={1}
             sx={{ marginTop: "5px", marginBottom: "5px" }}
           >
             {row.data_store && row.data_store.length !== 0
               ? row.data_store.map((item: any, i: number) => (
-                  <Grid item xs={6}>
+                  <Grid item xs={12} sm={6} md={3} key={"store-" + i}>
                     <div
                       style={{
                         borderRadius: 20,
                         padding: "8px",
-                        width: "100%",
                         backgroundColor: "#fefefe",
-                        zIndex: 0,
+                        // minWidth: "100px",
                         boxShadow: "0 0 1px 0 rgb(0 0 0 / 0.2)",
                         border: "1px solid #eee",
                       }}
@@ -424,7 +418,7 @@ const StoreAccessPage = () => {
             : createStatus === "success"
             ? "Berhasil menyimpan data pengguna"
             : statusDel === "success"
-            ? "Berhasil menghapus assign toko"
+            ? "Berhasil menghapus data akses"
             : statusEdit === "success"
             ? "Berhasil mengubah data pengguna"
             : StoreAccess?.error?.response?.data?.message
