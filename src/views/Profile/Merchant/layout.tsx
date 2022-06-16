@@ -19,7 +19,7 @@ const UserGroups = ({ tabActive, children }: Props) => {
       <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
         <TabsList>
           <Tab onClick={() => navigate("/profile/merchant/profil")}>Profil</Tab>
-          <Tab onClick={() => navigate("/profile/merchant/reset-password")}>
+          <Tab onClick={() => navigate("/profile/merchant/change-password")}>
             Ubah Kata Sandi
           </Tab>
         </TabsList>
