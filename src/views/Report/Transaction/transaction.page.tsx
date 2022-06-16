@@ -143,7 +143,7 @@ const TransactionReportPage = () => {
     {
       name: "Status",
       cell: (row: TransactionData) => {
-        return row.status ? (
+        return row.status === 'IN' ? (
           <Stack direction={"row"} alignItems={"center"} spacing={1}>
             <IconArrowDownCircle color={"green"} />
             <NormalText color={"green"}>Masuk</NormalText>
