@@ -1,7 +1,6 @@
 import React, { ReactNode } from "react";
 import Helmet from "react-helmet";
 import Header from "./Templates/Header";
-import Sidebar from "./Templates/Sidebar";
 import NewSideBar from "./Templates/Sidebar/newSidebar";
 import { Container } from "./merchant.styles";
 import useWindowDimensions from "../../hooks/useWIndowDimensions";

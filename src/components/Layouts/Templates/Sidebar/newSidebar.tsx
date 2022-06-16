@@ -76,7 +76,6 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
                       marginLeft: 20,
                     }}
                     src={SandboxLogo}
-                    className="elevation-2"
                     alt="User Image"
                   />
                 </div>

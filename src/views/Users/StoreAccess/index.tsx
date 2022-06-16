@@ -180,7 +180,7 @@ const StoreAccessPage = () => {
           </Grid>
         );
       },
-      sortable: true,
+      sortable: false,
     },
     {
       name: "Aksi",
