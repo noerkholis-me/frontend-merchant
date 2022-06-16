@@ -36,46 +36,46 @@ const Page = () => {
       sortable: true,
       center: true,
     },
-    {
-      name: "Tipe Pemakaian",
-      selector: (row: any) => {
-        return (
-          <div>
-            <NormalText margin={"0px 0px 15px 0px"} fontSize={"12px"}>
-              {row.usage_type}
-            </NormalText>
-          </div>
-        );
-      },
-      sortable: true,
-      center: true,
-    },
-    {
-      name: "Nilai Pemakaian Loyalti",
-      selector: (row: any) => {
-        return (
-          <div style={{ paddingTop: 10, paddingBottom: 10, height: "100%" }}>
-            <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
-              {row.loyalty_usage_value}
-            </NormalText>
-          </div>
-        );
-      },
-      sortable: true,
-      center: true,
-    },
-    {
-      name: "Maks. Nilai Loyalti",
-      selector: (row: any) => {
-        return (
-          <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
-            {row.max_loyalty_usage_value}
-          </NormalText>
-        );
-      },
-      sortable: true,
-      center: true,
-    },
+    // {
+    //   name: "Tipe Pemakaian",
+    //   selector: (row: any) => {
+    //     return (
+    //       <div>
+    //         <NormalText margin={"0px 0px 15px 0px"} fontSize={"12px"}>
+    //           {row.usage_type}
+    //         </NormalText>
+    //       </div>
+    //     );
+    //   },
+    //   sortable: true,
+    //   center: true,
+    // },
+    // {
+    //   name: "Nilai Pemakaian Loyalti",
+    //   selector: (row: any) => {
+    //     return (
+    //       <div style={{ paddingTop: 10, paddingBottom: 10, height: "100%" }}>
+    //         <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
+    //           {row.loyalty_usage_value}
+    //         </NormalText>
+    //       </div>
+    //     );
+    //   },
+    //   sortable: true,
+    //   center: true,
+    // },
+    // {
+    //   name: "Maks. Nilai Loyalti",
+    //   selector: (row: any) => {
+    //     return (
+    //       <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
+    //         {row.max_loyalty_usage_value}
+    //       </NormalText>
+    //     );
+    //   },
+    //   sortable: true,
+    //   center: true,
+    // },
 
     {
       name: "Tipe Cashback",

@@ -25,10 +25,23 @@ const ProfilPage = () => {
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
-    firstName: "",
-    lastName: "",
+    name: "",
+    merchantUrl: "",
     email: "",
-    role: {
+    telepon: "",
+    alamat: "",
+    kodePos: "",
+    provinsi: {
+      id: null,
+      name: "",
+      description: "",
+    },
+    kota: {
+      id: null,
+      name: "",
+      description: "",
+    },
+    kecamatan: {
       id: null,
       name: "",
       description: "",
@@ -36,10 +49,15 @@ const ProfilPage = () => {
   });
   const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({
-    firstName: "",
-    lastName: "",
+    name: "",
+    merchantUrl: "",
     email: "",
-    role: "",
+    telepon: "",
+    alamat: "",
+    provinsi: "",
+    kota: "",
+    kecamatan: "",
+    kodePos: "",
   });
 
   const {
@@ -63,10 +81,10 @@ const ProfilPage = () => {
 
   const handleAddUser = () => {
     let dataObject = {
-      first_name: dataAdd.firstName,
-      last_name: dataAdd.lastName,
+      first_name: dataAdd.name,
+      last_name: dataAdd.telepon,
       email: dataAdd.email,
-      role_id: dataAdd.role.id,
+      role_id: dataAdd.provinsi.id,
       access_token: Auth.data.access_token,
     };
     thunkDispatch(createUser(dataObject))
@@ -94,41 +112,46 @@ const ProfilPage = () => {
 
   const handleValidate = () => {
     if (
-      !dataAdd.firstName ||
-      !dataAdd.lastName ||
+      !dataAdd.name ||
+      !dataAdd.merchantUrl ||
       !dataAdd.email ||
-      !dataAdd.role.name
+      !dataAdd.telepon ||
+      !dataAdd.alamat ||
+      !dataAdd.provinsi.name ||
+      !dataAdd.kota.name ||
+      !dataAdd.kecamatan.name ||
+      !dataAdd.kodePos
     ) {
       const regex =
         /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
       setErrorValidasi({
         ...errorValidasi,
-        firstName: !dataAdd.firstName ? "Nama depan wajib diisi" : "",
-        lastName: !dataAdd.lastName ? "Nama belakang wajib diisi" : "",
+        name: !dataAdd.name ? "Nama wajib diisi" : "",
+        merchantUrl: !dataAdd.merchantUrl ? "Merchant URL wajib diisi" : "",
         email: !dataAdd.email
           ? "Email wajib diisi"
           : regex.test(dataAdd.email) === false
           ? "Format data harus email (contoh : email@sandbox.co.id)"
           : "",
-        role: !dataAdd.role.name ? "Role wajib diisi" : "",
-      });
-    } else if (dataAdd.firstName.length > 50 || dataAdd.lastName.length > 50) {
-      setErrorValidasi({
-        ...errorValidasi,
-        firstName:
-          dataAdd.firstName.length > 50 ? "Maks 50 karakter nama depan" : "",
-        lastName:
-          dataAdd.lastName.length > 50 ? "Maks 50 karakter nama belakang" : "",
-        email: "",
-        role: "",
+        telepon: !dataAdd.telepon ? "Telepon wajib diisi" : "",
+        alamat: !dataAdd.alamat ? "Alamat wajib diisi" : "",
+        provinsi: !dataAdd.provinsi.name ? "Provinsi wajib diisi" : "",
+        kota: !dataAdd.kota.name ? "kota/kabupaten wajib diisi" : "",
+        kecamatan: !dataAdd.kecamatan.name ? "kecamatan wajib diisi" : "",
+        kodePos: !dataAdd.kodePos ? "Kode Pos wajib diisi" : "",
       });
     } else {
       setErrorValidasi({
         ...errorValidasi,
-        firstName: "",
-        lastName: "",
+        name: "",
+        merchantUrl: "",
         email: "",
-        role: "",
+        telepon: "",
+        alamat: "",
+        provinsi: "",
+        kota: "",
+        kecamatan: "",
+        kodePos: "",
       });
       handleAddUser();
     }
@@ -145,51 +168,17 @@ const ProfilPage = () => {
               fontSize={"18px"}
               margin={"0 0 20px 0"}
             >
-              Profil User
+              Profil Merchant
             </NormalText>
             <form>
               <NormalText
-                textAlign="left"
-                margin={"20px 0 5px 0"}
-                fontSize={"14px"}
+                textAlign="start"
+                fontWeight={"bold"}
+                fontSize={"15px"}
+                margin={"10px 0 20px 0"}
               >
-                Nama Depan *
+                Informasi Akun
               </NormalText>
-              <TextField
-                type={"text"}
-                style={{ height: 45 }}
-                value={dataAdd.firstName}
-                onChange={(event: any) =>
-                  setDataAdd({
-                    ...dataAdd,
-                    firstName: event.target.value,
-                  })
-                }
-                validationType={errorValidasi.firstName ? "ERROR" : ""}
-                validationText={errorValidasi.firstName}
-                placeholder="Masukkan nama depan anda "
-              />
-              <NormalText
-                textAlign="left"
-                margin={"20px 0 5px 0"}
-                fontSize={"14px"}
-              >
-                Nama Belakang *
-              </NormalText>
-              <TextField
-                type={"text"}
-                style={{ height: 45 }}
-                value={dataAdd.lastName}
-                onChange={(event: any) =>
-                  setDataAdd({
-                    ...dataAdd,
-                    lastName: event.target.value,
-                  })
-                }
-                validationType={errorValidasi.lastName ? "ERROR" : ""}
-                validationText={errorValidasi.lastName}
-                placeholder="Masukkan nama belakang anda"
-              />
               <NormalText
                 textAlign="left"
                 margin={"20px 0 5px 0"}
@@ -216,7 +205,99 @@ const ProfilPage = () => {
                 margin={"20px 0 5px 0"}
                 fontSize={"14px"}
               >
-                Role *
+                Nama *
+              </NormalText>
+              <TextField
+                type={"text"}
+                style={{ height: 45 }}
+                value={dataAdd.name}
+                onChange={(event: any) =>
+                  setDataAdd({
+                    ...dataAdd,
+                    name: event.target.value,
+                  })
+                }
+                validationType={errorValidasi.name ? "ERROR" : ""}
+                validationText={errorValidasi.name}
+                placeholder="Masukkan nama anda "
+              />
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Merchant URL *
+              </NormalText>
+              <TextField
+                type={"text"}
+                style={{ height: 45 }}
+                value={dataAdd.merchantUrl}
+                onChange={(event: any) =>
+                  setDataAdd({
+                    ...dataAdd,
+                    merchantUrl: event.target.value,
+                  })
+                }
+                validationType={errorValidasi.merchantUrl ? "ERROR" : ""}
+                validationText={errorValidasi.merchantUrl}
+                placeholder="Masukkan merchant URL anda"
+              />
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Telepon *
+              </NormalText>
+              <TextField
+                type={"tel"}
+                value={dataAdd.telepon}
+                style={{ height: 45 }}
+                onChange={(event: any) =>
+                  setDataAdd({
+                    ...dataAdd,
+                    telepon: event.target.value,
+                  })
+                }
+                validationType={errorValidasi.telepon ? "ERROR" : ""}
+                validationText={errorValidasi.telepon}
+                placeholder="Masukkan telepon anda"
+              />
+              <NormalText
+                textAlign="start"
+                fontWeight={"bold"}
+                fontSize={"15px"}
+                margin={"10px 0 20px 0"}
+              >
+                Informasi Perusahaan
+              </NormalText>
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Alamat *
+              </NormalText>
+              <TextField
+                type={"text"}
+                value={dataAdd.alamat}
+                style={{ height: 45 }}
+                onChange={(event: any) =>
+                  setDataAdd({
+                    ...dataAdd,
+                    alamat: event.target.value,
+                  })
+                }
+                validationType={errorValidasi.alamat ? "ERROR" : ""}
+                validationText={errorValidasi.alamat}
+                placeholder="Masukkan alamat anda"
+              />
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Provinsi *
               </NormalText>
               <Autocomplete
                 id="combo-box-demo"
@@ -226,7 +307,7 @@ const ProfilPage = () => {
                 onChange={(event: any, value: any) =>
                   setDataAdd({
                     ...dataAdd,
-                    role: value,
+                    provinsi: value,
                   })
                 }
                 sx={{ width: "100%" }}
@@ -235,14 +316,99 @@ const ProfilPage = () => {
                     {...params}
                     style={{ fontSize: 14 }}
                     size="small"
-                    placeholder="Masukkan role anda"
-                    value={dataAdd.role}
+                    placeholder="Masukkan provinsi anda"
+                    value={dataAdd.provinsi}
                   />
                 )}
               />
               <FormHelperText style={{ color: "#f12147" }}>
-                {errorValidasi.role}
+                {errorValidasi.provinsi}
               </FormHelperText>
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Kota/Kabupaten *
+              </NormalText>
+              <Autocomplete
+                id="combo-box-demo"
+                // options={top100Films}
+                options={roles}
+                getOptionLabel={(option) => option.name || ""}
+                onChange={(event: any, value: any) =>
+                  setDataAdd({
+                    ...dataAdd,
+                    kota: value,
+                  })
+                }
+                sx={{ width: "100%" }}
+                renderInput={(params) => (
+                  <TextFieldMUI
+                    {...params}
+                    style={{ fontSize: 14 }}
+                    size="small"
+                    placeholder="Masukkan kota/kabupaten anda"
+                    value={dataAdd.kota}
+                  />
+                )}
+              />
+              <FormHelperText style={{ color: "#f12147" }}>
+                {errorValidasi.kota}
+              </FormHelperText>
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Kecamatan *
+              </NormalText>
+              <Autocomplete
+                id="combo-box-demo"
+                // options={top100Films}
+                options={roles}
+                getOptionLabel={(option) => option.name || ""}
+                onChange={(event: any, value: any) =>
+                  setDataAdd({
+                    ...dataAdd,
+                    kecamatan: value,
+                  })
+                }
+                sx={{ width: "100%" }}
+                renderInput={(params) => (
+                  <TextFieldMUI
+                    {...params}
+                    style={{ fontSize: 14 }}
+                    size="small"
+                    placeholder="Masukkan kecamatan anda"
+                    value={dataAdd.kecamatan}
+                  />
+                )}
+              />
+              <FormHelperText style={{ color: "#f12147" }}>
+                {errorValidasi.kecamatan}
+              </FormHelperText>
+              <NormalText
+                textAlign="left"
+                margin={"20px 0 5px 0"}
+                fontSize={"14px"}
+              >
+                Kode Pos *
+              </NormalText>
+              <TextField
+                type={"text"}
+                value={dataAdd.kodePos}
+                style={{ height: 45 }}
+                onChange={(event: any) =>
+                  setDataAdd({
+                    ...dataAdd,
+                    kodePos: event.target.value,
+                  })
+                }
+                validationType={errorValidasi.kodePos ? "ERROR" : ""}
+                validationText={errorValidasi.kodePos}
+                placeholder="Masukkan kode pos anda"
+              />
               <Box textAlign={"start"} margin={"20px 0 0 0 "}>
                 {/* <Button
                   variant={"danger"}
