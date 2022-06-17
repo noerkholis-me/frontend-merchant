@@ -114,46 +114,40 @@ const Page = () => {
       sortable: true,
       center: true,
     },
-    {
-      name: "Aksi",
-      center: true,
-      cell: (row: any) => {
-        return (
-          <Grid
-            container
-            direction="row"
-            justifyContent="center"
-            alignItems="center"
-          >
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => {
-                console.log("EDIT ROW", row);
-                navigate("/setting/loyaltysetting/edit", {
-                  state: { data: row, statusUrl: "edit" },
-                });
-              }}
-            >
-              <Edit />
-            </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              // onClick={() => handleDeleteUser(row.id)}
-            >
-              <Delete />
-            </IconButton>
-          </Grid>
-        );
-      },
-    },
+    // {
+    //   name: "Aksi",
+    //   center: true,
+    //   cell: (row: any) => {
+    //     return (
+    //       <Grid
+    //         container
+    //         direction="row"
+    //         justifyContent="center"
+    //         alignItems="center"
+    //       >
+    //         <IconButton
+    //           aria-label="edit"
+    //           color="primary"
+    //           onClick={() => {
+    //             console.log("EDIT ROW", row);
+    //             navigate("/setting/loyaltysetting/edit", {
+    //               state: { data: row, statusUrl: "edit" },
+    //             });
+    //           }}
+    //         >
+    //           <Edit />
+    //         </IconButton>
+    //         <IconButton
+    //           aria-label="delete"
+    //           color="error"
+    //         >
+    //           <Delete />
+    //         </IconButton>
+    //       </Grid>
+    //     );
+    //   },
+    // },
   ];
-
-  const handleProses = (orderNo: any) => {
-    setOrderNo(orderNo);
-    setChangeStatus(true);
-  };
 
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");

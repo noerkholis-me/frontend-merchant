@@ -87,7 +87,7 @@ const Header = ({ open, onHamburgerClick }: HeaderProps) => {
           </a>
         </List>
         <List className="nav-item">
-          <a className="nav-link">
+          <a className="nav-link" onClick={() => navigate("/help")}>
             <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
               Bantuan
             </NormalText>
@@ -129,7 +129,13 @@ const Header = ({ open, onHamburgerClick }: HeaderProps) => {
                 <div style={{ flexDirection: "column" }}>
                   <a
                     className="nav-link"
-                    onClick={() => navigate("/profile/merchant/profil")}
+                    onClick={() =>
+                      Auth.data &&
+                      Auth.data.user_type &&
+                      Auth.data.user_type === "merchant"
+                        ? navigate("/profile/merchant/profil")
+                        : navigate("/profile/user/profil")
+                    }
                   >
                     <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
                       Profil
@@ -138,7 +144,11 @@ const Header = ({ open, onHamburgerClick }: HeaderProps) => {
                   <a
                     className="nav-link"
                     onClick={() =>
-                      navigate("/profile/merchant/change-password")
+                      Auth.data &&
+                      Auth.data.user_type &&
+                      Auth.data.user_type === "merchant"
+                        ? navigate("/profile/merchant/change-password")
+                        : navigate("/profile/user/change-password")
                     }
                   >
                     <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>

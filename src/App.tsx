@@ -87,6 +87,9 @@ import UbahSandiUser from "./views/Profile/User/ResetPassword";
 import ProfilMerchant from "./views/Profile/Merchant/Profil";
 import UbahSandiMerchant from "./views/Profile/Merchant/ResetPassword";
 
+//help
+import HelpPage from "./views/Help";
+
 const App = () => {
   return (
     <Routes>
@@ -242,7 +245,6 @@ const App = () => {
         path="/setting/loyaltysetting/edit"
         element={<LoyaltyPageCreate />}
       />
-
       {/* profil */}
       <Route path="/profile/user/profil" element={<ProfilUser />} />
       <Route path="/profile/user/change-password" element={<UbahSandiUser />} />
@@ -251,6 +253,8 @@ const App = () => {
         path="/profile/merchant/change-password"
         element={<UbahSandiMerchant />}
       />
+      {/* Help */}
+      <Route path="/help" element={<HelpPage />} />
     </Routes>
   );
 };
