@@ -239,7 +239,7 @@ const features: MenuTypes[] = [
     text: "Report",
     path: "#",
     type: "collapse",
-    permission: [],
+    permission: ['Transaction@is_view'],
     icon: IcReport,
     children: [
       {
@@ -247,14 +247,14 @@ const features: MenuTypes[] = [
         text: "Order",
         path: "/report/order",
         type: "item",
-        permission: [],
+        permission: ['Transaction@is_view'],
       },
       {
         id: "transactionreport",
         text: "Transaksi",
         path: "/report/transaction",
         type: "item",
-        permission: [],
+        permission: ['Transaction@is_view'],
       },
     ],
   },

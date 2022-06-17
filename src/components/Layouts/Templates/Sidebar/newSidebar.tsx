@@ -37,10 +37,15 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
   const checkFeatures = (permission: string[]) => {
     let result = false;
     if (Auth && Auth.data && Auth.data.features_and_permissions) {
-      Auth.data.features_and_permissions.some((r) =>
+      let finder = Auth.data.features_and_permissions.find((r) =>
         permission.includes(`${r.feature_name}@is_view`)
       );
-      result = true;
+
+      if (finder) {
+        if (finder.is_view) {
+          result = true;
+        }
+      }
     }
 
     return result;
@@ -76,6 +81,7 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
                       marginLeft: 20,
                     }}
                     src={SandboxLogo}
+                    className="elevation-2"
                     alt="User Image"
                   />
                 </div>
@@ -101,59 +107,56 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
           <SidebarContent>
             <Menu iconShape="square">
               {features &&
-                features.map((item, index) => (
-                  <div key={"menu-" + index}>
-                    {checkFeatures(item.permission) &&
-                      (item.type === "collapse" ? (
-                        <SubMenu
-                          title={item.text}
-                          icon={
-                            <img
-                              src={item.icon}
-                              alt="icon"
-                              style={{ width: "20px", height: "20px" }}
-                            />
-                          }
-                        >
-                          {item.children &&
-                            item.children.length !== 0 &&
-                            item.children.map(
-                              (x, y) =>
-                                checkFeatures(x.permission) && (
-                                  <MenuItem
-                                    active={
-                                      window.location.pathname === x.path
-                                        ? true
-                                        : false
-                                    }
-                                  >
-                                    {x.text}
-                                    <Link to={x.path} />
-                                  </MenuItem>
-                                )
-                            )}
-                        </SubMenu>
-                      ) : (
-                        <MenuItem
-                          active={
-                            window.location.pathname === item.path
-                              ? true
-                              : false
-                          }
-                          icon={
-                            <img
-                              src={item.icon}
-                              alt="icon"
-                              style={{ width: "20px", height: "20px" }}
-                            />
-                          }
-                        >
-                          {item.text}
-                          <Link to={item.path} />
-                        </MenuItem>
-                      ))}
-                  </div>
-                ))}
+                features.map(
+                  (item, index) =>
+                    checkFeatures(item.permission) &&
+                    (item.type === "collapse" ? (
+                      <SubMenu
+                        title={item.text}
+                        icon={
+                          <img
+                            src={item.icon}
+                            alt="icon"
+                            style={{ width: "20px", height: "20px" }}
+                          />
+                        }
+                      >
+                        {item.children &&
+                          item.children.length !== 0 &&
+                          item.children.map(
+                            (x, y) =>
+                              checkFeatures(x.permission) && (
+                                <MenuItem
+                                  active={
+                                    window.location.pathname === x.path
+                                      ? true
+                                      : false
+                                  }
+                                >
+                                  {x.text}
+                                  <Link to={x.path} />
+                                </MenuItem>
+                              )
+                          )}
+                      </SubMenu>
+                    ) : (
+                      <MenuItem
+                        active={
+                          window.location.pathname === item.path ? true : false
+                        }
+                        icon={
+                          <img
+                            src={item.icon}
+                            alt="icon"
+                            style={{ width: "20px", height: "20px" }}
+                          />
+                        }
+                      >
+                        {item.text}
+                        <Link to={item.path} />
+                      </MenuItem>
+                    ))
+                )}
             </Menu>
           </SidebarContent>
         </ProSidebar>
