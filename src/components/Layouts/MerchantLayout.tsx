@@ -21,7 +21,7 @@ const MerchantLayout = ({ children, title }: Props) => {
   const { width } = useWindowDimensions();
   const {
     thunkDispatch,
-    storeState: { Customize, Auth },
+    storeState: { Customize },
   } = useRedux();
 
   const handleClick = () => {
@@ -32,11 +32,11 @@ const MerchantLayout = ({ children, title }: Props) => {
       });
   };
 
-  React.useEffect(() => {
-    if (!auth.isAuthenticated()) {
-      navigate("/login");
-    }
-  }, []);
+  // React.useEffect(() => {
+  //   if (!auth && !auth.isAuthenticated()) {
+  //     navigate("/login");
+  //   }
+  // }, []);
 
   return (
     <>
