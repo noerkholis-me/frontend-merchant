@@ -151,7 +151,7 @@ const features: MenuTypes[] = [
       },
       {
         id: "pupsetup",
-        text: "Pickup Point Setuo",
+        text: "Pickup Point Setup",
         path: "/stores/pickup-point-setup/list",
         type: "item",
         permission: ["Pickup Point Store@is_view"],
