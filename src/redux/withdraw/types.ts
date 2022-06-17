@@ -19,8 +19,11 @@ export interface MetaProps {
 }
 
 export interface WithdrawData {
-  request_number: string,
-  date: string,
-  status: string,
-  amount: string
+  amount: string;
+  date: string;
+  request_by: string;
+  request_number: string;
+  status: string;
+  store_id: number;
+  store_name: string;
 }
