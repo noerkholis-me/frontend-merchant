@@ -118,7 +118,7 @@ const features: MenuTypes[] = [
     text: "Toko",
     path: "#",
     type: "collapse",
-    permission: [],
+    permission: ['Store@is_view', 'Pickup Point@is_view', 'Pickup Point Store@is_view'],
     icon: IcStore,
     children: [
       {
@@ -151,7 +151,7 @@ const features: MenuTypes[] = [
       },
       {
         id: "pupsetup",
-        text: "Pickup Point Setuo",
+        text: "Pickup Point Setup",
         path: "/stores/pickup-point-setup/list",
         type: "item",
         permission: ["Pickup Point Store@is_view"],
