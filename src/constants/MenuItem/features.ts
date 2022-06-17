@@ -52,6 +52,23 @@ const features: MenuTypes[] = [
     ],
   },
   {
+    id: "customer",
+    text: "Customer",
+    path: "#",
+    type: "collapse",
+    permission: ["Customer@is_view"],
+    icon: IcUser,
+    children: [
+      {
+        id: "banner",
+        text: "Daftar Customer",
+        path: "/customer/list",
+        type: "item",
+        permission: ["Customer@is_view"],
+      },
+    ],
+  },
+  {
     id: "product",
     text: "Produk",
     path: "#",
@@ -222,7 +239,7 @@ const features: MenuTypes[] = [
     text: "Report",
     path: "#",
     type: "collapse",
-    permission: [],
+    permission: ['Transaction@is_view'],
     icon: IcReport,
     children: [
       {
@@ -230,14 +247,14 @@ const features: MenuTypes[] = [
         text: "Order",
         path: "/report/order",
         type: "item",
-        permission: [],
+        permission: ['Transaction@is_view'],
       },
       {
         id: "transactionreport",
         text: "Transaksi",
         path: "/report/transaction",
         type: "item",
-        permission: [],
+        permission: ['Transaction@is_view'],
       },
     ],
   },
