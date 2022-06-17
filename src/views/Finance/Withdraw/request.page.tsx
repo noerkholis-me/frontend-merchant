@@ -16,7 +16,10 @@ import { useNavigate } from "react-router-dom";
 
 const RequestWithdrawPage = () => {
   const navigate = useNavigate();
-  const { thunkDispatch } = useRedux();
+  const {
+    thunkDispatch,
+    storeState: { Auth },
+  } = useRedux();
   const [stores, setStores] = React.useState<ListStoreData[]>();
   const [banks, setBanks] = React.useState<BankTypes[]>();
   const [submit, setSubmit] = React.useState(false);
@@ -37,7 +40,7 @@ const RequestWithdrawPage = () => {
       payload.account_number &&
       payload.amount &&
       Number(payload.amount) >= 10000 &&
-      Number(payload.amount) <= Number(balances.active)
+      Number(payload.amount) <= Number(balances.total_balance)
     ) {
       return true;
     } else {
@@ -111,7 +114,11 @@ const RequestWithdrawPage = () => {
           fontWeight={"bold"}
           margin={"10px 0 10px 0"}
         >
-          {formatCurrency(Number(balances.active ?? ""))}
+          {Auth &&
+          Auth.status === "success" &&
+          Auth.data.profile_data.type === "MERCHANT"
+            ? formatCurrency(Number(balances.total_balance ?? 0))
+            : formatCurrency(Number(balances.active ?? 0))}
         </NormalText>
         <NormalText fontSize={"14px"} fontWeight={"bold"}>
           Notes:
@@ -194,7 +201,7 @@ const RequestWithdrawPage = () => {
               setPayload({ ...payload, amount: e.value });
             }}
           />
-          {Number(payload.amount) > Number(balances.active) ? (
+          {Number(payload.amount) > Number(balances.total_balance) ? (
             <NormalText color={"red"} fontSize={"10px"}>
               Nominal tidak boleh melebihi saldo
             </NormalText>

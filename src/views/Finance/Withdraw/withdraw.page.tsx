@@ -19,7 +19,10 @@ import { useNavigate } from "react-router-dom";
 import axios, { AxiosRequestConfig } from "axios";
 
 const WithdrawPage = () => {
-  const { thunkDispatch } = useRedux();
+  const {
+    thunkDispatch,
+    storeState: { Auth },
+  } = useRedux();
   const navigate = useNavigate();
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(10);
@@ -108,7 +111,7 @@ const WithdrawPage = () => {
   };
 
   React.useEffect(() => {
-    thunkDispatch(getActiveBalance("121"))
+    thunkDispatch(getActiveBalance())
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
@@ -154,12 +157,12 @@ const WithdrawPage = () => {
     },
     {
       name: "Toko",
-      selector: (row: any) => row.account_name ?? "-",
+      selector: (row: any) => row.store_name,
       sortable: true,
     },
     {
       name: "User",
-      selector: (row: any) => row.account_name ?? "-",
+      selector: (row: any) => row.request_by,
       sortable: true,
     },
   ];
@@ -177,7 +180,12 @@ const WithdrawPage = () => {
           alignItems={"center"}
         >
           <NormalText fontSize="20px" fontWeight="bold">
-            Saldo Anda: {formatCurrency(Number(balances.active ?? 0))}
+            Saldo Anda:{" "}
+            {Auth &&
+            Auth.status === "success" &&
+            Auth.data.profile_data.type === "MERCHANT"
+              ? formatCurrency(Number(balances.total_balance ?? 0))
+              : formatCurrency(Number(balances.active ?? 0))}
           </NormalText>
           <Button
             variant="primary"
