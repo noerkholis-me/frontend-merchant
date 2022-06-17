@@ -106,7 +106,7 @@ const App = () => {
       <Route path="/stores/store/form" element={<StoreForm />} />
       <Route path="/stores/store/view/:id" element={<DetailStore />} />
       <Route path="/stores/store/:id/update" element={<UpdateStoreForm />} />
-      <Route path="/stores/tabletype/list" element={<TableTypeList />} />
+      {/* <Route path="/stores/tabletype/list" element={<TableTypeList />} />
       <Route path="/stores/tabletype/form" element={<TableTypeForm />} />
       <Route
         path="/stores/tabletype/:id/update"
@@ -114,7 +114,7 @@ const App = () => {
       />
       <Route path="/stores/table/list" element={<TableList />} />
       <Route path="/stores/table/form" element={<TableForm />} />
-      <Route path="/stores/table/:id/update" element={<TableUpdateForm />} />
+      <Route path="/stores/table/:id/update" element={<TableUpdateForm />} /> */}
       <Route path="/products/product/list" element={<ProductList />} />
       <Route path="/products/product/form" element={<ProductForm />} />
       <Route path="/products/product/view/:id" element={<ProductView />} />
