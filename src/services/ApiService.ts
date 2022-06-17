@@ -5,11 +5,10 @@ import AuthService from './AuthService'
 const ApiService = () => {
     const auth = new AuthService()
     const token = auth.getToken()
-    console.log('AWW', auth.isAuthenticated())
     let instance = axios.create({
         baseURL: process.env.REACT_APP_API_URL,
         headers: {
-            api_key: process.env.REACT_APP_API_KEY
+            api_key: process.env.REACT_APP_API_KEY,
         },
     });
 
@@ -23,8 +22,8 @@ const ApiService = () => {
         },
         err => {
             if (err.response.status === 401) {
-                // localStorage.removeItem('@sandboxdata')
-                // window.location.pathname = '/login'
+                localStorage.removeItem('@sandboxdata')
+                window.location.pathname = '/login'
                 console.log('Got Error 401')
             }
             if (err.response.status === 503) {
