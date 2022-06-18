@@ -98,7 +98,7 @@ const TextField = ({
 };
 
 const BoxIcon = styled.div<Props>`
-  width: 30px;
+  width: 40px;
   background: #e9ecef;
   justify-content: center;
   padding: 5px;

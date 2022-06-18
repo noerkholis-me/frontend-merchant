@@ -27,6 +27,7 @@ const Login = () => {
   const [isNotRegistered, setIsNotRegistered] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
   const [isLoginFailed, setIsLoginFailed] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [credentials, setCredentials] = useState<AuthLoginProps>({
     email: "",
@@ -45,6 +46,7 @@ const Login = () => {
     if (
       credentials.email &&
       validateEmail(credentials.email) &&
+      credentials.password.length >= 8 &&
       credentials.password
     ) {
       thunkDispatch(AuthLogin(credentials))
@@ -52,9 +54,16 @@ const Login = () => {
         .then((res) => {
           if (res.status === "error") {
             setIsLoginFailed(true);
+            if (res.error.response) {
+              setErrorMessage(res.error.response.data.message);
+            } else {
+              toast.error(res.error.message);
+            }
           } else {
-            navigate("/");
-            setIsLoginFailed(false);
+            setTimeout(() => {
+              navigate("/");
+              setIsLoginFailed(false);
+            }, 1000);
           }
         })
         .catch((err) => {
@@ -93,8 +102,8 @@ const Login = () => {
         >
           Lupa kata sandi
         </NormalText>
-        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          Masukkan alamat email Anda di bawah ini <br /> dan kami akan
+        <NormalText textAlign="center" fontSize={"15px"} margin={"0 0 20px 0"}>
+          Masukkan alamat email anda di bawah ini <br /> dan kami akan
           mengirimkan tautan untuk mereset <br /> kata sandi Anda
         </NormalText>
         <form onSubmit={submitForgotPassword}>
@@ -109,7 +118,7 @@ const Login = () => {
             validationText="Email tidak terdaftar"
             placeholder="Masukkan alamat email Anda"
           ></TextField>
-          <Box textAlign={"center"}>
+          <Box textAlign={"center"} margin={"10px 0 0 0"}>
             <Button variant={"primary"}>Kirim Permintaan</Button>
           </Box>
         </form>
@@ -135,14 +144,18 @@ const Login = () => {
             >
               <Stack direction={"column"} alignItems={"center"}>
                 <Boxs>
-                  <NormalText textAlign="center" fontSize="25px">
+                  <NormalText
+                    textAlign="center"
+                    fontSize="25px"
+                    fontWeight="bold"
+                  >
                     Login
                   </NormalText>
                   <NormalText
                     textAlign="center"
                     margin="0 0 15px 0"
                     wordBreak="break-word"
-                    fontSize={"1.25rem"}
+                    fontSize={"14px"}
                   >
                     Silakan masukkan informasi Anda di bawah ini untuk
                     melanjutkan
@@ -154,7 +167,8 @@ const Login = () => {
                       fontSize={"15px"}
                       color={"#f12147"}
                     >
-                      Email atau password salah
+                      {/* Email atau password salah */}
+                      {errorMessage}
                     </NormalText>
                   )}
                   <form onSubmit={handleLogin}>
