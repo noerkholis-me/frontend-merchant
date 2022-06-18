@@ -17,12 +17,12 @@ import StoreList from "./views/Stores/Store/list";
 import StoreForm from "./views/Stores/Store/form";
 import UpdateStoreForm from "./views/Stores/Store/update";
 import DetailStore from "./views/Stores/Store/view";
-import TableTypeList from "./views/Stores/TableType/list";
-import TableTypeForm from "./views/Stores/TableType/form";
-import TableTypeUpdate from "./views/Stores/TableType/update";
-import TableList from "./views/Stores/TableList/list";
-import TableForm from "./views/Stores/TableList/form";
-import TableUpdateForm from "./views/Stores/TableList/update";
+// import TableTypeList from "./views/Stores/TableType/list";
+// import TableTypeForm from "./views/Stores/TableType/form";
+// import TableTypeUpdate from "./views/Stores/TableType/update";
+// import TableList from "./views/Stores/TableList/list";
+// import TableForm from "./views/Stores/TableList/form";
+// import TableUpdateForm from "./views/Stores/TableList/update";
 import BrandsPage from "./views/Products/Brands";
 import ProductList from "./views/Products/Product/list";
 import ProductView from "./views/Products/Product/view";
@@ -81,6 +81,16 @@ import StoreAccessAddPage from "./views/Users/StoreAccess/create";
 import LoyaltyPageList from "./views/Setting/loyalty";
 import LoyaltyPageCreate from "./views/Setting/loyalty/create";
 import RequestWithdrawPage from "./views/Finance/Withdraw/request.page";
+import CustomerListPage from "./views/Customer/list.page";
+
+//profil
+import ProfilUser from "./views/Profile/User/Profil";
+import UbahSandiUser from "./views/Profile/User/ResetPassword";
+import ProfilMerchant from "./views/Profile/Merchant/Profil";
+import UbahSandiMerchant from "./views/Profile/Merchant/ResetPassword";
+
+//help
+import HelpPage from "./views/Help";
 
 const App = () => {
   return (
@@ -105,7 +115,7 @@ const App = () => {
       <Route path="/stores/store/form" element={<StoreForm />} />
       <Route path="/stores/store/view/:id" element={<DetailStore />} />
       <Route path="/stores/store/:id/update" element={<UpdateStoreForm />} />
-      <Route path="/stores/tabletype/list" element={<TableTypeList />} />
+      {/* <Route path="/stores/tabletype/list" element={<TableTypeList />} />
       <Route path="/stores/tabletype/form" element={<TableTypeForm />} />
       <Route
         path="/stores/tabletype/:id/update"
@@ -113,7 +123,7 @@ const App = () => {
       />
       <Route path="/stores/table/list" element={<TableList />} />
       <Route path="/stores/table/form" element={<TableForm />} />
-      <Route path="/stores/table/:id/update" element={<TableUpdateForm />} />
+      <Route path="/stores/table/:id/update" element={<TableUpdateForm />} /> */}
       <Route path="/products/product/list" element={<ProductList />} />
       <Route path="/products/product/form" element={<ProductForm />} />
       <Route path="/products/product/view/:id" element={<ProductView />} />
@@ -195,6 +205,8 @@ const App = () => {
       />
       <Route path="/setting/appsetting" element={<AppSettingPage />} />
       <Route path="/setting/feesetting" element={<FeeSettingPage />} />
+      {/* Customer */}
+      <Route path="/customer/list" element={<CustomerListPage />} />
       {/* pup setup */}
       <Route
         path="/stores/pickup-point-setup/list"
@@ -223,7 +235,10 @@ const App = () => {
       {/* Finances Route */}
       <Route path="/finance/bank" element={<BankPage />} />
       <Route path="/finance/withdraw" element={<WithdrawPage />} />
-      <Route path="/finance/withdraw/request" element={<RequestWithdrawPage />} />
+      <Route
+        path="/finance/withdraw/request"
+        element={<RequestWithdrawPage />}
+      />
       {/* Report Router */}
       <Route path="/report/transaction" element={<TransactionReportPage />} />
       <Route path="/report/order" element={<OrderReportPage />} />
@@ -239,6 +254,16 @@ const App = () => {
         path="/setting/loyaltysetting/edit"
         element={<LoyaltyPageCreate />}
       />
+      {/* profil */}
+      <Route path="/profile/user/profil" element={<ProfilUser />} />
+      <Route path="/profile/user/change-password" element={<UbahSandiUser />} />
+      <Route path="/profile/merchant/profil" element={<ProfilMerchant />} />
+      <Route
+        path="/profile/merchant/change-password"
+        element={<UbahSandiMerchant />}
+      />
+      {/* Help */}
+      <Route path="/help" element={<HelpPage />} />
     </Routes>
   );
 };

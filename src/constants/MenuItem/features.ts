@@ -52,6 +52,23 @@ const features: MenuTypes[] = [
     ],
   },
   {
+    id: "customer",
+    text: "Customer",
+    path: "#",
+    type: "collapse",
+    permission: ["Customer@is_view"],
+    icon: IcUser,
+    children: [
+      {
+        id: "banner",
+        text: "Daftar Customer",
+        path: "/customer/list",
+        type: "item",
+        permission: ["Customer@is_view"],
+      },
+    ],
+  },
+  {
     id: "product",
     text: "Produk",
     path: "#",
@@ -101,7 +118,7 @@ const features: MenuTypes[] = [
     text: "Toko",
     path: "#",
     type: "collapse",
-    permission: [],
+    permission: ['Store@is_view', 'Pickup Point@is_view', 'Pickup Point Store@is_view'],
     icon: IcStore,
     children: [
       {
@@ -111,20 +128,20 @@ const features: MenuTypes[] = [
         type: "item",
         permission: ["Store@is_view"],
       },
-      {
-        id: "tabletype",
-        text: "Tipe Meja",
-        path: "/stores/tabletype/list",
-        type: "item",
-        permission: ["Table Type@is_view"],
-      },
-      {
-        id: "table",
-        text: "Meja",
-        path: "/stores/table/list",
-        type: "item",
-        permission: ["Table@is_view"],
-      },
+      // {
+      //   id: "tabletype",
+      //   text: "Tipe Meja",
+      //   path: "/stores/tabletype/list",
+      //   type: "item",
+      //   permission: ["Table Type@is_view"],
+      // },
+      // {
+      //   id: "table",
+      //   text: "Meja",
+      //   path: "/stores/table/list",
+      //   type: "item",
+      //   permission: ["Table@is_view"],
+      // },
       {
         id: "pickuppoint",
         text: "Pickup Point",
@@ -134,7 +151,7 @@ const features: MenuTypes[] = [
       },
       {
         id: "pupsetup",
-        text: "Pickup Point Setuo",
+        text: "Pickup Point Setup",
         path: "/stores/pickup-point-setup/list",
         type: "item",
         permission: ["Pickup Point Store@is_view"],
@@ -222,7 +239,7 @@ const features: MenuTypes[] = [
     text: "Report",
     path: "#",
     type: "collapse",
-    permission: [],
+    permission: ['Transaction@is_view'],
     icon: IcReport,
     children: [
       {
@@ -230,14 +247,14 @@ const features: MenuTypes[] = [
         text: "Order",
         path: "/report/order",
         type: "item",
-        permission: [],
+        permission: ['Transaction@is_view'],
       },
       {
         id: "transactionreport",
         text: "Transaksi",
         path: "/report/transaction",
         type: "item",
-        permission: [],
+        permission: ['Transaction@is_view'],
       },
     ],
   },
