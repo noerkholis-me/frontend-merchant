@@ -65,14 +65,6 @@ export const NormalText = styled.p<TextProps>`
         opacity: 0.7;
       }
     `}
-  &::-moz-selection {
-    color: white;
-    background: #FCB017;
-  }
-  &::selection {
-    color: white;
-    background: #FCB017;
-  }
 `;
 
 export const SpanText = styled.span<TextProps>`

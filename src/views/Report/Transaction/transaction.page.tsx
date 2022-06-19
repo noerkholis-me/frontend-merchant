@@ -23,7 +23,16 @@ import axios, { AxiosRequestConfig } from "axios";
 moment.locale("id");
 
 const TransactionReportPage = () => {
-  const { thunkDispatch } = useRedux();
+  const {
+    thunkDispatch,
+    storeState: {
+      Auth: {
+        status,
+        data: { user_type },
+      },
+      AppOption: { selected_store },
+    },
+  } = useRedux();
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [limit, setLimit] = useState(10);
@@ -79,6 +88,17 @@ const TransactionReportPage = () => {
 
   const fetchTransactions = () => {
     setLoading(true);
+    let storeId = "";
+    if (
+      status &&
+      status === "success" &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      storeId = String(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    }
     thunkDispatch(
       getTransactions({
         end_date: filterPayload.end_date
@@ -90,6 +110,7 @@ const TransactionReportPage = () => {
           ? moment(filterPayload.start_date).format("YYYY-MM-DD")
           : null,
         status: filterPayload.status,
+        store_id: storeId,
       })
     )
       .unwrap()
@@ -104,7 +125,18 @@ const TransactionReportPage = () => {
   };
 
   React.useEffect(() => {
-    thunkDispatch(getActiveBalance("121"))
+    let storeId = "";
+    if (
+      status &&
+      status === "success" &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      storeId = String(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    }
+    thunkDispatch(getActiveBalance(storeId))
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
@@ -114,11 +146,11 @@ const TransactionReportPage = () => {
       .catch((err) => {
         console.log("ERR", err);
       });
-  }, []);
+  }, [selected_store]);
 
   React.useEffect(() => {
     fetchTransactions();
-  }, [limit, offset]);
+  }, [limit, offset, selected_store]);
 
   const columns = [
     {
@@ -143,7 +175,7 @@ const TransactionReportPage = () => {
     {
       name: "Status",
       cell: (row: TransactionData) => {
-        return row.status === 'IN' ? (
+        return row.status === "IN" ? (
           <Stack direction={"row"} alignItems={"center"} spacing={1}>
             <IconArrowDownCircle color={"green"} />
             <NormalText color={"green"}>Masuk</NormalText>
@@ -172,10 +204,18 @@ const TransactionReportPage = () => {
         >
           <NormalText fontSize="20px" fontWeight="bold" margin={"0 0 20px 0"}>
             Saldo anda:{" "}
-            {activeBalance &&
-              activeBalance.data &&
-              activeBalance.data.total_active_balance &&
-              formatCurrency(Number(activeBalance.data.total_active_balance))}
+            {activeBalance && activeBalance.data && (
+              <>
+                {status &&
+                status === "success" &&
+                user_type &&
+                user_type !== "merchant"
+                  ? formatCurrency(Number(activeBalance.data.active_balance))
+                  : formatCurrency(
+                      Number(activeBalance.data.total_active_balance)
+                    )}
+              </>
+            )}
           </NormalText>
           <Grid container>
             <Grid item md={2} xs={12} sm={12}>

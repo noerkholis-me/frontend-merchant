@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
-import { Switch, FormControl, Select, MenuItem } from "@mui/material";
+import { Switch, FormControl, Select, MenuItem, Stack } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 
 const statusFilter = [
@@ -97,19 +97,8 @@ const CustomerListPage = () => {
           setLimit(currentRowsPerPage)
         }
         filter={
-          <div
-            style={{
-              flexDirection: "row",
-              width: "100%",
-              display: "flex",
-              marginBottom: 10,
-            }}
-          >
-            <NormalText
-              textAlign="start"
-              fontSize={"16px"}
-              margin={"0 20px 20px 0"}
-            >
+          <Stack direction={"row"} alignItems={"center"} spacing={1}>
+            <NormalText textAlign="start" fontSize={"16px"}>
               Filter Status
             </NormalText>
             <FormControl sx={{ minWidth: 250 }}>
@@ -128,7 +117,7 @@ const CustomerListPage = () => {
                 })}
               </Select>
             </FormControl>
-          </div>
+          </Stack>
         }
       />
     </MerchantLayout>

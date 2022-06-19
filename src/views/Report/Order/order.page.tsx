@@ -14,7 +14,7 @@ import moment from "moment";
 
 const OrderReportPage = () => {
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
   const [data, setData] = useState<OrderProps[]>();
@@ -25,8 +25,6 @@ const OrderReportPage = () => {
     end_date: null,
     status: "",
   });
-
-  React.useEffect(() => {}, [search, limit, offset]);
 
   const columns = [
     {
@@ -115,20 +113,40 @@ const OrderReportPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { OrderReport },
+    storeState: {
+      Auth: {
+        status,
+        data: { user_type },
+      },
+      AppOption: { selected_store },
+    },
   } = useRedux();
 
   const getAll = () => {
+    setLoading(true);
+    let storeId = "";
+    if (
+      status &&
+      status === "success" &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      storeId = String(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    }
+
     let dataObject = {
       offset: offset - 1,
       limit: limit,
       status_order: filterPayload.status,
       start_date: filterPayload.start_date
         ? moment(filterPayload.start_date).format("YYYY-MM-DD")
-        : moment(new Date()).subtract(30, "days").format("YYYY-MM-DD"),
+        : "",
       end_date: filterPayload.end_date
         ? moment(filterPayload.end_date).format("YYYY-MM-DD")
-        : moment(new Date()).format("YYYY-MM-DD"),
+        : "",
+      store_id: storeId,
     };
     thunkDispatch(getList(dataObject))
       .unwrap()
@@ -154,7 +172,7 @@ const OrderReportPage = () => {
 
   React.useEffect(() => {
     getAll();
-  }, []);
+  }, [selected_store]);
 
   return (
     <MerchantLayout>
@@ -175,12 +193,14 @@ const OrderReportPage = () => {
             <Grid md={6}>
               <Stack direction={"row"} spacing={2} alignItems={"çenter"}>
                 <InputDate
+                  disableFuture
                   value={filterPayload.start_date}
                   onChange={(v: any) =>
                     setFilterPayload({ ...filterPayload, start_date: v })
                   }
                 />
                 <InputDate
+                  disableFuture
                   value={filterPayload.end_date}
                   onChange={(v: any) =>
                     setFilterPayload({ ...filterPayload, end_date: v })

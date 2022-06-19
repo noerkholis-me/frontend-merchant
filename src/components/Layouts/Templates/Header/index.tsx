@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { NormalText } from "src/components/styled/text.styled";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBars } from "@fortawesome/free-solid-svg-icons";
 import { HeaderContainer } from "./header.styles";
 import NotificationSection from "./Notification";
 import styled from "styled-components";
@@ -18,12 +17,11 @@ export interface HeaderProps {
   onHamburgerClick?: any;
 }
 
-const Header = ({ open, onHamburgerClick }: HeaderProps) => {
+const Header = ({ open }: HeaderProps) => {
   const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const handleLogout = () => {
-    thunkDispatch(AuthLogout({ email: "", password: "" }));
-    localStorage.removeItem("@sandboxdata");
+    thunkDispatch(AuthLogout());
     navigate("/login");
   };
 

@@ -54,8 +54,25 @@ export interface ProfileData {
     quick_response: string;
     product_availability: string;
     product_quality: string;
-    count_rating: number
+    count_rating: number;
+    is_active: boolean;
+    store_access?: StoreAccessProps;
+}
+
+export interface StoreAccessProps {
+    id: number,
+    user_merchant_id: number,
+    user_name: string,
+    merchant_id: number,
+    is_active: boolean,
+    data_store: UserDataStore[]
+}
+
+export interface UserDataStore {
+    store_id: number,
+    store_name: string,
     is_active: boolean
+
 }
 
 export interface FeaturePermissionProps {

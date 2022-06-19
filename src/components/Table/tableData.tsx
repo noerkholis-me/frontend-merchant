@@ -6,8 +6,7 @@ import styles from "./styles";
 import { NormalText } from "src/components/styled/text.styled";
 import { styled, alpha } from "@mui/material/styles";
 import { Button } from "src/components/styled/button.styled";
-import TablePaginationActions from "@mui/material/TablePagination/TablePaginationActions";
-import { TablePagination } from "@mui/material";
+import CircularProgress from "@material-ui/core/CircularProgress";
 import {
   PaginationChangePage,
   ExpandableRowsComponent,
@@ -165,14 +164,17 @@ const Tables = ({
         </Grid>
         <Box sx={[styles.boxStyled]} margin={"10px 0 0 0"}>
           <DataTable
+            noTableHead={false}
             columns={columns}
             data={records}
             responsive
             pagination
             striped
+            noDataComponent={"Oops, belum ada data"}
             noHeader={false}
             paginationTotalRows={totalRow}
             progressPending={progressPending}
+            progressComponent={<CircularProgress />}
             paginationPerPage={paginationPerPage}
             onChangeRowsPerPage={onChangeRowsPerPage}
             onChangePage={onChangePage}

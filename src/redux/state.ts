@@ -20,6 +20,7 @@ import { OrderState } from "./order/types";
 import { StoreAccessState } from "./storeAccess/types";
 import { OrderReportState } from "./orderReport/types";
 import { LoyaltyState } from "./loyaltySettings/types";
+import { AppOptionState } from "./appOption/appoption.reducer";
 
 export default interface StoreState {
   Auth: AuthState;
@@ -44,4 +45,5 @@ export default interface StoreState {
   StoreAccess: StoreAccessState;
   OrderReport: OrderReportState;
   LoyaltySetting: LoyaltyState;
+  AppOption: AppOptionState;
 }

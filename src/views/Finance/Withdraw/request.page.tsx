@@ -18,7 +18,13 @@ const RequestWithdrawPage = () => {
   const navigate = useNavigate();
   const {
     thunkDispatch,
-    storeState: { Auth },
+    storeState: {
+      Auth: {
+        status,
+        data: { user_type },
+      },
+      AppOption: { selected_store },
+    },
   } = useRedux();
   const [stores, setStores] = React.useState<ListStoreData[]>();
   const [banks, setBanks] = React.useState<BankTypes[]>();
@@ -40,10 +46,22 @@ const RequestWithdrawPage = () => {
       payload.account_number &&
       payload.amount &&
       Number(payload.amount) >= 10000 &&
-      Number(payload.amount) <= Number(balances.total_balance)
+      Number(payload.amount) <=
+        Number(
+          user_type === "merchant" ? balances.total_balance : balances.active
+        )
     ) {
       return true;
     } else {
+      console.log(
+        "KURANG",
+        balances.total_balance,
+        balances.active,
+        "CCC",
+        user_type === "merchant" ? balances.total_balance : balances.active,
+        "AMOUTN",
+        payload.amount
+      );
       return false;
     }
   };
@@ -73,7 +91,27 @@ const RequestWithdrawPage = () => {
   };
 
   React.useEffect(() => {
-    thunkDispatch(getActiveBalance("121"))
+    let storeId = "";
+    if (
+      status &&
+      status === "success" &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      setPayload({ ...payload, store_id: String(selected_store.id) });
+      storeId = String(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    } else {
+      thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            setStores(res.data.data);
+          }
+        });
+    }
+    thunkDispatch(getActiveBalance(storeId))
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
@@ -81,13 +119,6 @@ const RequestWithdrawPage = () => {
             active: res.data.data.active_balance,
             total_balance: res.data.data.total_active_balance,
           });
-        }
-      });
-    thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status === "success") {
-          setStores(res.data.data);
         }
       });
 
@@ -98,7 +129,7 @@ const RequestWithdrawPage = () => {
           setBanks(res.data.data);
         }
       });
-  }, []);
+  }, [selected_store]);
   return (
     <MerchantLayout>
       <ToastContainer />
@@ -114,9 +145,10 @@ const RequestWithdrawPage = () => {
           fontWeight={"bold"}
           margin={"10px 0 10px 0"}
         >
-          {Auth &&
-          Auth.status === "success" &&
-          Auth.data.profile_data.type === "MERCHANT"
+          {status &&
+          status === "success" &&
+          user_type &&
+          user_type === "merchant"
             ? formatCurrency(Number(balances.total_balance ?? 0))
             : formatCurrency(Number(balances.active ?? 0))}
         </NormalText>
@@ -130,35 +162,42 @@ const RequestWithdrawPage = () => {
           <li>Penarikan dana akan diproses maksimal 1x24 jam</li>
         </ol>
         <Box>
-          <NormalText fontSize={"12px"} margin={"0 0 5px 0"}>
-            Pilih Toko*
-          </NormalText>
-          <Autocomplete
-            id="combo-box-store-list"
-            options={stores && stores.length > 0 ? stores : []}
-            getOptionLabel={(option) => option.store_name || ""}
-            onChange={(event: any, value: any) =>
-              setPayload({ ...payload, store_id: value.id })
-            }
-            disableClearable
-            sx={{ width: "100%" }}
-            defaultChecked
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                style={{ fontSize: 12 }}
-                size="small"
-                placeholder="Pilih Toko"
-                value={payload.store_id}
-                defaultValue={payload.store_id}
-              />
+          {status &&
+            status === "success" &&
+            user_type &&
+            user_type === "merchant" && (
+              <>
+                <NormalText fontSize={"12px"} margin={"0 0 5px 0"}>
+                  Pilih Toko*
+                </NormalText>
+                <Autocomplete
+                  id="combo-box-store-list"
+                  options={stores && stores.length > 0 ? stores : []}
+                  getOptionLabel={(option) => option.store_name || ""}
+                  onChange={(event: any, value: any) =>
+                    setPayload({ ...payload, store_id: value.id })
+                  }
+                  disableClearable
+                  sx={{ width: "100%" }}
+                  defaultChecked
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      style={{ fontSize: 12 }}
+                      size="small"
+                      placeholder="Pilih Toko"
+                      value={payload.store_id}
+                      defaultValue={payload.store_id}
+                    />
+                  )}
+                />
+                {submit && !payload.store_id && (
+                  <NormalText color={"red"} fontSize={"10px"}>
+                    Toko wajib diisi
+                  </NormalText>
+                )}
+              </>
             )}
-          />
-          {submit && !payload.store_id && (
-            <NormalText color={"red"} fontSize={"10px"}>
-              Toko wajib diisi
-            </NormalText>
-          )}
           <NormalText fontSize={"12px"} margin={"10px 0 5px 0"}>
             Nomor Rekening*
           </NormalText>
@@ -201,7 +240,10 @@ const RequestWithdrawPage = () => {
               setPayload({ ...payload, amount: e.value });
             }}
           />
-          {Number(payload.amount) > Number(balances.total_balance) ? (
+          {Number(payload.amount) >
+          Number(
+            user_type === "merchant" ? balances.total_balance : balances.active
+          ) ? (
             <NormalText color={"red"} fontSize={"10px"}>
               Nominal tidak boleh melebihi saldo
             </NormalText>

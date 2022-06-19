@@ -30,12 +30,16 @@ const Container = styled(Box)`
   min-height: 200px;
   transform: translate(-50%, -50%);
   min-width: 400px;
-  width: 600px;
+  max-width: 600px;
   border-radius: 10px;
   padding: 20px;
 
   &:focus {
     border: none !important;
+  }
+
+  @media only screen and (max-width: 350px) {
+    width: 100%;
   }
 `;
 
