@@ -1,6 +1,7 @@
 import { AuthState, AuthData } from './types'
 import { createSlice } from '@reduxjs/toolkit'
-import { AuthLogin } from './authService';
+import { AuthLogin, AuthLogout } from './authService';
+import { removeAllState } from 'src/helper/generalFunction';
 
 export const initialState: AuthState = {
     data: {} as AuthData,
@@ -27,6 +28,14 @@ export const AuthSlice = createSlice({
             .addCase(AuthLogin.rejected, (state, action) => {
                 state.status = 'error';
                 state.error = action.error
+            })
+            .addCase(AuthLogout.fulfilled, (state, action) => {
+                if (action.payload) {
+                    setTimeout(() => {
+                        removeAllState()
+                        window.location.pathname = '/login'
+                    }, 1000)
+                }
             })
     }
 })

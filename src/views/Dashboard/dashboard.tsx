@@ -26,7 +26,7 @@ const DashboardPage = () => {
         <NormalText>
           {isAuthenticated() && (
             <>
-              <NormalText fontSize="20px" fontWeight="bold">{`Helo, ${
+              <NormalText fontSize="20px" fontWeight="bold">{`Hello ${
                 data && data.profile_data && data.profile_data.name
                   ? data.profile_data.name
                   : ""

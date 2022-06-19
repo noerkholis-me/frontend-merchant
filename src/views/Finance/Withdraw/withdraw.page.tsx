@@ -21,11 +21,18 @@ import axios, { AxiosRequestConfig } from "axios";
 const WithdrawPage = () => {
   const {
     thunkDispatch,
-    storeState: { Auth },
+    storeState: {
+      Auth: {
+        status,
+        data: { user_type },
+      },
+      AppOption: { selected_store },
+    },
   } = useRedux();
   const navigate = useNavigate();
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(10);
+  const [loading, setLoading] = useState(true);
   const [stores, setStores] = useState<ListStoreData[]>();
   const [histories, setHistories] = useState<WithdrawResponse>();
   const [balances, setBalances] = useState({ active: "", total_balance: "" });
@@ -40,11 +47,23 @@ const WithdrawPage = () => {
   });
 
   const fetchWithdraws = () => {
+    setLoading(true);
+    let storeId = filterPayload.store_id;
+    if (
+      status &&
+      status === "success" &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      storeId = String(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    }
     thunkDispatch(
       getWithdrawHistories({
         limit: limit,
         offset: offset,
-        store_id: filterPayload.store_id,
+        store_id: storeId,
         start_date: filterPayload.start_date
           ? moment(filterPayload.start_date).format("YYYY-MM-DD")
           : "",
@@ -57,7 +76,14 @@ const WithdrawPage = () => {
       .then((res) => {
         if (res && res.status === "success") {
           setHistories(res.data);
+          setLoading(false);
+        } else {
+          setLoading(false);
         }
+      })
+      .catch((err) => {
+        setLoading(false);
+        console.log(err);
       });
   };
 
@@ -111,7 +137,26 @@ const WithdrawPage = () => {
   };
 
   React.useEffect(() => {
-    thunkDispatch(getActiveBalance())
+    let storeId = "";
+    if (
+      status &&
+      status === "success" &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      storeId = String(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    } else {
+      thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            setStores(res.data.data);
+          }
+        });
+    }
+    thunkDispatch(getActiveBalance(storeId))
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
@@ -121,18 +166,11 @@ const WithdrawPage = () => {
           });
         }
       });
-    thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status === "success") {
-          setStores(res.data.data);
-        }
-      });
-  }, []);
+  }, [selected_store]);
 
   React.useEffect(() => {
     fetchWithdraws();
-  }, [limit, offset]);
+  }, [limit, offset, selected_store]);
 
   const columns = [
     {
@@ -181,9 +219,10 @@ const WithdrawPage = () => {
         >
           <NormalText fontSize="20px" fontWeight="bold">
             Saldo Anda:{" "}
-            {Auth &&
-            Auth.status === "success" &&
-            Auth.data.profile_data.type === "MERCHANT"
+            {status &&
+            status === "success" &&
+            user_type &&
+            user_type === "merchant"
               ? formatCurrency(Number(balances.total_balance ?? 0))
               : formatCurrency(Number(balances.active ?? 0))}
           </NormalText>
@@ -220,38 +259,40 @@ const WithdrawPage = () => {
             </Stack>
           </Grid>
         </Grid>
-        <Grid container margin={"20px 0 0 0"}>
-          <Grid item xs={12} sm={12} md={2}>
-            <NormalText fontSize="15px" fontWeight="bold">
-              Pilih Toko
-            </NormalText>
+        {user_type && user_type === "merchant" && (
+          <Grid container margin={"20px 0 0 0"}>
+            <Grid item xs={12} sm={12} md={2}>
+              <NormalText fontSize="15px" fontWeight="bold">
+                Pilih Toko
+              </NormalText>
+            </Grid>
+            <Grid item xs={12} sm={12} md={6}>
+              <Box width={"250px"}>
+                <Autocomplete
+                  id="combo-box-store-list"
+                  options={stores && stores.length > 0 ? stores : []}
+                  getOptionLabel={(option) => option.store_name || ""}
+                  onChange={(event: any, value: any) =>
+                    setFilterPayload({ ...filterPayload, store_id: value.id })
+                  }
+                  disableClearable
+                  sx={{ width: "100%" }}
+                  defaultChecked
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      style={{ fontSize: 12 }}
+                      size="small"
+                      placeholder="Pilih Toko"
+                      value={filterPayload.store_id}
+                      defaultValue={filterPayload.store_id}
+                    />
+                  )}
+                />
+              </Box>
+            </Grid>
           </Grid>
-          <Grid item xs={12} sm={12} md={6}>
-            <Box width={"250px"}>
-              <Autocomplete
-                id="combo-box-store-list"
-                options={stores && stores.length > 0 ? stores : []}
-                getOptionLabel={(option) => option.store_name || ""}
-                onChange={(event: any, value: any) =>
-                  setFilterPayload({ ...filterPayload, store_id: value.id })
-                }
-                disableClearable
-                sx={{ width: "100%" }}
-                defaultChecked
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    style={{ fontSize: 12 }}
-                    size="small"
-                    placeholder="Pilih Toko"
-                    value={filterPayload.store_id}
-                    defaultValue={filterPayload.store_id}
-                  />
-                )}
-              />
-            </Box>
-          </Grid>
-        </Grid>
+        )}
         <Grid container margin={"20px 0 0 0"}>
           <Grid item xs={12} sm={12} md={2}></Grid>
           <Grid item xs={12} sm={12} md={6}>
@@ -279,6 +320,7 @@ const WithdrawPage = () => {
               : 0
           }
           paginationPerPage={limit}
+          progressPending={loading}
           onChangePage={(page) => setOffset(page - 1)}
           onChangeRowsPerPage={(currentRowsPerPage) =>
             setLimit(currentRowsPerPage)

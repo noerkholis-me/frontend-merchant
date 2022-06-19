@@ -25,6 +25,7 @@ import { StoreAccessReducer } from "../storeAccess";
 import { OrderReportReducer } from "../orderReport";
 import { LoyaltyReducer } from "../loyaltySettings";
 import StoreState from "../state";
+import { AppOptionReducer } from "../appOption/appoption.reducer";
 
 const AppReducer = persistCombineReducers<StoreState>(
   {
@@ -66,6 +67,7 @@ const AppReducer = persistCombineReducers<StoreState>(
     StoreAccess: StoreAccessReducer,
     OrderReport: OrderReportReducer,
     LoyaltySetting: LoyaltyReducer,
+    AppOption: AppOptionReducer
   }
 );
 
