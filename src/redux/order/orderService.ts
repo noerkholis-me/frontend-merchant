@@ -7,7 +7,7 @@ export interface ListOrderProps {
   offset?: number;
   limit?: number;
   filter?: string;
-  // store_id?: any;
+  store_id?: string;
   status?: string;
 }
 
@@ -22,7 +22,7 @@ export const getList = createAsyncThunk(
     };
     try {
       const response = await axios.get(
-        `${process.env.REACT_APP_API_URL}/merchant/orders/list?limit=${props.limit}&offset=${props.offset}&filter=${props.filter}&status_order=${props.status}`,
+        `${process.env.REACT_APP_API_URL}/merchant/orders/list?limit=${props.limit}&offset=${props.offset}&filter=${props.filter}&status_order=${props.status}${props.store_id ? '&store_id=' + props.store_id : ''}`,
         config
       );
       if (response && response.data) {

@@ -33,6 +33,8 @@ export const getToken = () => {
     if (auth && auth.data && auth.data.access_token) {
       token = auth.data.access_token
     }
+  } else {
+    window.location.pathname = '/login'
   }
 
   return token;
@@ -65,4 +67,8 @@ export const objectToParams = (obj: any) => {
       str.push(encodeURIComponent(p) + "=" + encodeURIComponent(obj[p]));
     }
   return str.join("&");
+}
+
+export const removeAllState = () => {
+  localStorage.removeItem('@sandboxdata')
 }

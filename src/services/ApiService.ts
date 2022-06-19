@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { removeAllState } from 'src/helper/generalFunction';
 // import { getToken, isAuthenticated } from 'src/helper/generalFunction';
 import AuthService from './AuthService'
 
@@ -22,7 +23,7 @@ const ApiService = () => {
         },
         err => {
             if (err.response.status === 401) {
-                localStorage.removeItem('@sandboxdata')
+                removeAllState()
                 window.location.pathname = '/login'
                 console.log('Got Error 401')
             }

@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import UserGroups from "../layout";
 import useRedux from "src/redux/useRedux";
@@ -8,17 +7,17 @@ import { getList, OrderProps } from "src/redux/order";
 import { NormalText } from "src/components/styled/text.styled";
 import Confirmation from "src/components/Modal/confirmation";
 import Tables from "src/components/Table/tableData";
-import { records } from "../dummy";
 import { Button as ButtonMUI, Grid } from "@mui/material";
 import { PdfDocument } from "../generatePDf";
 import jsPDF from "jspdf";
 import { renderToString } from "react-dom/server";
+import FilterStore from "../storeFilter";
 
 const Page = () => {
-  const navigate = useNavigate();
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
+  const [filterStore, setFilterStore] = useState(0);
   const [loading, setLoading] = useState(false);
   const [totalData, setTotalData] = useState(0);
   const [data, setData] = useState<OrderProps[]>();
@@ -192,33 +191,44 @@ const Page = () => {
 
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
-  const [errorValidasi, setErrorValidasi] = useState({
-    name: "",
-    primaryColor: "",
-    secondaryColor: "",
-    appLogo: "",
-    favIcon: "",
-    thershold: "",
-  });
 
   const {
     thunkDispatch,
-    storeState: { Auth, AppSetting },
+    storeState: {
+      Auth: {
+        status,
+        data: { user_type },
+      },
+      AppOption: { selected_store },
+      AppSetting,
+    },
   } = useRedux();
 
   const getAll = () => {
+    setLoading(true);
+    let storeId = String(filterStore ?? "");
+    if (
+      status &&
+      status === "success" &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      storeId = String(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    }
+
     let dataObject = {
       offset: offset - 1,
       limit: limit,
       filter: filter,
-      store_id: "",
+      store_id: storeId,
       status: "CANCELED",
     };
     thunkDispatch(getList(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          console.log(res.data.data);
           if (res.data.data && res.data.data.length !== 0) {
             setData(res.data.data);
           }
@@ -227,17 +237,18 @@ const Page = () => {
               ? res.data.meta.total
               : 0
           );
+          setLoading(false);
         }
       })
       .catch((err) => {
+        setLoading(false);
         console.error(err);
       });
   };
 
   React.useEffect(() => {
     getAll();
-    console.log("Auth", Auth);
-  }, []);
+  }, [selected_store, filterStore]);
 
   return (
     <MerchantLayout>
@@ -270,9 +281,16 @@ const Page = () => {
           isSearch={true}
           addButton={false}
           titleAdd=""
+          filter={
+            user_type && user_type === "merchant" ? (
+              <FilterStore
+                value={filterStore}
+                onChange={(value: number) => setFilterStore(value)}
+              />
+            ) : null
+          }
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
-          handleAddButton={() => console.log("tambah")}
           progressPending={loading}
           paginationPerPage={limit}
           totalRow={totalData}

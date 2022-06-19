@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-
+import React from "react";
 import {
   ProSidebar,
   Menu,
@@ -9,30 +8,31 @@ import {
   SubMenu,
 } from "react-pro-sidebar";
 import { Link } from "react-router-dom";
-import { FiArrowLeftCircle, FiArrowRightCircle } from "react-icons/fi";
-
+import { FiChevronsLeft, FiChevronsRight, FiSettings } from "react-icons/fi";
+import styled from "styled-components";
 import "react-pro-sidebar/dist/css/styles.css";
 import "./Header.css";
 import useRedux from "src/redux/useRedux";
 import SandboxLogo from "src/assets/media/images/sandbox.svg";
 import features from "src/constants/MenuItem/features";
 import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
+import { Stack } from "@mui/material";
+import { NormalText } from "src/components/styled/text.styled";
 
 export interface SidebarProps {
   sidebar: boolean;
   handleClickSideBar: () => void;
+  handleSetStoreClick: any;
 }
 
-const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
-  const [menuCollapse, setMenuCollapse] = useState(false);
-
+const Header = ({
+  sidebar,
+  handleClickSideBar,
+  handleSetStoreClick,
+}: SidebarProps) => {
   const {
-    storeState: { Auth },
+    storeState: { Auth, AppOption },
   } = useRedux();
-
-  const menuIconClick = () => {
-    menuCollapse ? setMenuCollapse(false) : setMenuCollapse(true);
-  };
 
   const checkFeatures = (permission: string[]) => {
     let result = false;
@@ -60,7 +60,7 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
               <div className="logotext">
                 <div
                   className="image text-center"
-                  style={{ marginTop: 50, marginBottom: 10 }}
+                  style={{ marginTop: 10, marginBottom: 10 }}
                 >
                   <img
                     src={IconSandboxSmall}
@@ -81,7 +81,6 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
                       marginLeft: 20,
                     }}
                     src={SandboxLogo}
-                    className="elevation-2"
                     alt="User Image"
                   />
                 </div>
@@ -96,12 +95,26 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
                     Auth.data.profile_data.full_name
                       ? Auth.data.profile_data.full_name
                       : ""}
+                    {Auth &&
+                      Auth.status === "success" &&
+                      Auth.data.user_type === "user_merchant" && (
+                        <PickStore
+                          storeName={
+                            AppOption &&
+                            AppOption.selected_store &&
+                            AppOption.selected_store.name
+                              ? AppOption.selected_store.name
+                              : "Pilih Toko"
+                          }
+                          onSetClick={handleSetStoreClick}
+                        />
+                      )}
                   </span>
                 </div>
               </div>
             )}
             <div className="closemenu" onClick={handleClickSideBar}>
-              {sidebar ? <FiArrowRightCircle /> : <FiArrowLeftCircle />}
+              {sidebar ? <FiChevronsRight /> : <FiChevronsLeft />}
             </div>
           </SidebarHeader>
           <SidebarContent>
@@ -112,6 +125,7 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
                     checkFeatures(item.permission) &&
                     (item.type === "collapse" ? (
                       <SubMenu
+                        key={"menu-" + index}
                         title={item.text}
                         icon={
                           <img
@@ -141,6 +155,7 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
                       </SubMenu>
                     ) : (
                       <MenuItem
+                        key={"menuitem-" + index}
                         active={
                           window.location.pathname === item.path ? true : false
                         }
@@ -164,5 +179,45 @@ const Header = ({ sidebar, handleClickSideBar }: SidebarProps) => {
     </>
   );
 };
+
+interface PickStoreProps {
+  storeName: string | null;
+  onSetClick?: any;
+}
+
+const PickStore = ({ storeName, onSetClick }: PickStoreProps) => {
+  const [mouse, setMouse] = React.useState(false);
+  return (
+    <Container
+      mouse={mouse}
+      onMouseOver={() => setMouse(true)}
+      onMouseLeave={() => setMouse(false)}
+    >
+      <Stack
+        direction={"row"}
+        alignItems={"center"}
+        justifyContent={"space-between"}
+      >
+        <NormalText fontSize="12px !important" padding={"unset !important"}>
+          {storeName ?? "Pilih Toko"}
+        </NormalText>
+        <FiSettings
+          title="Pilih Toko"
+          color={mouse ? "black" : "rgb(188 188 188)"}
+          style={{ margin: "0 10px 0 0", cursor: "pointer" }}
+          onClick={onSetClick}
+        />
+      </Stack>
+    </Container>
+  );
+};
+
+interface ContainerProps {
+  mouse: boolean;
+}
+
+const Container = styled.div<ContainerProps>`
+  transition: ease-in-out 0.3s;
+`;
 
 export default Header;
