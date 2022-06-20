@@ -7,11 +7,12 @@ import { Box, Stack, Grid } from '@mui/material';
 import InputDate from 'src/components/Inputs/DatePicker';
 import Dropdown from 'src/components/Inputs/Dropdown';
 import OrderGroups from '../layout';
-import { formatCurrency } from 'src/helper/generalFunction';
 import useRedux from 'src/redux/useRedux';
 import { getList, OrderProps, downloadReport } from 'src/redux/orderReport';
 import moment from 'moment';
 import FilterStore from 'src/views/Order/storeFilter';
+import axios, { AxiosRequestConfig } from 'axios';
+import { formatCurrency, getToken } from 'src/helper/generalFunction';
 
 const OrderReportPage = () => {
   const [search, setSearch] = useState('');
@@ -170,49 +171,42 @@ const OrderReportPage = () => {
       });
   };
 
-  const downloadOrder = () => {
-    setLoading(true);
-    let storeId = String(filterStore) ?? '';
-    if (
-      status &&
-      status === 'success' &&
-      user_type &&
-      user_type !== 'merchant'
-    ) {
-      storeId = String(
-        selected_store && selected_store.id ? selected_store.id : '',
-      );
-    }
-
-    let dataObject = {
-      status_order: filterPayload.status,
-      start_date: filterPayload.start_date
-        ? moment(filterPayload.start_date).format('YYYY-MM-DD')
-        : '',
-      end_date: filterPayload.end_date
-        ? moment(filterPayload.end_date).format('YYYY-MM-DD')
-        : '',
-      store_id: storeId,
+  const handleExport = async () => {
+    // Its important to set the 'Content-Type': 'blob' and responseType:'arraybuffer'.
+    const headers = {
+      'Content-Type': 'blob',
+      api_key: `${process.env.REACT_APP_API_KEY}`,
+      token: getToken(),
     };
-    thunkDispatch(downloadReport(dataObject))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status == 'success') {
-          setData(res.data.data);
-          setTotalData(
-            res.data && res.data.meta && res.data.meta.total
-              ? res.data.meta.total
-              : 0,
-          );
-          setLoading(false);
-        } else {
-          setLoading(false);
-        }
-      })
-      .catch((err) => {
-        setLoading(false);
-        console.error(err);
-      });
+    const config: AxiosRequestConfig = {
+      method: 'GET',
+      url: `${
+        process.env.REACT_APP_API_URL
+      }/merchant/order/reports/data/download?start_date=${moment(
+        filterPayload.start_date,
+      ).format('YYYY-MM-DD')}&end_date=${moment(filterPayload.end_date).format(
+        'YYYY-MM-DD',
+      )}&status=${filterPayload.status}`,
+      responseType: 'arraybuffer',
+      headers,
+    };
+
+    try {
+      const response = await axios(config);
+      const outputFilename = `Laporan Order-${moment().format(
+        'DD MMMM YYYY',
+      )}.xlsx`;
+
+      // If you want to download file automatically using link attribute.
+      const url = URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', outputFilename);
+      document.body.appendChild(link);
+      link.click();
+    } catch (error) {
+      alert(error);
+    }
   };
 
   React.useEffect(() => {
@@ -296,7 +290,11 @@ const OrderReportPage = () => {
                 variant="primary"
                 background="#21a421 !important"
                 margin="0 0 0 10px"
-                onClick={() => downloadOrder()}
+                onClick={() => {
+                  handleExport().then((res) => {
+                    console.log('BLOG', res);
+                  });
+                }}
               >
                 Download Excel
               </Button>
