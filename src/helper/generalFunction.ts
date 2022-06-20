@@ -69,6 +69,6 @@ export const objectToParams = (obj: any) => {
   return str.join("&");
 }
 
-export const removeAllState = () => {
-  localStorage.removeItem('@sandboxdata')
+export const removeAllState = async () => {
+  await localStorage.removeItem('@sandboxdata')
 }
