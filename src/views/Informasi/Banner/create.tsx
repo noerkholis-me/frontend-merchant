@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import styles from "./styles";
@@ -12,16 +12,15 @@ import {
 } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
-// import { Button } from "src/components/styled/button.styled";
 import { createBanner, updateBanner } from "src/redux/banner";
 import useRedux from "src/redux/useRedux";
-import PopUp from "src/components/Modal/modal";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { uploadImage } from "src/helper/uploadFile";
 import { convertToValidDate } from "src/helper/generalFunction";
 import moment from "moment";
 import Confirmation from "src/components/Modal/confirmation";
+import { toast, ToastContainer } from "react-toastify";
 import "./stylesDate.css";
 
 interface RouteState {
@@ -79,6 +78,10 @@ const AddBrandPage = () => {
     imageMobile: "",
     imagePotrait: "",
     status: "",
+    dateTo: "",
+    timeTo: "",
+    dateFrom: "",
+    timeFrom: "",
   });
 
   const {
@@ -175,22 +178,36 @@ const AddBrandPage = () => {
       !dataAdd.name ||
       !dataAdd.imageWeb ||
       !dataAdd.imageMobile ||
-      !dataAdd.imagePotrait
+      !dataAdd.imagePotrait ||
+      !dataAdd.dateFrom ||
+      !dataAdd.timeFrom ||
+      !dataAdd.timeTo ||
+      !dataAdd.dateTo
     ) {
+      toast.warning("Silahkan cek kembali inputan anda");
       setErrorValidasi({
         ...errorValidasi,
-        name: !dataAdd.name ? "Nama Brands Wajib Diisi" : "",
+        name: !dataAdd.name ? "Nama Banner Wajib Diisi" : "",
         imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
         imageMobile: !dataAdd.imageMobile ? "Image Mobile Wajib Diisi" : "",
         imagePotrait: !dataAdd.imagePotrait ? "Image Potrait Wajib Diisi" : "",
+        dateTo: !dataAdd.dateTo ? "Waktu dan tanggal wajib diisi" : "",
+        timeTo: !dataAdd.timeTo ? "Waktu dan tanggal wajib diisi" : "",
+        dateFrom: !dataAdd.dateFrom ? "Waktu dan tanggal wajib diisi" : "",
+        timeFrom: !dataAdd.timeFrom ? "Waktu dan tanggal wajib diisi" : "",
       });
     } else if (dataAdd.name.length > 50) {
+      toast.warning("Silahkan cek kembali inputan anda");
       setErrorValidasi({
         ...errorValidasi,
-        name: dataAdd.name.length > 50 ? "Maks 50 karakter nama brands" : "",
+        name: dataAdd.name.length > 50 ? "Nama Banner Maks 50 karakter" : "",
         imageWeb: "",
         imageMobile: "",
         imagePotrait: "",
+        dateTo: "",
+        timeTo: "",
+        dateFrom: "",
+        timeFrom: "",
       });
     } else {
       setErrorValidasi({
@@ -200,6 +217,10 @@ const AddBrandPage = () => {
         imageMobile: "",
         imagePotrait: "",
         status: "",
+        dateTo: "",
+        timeTo: "",
+        dateFrom: "",
+        timeFrom: "",
       });
       statusUrl === "edit" ? handleEditUser() : handleAddUser();
     }
@@ -253,6 +274,7 @@ const AddBrandPage = () => {
 
   return (
     <MerchantLayout>
+      <ToastContainer />
       <Confirmation
         handleConfirm={() =>
           statusModal === "success"
@@ -333,7 +355,7 @@ const AddBrandPage = () => {
               )}
             </form>
             <FormHelperText style={{ color: "#1565c0" }}>
-              Resolusi gambar maks. 1080x1755 Pixels {"&"} ukuran maks. 5MB
+              Resolusi gambar maks. 1755x1080 Pixels {"&"} ukuran maks. 5MB
             </FormHelperText>
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imageWeb}
@@ -387,7 +409,7 @@ const AddBrandPage = () => {
               {dataAdd.imagePotrait && (
                 <img
                   src={dataAdd.imagePotrait}
-                  style={{ height: 130, width: 340 }}
+                  style={{ height: 240, width: 140 }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
@@ -400,22 +422,6 @@ const AddBrandPage = () => {
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imagePotrait}
             </FormHelperText>
-            <NormalText
-              textAlign="left"
-              margin={"20px 0 5px 0"}
-              fontSize={"14px"}
-            >
-              Status *
-            </NormalText>
-            <Switch
-              checked={dataAdd.status}
-              onChange={(e: any) =>
-                setDataAdd({
-                  ...dataAdd,
-                  status: e.target.checked,
-                })
-              }
-            />
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.status}
             </FormHelperText>
@@ -428,6 +434,9 @@ const AddBrandPage = () => {
                 >
                   Tanggal dan Waktu Dari *
                 </NormalText>
+                <FormHelperText style={{ color: "#f12147" }}>
+                  {errorValidasi.timeFrom ?? errorValidasi.dateFrom}
+                </FormHelperText>
                 <Stack direction="row" spacing={1}>
                   <div style={{ width: "50%" }}>
                     <DatePicker
@@ -467,6 +476,9 @@ const AddBrandPage = () => {
                 >
                   Tanggal dan Waktu Sampai *
                 </NormalText>
+                <FormHelperText style={{ color: "#f12147" }}>
+                  {errorValidasi.timeTo ?? errorValidasi.dateTo}
+                </FormHelperText>
                 <Stack direction="row" spacing={1}>
                   <div style={{ width: "50%" }}>
                     <DatePicker
@@ -499,6 +511,25 @@ const AddBrandPage = () => {
                 </Stack>
               </Grid>
             </Grid>
+            <Stack
+              direction={"row"}
+              spacing={2}
+              alignItems={"center"}
+              margin={"20px 0 10px 0"}
+            >
+              <NormalText textAlign="left" fontSize={"14px"}>
+                Status *
+              </NormalText>
+              <Switch
+                checked={dataAdd.status}
+                onChange={(e: any) =>
+                  setDataAdd({
+                    ...dataAdd,
+                    status: e.target.checked,
+                  })
+                }
+              />
+            </Stack>
             <Box textAlign={"start"} margin={"20px 0 0 0 "}>
               <ButtonMUI
                 variant="contained"

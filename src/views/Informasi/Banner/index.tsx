@@ -1,85 +1,96 @@
 import React, { useState, useEffect } from "react";
-import { records } from "./dummy";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
-import { Switch, IconButton, Grid, Button as ButtonMUI, Box, FormControl, Select, MenuItem } from "@mui/material";
+import {
+  Switch,
+  IconButton,
+  Grid,
+  Select,
+  FormControl,
+  Stack,
+  MenuItem,
+} from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
-import { DeleteBannerProps,
+import {
+  DeleteBannerProps,
   getBanner,
   removeBanner,
   BannerData,
-  BannerResponseProps,
   updateStatusBanner,
-  UpdateStatusBannerProps } from "src/redux/banner";
+  UpdateStatusBannerProps,
+} from "src/redux/banner";
 import useRedux from "src/redux/useRedux";
-import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
 
 const statusFilter = [
   {
-    id : 1, 
-    label : 'Aktif',
+    id: 1,
+    label: "Aktif",
   },
   {
-    id : 0,
-    label : 'Non Aktif'
-  }
-]
+    id: 0,
+    label: "Non Aktif",
+  },
+];
 
 const BannerPage = () => {
   const navigate = useNavigate();
   const [data, setData] = useState<BannerData[]>([]);
   const [dataFirst, setDataFirst] = useState<BannerData[]>([]);
-  const [offset, setOffset] = useState(1)
-  const [limit, setLimit] = useState(10)
-  const [filter, setFilter] = useState('')
-  const [loading , setLoading] = useState(true)
+  const [offset, setOffset] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [filter, setFilter] = useState("");
+  const [loading, setLoading] = useState(true);
   const [openModal, setOpenModal] = useState(false);
   const [idUser, setIdUser] = useState(0);
-  const [statusDel, setStatusDel] = useState('');
-  const [status,setStatus] = useState("")
+  const [statusDel, setStatusDel] = useState("");
+  const [status, setStatus] = useState("");
   const [update, setUpdate] = useState(false);
-  const [openConfirmation, setOpenConfirmation] = useState(false)
+  const [openConfirmation, setOpenConfirmation] = useState(false);
   const [totalData, setTotalData] = useState(0);
 
-  const handleDeleteUser = (id : any) => {
+  const handleDeleteUser = (id: any) => {
     setIdUser(id);
     setOpenConfirmation(true);
-  }
+  };
 
   const columns = [
     {
       name: "Nama Banner",
-      selector: (row : any) => row.banner_name,
+      selector: (row: any) => row.banner_name,
       sortable: true,
       center: true,
     },
     {
       name: "Dari Tanggal",
-      selector: (row : any) => row.date_from,
+      selector: (row: any) => row.date_from,
       sortable: true,
       center: true,
     },
     {
       name: "Sampai Tanggal",
-      selector: (row : any) => row.date_to,
+      selector: (row: any) => row.date_to,
       sortable: true,
       center: true,
     },
     {
       name: "Status",
-      selector: "is_active",
       center: true,
-      cell: (row : any) => {
-        return <Switch checked={row.is_active} onChange={(e: any) => handleUpdate(e.target.checked, row.id)}/>;
+      cell: (row: any) => {
+        return (
+          <Switch
+            checked={row.is_active}
+            onChange={(e: any) => handleUpdate(e.target.checked, row.id)}
+          />
+        );
       },
     },
     {
       name: "Aksi",
       center: true,
-      cell: (row : any) => {
+      cell: (row: any) => {
         return (
           <Grid
             container
@@ -87,13 +98,33 @@ const BannerPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton aria-label="edit" color="primary" onClick={() => navigate('/informasi/banner/edit-banner', { state: { data: row, statusUrl: 'edit'}})}>
+            <IconButton
+              aria-label="edit"
+              color="primary"
+              onClick={() =>
+                navigate("/informasi/banner/edit-banner", {
+                  state: { data: row, statusUrl: "edit" },
+                })
+              }
+            >
               <Edit />
             </IconButton>
-            <IconButton aria-label="search" color="warning" onClick={() => navigate('/informasi/banner/view-banner', { state: { data: row, status: 'view'}})}>
+            <IconButton
+              aria-label="search"
+              color="warning"
+              onClick={() =>
+                navigate("/informasi/banner/view-banner", {
+                  state: { data: row, status: "view" },
+                })
+              }
+            >
               <Search />
             </IconButton>
-            <IconButton aria-label="delete" color="error" onClick={() => handleDeleteUser(row.id)}>
+            <IconButton
+              aria-label="delete"
+              color="error"
+              onClick={() => handleDeleteUser(row.id)}
+            >
               <Delete />
             </IconButton>
           </Grid>
@@ -119,7 +150,11 @@ const BannerPage = () => {
         if (res && res.status == "success") {
           setData(res.data.data);
           setDataFirst(res.data.data);
-          setTotalData(res.data && res.data.meta && res.data.meta.total ? res.data.meta.total : 0)
+          setTotalData(
+            res.data && res.data.meta && res.data.meta.total
+              ? res.data.meta.total
+              : 0
+          );
         }
       })
       .catch((err) => {
@@ -142,34 +177,34 @@ const BannerPage = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          setOpenConfirmation(!openConfirmation)
+          setOpenConfirmation(!openConfirmation);
           setOpenModal(true);
           getAll();
-          setStatusDel('success');
+          setStatusDel("success");
           setLoading(false);
         } else {
-          setOpenConfirmation(!openConfirmation)
+          setOpenConfirmation(!openConfirmation);
           setLoading(false);
           setOpenModal(true);
           setStatusDel("failed");
         }
       })
       .catch((err) => {
-        setOpenConfirmation(!openConfirmation)
+        setOpenConfirmation(!openConfirmation);
         setLoading(false);
-        setStatusDel('failed');
+        setStatusDel("failed");
         console.error(err);
       });
     setLoading(false);
-  }
+  };
 
-  const handleUpdate = (val : boolean, id:number) => {
+  const handleUpdate = (val: boolean, id: number) => {
     let dataUpdate = {
       banner_id: id,
       access_token: Auth.data.access_token,
-      data : {
-        is_active : val
-      }
+      data: {
+        is_active: val,
+      },
     };
     thunkDispatch(updateStatusBanner(dataUpdate as UpdateStatusBannerProps))
       .unwrap()
@@ -177,7 +212,7 @@ const BannerPage = () => {
         if (res && res.status == "success") {
           setUpdate(true);
           getAll();
-          setStatusDel('success');
+          setStatusDel("success");
           setLoading(false);
         } else {
           setLoading(false);
@@ -187,23 +222,26 @@ const BannerPage = () => {
       })
       .catch((err) => {
         setLoading(false);
-        setUpdate(true)
-        setStatusDel('failed');
+        setUpdate(true);
+        setStatusDel("failed");
         console.error(err);
       });
     setLoading(false);
-  }
+  };
 
   useEffect(() => {
-    getAll()
+    getAll();
   }, []);
 
-  const Filter = (val:any) => {
-    let tempVal = val !== '' ? val == 1 ? true : false : null;
-    let res = tempVal !== null && dataFirst.length != 0 ? dataFirst.filter((word: any) => word.is_active == tempVal) : dataFirst;
+  const Filter = (val: any) => {
+    let tempVal = val !== "" ? (val == 1 ? true : false) : null;
+    let res =
+      tempVal !== null && dataFirst.length != 0
+        ? dataFirst.filter((word: any) => word.is_active == tempVal)
+        : dataFirst;
     setData(res);
-    setStatus(val)
-  }
+    setStatus(val);
+  };
 
   return (
     <MerchantLayout>
@@ -215,84 +253,73 @@ const BannerPage = () => {
         handleConfirm={() => handleDelete()}
         handleClose={() => setOpenConfirmation(!openConfirmation)}
       ></ConfirmationModal>
-      <PopUp open={openModal || update} handleClose={() => {
-        setOpenModal(false)
-        setUpdate(false)
-        setStatusDel('')
-        }}>
-        <NormalText
-          textAlign="center"
-          fontWeight={"bold"}
-          fontSize={"20px"} 
-          margin={"0 0 20px 0"}
-        >
-          {update ? 'Update Banner' : 'Hapus Banner'}
-        </NormalText>
-        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusDel == 'success' ? `Sukses ${update ? 'mengubah status' : 'menghapus'} banner` :
-          Banner?.error?.response?.data?.message ? <span>{Banner.error.response.data.message}</span> :
-          `Gagal ${update ? 'mengubah status' : 'menghapus'} banner`}
-        </NormalText>
-        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
-              <ButtonMUI
-              variant="contained"
-              onClick={() => {
-                setOpenModal(false)
-                setUpdate(false)
-                setStatusDel('')
-              }}
-              sx={{ width: 100, height: 40, marginRight: 3 }}
-              color="error"
-            >
-              Ok
-            </ButtonMUI>
-        </Box>
-      </PopUp>
+      <ConfirmationModal
+        title={update ? "Update Banner" : "Hapus Banner"}
+        hasCancel={false}
+        open={openModal || update}
+        handleClose={() => {
+          setOpenModal(false);
+          setUpdate(false);
+          setStatusDel("");
+        }}
+        handleConfirm={() => {
+          setOpenModal(false);
+          setUpdate(false);
+          setStatusDel("");
+        }}
+        description={
+          statusDel == "success"
+            ? `Sukses ${update ? "mengubah status" : "menghapus"} banner`
+            : Banner?.error?.response?.data?.message
+            ? Banner.error.response.data.message
+            : `Gagal ${update ? "mengubah status" : "menghapus"} banner`
+        }
+      />
       <Tables
-          records={data}
-          columns={columns}
-          title="Daftar Banner"
-          isSearch={true}
-          addButton={true}
-          titleAdd="Tambah Banner"
-          onChangeSearch={(e) => setFilter(e.target.value)}
-          valueSearch={filter}
-          handleAddButton={() => navigate('/informasi/banner/add-banner', { state: { data: null, statusUrl: 'add'}})}
-          progressPending={loading}
-          paginationPerPage={limit}
-          totalRow={totalData}
-          onChangePage={(page) => setOffset(page)}
-          onChangeRowsPerPage={(currentRowsPerPage) => setLimit(currentRowsPerPage)}
-          filter={
-          <div style={{ flexDirection : 'row', width : '100%' , display : 'flex', marginBottom : 10}}>
-            <NormalText
-                textAlign="start"
-                fontSize={"16px"}
-                margin={"0 20px 20px 0"}
+        records={data}
+        columns={columns}
+        title="Daftar Banner"
+        isSearch={true}
+        addButton={true}
+        titleAdd="Tambah Banner"
+        onChangeSearch={(e) => setFilter(e.target.value)}
+        valueSearch={filter}
+        handleAddButton={() =>
+          navigate("/informasi/banner/add-banner", {
+            state: { data: null, statusUrl: "add" },
+          })
+        }
+        progressPending={loading}
+        paginationPerPage={limit}
+        totalRow={totalData}
+        onChangePage={(page) => setOffset(page)}
+        onChangeRowsPerPage={(currentRowsPerPage) =>
+          setLimit(currentRowsPerPage)
+        }
+        filter={
+          <Stack direction={"row"} alignItems={"center"} spacing={1}>
+            <NormalText textAlign="start" fontSize={"16px"}>
+              Filter Status
+            </NormalText>
+            <FormControl sx={{ minWidth: 250 }}>
+              <Select
+                value={status}
+                onChange={(e) => Filter(e.target.value)}
+                displayEmpty
+                inputProps={{ "aria-label": "Without label" }}
+                sx={{ height: 40 }}
               >
-                Filter Status
-              </NormalText>
-              <FormControl sx={{ minWidth: 250 }}>
-                <Select
-                  value={status}
-                  onChange={(e) => Filter(e.target.value)}
-                  displayEmpty
-                  inputProps={{ 'aria-label': 'Without label' }}
-                  sx={{ height : 40}}
-                >
-                  <MenuItem value="">
-                    <em>Pilih Status</em>
-                  </MenuItem>
-                  {statusFilter.map((value,index) => {
-                    return(
-                      <MenuItem value={value.id}>{value.label}</MenuItem>
-                    )} 
-                  )}
-                </Select>
-              </FormControl>
-          </div>
-          }
-        />
+                <MenuItem value="">
+                  <em>Pilih Status</em>
+                </MenuItem>
+                {statusFilter.map((value, index) => {
+                  return <MenuItem value={value.id}>{value.label}</MenuItem>;
+                })}
+              </Select>
+            </FormControl>
+          </Stack>
+        }
+      />
     </MerchantLayout>
   );
 };
