@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { Stack } from "../../../components/styled/layout.styled";
 import { useNavigate, useLocation } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
@@ -11,13 +11,11 @@ import {
 } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 import TextField from "src/components/Inputs/TextField";
-// import { Button } from "src/components/styled/button.styled";
 import { createBrand, updateBrand } from "src/redux/brands";
-import { getRole, RoleData } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
-import PopUp from "src/components/Modal/modal";
 import { CreateBrandTypes } from "src/redux/brands";
 import { uploadImage } from "src/helper/uploadFile";
+import ConfirmationModal from "src/components/Modal/confirmation";
 
 interface RouteState {
   data: any;
@@ -28,7 +26,6 @@ const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   let { data, statusUrl } = location.state as RouteState;
-  const [roles, setRoles] = React.useState<RoleData[]>([]);
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
   const [imagePayload, setImagePayload] = useState({
@@ -156,13 +153,29 @@ const AddBrandPage = () => {
         brand_type: !dataAdd.brandType ? "Tipe Brand Wajib Diisi" : "",
         brand_description: !dataAdd.brandDescription
           ? "Deskripsi Brand Wajib Diisi"
+          : dataAdd.brandDescription.length > 50
+          ? "Maksimum karakter untuk deskripsi singkat adalah 50 karakter"
           : "",
       });
     } else if (dataAdd.name.length > 50) {
       setErrorValidasi({
         ...errorValidasi,
-        name: dataAdd.name.length > 50 ? "Maks 50 karakter nama brand" : "",
+        name:
+          dataAdd.name.length > 50
+            ? "Maksimum karakter untuk nama brand adalah 50 karakter"
+            : "",
         imageWeb: "",
+        imageMobile: "",
+        icon_web: "",
+        icon_mobile: "",
+      });
+    } else if (dataAdd.brandDescription.length > 50) {
+      setErrorValidasi({
+        ...errorValidasi,
+        name: "",
+        imageWeb: "",
+        brand_description:
+          "Maksimum karakter untuk deskripsi singkat adalah 50 karakter",
         imageMobile: "",
         icon_web: "",
         icon_mobile: "",
@@ -251,51 +264,28 @@ const AddBrandPage = () => {
 
   return (
     <MerchantLayout>
-      <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
-        <NormalText
-          textAlign="center"
-          fontWeight={"bold"}
-          fontSize={"20px"}
-          margin={"0 0 20px 0"}
-        >
-          {statusModal === "success" ? "Sukses" : "Gagal"}
-        </NormalText>
-        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusModal === "success" ? (
-            statusUrl === "edit" ? (
-              <span>Berhasil mengupdate data brands</span>
-            ) : (
-              <span>
-                Berhasil menambahkan <br /> brand baru
-              </span>
-            )
-          ) : Brand?.error?.response?.data?.message ? (
-            <span>{Brand.error.response.data.message}</span>
-          ) : statusUrl === "edit" ? (
-            <span>
-              Gagal mengupate brand, <br /> silahkan periksa kembali data anda
-            </span>
-          ) : (
-            <span>
-              Gagal menambah brand, <br /> silahkan periksa kembali data anda
-            </span>
-          )}
-        </NormalText>
-        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
-          <ButtonMUI
-            variant="contained"
-            onClick={() =>
-              statusModal === "success"
-                ? navigate("/products/brands")
-                : setOpenModal(!openModal)
-            }
-            sx={{ width: 100, height: 40, marginRight: 3 }}
-            color="error"
-          >
-            Oke
-          </ButtonMUI>
-        </Box>
-      </PopUp>
+      <ConfirmationModal
+        open={openModal}
+        handleClose={() => setOpenModal(false)}
+        handleConfirm={() =>
+          statusModal === "success"
+            ? navigate("/products/brands")
+            : setOpenModal(!openModal)
+        }
+        title={statusModal === "success" ? "Sukses" : "Gagal"}
+        description={
+          statusModal === "success"
+            ? statusUrl === "edit"
+              ? "Berhasil mengupdate brand"
+              : "Berhasil menambahkan brand baru"
+            : Brand?.error?.response?.data?.message
+            ? Brand.error.response.data.message
+            : statusUrl === "edit"
+            ? "Gagal mengupate brand, silahkan periksa kembali data anda"
+            : "Gagal menambah brand, silahkan periksa kembali data anda"
+        }
+        hasCancel={false}
+      />
       <Stack direction="column">
         <Box sx={styles.boxStyled}>
           <NormalText

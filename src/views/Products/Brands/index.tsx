@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { records } from "./dummy";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
@@ -7,8 +6,6 @@ import {
   Switch,
   IconButton,
   Grid,
-  Button as ButtonMUI,
-  Box,
   FormControl,
   Select,
   MenuItem,
@@ -22,9 +19,7 @@ import {
   UpdateStatusProps,
   updateStatus,
 } from "src/redux/brands";
-import { deleteUser } from "src/redux/deleteUser";
 import useRedux from "src/redux/useRedux";
-import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
 
@@ -264,46 +259,28 @@ const UserListPage = () => {
         handleConfirm={() => handleDelete()}
         handleClose={() => setOpenConfirmation(!openConfirmation)}
       ></ConfirmationModal>
-      <PopUp
+      <ConfirmationModal
         open={openModal || update}
         handleClose={() => {
           setOpenModal(false);
           setStatusDel("");
           setUpdate(false);
         }}
-      >
-        <NormalText
-          textAlign="center"
-          fontWeight={"bold"}
-          fontSize={"20px"}
-          margin={"0 0 20px 0"}
-        >
-          {update ? "Update Brand" : "Hapus Brand"}
-        </NormalText>
-        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusDel == "success" ? (
-            `Sukses ${update ? "mengubah status" : "menghapus"} brand`
-          ) : Brand?.error?.response?.data?.message ? (
-            <span>{Brand.error.response.data.message}</span>
-          ) : (
-            `Gagal ${update ? "mengubah status" : "menghapus"} brand`
-          )}
-        </NormalText>
-        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
-          <ButtonMUI
-            variant="contained"
-            onClick={() => {
-              setOpenModal(false);
-              setStatusDel("");
-              setUpdate(false);
-            }}
-            sx={{ width: 100, height: 40, marginRight: 3 }}
-            color="error"
-          >
-            Ok
-          </ButtonMUI>
-        </Box>
-      </PopUp>
+        handleConfirm={() => {
+          setOpenModal(false);
+          setStatusDel("");
+          setUpdate(false);
+        }}
+        hasCancel={false}
+        title={"Berhasil"}
+        description={
+          statusDel == "success"
+            ? `Sukses ${update ? "mengubah status" : "menghapus"} brand`
+            : Brand?.error?.response?.data?.message
+            ? Brand.error.response.data.message
+            : `Gagal ${update ? "mengubah status" : "menghapus"} brand`
+        }
+      />
       <Tables
         records={data}
         columns={columns}

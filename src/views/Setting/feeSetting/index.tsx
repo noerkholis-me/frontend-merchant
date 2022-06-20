@@ -8,15 +8,15 @@ import { Button } from "src/components/styled/button.styled";
 import Tables from "src/components/Table/tableData";
 import useRedux from "src/redux/useRedux";
 import {
-  getSandboxFeeConfig,
   getFeeSetting,
-  PlatformFee,
   FeeSettingResponseProps,
   createFeeSetting,
   CreateFeeSettingTypes,
+  // getSandboxFeeConfig,
+  // PlatformFee,
 } from "src/redux/feesetting";
-import { formatCurrency } from "src/helper/generalFunction";
 import { toast, ToastContainer } from "react-toastify";
+import HelpTooltip from "./help.component";
 
 const FeeSettingPage = () => {
   const {
@@ -24,7 +24,7 @@ const FeeSettingPage = () => {
     storeState: {
       Auth: {
         data: {
-          profile_data: { full_name },
+          profile_data: { name },
         },
       },
     },
@@ -32,7 +32,8 @@ const FeeSettingPage = () => {
   const [search, setSearch] = useState("");
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(10);
-  const [platformFee, setPlatformFee] = useState<PlatformFee>();
+  const [loading, setLoading] = useState(true);
+  // const [platformFee, setPlatformFee] = useState<PlatformFee>();
   const [histories, setHistories] = useState<FeeSettingResponseProps>();
   const [payload, setPayload] = useState({
     tax: "",
@@ -43,6 +44,7 @@ const FeeSettingPage = () => {
   });
 
   const fetchFeeSettings = () => {
+    setLoading(true);
     thunkDispatch(
       getFeeSetting({
         filter: search,
@@ -65,38 +67,34 @@ const FeeSettingPage = () => {
               });
             }
           }
+          setLoading(false);
           setHistories(res.data);
-          console.log("Fee Setting History", res.data.data);
         }
       });
   };
 
-  React.useEffect(() => {
-    thunkDispatch(getSandboxFeeConfig())
-      .unwrap()
-      .then((res) => {
-        if (res && res.status === "success") {
-          setPlatformFee(res.data.data);
-          console.log(res.data.data);
-        }
-      });
-  }, []);
+  // React.useEffect(() => {
+  //   thunkDispatch(getSandboxFeeConfig())
+  //     .unwrap()
+  //     .then((res) => {
+  //       if (res && res.status === "success") {
+  //         setPlatformFee(res.data.data);
+  //         console.log(res.data.data);
+  //       }
+  //     });
+  // }, []);
 
   React.useEffect(() => {
     fetchFeeSettings();
   }, [search, limit, offset]);
 
   const saveSetting = () => {
-    if (full_name) {
-      setPayload({ ...payload, updated_by: full_name });
-    }
-
     let form: CreateFeeSettingTypes = {
-      platform_fee_type: payload.platform_fee_type,
+      platform_fee_type: "",
       payment_fee_type: payload.payment_fee_type,
       tax: Number(payload.tax),
       service: Number(payload.service),
-      updated_by: payload.updated_by,
+      updated_by: name ?? payload.updated_by,
     };
 
     thunkDispatch(createFeeSetting(form))
@@ -135,11 +133,11 @@ const FeeSettingPage = () => {
       selector: (row: any) => row.service,
       sortable: true,
     },
-    {
-      name: "Tipe Biaya Platform",
-      selector: (row: any) => row.platform_fee_type,
-      sortable: true,
-    },
+    // {
+    //   name: "Tipe Biaya Platform",
+    //   selector: (row: any) => row.platform_fee_type,
+    //   sortable: true,
+    // },
     {
       name: "Tipe Biaya Pembayaran",
       selector: (row: any) => row.payment_fee_type,
@@ -156,39 +154,69 @@ const FeeSettingPage = () => {
     <MerchantLayout>
       <ToastContainer />
       <UserGroups tabActive={1}>
-        <NormalText
-          textAlign="start"
-          fontWeight={"bold"}
-          fontSize={"18px"}
-          margin={"10px 0 20px 0"}
-        >
-          Pajak {"&"} Biaya Layanan
-        </NormalText>
-        <TextField
-          type={"number"}
-          label={"Pajak (%)"}
-          value={payload.tax}
-          onChange={(event: any) =>
-            setPayload({
-              ...payload,
-              tax: event.target.value,
-            })
-          }
-          placeholder=""
-        />
-        <TextField
-          type={"number"}
-          label={"Biaya Layanan (%)"}
-          value={payload.service}
-          onChange={(event: any) =>
-            setPayload({
-              ...payload,
-              service: event.target.value,
-            })
-          }
-          placeholder=""
-        />
-        <hr />
+        {!loading ? (
+          <>
+            <NormalText
+              textAlign="start"
+              fontWeight={"bold"}
+              fontSize={"18px"}
+              margin={"10px 0 20px 0"}
+            >
+              Pajak {"&"} Biaya Layanan
+            </NormalText>
+            <TextField
+              type={"number"}
+              label={
+                <Stack direction={"row"} alignItems={"center"} spacing={2}>
+                  Pajak {"(%)"}{" "}
+                  <HelpTooltip
+                    margin={"0 0 0 8px"}
+                    text={
+                      <div style={{ fontSize: "10px", padding: "10px" }}>
+                        Merupakan persentase pajak yang akan dibebankan kepada
+                        konsumen ketika melakukan pembayaran. Isi dengan value
+                        0, Jika tidak dibutuhkan.
+                      </div>
+                    }
+                  />
+                </Stack>
+              }
+              value={payload.tax}
+              onChange={(event: any) =>
+                setPayload({
+                  ...payload,
+                  tax: event.target.value,
+                })
+              }
+              placeholder=""
+            />
+            <TextField
+              type={"number"}
+              label={
+                <Stack direction={"row"} alignItems={"center"} spacing={2}>
+                  Biaya Layanan {"(%)"}{" "}
+                  <HelpTooltip
+                    margin={"0 0 0 8px"}
+                    text={
+                      <div style={{ fontSize: "10px", padding: "10px" }}>
+                        Merupakan persentase biaya layanan restoran yang akan
+                        dibebankan kepada konsumen ketika melakukan pembayaran.
+                        Isi dengan value = 0, jika tidak dibutuhkan.
+                      </div>
+                    }
+                  />
+                </Stack>
+              }
+              value={payload.service}
+              onChange={(event: any) =>
+                setPayload({
+                  ...payload,
+                  service: event.target.value,
+                })
+              }
+              placeholder=""
+            />
+            {/* <hr />
         <NormalText
           textAlign="start"
           fontWeight={"bold"}
@@ -197,29 +225,7 @@ const FeeSettingPage = () => {
         >
           Tipe Biaya
         </NormalText>
-        <NormalText textAlign="start" fontSize={"12px"} margin={"0 0 20px 0"}>
-          Tipe Biaya Pembayaran
-        </NormalText>
-        <RadioGroup
-          row
-          aria-labelledby="demo-row-radio-buttons-group-label"
-          name="row-radio-buttons-group"
-          value={payload.payment_fee_type}
-          onChange={(event: any) =>
-            setPayload({
-              ...payload,
-              payment_fee_type: event.target.value,
-            })
-          }
-        >
-          <FormControlLabel value="SPLIT" control={<Radio />} label="Split" />
-          <FormControlLabel value="OWNER" control={<Radio />} label="Owner" />
-          <FormControlLabel
-            value="CUSTOMER"
-            control={<Radio />}
-            label="Customer"
-          />
-        </RadioGroup>
+
         <NormalText textAlign="start" fontSize={"12px"} margin={"0 0 20px 0"}>
           Tipe Biaya Platform
         </NormalText>
@@ -247,18 +253,71 @@ const FeeSettingPage = () => {
             control={<Radio />}
             label="Customer"
           />
-        </RadioGroup>
-        <hr />
-        <NormalText
-          textAlign="start"
-          fontWeight={"bold"}
-          fontSize={"18px"}
-          margin={"10px 0 20px 0"}
-        >
-          Informasi Biaya
-        </NormalText>
-        <Stack direction={"row"} spacing={4}>
-          <NormalText textAlign="start" fontWeight="bold" fontSize={"12px"}>
+        </RadioGroup> */}
+            <hr />
+            <Stack
+              direction={"row"}
+              spacing={2}
+              alignItems={"center"}
+              margin={"10px 0 20px 0"}
+            >
+              <NormalText
+                textAlign="start"
+                fontWeight={"bold"}
+                fontSize={"18px"}
+              >
+                Biaya Pembayaran
+              </NormalText>
+              <HelpTooltip
+                margin={"0 0 0 8px"}
+                text={
+                  <div style={{ fontSize: "10px", padding: "10px" }}>
+                    Merupakan biaya layanan pembayaran pihak ketiga (Xendit),
+                    yang dibebankan kepada merchant dan/atau konsumen.
+                    <br />
+                    Notes:
+                    <ul>
+                      <li>Split: Pembayaran dibagi 50:50 </li>
+                      <li>Customer: Pembayaran dibebankan kepada konsumen.</li>
+                      <li>Owner: Pembayaran dibebankan kepada merchant.</li>
+                    </ul>
+                  </div>
+                }
+              />
+            </Stack>
+            <Stack direction={"column"} spacing={1}>
+              <NormalText textAlign="start" fontSize={"12px"}>
+                Biaya Pembayaran
+              </NormalText>
+              <RadioGroup
+                row
+                aria-labelledby="demo-row-radio-buttons-group-label"
+                name="row-radio-buttons-group"
+                value={payload.payment_fee_type}
+                onChange={(event: any) =>
+                  setPayload({
+                    ...payload,
+                    payment_fee_type: event.target.value,
+                  })
+                }
+              >
+                <FormControlLabel
+                  value="SPLIT"
+                  control={<Radio />}
+                  label="Split"
+                />
+                <FormControlLabel
+                  value="OWNER"
+                  control={<Radio />}
+                  label="Owner"
+                />
+                <FormControlLabel
+                  value="CUSTOMER"
+                  control={<Radio />}
+                  label="Customer"
+                />
+              </RadioGroup>
+              {/* <NormalText textAlign="start" fontWeight="bold" fontSize={"12px"}>
             Biaya Layanan
           </NormalText>
           <NormalText textAlign="start" fontWeight={"bold"} fontSize={"12px"}>
@@ -267,32 +326,39 @@ const FeeSettingPage = () => {
                 ? Number(platformFee?.platform_fee)
                 : 0
             )}
+          </NormalText> */}
+            </Stack>
+            <Stack direction={"row"} spacing={4} margin={"20px 0 0 0"}>
+              <NormalText textAlign="start" fontWeight="bold" fontSize={"12px"}>
+                Info Biaya Pembayaran
+              </NormalText>
+              <NormalText
+                textAlign="start"
+                fontWeight={"bold"}
+                fontSize={"12px"}
+                color={"#116ff3"}
+                isPressable
+                onClick={() => {
+                  window.open("https://www.xendit.co/id/biaya/");
+                }}
+              >
+                Klik link berikut
+              </NormalText>
+            </Stack>
+            <Button
+              variant="primary"
+              margin="20px 0 20px"
+              onClick={() => saveSetting()}
+            >
+              Update
+            </Button>
+          </>
+        ) : (
+          <NormalText textAlign={"center"} margin={"50px 0"}>
+            Tunggu Sebentar
           </NormalText>
-        </Stack>
-        <Stack direction={"row"} spacing={4} margin={"20px 0 0 0"}>
-          <NormalText textAlign="start" fontWeight="bold" fontSize={"12px"}>
-            Biaya Pembayaran
-          </NormalText>
-          <NormalText
-            textAlign="start"
-            fontWeight={"bold"}
-            fontSize={"12px"}
-            color={"#116ff3"}
-            isPressable
-            onClick={() => {
-              window.open("https://www.xendit.co/id/biaya/");
-            }}
-          >
-            Klik link berikut
-          </NormalText>
-        </Stack>
-        <Button
-          variant="primary"
-          margin="20px 0 20px"
-          onClick={() => saveSetting()}
-        >
-          Update
-        </Button>
+        )}
+
         <Tables
           hasContainer={false}
           isSearch={true}
@@ -306,6 +372,7 @@ const FeeSettingPage = () => {
               : 0
           }
           paginationPerPage={limit}
+          progressPending={loading}
           onChangePage={(page) => setOffset(page - 1)}
           onChangeRowsPerPage={(currentRowsPerPage) =>
             setLimit(currentRowsPerPage)
