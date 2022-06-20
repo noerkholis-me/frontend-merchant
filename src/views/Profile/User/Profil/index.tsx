@@ -1,45 +1,46 @@
-import React, { useState, useEffect } from "react";
-import { Stack } from "../../../../components/styled/layout.styled";
-import UserGroups from "../layout";
-import { useNavigate } from "react-router-dom";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import styles from "./styles";
+import React, { useState, useEffect } from 'react';
+import { Stack } from '../../../../components/styled/layout.styled';
+import UserGroups from '../layout';
+import { useNavigate } from 'react-router-dom';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import styles from './styles';
 import {
   Box,
   Autocomplete,
   Button as ButtonMUI,
   TextField as TextFieldMUI,
   FormHelperText,
-} from "@mui/material";
-import { NormalText } from "src/components/styled/text.styled";
-import TextField from "src/components/Inputs/TextField";
+} from '@mui/material';
+import { NormalText } from 'src/components/styled/text.styled';
+import TextField from 'src/components/Inputs/TextField';
 // import { Button } from "src/components/styled/button.styled";
-import { createUser, addUserData } from "src/redux/addUser";
-import { getRole, RoleData } from "src/redux/role";
-import useRedux from "src/redux/useRedux";
-import PopUp from "src/components/Modal/modal";
+import { createUser, addUserData } from 'src/redux/addUser';
+import { getRole, RoleData } from 'src/redux/role';
+import useRedux from 'src/redux/useRedux';
+import PopUp from 'src/components/Modal/modal';
+import { updateProfileUser } from 'src/redux/profile';
 
 const ProfilPage = () => {
   const navigate = useNavigate();
   const [roles, setRoles] = React.useState<RoleData[]>([]);
   const [openModal, setOpenModal] = useState(false);
-  const [statusModal, setStatusModal] = useState("");
+  const [statusModal, setStatusModal] = useState('');
   const [dataAdd, setDataAdd] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
+    firstName: '',
+    lastName: '',
+    email: '',
     role: {
       id: null,
-      name: "",
-      description: "",
+      name: '',
+      description: '',
     },
   });
   const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    role: "",
+    firstName: '',
+    lastName: '',
+    email: '',
+    role: '',
   });
 
   const {
@@ -48,10 +49,10 @@ const ProfilPage = () => {
   } = useRedux();
 
   useEffect(() => {
-    thunkDispatch(getRole({ offset: 0, limit: 0, filter: "" }))
+    thunkDispatch(getRole({ offset: 0, limit: 0, filter: '' }))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setRoles(res.data.data);
         }
       })
@@ -63,28 +64,29 @@ const ProfilPage = () => {
 
   const handleAddUser = () => {
     let dataObject = {
-      first_name: dataAdd.firstName,
-      last_name: dataAdd.lastName,
-      email: dataAdd.email,
-      role_id: dataAdd.role.id,
-      access_token: Auth.data.access_token,
+      data: {
+        first_name: dataAdd.firstName,
+        last_name: dataAdd.lastName,
+        email: dataAdd.email,
+      },
+      id_user: 0,
     };
-    thunkDispatch(createUser(dataObject))
+    thunkDispatch(updateProfileUser(dataObject))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setLoading(false);
           setOpenModal(true);
-          setStatusModal("success");
+          setStatusModal('success');
         } else {
           setLoading(false);
           setOpenModal(true);
-          setStatusModal("failed");
+          setStatusModal('failed');
         }
       })
       .catch((err) => {
         setLoading(false);
-        setStatusModal("failed");
+        setStatusModal('failed');
         setOpenModal(true);
         console.error(err);
       });
@@ -103,32 +105,32 @@ const ProfilPage = () => {
         /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
       setErrorValidasi({
         ...errorValidasi,
-        firstName: !dataAdd.firstName ? "Nama depan wajib diisi" : "",
-        lastName: !dataAdd.lastName ? "Nama belakang wajib diisi" : "",
+        firstName: !dataAdd.firstName ? 'Nama depan wajib diisi' : '',
+        lastName: !dataAdd.lastName ? 'Nama belakang wajib diisi' : '',
         email: !dataAdd.email
-          ? "Email wajib diisi"
+          ? 'Email wajib diisi'
           : regex.test(dataAdd.email) === false
-          ? "Format data harus email (contoh : email@sandbox.co.id)"
-          : "",
-        role: !dataAdd.role.name ? "Role wajib diisi" : "",
+          ? 'Format data harus email (contoh : email@sandbox.co.id)'
+          : '',
+        role: !dataAdd.role.name ? 'Role wajib diisi' : '',
       });
     } else if (dataAdd.firstName.length > 50 || dataAdd.lastName.length > 50) {
       setErrorValidasi({
         ...errorValidasi,
         firstName:
-          dataAdd.firstName.length > 50 ? "Maks 50 karakter nama depan" : "",
+          dataAdd.firstName.length > 50 ? 'Maks 50 karakter nama depan' : '',
         lastName:
-          dataAdd.lastName.length > 50 ? "Maks 50 karakter nama belakang" : "",
-        email: "",
-        role: "",
+          dataAdd.lastName.length > 50 ? 'Maks 50 karakter nama belakang' : '',
+        email: '',
+        role: '',
       });
     } else {
       setErrorValidasi({
         ...errorValidasi,
-        firstName: "",
-        lastName: "",
-        email: "",
-        role: "",
+        firstName: '',
+        lastName: '',
+        email: '',
+        role: '',
       });
       handleAddUser();
     }
@@ -141,22 +143,22 @@ const ProfilPage = () => {
           <Box sx={styles.boxStyled}>
             <NormalText
               textAlign="start"
-              fontWeight={"bold"}
-              fontSize={"18px"}
-              margin={"0 0 20px 0"}
+              fontWeight={'bold'}
+              fontSize={'18px'}
+              margin={'0 0 20px 0'}
             >
               Profil User
             </NormalText>
             <form>
               <NormalText
                 textAlign="left"
-                margin={"20px 0 5px 0"}
-                fontSize={"14px"}
+                margin={'20px 0 5px 0'}
+                fontSize={'14px'}
               >
                 Nama Depan *
               </NormalText>
               <TextField
-                type={"text"}
+                type={'text'}
                 style={{ height: 45 }}
                 value={dataAdd.firstName}
                 onChange={(event: any) =>
@@ -165,19 +167,19 @@ const ProfilPage = () => {
                     firstName: event.target.value,
                   })
                 }
-                validationType={errorValidasi.firstName ? "ERROR" : ""}
+                validationType={errorValidasi.firstName ? 'ERROR' : ''}
                 validationText={errorValidasi.firstName}
                 placeholder="Masukkan nama depan anda "
               />
               <NormalText
                 textAlign="left"
-                margin={"20px 0 5px 0"}
-                fontSize={"14px"}
+                margin={'20px 0 5px 0'}
+                fontSize={'14px'}
               >
                 Nama Belakang *
               </NormalText>
               <TextField
-                type={"text"}
+                type={'text'}
                 style={{ height: 45 }}
                 value={dataAdd.lastName}
                 onChange={(event: any) =>
@@ -186,19 +188,19 @@ const ProfilPage = () => {
                     lastName: event.target.value,
                   })
                 }
-                validationType={errorValidasi.lastName ? "ERROR" : ""}
+                validationType={errorValidasi.lastName ? 'ERROR' : ''}
                 validationText={errorValidasi.lastName}
                 placeholder="Masukkan nama belakang anda"
               />
               <NormalText
                 textAlign="left"
-                margin={"20px 0 5px 0"}
-                fontSize={"14px"}
+                margin={'20px 0 5px 0'}
+                fontSize={'14px'}
               >
                 Email *
               </NormalText>
               <TextField
-                type={"email"}
+                type={'email'}
                 value={dataAdd.email}
                 style={{ height: 45 }}
                 onChange={(event: any) =>
@@ -207,14 +209,14 @@ const ProfilPage = () => {
                     email: event.target.value,
                   })
                 }
-                validationType={errorValidasi.email ? "ERROR" : ""}
+                validationType={errorValidasi.email ? 'ERROR' : ''}
                 validationText={errorValidasi.email}
                 placeholder="Masukkan email anda"
               />
               <NormalText
                 textAlign="left"
-                margin={"20px 0 5px 0"}
-                fontSize={"14px"}
+                margin={'20px 0 5px 0'}
+                fontSize={'14px'}
               >
                 Role *
               </NormalText>
@@ -222,14 +224,14 @@ const ProfilPage = () => {
                 id="combo-box-demo"
                 // options={top100Films}
                 options={roles}
-                getOptionLabel={(option) => option.name || ""}
+                getOptionLabel={(option) => option.name || ''}
                 onChange={(event: any, value: any) =>
                   setDataAdd({
                     ...dataAdd,
                     role: value,
                   })
                 }
-                sx={{ width: "100%" }}
+                sx={{ width: '100%' }}
                 renderInput={(params) => (
                   <TextFieldMUI
                     {...params}
@@ -240,10 +242,10 @@ const ProfilPage = () => {
                   />
                 )}
               />
-              <FormHelperText style={{ color: "#f12147" }}>
+              <FormHelperText style={{ color: '#f12147' }}>
                 {errorValidasi.role}
               </FormHelperText>
-              <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+              <Box textAlign={'start'} margin={'20px 0 0 0 '}>
                 {/* <Button
                   variant={"danger"}
                   margin={"0 10px 0 0"}
@@ -253,7 +255,7 @@ const ProfilPage = () => {
                 </Button> */}
                 <ButtonMUI
                   variant="contained"
-                  onClick={() => navigate("/users/list")}
+                  onClick={() => navigate('/users/list')}
                   sx={{ width: 100, height: 40, marginRight: 3 }}
                   color="error"
                 >

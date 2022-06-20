@@ -1,20 +1,21 @@
-import React, { useState } from "react";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { NormalText } from "src/components/styled/text.styled";
-import { Button } from "src/components/styled/button.styled";
-import Tables from "src/components/Table/tableData";
-import { Box, Stack, Grid } from "@mui/material";
-import InputDate from "src/components/Inputs/DatePicker";
-import Dropdown from "src/components/Inputs/Dropdown";
-import OrderGroups from "../layout";
-import { formatCurrency } from "src/helper/generalFunction";
-import useRedux from "src/redux/useRedux";
-import { getList, OrderProps } from "src/redux/orderReport";
-import moment from "moment";
-import FilterStore from "src/views/Order/storeFilter";
+import React, { useState } from 'react';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import { NormalText } from 'src/components/styled/text.styled';
+import { Button } from 'src/components/styled/button.styled';
+import Tables from 'src/components/Table/tableData';
+import { Box, Stack, Grid } from '@mui/material';
+import InputDate from 'src/components/Inputs/DatePicker';
+import Dropdown from 'src/components/Inputs/Dropdown';
+import OrderGroups from '../layout';
+import useRedux from 'src/redux/useRedux';
+import { getList, OrderProps, downloadReport } from 'src/redux/orderReport';
+import moment from 'moment';
+import FilterStore from 'src/views/Order/storeFilter';
+import axios, { AxiosRequestConfig } from 'axios';
+import { formatCurrency, getToken } from 'src/helper/generalFunction';
 
 const OrderReportPage = () => {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -24,15 +25,15 @@ const OrderReportPage = () => {
   const [filterPayload, setFilterPayload] = React.useState({
     start_date: null,
     end_date: null,
-    status: "",
+    status: '',
   });
 
   const columns = [
     {
-      name: "Tanggal",
+      name: 'Tanggal',
       selector: (row: any) => {
         return (
-          <NormalText textAlign="center" fontSize={"12px"}>
+          <NormalText textAlign="center" fontSize={'12px'}>
             {row.payment_date}
           </NormalText>
         );
@@ -40,11 +41,11 @@ const OrderReportPage = () => {
       sortable: true,
     },
     {
-      name: "Order No",
+      name: 'Order No',
       wrap: true,
       selector: (row: any) => {
         return (
-          <NormalText textAlign="center" fontSize={"12px"}>
+          <NormalText textAlign="center" fontSize={'12px'}>
             {row.order_number}
           </NormalText>
         );
@@ -52,11 +53,11 @@ const OrderReportPage = () => {
       sortable: true,
     },
     {
-      name: "Nama Customer",
+      name: 'Nama Customer',
       wrap: true,
       selector: (row: any) => {
         return (
-          <NormalText textAlign="center" fontSize={"12px"}>
+          <NormalText textAlign="center" fontSize={'12px'}>
             {row.customer_name}
           </NormalText>
         );
@@ -64,12 +65,12 @@ const OrderReportPage = () => {
       sortable: true,
     },
     {
-      name: "Nama Produk",
+      name: 'Nama Produk',
       wrap: true,
       selector: (row: any) => {
         return row.order_detail && row.order_detail.length !== 0
           ? row.order_detail.map((item: any, i: number) => (
-              <NormalText textAlign="center" fontSize={"12px"}>
+              <NormalText textAlign="center" fontSize={'12px'}>
                 - {item.product_name}
               </NormalText>
             ))
@@ -78,10 +79,10 @@ const OrderReportPage = () => {
       sortable: true,
     },
     {
-      name: "Tipe Pembayaran",
+      name: 'Tipe Pembayaran',
       selector: (row: any) => {
         return (
-          <NormalText textAlign="center" fontSize={"12px"}>
+          <NormalText textAlign="center" fontSize={'12px'}>
             {row.payment_type}
           </NormalText>
         );
@@ -89,10 +90,10 @@ const OrderReportPage = () => {
       sortable: true,
     },
     {
-      name: "Nominal",
+      name: 'Nominal',
       selector: (row: any) => {
         return (
-          <NormalText textAlign="center" fontSize={"12px"}>
+          <NormalText textAlign="center" fontSize={'12px'}>
             {formatCurrency(Number(row.total_amount_payment))}
           </NormalText>
         );
@@ -100,10 +101,10 @@ const OrderReportPage = () => {
       sortable: true,
     },
     {
-      name: "Status",
+      name: 'Status',
       cell: (row: any) => {
         return (
-          <NormalText textAlign="center" fontSize={"12px"}>
+          <NormalText textAlign="center" fontSize={'12px'}>
             {row.status_order}
           </NormalText>
         );
@@ -125,15 +126,15 @@ const OrderReportPage = () => {
 
   const getAll = () => {
     setLoading(true);
-    let storeId = String(filterStore) ?? "";
+    let storeId = String(filterStore) ?? '';
     if (
       status &&
-      status === "success" &&
+      status === 'success' &&
       user_type &&
-      user_type !== "merchant"
+      user_type !== 'merchant'
     ) {
       storeId = String(
-        selected_store && selected_store.id ? selected_store.id : ""
+        selected_store && selected_store.id ? selected_store.id : '',
       );
     }
 
@@ -142,22 +143,22 @@ const OrderReportPage = () => {
       limit: limit,
       status_order: filterPayload.status,
       start_date: filterPayload.start_date
-        ? moment(filterPayload.start_date).format("YYYY-MM-DD")
-        : "",
+        ? moment(filterPayload.start_date).format('YYYY-MM-DD')
+        : '',
       end_date: filterPayload.end_date
-        ? moment(filterPayload.end_date).format("YYYY-MM-DD")
-        : "",
+        ? moment(filterPayload.end_date).format('YYYY-MM-DD')
+        : '',
       store_id: storeId,
     };
     thunkDispatch(getList(dataObject))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setData(res.data.data);
           setTotalData(
             res.data && res.data.meta && res.data.meta.total
               ? res.data.meta.total
-              : 0
+              : 0,
           );
           setLoading(false);
         } else {
@@ -170,6 +171,44 @@ const OrderReportPage = () => {
       });
   };
 
+  const handleExport = async () => {
+    // Its important to set the 'Content-Type': 'blob' and responseType:'arraybuffer'.
+    const headers = {
+      'Content-Type': 'blob',
+      api_key: `${process.env.REACT_APP_API_KEY}`,
+      token: getToken(),
+    };
+    const config: AxiosRequestConfig = {
+      method: 'GET',
+      url: `${
+        process.env.REACT_APP_API_URL
+      }/merchant/order/reports/data/download?start_date=${moment(
+        filterPayload.start_date,
+      ).format('YYYY-MM-DD')}&end_date=${moment(filterPayload.end_date).format(
+        'YYYY-MM-DD',
+      )}&status=${filterPayload.status}`,
+      responseType: 'arraybuffer',
+      headers,
+    };
+
+    try {
+      const response = await axios(config);
+      const outputFilename = `Laporan Order-${moment().format(
+        'DD MMMM YYYY',
+      )}.xlsx`;
+
+      // If you want to download file automatically using link attribute.
+      const url = URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', outputFilename);
+      document.body.appendChild(link);
+      link.click();
+    } catch (error) {
+      alert(error);
+    }
+  };
+
   React.useEffect(() => {
     getAll();
   }, [selected_store, filterStore]);
@@ -178,10 +217,10 @@ const OrderReportPage = () => {
     <MerchantLayout>
       <OrderGroups tabActive={0}>
         <Box
-          sx={{ background: "white", borderRadius: "10px" }}
-          padding={"20px"}
+          sx={{ background: 'white', borderRadius: '10px' }}
+          padding={'20px'}
         >
-          <NormalText fontSize="20px" fontWeight="bold" margin={"0 0 20px 0"}>
+          <NormalText fontSize="20px" fontWeight="bold" margin={'0 0 20px 0'}>
             Filter
           </NormalText>
           <Grid container>
@@ -191,7 +230,7 @@ const OrderReportPage = () => {
               </NormalText>
             </Grid>
             <Grid md={6}>
-              <Stack direction={"row"} spacing={2} alignItems={"çenter"}>
+              <Stack direction={'row'} spacing={2} alignItems={'çenter'}>
                 <InputDate
                   disableFuture
                   value={filterPayload.start_date}
@@ -209,39 +248,39 @@ const OrderReportPage = () => {
               </Stack>
             </Grid>
           </Grid>
-          <Grid container margin={"20px 0 0 0"}>
+          <Grid container margin={'20px 0 0 0'}>
             <Grid item xs={12} sm={12} md={2}>
               <NormalText fontSize="15px" fontWeight="bold">
                 Pilih Status
               </NormalText>
             </Grid>
             <Grid item xs={12} sm={12} md={6}>
-              <Box width={"250px"}>
+              <Box width={'250px'}>
                 <Dropdown
                   onChange={(e: any) =>
                     setFilterPayload({ ...filterPayload, status: e })
                   }
                   value={filterPayload.status}
                   options={[
-                    { label: "Order Baru", value: "NEW_ORDER" },
-                    { label: "Proses", value: "PROCESS" },
-                    { label: "Siap di Pickup", value: "READY_TO_PICKUP" },
-                    { label: "Dikirim", value: "DELIVERY" },
-                    { label: "Selesai", value: "CLOSED" },
-                    { label: "Batal", value: "CANCELED" },
+                    { label: 'Order Baru', value: 'NEW_ORDER' },
+                    { label: 'Proses', value: 'PROCESS' },
+                    { label: 'Siap di Pickup', value: 'READY_TO_PICKUP' },
+                    { label: 'Dikirim', value: 'DELIVERY' },
+                    { label: 'Selesai', value: 'CLOSED' },
+                    { label: 'Batal', value: 'CANCELED' },
                   ]}
                 ></Dropdown>
               </Box>
             </Grid>
           </Grid>
-          {user_type && user_type === "merchant" && (
+          {user_type && user_type === 'merchant' && (
             <FilterStore
               value={filterStore}
               onChange={(val: number) => setFilterStore(val)}
-              filterType={"form"}
+              filterType={'form'}
             />
           )}
-          <Grid container margin={"20px 0 0 0"}>
+          <Grid container margin={'20px 0 0 0'}>
             <Grid item xs={12} sm={12} md={2}></Grid>
             <Grid item xs={12} sm={12} md={6}>
               <Button variant="primary" onClick={() => getAll()}>
@@ -251,7 +290,11 @@ const OrderReportPage = () => {
                 variant="primary"
                 background="#21a421 !important"
                 margin="0 0 0 10px"
-                onClick={() => null}
+                onClick={() => {
+                  handleExport().then((res) => {
+                    console.log('BLOG', res);
+                  });
+                }}
               >
                 Download Excel
               </Button>
