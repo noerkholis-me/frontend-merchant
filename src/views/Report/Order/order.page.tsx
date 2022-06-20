@@ -11,6 +11,7 @@ import { formatCurrency } from "src/helper/generalFunction";
 import useRedux from "src/redux/useRedux";
 import { getList, OrderProps } from "src/redux/orderReport";
 import moment from "moment";
+import FilterStore from "src/views/Order/storeFilter";
 
 const OrderReportPage = () => {
   const [search, setSearch] = useState("");
@@ -19,7 +20,7 @@ const OrderReportPage = () => {
   const [limit, setLimit] = useState(10);
   const [data, setData] = useState<OrderProps[]>();
   const [totalData, setTotalData] = useState(0);
-
+  const [filterStore, setFilterStore] = useState(0);
   const [filterPayload, setFilterPayload] = React.useState({
     start_date: null,
     end_date: null,
@@ -124,7 +125,7 @@ const OrderReportPage = () => {
 
   const getAll = () => {
     setLoading(true);
-    let storeId = "";
+    let storeId = String(filterStore) ?? "";
     if (
       status &&
       status === "success" &&
@@ -152,7 +153,6 @@ const OrderReportPage = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          console.log(res.data.data);
           setData(res.data.data);
           setTotalData(
             res.data && res.data.meta && res.data.meta.total
@@ -172,7 +172,7 @@ const OrderReportPage = () => {
 
   React.useEffect(() => {
     getAll();
-  }, [selected_store]);
+  }, [selected_store, filterStore]);
 
   return (
     <MerchantLayout>
@@ -234,6 +234,13 @@ const OrderReportPage = () => {
               </Box>
             </Grid>
           </Grid>
+          {user_type && user_type === "merchant" && (
+            <FilterStore
+              value={filterStore}
+              onChange={(val: number) => setFilterStore(val)}
+              filterType={"form"}
+            />
+          )}
           <Grid container margin={"20px 0 0 0"}>
             <Grid item xs={12} sm={12} md={2}></Grid>
             <Grid item xs={12} sm={12} md={6}>

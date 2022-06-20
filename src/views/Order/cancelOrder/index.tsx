@@ -229,7 +229,7 @@ const Page = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          if (res.data.data && res.data.data.length !== 0) {
+          if (res.data.data) {
             setData(res.data.data);
           }
           setTotalData(
