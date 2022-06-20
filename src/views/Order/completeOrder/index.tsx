@@ -235,8 +235,7 @@ const Page = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          console.log(res.data.data);
-          if (res.data.data && res.data.data.length !== 0) {
+          if (res.data.data) {
             setData(res.data.data);
           }
           setTotalData(

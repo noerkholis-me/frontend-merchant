@@ -20,6 +20,7 @@ import {
 import moment from "moment";
 import "moment/locale/id";
 import axios, { AxiosRequestConfig } from "axios";
+import FilterStore from "src/views/Order/storeFilter";
 moment.locale("id");
 
 const TransactionReportPage = () => {
@@ -36,6 +37,7 @@ const TransactionReportPage = () => {
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [limit, setLimit] = useState(10);
+  const [filterStore, setFilterStore] = useState(0);
   const [transactions, setTransactions] = useState<TransactionResponse>();
   const [activeBalance, setActiveBalance] = useState<ActiveBalanceResponse>();
   const [filterPayload, setFilterPayload] = React.useState<{
@@ -88,7 +90,7 @@ const TransactionReportPage = () => {
 
   const fetchTransactions = () => {
     setLoading(true);
-    let storeId = "";
+    let storeId = String(filterStore ?? "");
     if (
       status &&
       status === "success" &&
@@ -150,7 +152,7 @@ const TransactionReportPage = () => {
 
   React.useEffect(() => {
     fetchTransactions();
-  }, [limit, offset, selected_store]);
+  }, [limit, offset, selected_store, filterStore]);
 
   const columns = [
     {
@@ -263,6 +265,13 @@ const TransactionReportPage = () => {
               </Box>
             </Grid>
           </Grid>
+          {user_type && user_type === "merchant" && (
+            <FilterStore
+              value={filterStore}
+              onChange={(val: number) => setFilterStore(val)}
+              filterType={"form"}
+            />
+          )}
           <Grid container margin={"20px 0 0 0"}>
             <Grid item xs={12} sm={12} md={2}></Grid>
             <Grid item xs={12} sm={12} md={6}>

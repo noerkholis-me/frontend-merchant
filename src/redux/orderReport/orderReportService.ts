@@ -21,13 +21,8 @@ export const getList = createAsyncThunk(
         token: getToken(),
       },
     };
-    let url = props.status_order
-      ? `/merchant/order/reports/data?limit=${props.limit}&offset=${props.offset}&status_order=${props.status_order}&start_date=${props.start_date}&end_date=${props.end_date}`
-      : `/merchant/order/reports/data?limit=${props.limit}&offset=${props.offset}&start_date=${props.start_date}&end_date=${props.end_date}`;
+    let url = `/merchant/order/reports/data?limit=${props.limit}&offset=${props.offset}${props.status_order ? `&status_order=${props.status_order}` : ''}${props.start_date ? `&start_date=${props.start_date}` : ''}${props.end_date ? `&end_date=${props.end_date}` : ''}${props.store_id && props.store_id !== "0" ? `&store_id=${props.store_id}` : ''}`;
 
-    if (props.store_id) {
-      url = url + '&store_id=' + props.store_id
-    }
     try {
       const response = await axios.get(
         `${process.env.REACT_APP_API_URL}${url}`,
