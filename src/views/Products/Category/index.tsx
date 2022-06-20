@@ -74,7 +74,6 @@ const UserListPage = () => {
     },
     {
       name: "Status",
-      selector: "is_active",
       center: true,
       cell: (row : any) => {
         return <Switch checked={row.is_active} onChange={(e: any) => handleUpdateCategory(e.target.checked, row.id, 'category')}/>;

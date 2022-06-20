@@ -7,7 +7,7 @@ interface Props {
   id?: string;
   IconComponent?: any;
   placeholder?: string;
-  label?: string;
+  label?: string | ReactNode;
   minLength?: number;
   maxLength?: number;
   isRequired?: boolean;
