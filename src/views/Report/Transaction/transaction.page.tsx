@@ -20,13 +20,24 @@ import {
 import moment from "moment";
 import "moment/locale/id";
 import axios, { AxiosRequestConfig } from "axios";
+import FilterStore from "src/views/Order/storeFilter";
 moment.locale("id");
 
 const TransactionReportPage = () => {
-  const { thunkDispatch } = useRedux();
+  const {
+    thunkDispatch,
+    storeState: {
+      Auth: {
+        status,
+        data: { user_type },
+      },
+      AppOption: { selected_store },
+    },
+  } = useRedux();
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [limit, setLimit] = useState(10);
+  const [filterStore, setFilterStore] = useState(0);
   const [transactions, setTransactions] = useState<TransactionResponse>();
   const [activeBalance, setActiveBalance] = useState<ActiveBalanceResponse>();
   const [filterPayload, setFilterPayload] = React.useState<{
@@ -79,6 +90,17 @@ const TransactionReportPage = () => {
 
   const fetchTransactions = () => {
     setLoading(true);
+    let storeId = String(filterStore ?? "");
+    if (
+      status &&
+      status === "success" &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      storeId = String(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    }
     thunkDispatch(
       getTransactions({
         end_date: filterPayload.end_date
@@ -90,6 +112,7 @@ const TransactionReportPage = () => {
           ? moment(filterPayload.start_date).format("YYYY-MM-DD")
           : null,
         status: filterPayload.status,
+        store_id: storeId,
       })
     )
       .unwrap()
@@ -104,7 +127,18 @@ const TransactionReportPage = () => {
   };
 
   React.useEffect(() => {
-    thunkDispatch(getActiveBalance("121"))
+    let storeId = "";
+    if (
+      status &&
+      status === "success" &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      storeId = String(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    }
+    thunkDispatch(getActiveBalance(storeId))
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
@@ -114,11 +148,11 @@ const TransactionReportPage = () => {
       .catch((err) => {
         console.log("ERR", err);
       });
-  }, []);
+  }, [selected_store]);
 
   React.useEffect(() => {
     fetchTransactions();
-  }, [limit, offset]);
+  }, [limit, offset, selected_store, filterStore]);
 
   const columns = [
     {
@@ -143,7 +177,7 @@ const TransactionReportPage = () => {
     {
       name: "Status",
       cell: (row: TransactionData) => {
-        return row.status === 'IN' ? (
+        return row.status === "IN" ? (
           <Stack direction={"row"} alignItems={"center"} spacing={1}>
             <IconArrowDownCircle color={"green"} />
             <NormalText color={"green"}>Masuk</NormalText>
@@ -172,10 +206,18 @@ const TransactionReportPage = () => {
         >
           <NormalText fontSize="20px" fontWeight="bold" margin={"0 0 20px 0"}>
             Saldo anda:{" "}
-            {activeBalance &&
-              activeBalance.data &&
-              activeBalance.data.total_active_balance &&
-              formatCurrency(Number(activeBalance.data.total_active_balance))}
+            {activeBalance && activeBalance.data && (
+              <>
+                {status &&
+                status === "success" &&
+                user_type &&
+                user_type !== "merchant"
+                  ? formatCurrency(Number(activeBalance.data.active_balance))
+                  : formatCurrency(
+                      Number(activeBalance.data.total_active_balance)
+                    )}
+              </>
+            )}
           </NormalText>
           <Grid container>
             <Grid item md={2} xs={12} sm={12}>
@@ -223,6 +265,13 @@ const TransactionReportPage = () => {
               </Box>
             </Grid>
           </Grid>
+          {user_type && user_type === "merchant" && (
+            <FilterStore
+              value={filterStore}
+              onChange={(val: number) => setFilterStore(val)}
+              filterType={"form"}
+            />
+          )}
           <Grid container margin={"20px 0 0 0"}>
             <Grid item xs={12} sm={12} md={2}></Grid>
             <Grid item xs={12} sm={12} md={6}>

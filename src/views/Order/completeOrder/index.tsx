@@ -1,22 +1,20 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import UserGroups from "../layout";
 import useRedux from "src/redux/useRedux";
 import { getList, OrderProps } from "src/redux/order";
-// import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import Confirmation from "src/components/Modal/confirmation";
 import Tables from "src/components/Table/tableData";
-import { records } from "../dummy";
 import { Button as ButtonMUI, Grid } from "@mui/material";
 import { PdfDocument } from "../generatePDf";
 import jsPDF from "jspdf";
 import { renderToString } from "react-dom/server";
+import FilterStore from "../storeFilter";
 
 const Page = () => {
-  const navigate = useNavigate();
   const [offset, setOffset] = useState(1);
+  const [filterStore, setFilterStore] = useState(0);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(false);
@@ -203,23 +201,41 @@ const Page = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, AppSetting },
+    storeState: {
+      Auth: {
+        status,
+        data: { user_type },
+      },
+      AppOption: { selected_store },
+      AppSetting,
+    },
   } = useRedux();
 
   const getAll = () => {
+    setLoading(true);
+    let storeId = String(filterStore ?? "");
+    if (
+      status &&
+      status === "success" &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      storeId = String(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    }
     let dataObject = {
       offset: offset - 1,
       limit: limit,
       filter: filter,
-      store_id: "",
+      store_id: storeId,
       status: "CLOSED",
     };
     thunkDispatch(getList(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          console.log(res.data.data);
-          if (res.data.data && res.data.data.length !== 0) {
+          if (res.data.data) {
             setData(res.data.data);
           }
           setTotalData(
@@ -227,6 +243,9 @@ const Page = () => {
               ? res.data.meta.total
               : 0
           );
+          setLoading(false);
+        } else {
+          setLoading(false);
         }
       })
       .catch((err) => {
@@ -236,8 +255,7 @@ const Page = () => {
 
   React.useEffect(() => {
     getAll();
-    console.log("Auth", Auth);
-  }, []);
+  }, [selected_store, filterStore]);
 
   return (
     <MerchantLayout>
@@ -275,6 +293,14 @@ const Page = () => {
           handleAddButton={() => console.log("tambah")}
           progressPending={loading}
           paginationPerPage={limit}
+          filter={
+            user_type && user_type === "merchant" ? (
+              <FilterStore
+                value={filterStore}
+                onChange={(value: number) => setFilterStore(value)}
+              />
+            ) : null
+          }
           totalRow={totalData}
           onChangePage={(page) => setOffset(page)}
           onChangeRowsPerPage={(currentRowsPerPage) =>

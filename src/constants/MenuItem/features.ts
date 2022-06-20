@@ -215,7 +215,7 @@ const features: MenuTypes[] = [
     text: "Keuangan",
     path: "#",
     type: "collapse",
-    permission: ['Bank@is_view'],
+    permission: ['Bank@is_view', 'Withdraw@is_view'],
     icon: IcReport,
     children: [
       {

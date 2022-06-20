@@ -24,6 +24,7 @@ const Login = () => {
     storeState: { Auth },
   } = useRedux();
   const [openForgotPassword, setOpenForgotPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [isNotRegistered, setIsNotRegistered] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
   const [isLoginFailed, setIsLoginFailed] = useState(false);
@@ -43,6 +44,7 @@ const Login = () => {
   const handleLogin = (e: any) => {
     e.preventDefault();
     setIsSubmitted(true);
+    setLoading(true);
     if (
       credentials.email &&
       validateEmail(credentials.email) &&
@@ -59,14 +61,17 @@ const Login = () => {
             } else {
               toast.error(res.error.message);
             }
+            setLoading(false);
           } else {
             setTimeout(() => {
-              navigate("/");
+              setLoading(false);
               setIsLoginFailed(false);
+              navigate("/");
             }, 1000);
           }
         })
         .catch((err) => {
+          setLoading(false);
           console.error(err);
         });
     }
@@ -245,8 +250,12 @@ const Login = () => {
                       >
                         Lupa kata sandi
                       </NormalText>
-                      <Button type="submit" variant={"primary"}>
-                        Masuk
+                      <Button
+                        type="submit"
+                        variant={loading ? "disabled" : "primary"}
+                        disabled={loading}
+                      >
+                        {loading ? "Tunggu Sebentar" : "Masuk"}
                       </Button>
                     </Stack>
                   </form>
