@@ -23,6 +23,11 @@ import { updateProfileMerchant } from 'src/redux/profile';
 
 const ProfilPage = () => {
   const navigate = useNavigate();
+  const {
+    thunkDispatch,
+    storeState: { Auth, Profile },
+  } = useRedux();
+
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState('');
   const [provinces, setProvinces] = React.useState<ProvincesData[]>([]);
@@ -30,12 +35,12 @@ const ProfilPage = () => {
   const [listSubUrban, setListSubUrban] = React.useState<SubUrbanData[]>([]);
   const [areas, setAreas] = React.useState<AreaData[]>([]);
   const [dataAdd, setDataAdd] = useState({
-    name: '',
-    merchantUrl: '',
-    email: '',
-    telepon: '',
-    alamat: '',
-    kodePos: '',
+    name: Auth?.data?.profile_data?.name ?? "",
+    merchantUrl: Auth?.data?.profile_data?.merchant_url_page ?? "",
+    email: Auth?.data?.profile_data?.email ?? "",
+    telepon: Auth?.data?.profile_data?.phone ?? "",
+    alamat: Auth?.data?.profile_data?.address ?? "",
+    kodePos: Auth?.data?.profile_data?.postal_code ?? "",
     provinsi: {
       id: 0,
       province_name: '',
@@ -70,11 +75,6 @@ const ProfilPage = () => {
     kelurahan: '',
     kodePos: '',
   });
-
-  const {
-    thunkDispatch,
-    storeState: { Auth, Profile },
-  } = useRedux();
 
   const fetchCities = (prov_id: number) => {
     thunkDispatch(getAllCity(prov_id))
