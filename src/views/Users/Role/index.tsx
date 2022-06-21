@@ -9,7 +9,6 @@ import {
   DeleteRoleProps,
   getRole,
   removeRole,
-  RoleData,
   RoleResponseProps,
 } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
@@ -58,10 +57,11 @@ const ListRoles = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Role },
+    storeState: { Auth },
   } = useRedux();
 
   const getAll = () => {
+    setLoading(true);
     thunkDispatch(
       getRole({
         filter: filter,
@@ -73,12 +73,12 @@ const ListRoles = () => {
       .then((res) => {
         if (res && res.status == "success") {
           setRoles(res.data);
+          setLoading(false);
         }
       })
       .catch((err) => {
         console.error(err);
       });
-    setLoading(false);
   };
 
   React.useEffect(() => {

@@ -149,6 +149,7 @@ const UserListPage = () => {
   } = useRedux();
 
   const getAll = () => {
+    setLoading(true);
     let dataObject = {
       offset: offset - 1,
       limit: limit,
@@ -165,13 +166,12 @@ const UserListPage = () => {
               ? res.data.meta.total
               : 0
           );
+          setLoading(false);
         }
       })
       .catch((err) => {
         console.error(err);
       });
-    // if(Brand.data && Brand.data.data) setData(Brand.data.data)
-    setLoading(false);
   };
 
   const handleDelete = () => {
