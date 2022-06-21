@@ -19,7 +19,7 @@ const StoreList = () => {
   const [page, setPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [filter, setFilter] = React.useState("");
-  const [loading, setLoading] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
   const [open, setOpen] = React.useState(false);
   const [stores, setStores] = React.useState({} as StoreResponseProps);
   const [deleteId, setDeleteId] = React.useState(0);
@@ -99,10 +99,10 @@ const StoreList = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
+          setLoading(false);
           setStores(res.data);
         }
       });
-    setLoading(false);
   };
 
   const handleDelete = () => {

@@ -185,7 +185,6 @@ const Tables = ({
             paginationServer
             expandableRows={expandableRows}
             persistTableHead
-            subHeader
             expandableRowDisabled={expandableRowDisabled}
             expandableRowsComponent={expandableRowsComponent}
           />
