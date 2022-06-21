@@ -58,7 +58,7 @@
 
   #header .pro-sidebar {
     width: 100%;
-    min-width: 100%;
+    min-width: 220px;
   }
 
   #header .pro-sidebar.collapsed {
@@ -130,9 +130,9 @@
   }
 
   @media only screen and (max-width: 720px) {
-    html {
+    /* html {
       overflow: hidden;
-    }
+    } */
   }
 
   .pro-sidebar .pro-sidebar-inner .pro-sidebar-layout .pro-sidebar-content {

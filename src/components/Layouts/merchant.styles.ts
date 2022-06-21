@@ -13,7 +13,7 @@ export const Container = styled.div<Props>`
   ${(p) =>
     p.open === true &&
     css`
-      width: 93% !important;
+      /* width: 93% !important; */
       margin-left: 80px !important;
     `}
 `;
