@@ -8,7 +8,7 @@ import {
   SubMenu,
 } from "react-pro-sidebar";
 import { Link } from "react-router-dom";
-import { FiChevronsLeft, FiChevronsRight, FiSettings } from "react-icons/fi";
+import { FiChevronRight, FiChevronLeft, FiSettings } from "react-icons/fi";
 import styled from "styled-components";
 import "react-pro-sidebar/dist/css/styles.css";
 import "./Header.css";
@@ -54,6 +54,9 @@ const Header = ({
   return (
     <>
       <div id="header">
+        <div className="closemenu" onClick={handleClickSideBar}>
+          {sidebar ? <FiChevronRight /> : <FiChevronLeft />}
+        </div>
         <ProSidebar collapsed={sidebar}>
           <SidebarHeader>
             {sidebar ? (
@@ -113,9 +116,6 @@ const Header = ({
                 </div>
               </div>
             )}
-            <div className="closemenu" onClick={handleClickSideBar}>
-              {sidebar ? <FiChevronsRight /> : <FiChevronsLeft />}
-            </div>
           </SidebarHeader>
           <SidebarContent>
             <Menu iconShape="square">
