@@ -8,6 +8,7 @@ import {
   Grid,
   FormControl,
   Select,
+  Stack,
   MenuItem,
 } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
@@ -145,6 +146,7 @@ const UserListPage = () => {
   } = useRedux();
 
   const getAll = () => {
+    setLoading(true);
     let dataObject = {
       offset: offset - 1,
       limit: limit,
@@ -161,13 +163,15 @@ const UserListPage = () => {
               ? res.data.meta.total
               : 0
           );
+          setLoading(false);
+        } else {
+          setLoading(false);
         }
       })
       .catch((err) => {
+        setLoading(false);
         console.error(err);
       });
-    // if(Brand.data && Brand.data.data) setData(Brand.data.data)
-    setLoading(false);
   };
 
   React.useEffect(() => {
@@ -303,19 +307,8 @@ const UserListPage = () => {
           setLimit(currentRowsPerPage)
         }
         filter={
-          <div
-            style={{
-              flexDirection: "row",
-              width: "100%",
-              display: "flex",
-              marginBottom: 10,
-            }}
-          >
-            <NormalText
-              textAlign="start"
-              fontSize={"16px"}
-              margin={"0 20px 20px 0"}
-            >
+          <Stack direction={"row"} spacing={1} alignItems={"center"}>
+            <NormalText textAlign="start" fontSize={"16px"}>
               Filter Status
             </NormalText>
             <FormControl sx={{ minWidth: 250 }}>
@@ -334,7 +327,7 @@ const UserListPage = () => {
                 })}
               </Select>
             </FormControl>
-          </div>
+          </Stack>
         }
       />
     </MerchantLayout>
