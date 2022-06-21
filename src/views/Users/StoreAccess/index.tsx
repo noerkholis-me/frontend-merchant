@@ -44,7 +44,7 @@ const StoreAccessPage = () => {
   const [dataList, setDataList] = useState<StoreAccessProps[]>();
   const [statusModal, setStatusModal] = useState("");
   const [addUser, setAddUser] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [editUser, setEditUser] = useState(false);
   const [deleteUser, setDeleteUser] = useState(false);
   const [idUser, setIdUser] = useState();
@@ -238,6 +238,7 @@ const StoreAccessPage = () => {
   } = useRedux();
 
   const getAll = () => {
+    setLoading(true);
     thunkDispatch(
       getList({
         filter: filter,
@@ -249,12 +250,12 @@ const StoreAccessPage = () => {
       .then((res) => {
         if (res && res.status == "success") {
           setDataList(res.data.data);
+          setLoading(false);
         }
       })
       .catch((err) => {
         console.error(err);
       });
-    setLoading(false);
   };
 
   const [openModal, setOpenModal] = useState(false);

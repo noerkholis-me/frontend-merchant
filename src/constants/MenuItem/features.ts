@@ -99,7 +99,7 @@ const features: MenuTypes[] = [
       },
       {
         id: "productsstrore",
-        text: "Produk toko",
+        text: "Produk Toko",
         path: "/products/store-product",
         type: "item",
         permission: ["Product Store@is_view"],

@@ -39,6 +39,7 @@ const BankPage = () => {
   const [offset, setOffset] = useState(0);
   const [submit, setSubmit] = useState(false);
   const [updateSubmit, setUpdateSubmit] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [editModal, setEditModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
   const [deleteId, setDeleteId] = useState("");
@@ -58,6 +59,7 @@ const BankPage = () => {
   });
 
   const fetchBanks = () => {
+    setLoading(true);
     thunkDispatch(
       getAllBanks({
         limit: limit,
@@ -67,8 +69,8 @@ const BankPage = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
-          console.log("RESS", res);
           setBanks(res.data);
+          setLoading(false);
         }
       });
   };
@@ -460,6 +462,7 @@ const BankPage = () => {
           records={banks && banks.data ? banks.data : []}
           columns={columns}
           isSearch={false}
+          progressPending={loading}
           totalRow={
             banks && banks.meta && banks.meta.total ? banks.meta.total : 0
           }

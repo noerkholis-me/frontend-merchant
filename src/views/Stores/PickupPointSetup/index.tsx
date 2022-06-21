@@ -1,14 +1,14 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
 import {
-  Switch,
   IconButton,
   Grid,
   Button as ButtonMUI,
   Box,
   FormControl,
+  Stack,
   Select,
   MenuItem,
 } from "@mui/material";
@@ -25,17 +25,6 @@ import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import { getStore } from "./getStore";
 import { ListStoreData } from "src/redux/storelist";
-
-const statusFilter = [
-  {
-    id: 1,
-    label: "Aktif",
-  },
-  {
-    id: 0,
-    label: "Non Aktif",
-  },
-];
 
 const UserListPage = () => {
   const navigate = useNavigate();
@@ -140,10 +129,11 @@ const UserListPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Brand, StoreList },
+    storeState: { Auth, Brand },
   } = useRedux();
 
   const getAll = () => {
+    setLoading(true);
     let dataObject = {
       offset: offset - 1,
       limit: limit,
@@ -160,13 +150,12 @@ const UserListPage = () => {
               ? res.data.meta.total
               : 0
           );
+          setLoading(false);
         }
       })
       .catch((err) => {
         console.error(err);
       });
-    // if(Brand.data && Brand.data.data) setData(Brand.data.data)
-    setLoading(false);
   };
 
   const handleDelete = () => {
@@ -301,19 +290,8 @@ const UserListPage = () => {
           setLimit(currentRowsPerPage)
         }
         filter={
-          <div
-            style={{
-              flexDirection: "row",
-              width: "100%",
-              display: "flex",
-              marginBottom: 10,
-            }}
-          >
-            <NormalText
-              textAlign="start"
-              fontSize={"16px"}
-              margin={"0 20px 20px 0"}
-            >
+          <Stack direction={"row"} spacing={1} alignItems={"center"}>
+            <NormalText textAlign="start" fontSize={"16px"}>
               Filter Toko
             </NormalText>
             <FormControl sx={{ minWidth: 250 }}>
@@ -336,7 +314,7 @@ const UserListPage = () => {
                   })}
               </Select>
             </FormControl>
-          </div>
+          </Stack>
         }
       />
     </MerchantLayout>
