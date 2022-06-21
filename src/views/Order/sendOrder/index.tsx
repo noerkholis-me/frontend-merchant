@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import UserGroups from "../layout";
 import useRedux from "src/redux/useRedux";
-import { getList, OrderProps } from "src/redux/order";
+import { getList, OrderProps, updateStatus } from "src/redux/order";
 // import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import Confirmation from "src/components/Modal/confirmation";
@@ -21,6 +21,8 @@ const Page = () => {
   const [loading, setLoading] = useState(true);
   const [totalData, setTotalData] = useState(0);
   const [data, setData] = useState<OrderProps[]>();
+  const [changeStatus, setChangeStatus] = useState(false);
+  const [orderNo, setOrderNo] = useState("");
 
   const print = (data: any) => {
     const string = renderToString(<PdfDocument data={data} />);
@@ -66,7 +68,7 @@ const Page = () => {
         return (
           <div>
             <NormalText margin={"0px 0px 15px 0px"} fontSize={"12px"}>
-              {row.status_order}
+              {row.status_order === "DELIVERY" ? "Dikirim" : row.status_order}
             </NormalText>
           </div>
         );
@@ -178,6 +180,23 @@ const Page = () => {
           >
             <ButtonMUI
               variant="contained"
+              sx={{
+                width: 80,
+                height: 20,
+                fontSize: 10,
+                marginBottom: "5px",
+                marginTop: "5px",
+              }}
+              onClick={() => {
+                setOrderNo(row.order_number);
+                setChangeStatus(true);
+              }}
+              color="success"
+            >
+              Selesai
+            </ButtonMUI>
+            <ButtonMUI
+              variant="contained"
               onClick={() => print(row)}
               sx={{ width: 80, height: 20, fontSize: 10 }}
             >
@@ -203,6 +222,33 @@ const Page = () => {
       AppSetting,
     },
   } = useRedux();
+
+  const handleStatus = () => {
+    let dataObject = {
+      data: { order_number: orderNo, status_order: "CLOSED" },
+    };
+    thunkDispatch(updateStatus(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("success");
+          getAll();
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusModal("failed");
+        setOpenModal(true);
+        console.error(err);
+      });
+    setLoading(false);
+  };
 
   const getAll = () => {
     setLoading(true);
@@ -255,23 +301,35 @@ const Page = () => {
     <MerchantLayout>
       <Confirmation
         handleConfirm={() => {
-          if (statusModal === "success") {
+          if (changeStatus) {
+            handleStatus();
+          } else if (statusModal === "success") {
             getAll();
           }
           setOpenModal(false);
+          setChangeStatus(false);
         }}
-        open={openModal}
+        open={changeStatus}
         handleClose={() => {
           setOpenModal(false);
+          setChangeStatus(false);
         }}
-        hasCancel={false}
-        title={statusModal === "success" ? "Sukses" : "Gagal"}
+        hasCancel={true}
+        title={
+          changeStatus
+            ? "Apa anda yakin?"
+            : statusModal === "success"
+            ? "Sukses"
+            : "Gagal"
+        }
         description={
-          statusModal === "success"
-            ? "Berhasil menyimpan data app setting"
+          changeStatus
+            ? "Apakah kamu ingin ubah status jadi selesai?"
+            : statusModal === "success"
+            ? "Berhasil mengubah status"
             : AppSetting?.error?.response?.data?.message
             ? AppSetting.error.response.data.message
-            : "Gagal menyimpan data, silahkan periksa kembali data anda"
+            : "Gagal mengubah status"
         }
       ></Confirmation>
       <UserGroups tabActive={3}>
