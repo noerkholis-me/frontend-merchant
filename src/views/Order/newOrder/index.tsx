@@ -67,7 +67,7 @@ const Page = () => {
         return (
           <div>
             <NormalText margin={"0px 0px 15px 0px"} fontSize={"12px"}>
-              {row.status_order}
+              {row.status_order === "NEW_ORDER" ? "Baru" : row.status_order}
             </NormalText>
           </div>
         );
@@ -272,6 +272,7 @@ const Page = () => {
           setLoading(false);
           setOpenModal(true);
           setStatusModal("success");
+          getAll();
         } else {
           setLoading(false);
           setOpenModal(true);
