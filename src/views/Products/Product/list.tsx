@@ -31,7 +31,7 @@ const ProductList = () => {
   const [page, setPage] = React.useState(1);
   const [filter, setFilter] = React.useState("");
   const [status, setStatus] = React.useState("true");
-  const [loading, setLoading] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
   const [open, setOpen] = React.useState(false);
   const [deletedId, setDeletedId] = React.useState(0);
   const [products, setProducts] = React.useState<ProductResponseProps>();
@@ -150,6 +150,7 @@ const ProductList = () => {
   };
 
   const fetchProduct = () => {
+    setLoading(true);
     thunkDispatch(
       getAllProduct({
         limit: limit,
@@ -162,8 +163,12 @@ const ProductList = () => {
       .then((res) => {
         if (res && res.status === "success") {
           setProducts(res.data);
+          setLoading(false);
+        } else {
+          setLoading(false);
         }
-      });
+      })
+      .catch((err) => console.log(err));
   };
 
   const handleUpdateStatus = (row: any, type: string) => {
