@@ -10,6 +10,7 @@ import "src/assets/css/adminlte.css";
 import useRedux from "src/redux/useRedux";
 import { AuthLogout } from "src/redux/auth";
 import { useNavigate } from "react-router-dom";
+import ClickAwayListener from "@mui/base/ClickAwayListener";
 
 export interface HeaderProps {
   open?: Boolean;
@@ -19,11 +20,17 @@ export interface HeaderProps {
 const Header = ({ open }: HeaderProps) => {
   const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const { thunkDispatch } = useRedux();
   const handleLogout = () => {
     thunkDispatch(AuthLogout());
     navigate("/login");
   };
+
+  const [dropdown, setDropdown] = useState(false);
+
+  const {
+    thunkDispatch,
+    storeState: { Auth },
+  } = useRedux();
 
   return (
     <HeaderContainer
@@ -78,12 +85,79 @@ const Header = ({ open }: HeaderProps) => {
           </a>
         </List>
         <List className="nav-item">
-          <a className="nav-link">
+          <a className="nav-link" onClick={() => navigate("/help")}>
             <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
               Bantuan
             </NormalText>
           </a>
         </List>
+        <li className="nav-item">
+          <ClickAwayListener onClickAway={() => setDropdown(false)}>
+            <div className="dropdown">
+              <a className="nav-link" onClick={() => setDropdown(!dropdown)}>
+                <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
+                  {" "}
+                  {Auth &&
+                  Auth.data &&
+                  Auth.data.profile_data &&
+                  Auth.data.profile_data.full_name
+                    ? Auth.data.profile_data.full_name
+                    : ""}
+                </NormalText>
+              </a>
+              <div
+                id="myDropdown"
+                style={{
+                  background: "#ffffff",
+                  borderRadius: "8px",
+                  position: "absolute",
+                  top: "40px",
+                  right: "0",
+                  width: "200px",
+                  height: "100px",
+                  cursor: "pointer",
+                  boxShadow: "0 1px 8px rgba(0, 0, 0, 0.3)",
+                  opacity: dropdown ? 1 : 0,
+                  visibility: dropdown ? "visible" : "hidden",
+                  transform: dropdown ? "translateY(0)" : "translateY(-20px)",
+                  transition:
+                    "opacity 0.4s ease, transform 0.4s ease, visibility 0.4s",
+                }}
+              >
+                <div style={{ flexDirection: "column" }}>
+                  <a
+                    className="nav-link"
+                    onClick={() =>
+                      Auth.data &&
+                      Auth.data.user_type &&
+                      Auth.data.user_type === "merchant"
+                        ? navigate("/profile/merchant/profil")
+                        : navigate("/profile/user/profil")
+                    }
+                  >
+                    <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
+                      Profil
+                    </NormalText>
+                  </a>
+                  <a
+                    className="nav-link"
+                    onClick={() =>
+                      Auth.data &&
+                      Auth.data.user_type &&
+                      Auth.data.user_type === "merchant"
+                        ? navigate("/profile/merchant/change-password")
+                        : navigate("/profile/user/change-password")
+                    }
+                  >
+                    <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
+                      Ubah Kata Sandi
+                    </NormalText>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </ClickAwayListener>
+        </li>
         <li className="nav-item">
           <NotificationSection />
         </li>
