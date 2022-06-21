@@ -170,7 +170,11 @@ const Tables = ({
             responsive
             pagination
             striped
-            noDataComponent={"Oops, belum ada data"}
+            noDataComponent={
+              <p style={{ margin: "20px 0", color: "grey" }}>
+                Oops, belum ada data
+              </p>
+            }
             noHeader={false}
             paginationTotalRows={totalRow}
             progressPending={progressPending}
@@ -180,6 +184,8 @@ const Tables = ({
             onChangePage={onChangePage}
             paginationServer
             expandableRows={expandableRows}
+            persistTableHead
+            subHeader
             expandableRowDisabled={expandableRowDisabled}
             expandableRowsComponent={expandableRowsComponent}
           />
