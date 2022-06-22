@@ -95,12 +95,7 @@ const ProfilPage = () => {
   };
 
   const handleValidate = () => {
-    if (
-      !dataAdd.firstName ||
-      !dataAdd.lastName ||
-      !dataAdd.email ||
-      !dataAdd.role.name
-    ) {
+    if (!dataAdd.firstName || !dataAdd.lastName || !dataAdd.email) {
       const regex =
         /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
       setErrorValidasi({
@@ -112,7 +107,6 @@ const ProfilPage = () => {
           : regex.test(dataAdd.email) === false
           ? 'Format data harus email (contoh : email@sandbox.co.id)'
           : '',
-        role: !dataAdd.role.name ? 'Role wajib diisi' : '',
       });
     } else if (dataAdd.firstName.length > 50 || dataAdd.lastName.length > 50) {
       setErrorValidasi({
@@ -213,35 +207,12 @@ const ProfilPage = () => {
                 validationText={errorValidasi.email}
                 placeholder="Masukkan email anda"
               />
-              <NormalText
-                textAlign="left"
-                margin={'20px 0 5px 0'}
-                fontSize={'14px'}
-              >
-                Role *
-              </NormalText>
-              <Autocomplete
-                id="combo-box-demo"
-                // options={top100Films}
-                options={roles}
-                getOptionLabel={(option) => option.name || ''}
-                onChange={(event: any, value: any) =>
-                  setDataAdd({
-                    ...dataAdd,
-                    role: value,
-                  })
-                }
-                sx={{ width: '100%' }}
-                renderInput={(params) => (
-                  <TextFieldMUI
-                    {...params}
-                    style={{ fontSize: 14 }}
-                    size="small"
-                    placeholder="Masukkan role anda"
-                    value={dataAdd.role}
-                  />
-                )}
-              />
+              <TextField
+                label={'Role *'}
+                disabled
+                placeholder={'Silahkan Pilih Role anda'}
+                value={dataAdd.role.name}
+              ></TextField>
               <FormHelperText style={{ color: '#f12147' }}>
                 {errorValidasi.role}
               </FormHelperText>
