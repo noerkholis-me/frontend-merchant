@@ -295,7 +295,7 @@ const AssignProductAddOn = () => {
         description={"Apakah anda yakin ingin menghapus item ini?"}
       />
       <Dialog open={open} handleClose={() => setOpen(false)}>
-        <Box sx={{ backbround: "white" }}>
+        <Box sx={{ backbround: "white" , width : '650px'}}>
           <Stack
             margin={"0 0 10px 0"}
             direction={"row"}
