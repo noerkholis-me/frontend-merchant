@@ -275,8 +275,8 @@ const AddBrandPage = () => {
       img.onload = function() {
         var width = img.naturalWidth;
         var height = img.naturalHeight;
-        let imageValidationWidth = data === 'imageWeb' ? 1080 : 960
-        let imageValidationHeight = data === 'imageWeb' ? 1755 : 540
+        let imageValidationWidth = data === 'imageWeb' ? 360 : 300
+        let imageValidationHeight = data === 'imageWeb' ? 120 : 300
         if(width > imageValidationWidth || height > imageValidationHeight || fileSize > 5){
           setDataAdd({
             ...dataAdd,
@@ -412,13 +412,13 @@ const AddBrandPage = () => {
           />}
         </form>
         <FormHelperText style={{ color: "#1565c0" }}>
-            Resolusi gambar maks. 1080x1755 Pixels {"&"} ukuran maks. 5MB
+            Resolusi gambar maks. 360x120 Pixels {"&"} ukuran maks. 5MB
         </FormHelperText>
         <FormHelperText style={{ color: "#f12147" }}>
           {errorValidasi.imageWeb}
         </FormHelperText>
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Gambar Mobile *
+          Icon *
         </NormalText>
         <form>
           <input
@@ -438,7 +438,7 @@ const AddBrandPage = () => {
           />}
         </form>
         <FormHelperText style={{ color: "#1565c0" }}>
-         Resolusi gambar maks. 960x540 Pixels {"&"} ukuran maks. 5MB
+         Resolusi gambar maks. 300x300 Pixels {"&"} ukuran maks. 5MB
         </FormHelperText>
         <FormHelperText style={{ color: "#f12147" }}>
           {errorValidasi.imageMobile}

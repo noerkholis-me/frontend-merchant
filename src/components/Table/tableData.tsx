@@ -128,8 +128,8 @@ const Tables = ({
             <Button
               onClick={handleAddButton}
               variant="primary"
-              width={secondButton ? "50%" : "50%"}
-              margin={secondButton ? "0 0 0 10px" : "0 0 0 0"}
+              width={secondButton ? "40%" : "50%"}
+              margin={secondButton ? "0 20px 0 10px" : "0 0 0 0"}
             >
               {titleAdd}
             </Button>
