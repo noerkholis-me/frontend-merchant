@@ -175,7 +175,7 @@ const UserListPage = () => {
       id: id,
       access_token: Auth.data.access_token,
       data: {
-        is_active: val,
+        is_active: !val,
       },
     };
     type === "category"

@@ -235,14 +235,29 @@ const AddBrandPage = () => {
       img.onload = function () {
         var width = img.naturalWidth;
         var height = img.naturalHeight;
-        var ValidHeight =
-          data === "imageWeb" || data === "imagePotrait" ? 1080 : 540;
-        var ValidWidth =
-          data === "imageWeb" ? 1755 : data === "imagePotrait" ? 1720 : 960;
+
+        var ValidHeight = 0;
+        var ValidWidth = 0;
+
+        if (data === "imageWeb") {
+          ValidWidth = 1080;
+          ValidHeight = 300;
+        }
+
+        if (data === "imageMobile") {
+          ValidWidth = 360;
+          ValidHeight = 120;
+        }
+
+        if (data === "imagePotrait") {
+          ValidWidth = 1080;
+          ValidHeight = 1720;
+        }
+
         if (width > ValidWidth || height > ValidHeight || fileSize > 5) {
           setErrorValidasi({
             ...errorValidasi,
-            [data]: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 5MB`,
+            [data]: `Resolusi gambar maks. ${ValidWidth}x${ValidHeight} & ukuran maks. 5MB`,
           });
         } else {
           handleUploadFile(imageName, data).then((res: any) => {
@@ -347,7 +362,7 @@ const AddBrandPage = () => {
               {dataAdd.imageWeb && (
                 <img
                   src={dataAdd.imageWeb}
-                  style={{ height: 130, width: 340 }}
+                  style={{ height: 110, width: 310 }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
@@ -355,7 +370,7 @@ const AddBrandPage = () => {
               )}
             </form>
             <FormHelperText style={{ color: "#1565c0" }}>
-              Resolusi gambar maks. 1755x1080 Pixels {"&"} ukuran maks. 5MB
+              Resolusi gambar maks. 1080x300 Pixels {"&"} ukuran maks. 5MB
             </FormHelperText>
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imageWeb}
@@ -378,7 +393,7 @@ const AddBrandPage = () => {
               {dataAdd.imageMobile && (
                 <img
                   src={dataAdd.imageMobile}
-                  style={{ height: 100, width: 220 }}
+                  style={{ height: 60, width: 180 }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
@@ -386,7 +401,7 @@ const AddBrandPage = () => {
               )}
             </form>
             <FormHelperText style={{ color: "#1565c0" }}>
-              Resolusi gambar maks. 960x540 Pixels {"&"} ukuran maks. 5MB
+              Resolusi gambar maks. 360x120 Pixels {"&"} ukuran maks. 5MB
             </FormHelperText>
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imageMobile}
