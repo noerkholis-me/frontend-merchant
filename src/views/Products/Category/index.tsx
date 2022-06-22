@@ -386,10 +386,10 @@ const UserListPage = () => {
           ? row.data.subCategory.map((x: any, y: any) => {
               return (
                 <>
-                  <Grid container spacing={2} style={{ margin: 10 }} key={y}>
+                  <Grid container spacing={2} style={{ margin: 10, marginLeft: 0 }} key={y}>
                     <Grid
                       item
-                      xs={1}
+                      sx={{ width : '5%'}}
                       container
                       direction="row"
                       justifyContent="center"
@@ -414,7 +414,7 @@ const UserListPage = () => {
                     </Grid>
                     <Grid
                       item
-                      xs={3}
+                      sx={{ width : '35%', marginLeft: "-20px"}}
                       container
                       direction="row"
                       justifyContent="center"
@@ -426,8 +426,7 @@ const UserListPage = () => {
                     </Grid>
                     <Grid
                       item
-                      xs={4}
-                      sx={{ paddingLeft: "10px" }}
+                      sx={{ width : '25%', paddingLeft: '15px'}}
                       container
                       direction="row"
                       justifyContent="center"
@@ -446,8 +445,7 @@ const UserListPage = () => {
                     </Grid>
                     <Grid
                       item
-                      xs={4}
-                      sx={{ paddingRight: "30px" }}
+                      sx={{ paddingLeft: "50px", width : '35%' }}
                       container
                       direction="row"
                       justifyContent="center"
@@ -522,7 +520,7 @@ const UserListPage = () => {
                           <Grid container key={index}>
                             <Grid
                               item
-                              sx={{ width: "49%" }}
+                              sx={{ width: "49%", marginLeft: '-40px' }}
                               container
                               direction="row"
                               justifyContent="center"
@@ -534,7 +532,7 @@ const UserListPage = () => {
                             </Grid>
                             <Grid
                               item
-                              sx={{ width: "26%", paddingLeft: "5px" }}
+                              sx={{ width: "26%", paddingLeft: "45px" }}
                             >
                               <Switch
                                 checked={dataSub.is_active}
@@ -549,7 +547,7 @@ const UserListPage = () => {
                             </Grid>
                             <Grid
                               item
-                              sx={{ width: "25%", paddingLeft: "20px" }}
+                              sx={{ width: "25%", paddingLeft: '65px' }}
                             >
                               <IconButton
                                 aria-label="edit"
