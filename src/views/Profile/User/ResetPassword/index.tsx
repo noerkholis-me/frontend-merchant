@@ -17,7 +17,7 @@ import { getRole, RoleData } from 'src/redux/role';
 import useRedux from 'src/redux/useRedux';
 import { updatePasswordUser } from 'src/redux/profile';
 import PopUp from 'src/components/Modal/modal';
-import { AuthLogout } from "src/redux/auth";
+import { AuthLogout } from 'src/redux/auth';
 
 const ResetPasswordPage = () => {
   const navigate = useNavigate();
@@ -38,12 +38,12 @@ const ResetPasswordPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth , Profile},
+    storeState: { Auth, Profile },
   } = useRedux();
 
   const handleLogout = () => {
     thunkDispatch(AuthLogout());
-    navigate("/login");
+    navigate('/login');
   };
 
   const handleAddUser = () => {
@@ -52,7 +52,7 @@ const ResetPasswordPage = () => {
         password: dataAdd.newPassword,
         confirm_password: dataAdd.veriticationPassword,
       },
-      id_user: 0,
+      id_user: Auth?.data?.profile_data?.store_access?.id ?? '',
     };
     thunkDispatch(updatePasswordUser(dataObject))
       .unwrap()
@@ -127,7 +127,8 @@ const ResetPasswordPage = () => {
             <span>{Profile.error.response.data.message}</span>
           ) : (
             <span>
-              Gagal mengupdate kata sandi, <br /> silahkan periksa kembali data anda
+              Gagal mengupdate kata sandi, <br /> silahkan periksa kembali data
+              anda
             </span>
           )}
         </NormalText>
