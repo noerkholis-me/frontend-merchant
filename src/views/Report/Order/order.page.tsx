@@ -83,7 +83,7 @@ const OrderReportPage = () => {
       selector: (row: any) => {
         return (
           <NormalText textAlign="center" fontSize={'12px'}>
-            {row.payment_type}
+            {row.payment_type.replace('_', ' ')}
           </NormalText>
         );
       },
@@ -105,7 +105,7 @@ const OrderReportPage = () => {
       cell: (row: any) => {
         return (
           <NormalText textAlign="center" fontSize={'12px'}>
-            {row.status_order}
+            {row.status_order.replace('_', ' ')}
           </NormalText>
         );
       },
