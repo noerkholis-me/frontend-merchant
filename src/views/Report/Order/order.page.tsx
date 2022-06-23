@@ -178,15 +178,20 @@ const OrderReportPage = () => {
       api_key: `${process.env.REACT_APP_API_KEY}`,
       token: getToken(),
     };
+    let startDate = filterPayload.start_date
+      ? moment(filterPayload.start_date).format('YYYY-MM-DD')
+      : null;
+    let endDate = filterPayload.end_date
+      ? moment(filterPayload.end_date).format('YYYY-MM-DD')
+      : null;
+    let url = `/merchant/order/reports/data/download?${
+      startDate ? `&start_date=${startDate}` : ''
+    }${endDate ? `&end_date=${endDate}` : ''}${
+      filterPayload.status ? `&status=${filterPayload.status}` : ''
+    }`;
     const config: AxiosRequestConfig = {
       method: 'GET',
-      url: `${
-        process.env.REACT_APP_API_URL
-      }/merchant/order/reports/data/download?start_date=${moment(
-        filterPayload.start_date,
-      ).format('YYYY-MM-DD')}&end_date=${moment(filterPayload.end_date).format(
-        'YYYY-MM-DD',
-      )}&status=${filterPayload.status}`,
+      url: `${process.env.REACT_APP_API_URL}${url}`,
       responseType: 'arraybuffer',
       headers,
     };
