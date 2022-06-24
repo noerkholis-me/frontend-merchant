@@ -57,6 +57,8 @@ export interface ProfileData {
     count_rating: number;
     is_active: boolean;
     store_access?: StoreAccessProps;
+    first_name?: string;
+    last_name?: string;
 }
 
 export interface StoreAccessProps {

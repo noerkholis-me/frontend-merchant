@@ -414,7 +414,7 @@ const UserListPage = () => {
                     </Grid>
                     <Grid
                       item
-                      sx={{ width : '35%', marginLeft: "-20px"}}
+                      sx={{ width : '35%', marginLeft: "-30px"}}
                       container
                       direction="row"
                       justifyContent="center"
@@ -426,7 +426,7 @@ const UserListPage = () => {
                     </Grid>
                     <Grid
                       item
-                      sx={{ width : '25%', paddingLeft: '15px'}}
+                      sx={{ width : '25%', marginLeft: '5px'}}
                       container
                       direction="row"
                       justifyContent="center"
@@ -445,7 +445,7 @@ const UserListPage = () => {
                     </Grid>
                     <Grid
                       item
-                      sx={{ paddingLeft: "50px", width : '35%' }}
+                      sx={{ marginLeft: "25px", width : '35%' }}
                       container
                       direction="row"
                       justifyContent="center"
