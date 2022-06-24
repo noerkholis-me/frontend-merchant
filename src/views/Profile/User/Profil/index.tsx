@@ -19,6 +19,7 @@ import { getRole, RoleData } from 'src/redux/role';
 import useRedux from 'src/redux/useRedux';
 import PopUp from 'src/components/Modal/modal';
 import { updateProfileUser } from 'src/redux/profile';
+import { AuthLogout } from 'src/redux/auth';
 
 const ProfilPage = () => {
   const navigate = useNavigate();
@@ -74,7 +75,7 @@ const ProfilPage = () => {
     };
     thunkDispatch(updateProfileUser(dataObject))
       .unwrap()
-      .then((res : any) => {
+      .then((res: any) => {
         if (res && res.status == 'success') {
           setLoading(false);
           setOpenModal(true);
@@ -92,6 +93,11 @@ const ProfilPage = () => {
         console.error(err);
       });
     setLoading(false);
+  };
+
+  const handleLogout = () => {
+    thunkDispatch(AuthLogout());
+    navigate('/login');
   };
 
   const handleValidate = () => {
@@ -158,7 +164,13 @@ const ProfilPage = () => {
             variant="contained"
             onClick={() =>
               statusModal === 'success'
-                ? navigate('/')
+                ? Auth.data &&
+                  Auth.data.profile_data &&
+                  Auth.data.profile_data.email
+                  ? Auth.data.profile_data.email !== dataAdd.email
+                    ? handleLogout()
+                    : navigate('/')
+                  : navigate('/')
                 : setOpenModal(!openModal)
             }
             sx={{ width: 100, height: 40, marginRight: 3 }}
