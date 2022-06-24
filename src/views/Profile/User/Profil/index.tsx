@@ -22,13 +22,19 @@ import { updateProfileUser } from 'src/redux/profile';
 
 const ProfilPage = () => {
   const navigate = useNavigate();
+
+  const {
+    thunkDispatch,
+    storeState: { Auth, Role, AddUser },
+  } = useRedux();
+
   const [roles, setRoles] = React.useState<RoleData[]>([]);
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState('');
   const [dataAdd, setDataAdd] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
+    firstName: Auth?.data?.profile_data?.first_name ?? "",
+    lastName: Auth?.data?.profile_data?.last_name ?? "",
+    email: Auth?.data?.profile_data?.email ?? "",
     role: {
       id: null,
       name: '',
@@ -43,10 +49,6 @@ const ProfilPage = () => {
     role: '',
   });
 
-  const {
-    thunkDispatch,
-    storeState: { Auth, Role, AddUser },
-  } = useRedux();
 
   useEffect(() => {
     thunkDispatch(getRole({ offset: 0, limit: 0, filter: '' }))
@@ -69,7 +71,7 @@ const ProfilPage = () => {
         last_name: dataAdd.lastName,
         email: dataAdd.email,
       },
-      id_user: 0,
+      id_user: Auth?.data?.profile_data?.store_access?.id ?? "",
     };
     thunkDispatch(updateProfileUser(dataObject))
       .unwrap()
