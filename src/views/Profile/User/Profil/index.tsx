@@ -70,7 +70,7 @@ const ProfilPage = () => {
         last_name: dataAdd.lastName,
         email: dataAdd.email,
       },
-      id_user: Auth?.data?.profile_data?.store_access?.id ?? '',
+      id_user: Auth?.data?.profile_data?.store_access?.user_merchant_id ?? '',
     };
     thunkDispatch(updateProfileUser(dataObject))
       .unwrap()

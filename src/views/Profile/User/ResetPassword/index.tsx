@@ -53,7 +53,7 @@ const ResetPasswordPage = () => {
         password: dataAdd.newPassword,
         confirm_password: dataAdd.veriticationPassword,
       },
-      id_user: Auth?.data?.profile_data?.store_access?.id ?? '',
+      id_user: Auth?.data?.profile_data?.store_access?.user_merchant_id ?? '',
     };
     thunkDispatch(updatePasswordUser(dataObject))
       .unwrap()
