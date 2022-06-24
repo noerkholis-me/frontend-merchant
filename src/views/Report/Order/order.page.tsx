@@ -216,7 +216,7 @@ const OrderReportPage = () => {
 
   React.useEffect(() => {
     getAll();
-  }, [selected_store, filterStore]);
+  }, [selected_store, filterStore, limit, offset]);
 
   return (
     <MerchantLayout>
@@ -310,13 +310,13 @@ const OrderReportPage = () => {
             records={data}
             columns={columns}
             valueSearch={search}
-            paginationPerPage={limit}
             progressPending={loading}
+            paginationPerPage={limit}
+            totalRow={totalData}
             onChangePage={(page) => setOffset(page)}
             onChangeRowsPerPage={(currentRowsPerPage) =>
               setLimit(currentRowsPerPage)
             }
-            totalRow={totalData}
           />
         </Box>
       </OrderGroups>

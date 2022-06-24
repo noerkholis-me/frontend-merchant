@@ -35,12 +35,12 @@ const ProfilPage = () => {
   const [listSubUrban, setListSubUrban] = React.useState<SubUrbanData[]>([]);
   const [areas, setAreas] = React.useState<AreaData[]>([]);
   const [dataAdd, setDataAdd] = useState({
-    name: Auth?.data?.profile_data?.name ?? "",
-    merchantUrl: Auth?.data?.profile_data?.merchant_url_page ?? "",
-    email: Auth?.data?.profile_data?.email ?? "",
-    telepon: Auth?.data?.profile_data?.phone ?? "",
-    alamat: Auth?.data?.profile_data?.address ?? "",
-    kodePos: Auth?.data?.profile_data?.postal_code ?? "",
+    name: Auth?.data?.profile_data?.name ?? '',
+    merchantUrl: Auth?.data?.profile_data?.merchant_url_page ?? '',
+    email: Auth?.data?.profile_data?.email ?? '',
+    telepon: Auth?.data?.profile_data?.phone ?? '',
+    alamat: Auth?.data?.profile_data?.address ?? '',
+    kodePos: Auth?.data?.profile_data?.postal_code ?? '',
     provinsi: {
       id: 0,
       province_name: '',
@@ -198,7 +198,7 @@ const ProfilPage = () => {
         provinsi: '',
         kota: '',
         kecamatan: '',
-        kelurahan:'',
+        kelurahan: '',
         kodePos: '',
       });
       handleAddUser();
@@ -207,6 +207,42 @@ const ProfilPage = () => {
 
   return (
     <MerchantLayout>
+      <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
+        <NormalText
+          textAlign="center"
+          fontWeight={'bold'}
+          fontSize={'20px'}
+          margin={'0 0 20px 0'}
+        >
+          {statusModal === 'success' ? 'Sukses' : 'Gagal'}
+        </NormalText>
+        <NormalText textAlign="center" fontSize={'14px'} margin={'0 0 20px 0'}>
+          {statusModal === 'success' ? (
+            <span>Sukses Update Profile Merchant</span>
+          ) : Profile?.error?.response?.data?.message ? (
+            <span>{Profile.error.response.data.message}</span>
+          ) : (
+            <span>
+              Gagal mengupdate profile, <br /> mohon periksa
+              kembali form data anda
+            </span>
+          )}
+        </NormalText>
+        <Box textAlign={'center'} margin={'20px 0 0 0 '}>
+          <ButtonMUI
+            variant="contained"
+            onClick={() =>
+              statusModal === 'success'
+                ? navigate('/')
+                : setOpenModal(!openModal)
+            }
+            sx={{ width: 100, height: 40, marginRight: 3 }}
+            color="error"
+          >
+            Oke
+          </ButtonMUI>
+        </Box>
+      </PopUp>
       <UserGroups tabActive={0}>
         <Stack direction="column">
           <Box sx={styles.boxStyled}>
@@ -501,7 +537,7 @@ const ProfilPage = () => {
                 </Button> */}
                 <ButtonMUI
                   variant="contained"
-                  onClick={() => navigate('/users/list')}
+                  onClick={() => navigate('/')}
                   sx={{ width: 100, height: 40, marginRight: 3 }}
                   color="error"
                 >
