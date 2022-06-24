@@ -25,16 +25,16 @@ const ProfilPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Role, AddUser },
+    storeState: { Auth, Profile, AddUser },
   } = useRedux();
 
   const [roles, setRoles] = React.useState<RoleData[]>([]);
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState('');
   const [dataAdd, setDataAdd] = useState({
-    firstName: Auth?.data?.profile_data?.first_name ?? "",
-    lastName: Auth?.data?.profile_data?.last_name ?? "",
-    email: Auth?.data?.profile_data?.email ?? "",
+    firstName: Auth?.data?.profile_data?.first_name ?? '',
+    lastName: Auth?.data?.profile_data?.last_name ?? '',
+    email: Auth?.data?.profile_data?.email ?? '',
     role: {
       id: null,
       name: '',
@@ -48,7 +48,6 @@ const ProfilPage = () => {
     email: '',
     role: '',
   });
-
 
   useEffect(() => {
     thunkDispatch(getRole({ offset: 0, limit: 0, filter: '' }))
@@ -71,11 +70,11 @@ const ProfilPage = () => {
         last_name: dataAdd.lastName,
         email: dataAdd.email,
       },
-      id_user: Auth?.data?.profile_data?.store_access?.id ?? "",
+      id_user: Auth?.data?.profile_data?.store_access?.id ?? '',
     };
     thunkDispatch(updateProfileUser(dataObject))
       .unwrap()
-      .then((res) => {
+      .then((res : any) => {
         if (res && res.status == 'success') {
           setLoading(false);
           setOpenModal(true);
@@ -92,7 +91,6 @@ const ProfilPage = () => {
         setOpenModal(true);
         console.error(err);
       });
-    console.log(AddUser);
     setLoading(false);
   };
 
@@ -134,6 +132,42 @@ const ProfilPage = () => {
 
   return (
     <MerchantLayout>
+      <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
+        <NormalText
+          textAlign="center"
+          fontWeight={'bold'}
+          fontSize={'20px'}
+          margin={'0 0 20px 0'}
+        >
+          {statusModal === 'success' ? 'Sukses' : 'Gagal'}
+        </NormalText>
+        <NormalText textAlign="center" fontSize={'14px'} margin={'0 0 20px 0'}>
+          {statusModal === 'success' ? (
+            <span>Sukses Update Profile user</span>
+          ) : Profile?.error?.response?.data?.message ? (
+            <span>{Profile.error.response.data.message}</span>
+          ) : (
+            <span>
+              Gagal mengupdate profile, <br /> mohon periksa kembali form data
+              anda
+            </span>
+          )}
+        </NormalText>
+        <Box textAlign={'center'} margin={'20px 0 0 0 '}>
+          <ButtonMUI
+            variant="contained"
+            onClick={() =>
+              statusModal === 'success'
+                ? navigate('/')
+                : setOpenModal(!openModal)
+            }
+            sx={{ width: 100, height: 40, marginRight: 3 }}
+            color="error"
+          >
+            Oke
+          </ButtonMUI>
+        </Box>
+      </PopUp>
       <UserGroups tabActive={0}>
         <Stack direction="column">
           <Box sx={styles.boxStyled}>
@@ -209,15 +243,12 @@ const ProfilPage = () => {
                 validationText={errorValidasi.email}
                 placeholder="Masukkan email anda"
               />
-              <TextField
+              {/* <TextField
                 label={'Role *'}
                 disabled
                 placeholder={'Silahkan Pilih Role anda'}
                 value={dataAdd.role.name}
-              ></TextField>
-              <FormHelperText style={{ color: '#f12147' }}>
-                {errorValidasi.role}
-              </FormHelperText>
+              ></TextField> */}
               <Box textAlign={'start'} margin={'20px 0 0 0 '}>
                 {/* <Button
                   variant={"danger"}
@@ -228,7 +259,7 @@ const ProfilPage = () => {
                 </Button> */}
                 <ButtonMUI
                   variant="contained"
-                  onClick={() => navigate('/users/list')}
+                  onClick={() => navigate('/')}
                   sx={{ width: 100, height: 40, marginRight: 3 }}
                   color="error"
                 >

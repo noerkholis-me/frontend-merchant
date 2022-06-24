@@ -5,6 +5,7 @@ import { getToken } from 'src/helper/generalFunction';
 
 export interface PasswordUpdate {
   data: {
+    old_password?: string;
     password?: string;
     confirm_password?: string;
   };
