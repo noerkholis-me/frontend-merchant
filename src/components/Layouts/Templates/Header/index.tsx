@@ -21,8 +21,11 @@ const Header = ({ open }: HeaderProps) => {
   const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const handleLogout = () => {
-    thunkDispatch(AuthLogout());
-    navigate("/login");
+    thunkDispatch(AuthLogout())
+      .unwrap()
+      .then(() => {
+        setConfirmOpen(false);
+      });
   };
 
   const [dropdown, setDropdown] = useState(false);

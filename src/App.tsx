@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import "./App.css";
 import LoginPage from "./views/Auth/login";
 import ActivatedPage from "./views/Auth/activated";
@@ -61,7 +61,7 @@ import PickupPointSetupPage from "./views/Stores/PickupPointSetup";
 import CreatePickupPointSetupPage from "./views/Stores/PickupPointSetup/create";
 import ViewPickupPointSetupPage from "./views/Stores/PickupPointSetup/view";
 import UpdatePickupPointSetupPage from "./views/Stores/PickupPointSetup/create";
-// import NotFound from "./views/NotFound";
+import NotFound from "./views/NotFound";
 
 //orders
 import NewOrders from "./views/Order/newOrder";
@@ -92,9 +92,18 @@ import UbahSandiMerchant from "./views/Profile/Merchant/ResetPassword";
 //help
 import HelpPage from "./views/Help";
 
+// const RouteGuard = (element, path) => {
+//   if (checkPermision()) {
+//     return <Route />;
+//   }else {
+//     <Route forbidden route/>
+//   }
+// };
+
 const App = () => {
   return (
     <Routes>
+      <Route path="*" element={<Navigate to="/404" replace />} />
       <Route path="/" element={<DashboardPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/activation" element={<ActivatedPage />} />
@@ -224,7 +233,7 @@ const App = () => {
         path="/stores/pickup-point-setup/edit-pickup-point"
         element={<UpdatePickupPointSetupPage />}
       />
-      {/* <Route path="*" children={<NotFound />} /> */}
+
       {/* route orders */}
       <Route path="/orders/new" element={<NewOrders />} />
       <Route path="/orders/process" element={<ProcesOrders />} />
@@ -264,6 +273,8 @@ const App = () => {
       />
       {/* Help */}
       <Route path="/help" element={<HelpPage />} />
+      {/* 404 Page */}
+      <Route path="/404" element={<NotFound />} />
     </Routes>
   );
 };

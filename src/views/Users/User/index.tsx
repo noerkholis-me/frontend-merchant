@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { Stack } from "src/components/styled/layout.styled";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
-import { records } from "./dummy";
 import {
   Switch,
   IconButton,
@@ -70,7 +68,7 @@ const UserListPage = () => {
     },
     {
       name: "Role",
-      selector: (row: any) => row.role_id,
+      selector: (row: any) => row.role_name,
       center: true,
       sortable: true,
     },

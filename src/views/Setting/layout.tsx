@@ -4,6 +4,7 @@ import TabsUnstyled from "@mui/base/TabsUnstyled";
 import { Tab, TabPanel, TabsList } from "src/components/Tabs";
 import { Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import checkPermission from "src/helper/checkPermission";
 
 interface Props {
   onFirstClick?: () => void;
@@ -18,15 +19,21 @@ const UserGroups = ({ tabActive, children }: Props) => {
   return (
     <TabsUnstyled defaultValue={tabActive}>
       <TabsList>
-        <Tab onClick={() => navigate("/setting/appsetting")}>
-          Pengaturan Aplikasi
-        </Tab>
-        <Tab onClick={() => navigate("/setting/feesetting")}>
-          Pengaturan Biaya
-        </Tab>
-        <Tab onClick={() => navigate("/setting/loyaltysetting")}>
-          Pengaturan Loyalti
-        </Tab>
+        {checkPermission("App Setting", "is_view") && (
+          <Tab value={0} onClick={() => navigate("/setting/appsetting")}>
+            Pengaturan Aplikasi
+          </Tab>
+        )}
+        {checkPermission("Fee Setting", "is_view") && (
+          <Tab value={1} onClick={() => navigate("/setting/feesetting")}>
+            Pengaturan Biaya
+          </Tab>
+        )}
+        {checkPermission("Loyalty Setting", "is_view") && (
+          <Tab value={2} onClick={() => navigate("/setting/loyaltysetting")}>
+            Pengaturan Loyalti
+          </Tab>
+        )}
       </TabsList>
       <TabPanel value={0}>
         <StyledBox>{tabActive === 0 && children}</StyledBox>
