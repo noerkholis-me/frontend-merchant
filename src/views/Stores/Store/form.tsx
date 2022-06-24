@@ -217,7 +217,15 @@ const StoreForm = () => {
             value={payload.province_id}
             onChange={(value: number) => {
               fetchCities(value);
-              setPayload({ ...payload, province_id: value });
+              setListSubUrban([]);
+              setAreas([]);
+              setPayload({
+                ...payload,
+                province_id: value,
+                city_id: 0,
+                suburb_id: 0,
+                area_id: 0,
+              });
             }}
           />
           <Dropdown
@@ -238,7 +246,13 @@ const StoreForm = () => {
             value={payload.city_id}
             onChange={(value: number) => {
               fetchSuburban(value);
-              setPayload({ ...payload, city_id: value });
+              setAreas([]);
+              setPayload({
+                ...payload,
+                city_id: value,
+                suburb_id: 0,
+                area_id: 0,
+              });
             }}
           />
           <Dropdown
@@ -310,8 +324,8 @@ const StoreForm = () => {
             value={payload.store_phone}
             onChange={(e: any) => {
               let v = e.target.value;
-              if(e.target.value < 0 ) {
-                v = 0
+              if (e.target.value < 0) {
+                v = 0;
               }
               setPayload({ ...payload, store_phone: v });
             }}
