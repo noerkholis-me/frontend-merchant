@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
   Grid,
   IconButton,
@@ -7,15 +7,15 @@ import {
   Button as ButtonMUI,
   TextField as TextFieldMUI,
   FormHelperText,
-} from "@mui/material";
-import { useNavigate } from "react-router-dom";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import UserGroups from "../layout";
-import Tables from "src/components/Table/tableData";
-import { Delete, Edit, Search } from "@mui/icons-material";
-import Confirmation from "src/components/Modal/confirmation";
-import Modal from "src/components/Modal/modal";
-import { NormalText } from "src/components/styled/text.styled";
+} from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import UserGroups from '../layout';
+import Tables from 'src/components/Table/tableData';
+import { Delete, Edit, Search } from '@mui/icons-material';
+import Confirmation from 'src/components/Modal/confirmation';
+import Modal from 'src/components/Modal/modal';
+import { NormalText } from 'src/components/styled/text.styled';
 import {
   getList,
   StoreAccessProps,
@@ -23,10 +23,11 @@ import {
   createAssign,
   updateAssign,
   detailDataAccess,
-} from "src/redux/storeAccess";
-import useRedux from "src/redux/useRedux";
-import { getAllStore, ListStoreData } from "src/redux/storelist";
-import { getListUser, ListUserData } from "src/redux/user";
+} from 'src/redux/storeAccess';
+import useRedux from 'src/redux/useRedux';
+import { getAllStore, ListStoreData } from 'src/redux/storelist';
+import { getListUser, ListUserData } from 'src/redux/user';
+import checkPermission from 'src/helper/checkPermission';
 
 type ExampleData = {
   user: {
@@ -39,10 +40,10 @@ type ExampleData = {
 const StoreAccessPage = () => {
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState('');
   const [totalData, setTotalData] = useState(0);
   const [dataList, setDataList] = useState<StoreAccessProps[]>();
-  const [statusModal, setStatusModal] = useState("");
+  const [statusModal, setStatusModal] = useState('');
   const [addUser, setAddUser] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editUser, setEditUser] = useState(false);
@@ -50,13 +51,13 @@ const StoreAccessPage = () => {
   const [idUser, setIdUser] = useState();
   const [viewUser, setViewUser] = useState(false);
   const [errorValidasi, setErrorValidasi] = useState({
-    user: "",
-    store: "",
+    user: '',
+    store: '',
   });
   const [data, setData] = useState<ExampleData>({
     user: {
       id: 0,
-      full_name: "",
+      full_name: '',
     },
     store: [],
   });
@@ -70,10 +71,10 @@ const StoreAccessPage = () => {
 
   const fetchStores = () => {
     setLoading(true);
-    thunkDispatch(getAllStore({ filter: "", limit: 100, offset: 0 }))
+    thunkDispatch(getAllStore({ filter: '', limit: 100, offset: 0 }))
       .unwrap()
       .then((res) => {
-        if (res && res.status === "success") {
+        if (res && res.status === 'success') {
           setStores(res.data.data);
         }
       });
@@ -86,13 +87,13 @@ const StoreAccessPage = () => {
     let dataObject = {
       offset: 0,
       limit: 100,
-      filter: "",
+      filter: '',
       access_token: Auth.data.access_token,
     };
     thunkDispatch(getListUser(dataObject))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setDataUser(res.data.data);
           setLoading(false);
         }
@@ -122,7 +123,7 @@ const StoreAccessPage = () => {
         ? dataUser.findIndex((element) => element.id == row.user_merchant_id)
         : -1;
     let dataTempUser =
-      findIndexUser >= 0 ? dataUser[findIndexUser] : { id: 0, full_name: "" };
+      findIndexUser >= 0 ? dataUser[findIndexUser] : { id: 0, full_name: '' };
     setData({
       ...data,
       user: dataTempUser,
@@ -134,12 +135,12 @@ const StoreAccessPage = () => {
 
   const columns = [
     {
-      name: "Nama",
-      width: "25%", // added line here
-      style: { textAlign: "left", paddingLeft: "20px", paddingRight: "5px" },
+      name: 'Nama',
+      width: '25%', // added line here
+      style: { textAlign: 'left', paddingLeft: '20px', paddingRight: '5px' },
       selector: (row: any) => {
         return (
-          <NormalText textAlign="center" fontSize={"12px"}>
+          <NormalText textAlign="center" fontSize={'12px'}>
             {row.user_name}
           </NormalText>
         );
@@ -147,30 +148,30 @@ const StoreAccessPage = () => {
       sortable: true,
     },
     {
-      name: "Toko",
+      name: 'Toko',
       center: false,
-      style: { display: "block" },
+      style: { display: 'block' },
       selector: (row: any) => {
         return (
           <Grid
             container
             spacing={1}
-            sx={{ marginTop: "5px", marginBottom: "5px" }}
+            sx={{ marginTop: '5px', marginBottom: '5px' }}
           >
             {row.data_store && row.data_store.length !== 0
               ? row.data_store.map((item: any, i: number) => (
-                  <Grid item xs={12} sm={6} md={3} key={"store-" + i}>
+                  <Grid item xs={12} sm={6} md={3} key={'store-' + i}>
                     <div
                       style={{
                         borderRadius: 20,
-                        padding: "8px",
-                        backgroundColor: "#fefefe",
+                        padding: '8px',
+                        backgroundColor: '#fefefe',
                         // minWidth: "100px",
-                        boxShadow: "0 0 1px 0 rgb(0 0 0 / 0.2)",
-                        border: "1px solid #eee",
+                        boxShadow: '0 0 1px 0 rgb(0 0 0 / 0.2)',
+                        border: '1px solid #eee',
                       }}
                     >
-                      <NormalText textAlign="center" fontSize={"12px"}>
+                      <NormalText textAlign="center" fontSize={'12px'}>
                         {item.store_name}
                       </NormalText>
                     </div>
@@ -183,9 +184,9 @@ const StoreAccessPage = () => {
       sortable: false,
     },
     {
-      name: "Aksi",
-      width: "25%", // added line here
-      style: { paddingLeft: "5px", paddingRight: "5px" },
+      name: 'Aksi',
+      width: '25%', // added line here
+      style: { paddingLeft: '5px', paddingRight: '5px' },
       center: true,
       cell: (row: any) => {
         return (
@@ -195,13 +196,15 @@ const StoreAccessPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => handleButtonEdit(row)}
-            >
-              <Edit />
-            </IconButton>
+            {checkPermission('Store Access', 'is_edit') && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => handleButtonEdit(row)}
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
               aria-label="search"
               color="warning"
@@ -216,16 +219,18 @@ const StoreAccessPage = () => {
             >
               <Search />
             </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => {
-                setIdUser(row.id);
-                setDeleteUser(true);
-              }}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission('Store Access', 'is_delete') && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => {
+                  setIdUser(row.id);
+                  setDeleteUser(true);
+                }}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Grid>
         );
       },
@@ -244,11 +249,11 @@ const StoreAccessPage = () => {
         filter: filter,
         limit: limit,
         offset: offset - 1,
-      })
+      }),
     )
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setDataList(res.data.data);
           setLoading(false);
         }
@@ -259,7 +264,7 @@ const StoreAccessPage = () => {
   };
 
   const [openModal, setOpenModal] = useState(false);
-  const [statusDel, setStatusDel] = useState("");
+  const [statusDel, setStatusDel] = useState('');
 
   const deleteAccess = () => {
     let dataDel = {
@@ -268,25 +273,25 @@ const StoreAccessPage = () => {
     thunkDispatch(deleteAssign(dataDel))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           getAll();
-          setStatusDel("success");
+          setStatusDel('success');
           setOpenModal(false);
           setDeleteUser(false);
         } else {
           setOpenModal(true);
-          setStatusDel("failed");
+          setStatusDel('failed');
         }
       })
       .catch((err) => {
         setOpenModal(true);
-        setStatusDel("failed");
+        setStatusDel('failed');
         console.error(err);
       });
     setLoading(false);
   };
 
-  const [createStatus, setCreateStatus] = useState("");
+  const [createStatus, setCreateStatus] = useState('');
 
   const createAccess = () => {
     let storeId: detailDataAccess[] = [];
@@ -294,33 +299,33 @@ const StoreAccessPage = () => {
       ? data.store.map((item: any, i: number) => storeId.push({ id: item.id }))
       : null;
     let dataCreate = {
-      id_assign: "",
+      id_assign: '',
       data: {
-        user_merchant_id: data.user && data.user.id ? data.user.id : "",
+        user_merchant_id: data.user && data.user.id ? data.user.id : '',
         store_id: storeId,
       },
     };
     thunkDispatch(createAssign(dataCreate))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setOpenModal(true);
           getAll();
-          setCreateStatus("success");
+          setCreateStatus('success');
         } else {
           setOpenModal(true);
-          setCreateStatus("failed");
+          setCreateStatus('failed');
         }
       })
       .catch((err) => {
         setOpenModal(true);
-        setCreateStatus("failed");
+        setCreateStatus('failed');
         console.error(err);
       });
     setLoading(false);
   };
 
-  const [statusEdit, setStatusEdit] = useState("");
+  const [statusEdit, setStatusEdit] = useState('');
 
   const editAccess = () => {
     let storeId: detailDataAccess[] = [];
@@ -330,25 +335,25 @@ const StoreAccessPage = () => {
     let dataCreate = {
       id_assign: idUser,
       data: {
-        user_merchant_id: data.user && data.user.id ? data.user.id : "",
+        user_merchant_id: data.user && data.user.id ? data.user.id : '',
         store_id: storeId,
       },
     };
     thunkDispatch(updateAssign(dataCreate))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setOpenModal(true);
           getAll();
-          setStatusEdit("success");
+          setStatusEdit('success');
         } else {
           setOpenModal(true);
-          setStatusEdit("failed");
+          setStatusEdit('failed');
         }
       })
       .catch((err) => {
         setOpenModal(true);
-        setStatusEdit("failed");
+        setStatusEdit('failed');
         console.error(err);
       });
     setLoading(false);
@@ -367,28 +372,28 @@ const StoreAccessPage = () => {
       setErrorValidasi({
         ...errorValidasi,
         user:
-          !data.user.id && !data.user.full_name ? "Pengguna Wajib Diisi" : "",
-        store: data.store && data.store.length !== 0 ? "" : "Toko Wajib Diisi",
+          !data.user.id && !data.user.full_name ? 'Pengguna Wajib Diisi' : '',
+        store: data.store && data.store.length !== 0 ? '' : 'Toko Wajib Diisi',
       });
     } else {
       setErrorValidasi({
         ...errorValidasi,
-        user: "",
-        store: "",
+        user: '',
+        store: '',
       });
       idUser && !addUser ? editAccess() : createAccess();
     }
   };
 
   const handleCloseModal = () => {
-    setStatusModal("");
+    setStatusModal('');
     setAddUser(false);
     setEditUser(false);
     setDeleteUser(false);
     setOpenModal(false);
-    setStatusDel("");
-    setCreateStatus("");
-    setStatusEdit("");
+    setStatusDel('');
+    setCreateStatus('');
+    setStatusEdit('');
     setViewUser(false);
   };
 
@@ -405,55 +410,55 @@ const StoreAccessPage = () => {
         hasCancel={deleteUser ? true : false}
         title={
           deleteUser
-            ? "Konfirmasi"
-            : statusModal === "success" ||
-              statusDel === "success" ||
-              createStatus === "success" ||
-              statusEdit === "success"
-            ? "Sukses"
-            : "Gagal"
+            ? 'Konfirmasi'
+            : statusModal === 'success' ||
+              statusDel === 'success' ||
+              createStatus === 'success' ||
+              statusEdit === 'success'
+            ? 'Sukses'
+            : 'Gagal'
         }
         description={
           deleteUser
-            ? "Apakah kamu yakin menghapus akses toko ini?"
-            : createStatus === "success"
-            ? "Berhasil menyimpan data pengguna"
-            : statusDel === "success"
-            ? "Berhasil menghapus data akses"
-            : statusEdit === "success"
-            ? "Berhasil mengubah data pengguna"
+            ? 'Apakah kamu yakin menghapus akses toko ini?'
+            : createStatus === 'success'
+            ? 'Berhasil menyimpan data pengguna'
+            : statusDel === 'success'
+            ? 'Berhasil menghapus data akses'
+            : statusEdit === 'success'
+            ? 'Berhasil mengubah data pengguna'
             : StoreAccess?.error?.response?.data?.message
             ? StoreAccess.error.response.data.message
-            : statusDel === "failed"
-            ? "Gagal menghapus"
-            : "Gagal menyimpan data, silahkan periksa kembali data anda"
+            : statusDel === 'failed'
+            ? 'Gagal menghapus'
+            : 'Gagal menyimpan data, silahkan periksa kembali data anda'
         }
       ></Confirmation>
       <Modal
         handleClose={() => handleCloseModal()}
         open={addUser || editUser || viewUser}
       >
-        <Box sx={{ width: "800px" }}>
-          <NormalText style={{ fontWeight: "bold", fontSize: "20px" }}>
+        <Box sx={{ width: '800px' }}>
+          <NormalText style={{ fontWeight: 'bold', fontSize: '20px' }}>
             {editUser
-              ? "Ubah Akses Toko"
+              ? 'Ubah Akses Toko'
               : viewUser
-              ? "Detail Akses Toko"
-              : "Tambah Akses Toko"}
+              ? 'Detail Akses Toko'
+              : 'Tambah Akses Toko'}
           </NormalText>
           <form>
             <NormalText
               textAlign="left"
-              margin={"20px 0 5px 0"}
-              fontSize={"14px"}
+              margin={'20px 0 5px 0'}
+              fontSize={'14px'}
             >
               Pilih Pengguna *
             </NormalText>
             {viewUser ? (
               <NormalText
                 textAlign="left"
-                fontSize={"16px"}
-                fontWeight={"bold"}
+                fontSize={'16px'}
+                fontWeight={'bold'}
               >
                 {data.user.full_name}
               </NormalText>
@@ -462,7 +467,7 @@ const StoreAccessPage = () => {
                 <Autocomplete
                   id="combo-box-demo"
                   options={dataUser}
-                  getOptionLabel={(option) => option.full_name || ""}
+                  getOptionLabel={(option) => option.full_name || ''}
                   defaultValue={data.user}
                   onChange={(event: any, value: any) =>
                     setData({
@@ -470,7 +475,7 @@ const StoreAccessPage = () => {
                       user: value,
                     })
                   }
-                  sx={{ width: "100%" }}
+                  sx={{ width: '100%' }}
                   renderInput={(params) => (
                     <TextFieldMUI
                       {...params}
@@ -481,15 +486,15 @@ const StoreAccessPage = () => {
                     />
                   )}
                 />
-                <FormHelperText style={{ color: "#f12147" }}>
+                <FormHelperText style={{ color: '#f12147' }}>
                   {errorValidasi.user}
                 </FormHelperText>
               </>
             )}
             <NormalText
               textAlign="left"
-              margin={"20px 0 5px 0"}
-              fontSize={"14px"}
+              margin={'20px 0 5px 0'}
+              fontSize={'14px'}
             >
               Pilih Toko *
             </NormalText>
@@ -498,8 +503,8 @@ const StoreAccessPage = () => {
                 data.store.map((x: any, y: number) => (
                   <NormalText
                     textAlign="left"
-                    fontSize={"16px"}
-                    fontWeight={"bold"}
+                    fontSize={'16px'}
+                    fontWeight={'bold'}
                   >
                     {x.store_name}
                   </NormalText>
@@ -511,7 +516,7 @@ const StoreAccessPage = () => {
                   id="combo-box-demo"
                   multiple={true}
                   options={stores}
-                  getOptionLabel={(option) => option.store_name || ""}
+                  getOptionLabel={(option) => option.store_name || ''}
                   defaultValue={data.store}
                   onChange={(event: any, value: any) =>
                     setData({
@@ -519,7 +524,7 @@ const StoreAccessPage = () => {
                       store: value,
                     })
                   }
-                  sx={{ width: "100%" }}
+                  sx={{ width: '100%' }}
                   renderInput={(params) => (
                     <TextFieldMUI
                       {...params}
@@ -530,7 +535,7 @@ const StoreAccessPage = () => {
                     />
                   )}
                 />
-                <FormHelperText style={{ color: "#f12147" }}>
+                <FormHelperText style={{ color: '#f12147' }}>
                   {errorValidasi.store}
                 </FormHelperText>
               </>
@@ -543,13 +548,13 @@ const StoreAccessPage = () => {
                   width: 100,
                   height: 40,
                   marginRight: 3,
-                  marginTop: "20px",
+                  marginTop: '20px',
                 }}
               >
                 Oke
               </ButtonMUI>
             ) : (
-              <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+              <Box textAlign={'start'} margin={'20px 0 0 0 '}>
                 <ButtonMUI
                   variant="contained"
                   onClick={() => handleCloseModal()}
@@ -576,7 +581,9 @@ const StoreAccessPage = () => {
           columns={columns}
           title="Daftar Akses Toko"
           isSearch={true}
-          addButton={true}
+          addButton={
+            checkPermission('Store Access', 'is_create') ? true : false
+          }
           titleAdd="Tambah Pengguna"
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
@@ -585,7 +592,7 @@ const StoreAccessPage = () => {
               ...data,
               user: {
                 id: 0,
-                full_name: "",
+                full_name: '',
               },
               store: [],
             });
