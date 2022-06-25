@@ -2,7 +2,7 @@ import useRedux from "src/redux/useRedux";
 
 const checkPermission = (
   feature_name: string,
-  permission: "is_view" | "is_edit" | "is_create" | "is_delete"
+  permission: "is_view" | "is_edit" | "is_add" | "is_delete"
 ) => {
   const {
     storeState: { Auth },
