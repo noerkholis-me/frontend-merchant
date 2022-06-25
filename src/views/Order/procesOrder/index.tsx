@@ -277,15 +277,13 @@ const Page = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status == "success") {
-          if (res.data.data) {
-            setData(res.data.data);
-            setLoading(false);
-          }
+          setData(res.data.data);
           setTotalData(
             res.data && res.data.meta && res.data.meta.total
               ? res.data.meta.total
               : 0
           );
+
           setLoading(false);
         } else {
           setLoading(false);
@@ -299,7 +297,7 @@ const Page = () => {
 
   React.useEffect(() => {
     getAll();
-  }, [selected_store, filterStore]);
+  }, [offset, filter, limit, selected_store, filterStore]);
 
   return (
     <MerchantLayout>

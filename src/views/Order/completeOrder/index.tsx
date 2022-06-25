@@ -255,7 +255,7 @@ const Page = () => {
 
   React.useEffect(() => {
     getAll();
-  }, [selected_store, filterStore]);
+  }, [offset, filter, limit, selected_store, filterStore]);
 
   return (
     <MerchantLayout>
