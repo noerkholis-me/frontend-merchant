@@ -224,7 +224,6 @@ const Page = () => {
       !data.primaryColor ||
       !data.secondaryColor ||
       !data.appLogo ||
-      !data.favIcon ||
       !data.thershold
     ) {
       setErrorValidasi({
@@ -235,7 +234,7 @@ const Page = () => {
           ? 'Secondary Color Wajib Diisi'
           : '',
         appLogo: !data.appLogo ? 'App Logo Wajib Diisi' : '',
-        favIcon: !data.favIcon ? 'Favicon Wajib Diisi' : '',
+        favIcon: '',
         thershold: !data.thershold ? 'Thershold Wajib Diisi' : '',
       });
     } else if (data.name.length > 32) {
@@ -483,7 +482,7 @@ const Page = () => {
           {errorValidasi.appLogo}
         </FormHelperText>
         <NormalText textAlign="left" margin={'20px 0 5px 0'} fontSize={'14px'}>
-          Favicon *
+          Favicon 
         </NormalText>
         <form>
           <input
@@ -533,7 +532,7 @@ const Page = () => {
           placeholder="Masukkan thesrhold anda"
         />
         <Box textAlign={'start'} margin={'20px 0 0 0 '}>
-          {(!dataFirst && checkPermission('App Setting', 'is_add') ||
+          {((!dataFirst && checkPermission('App Setting', 'is_add')) ||
             (dataFirst && checkPermission('App Setting', 'is_edit'))) && (
             <ButtonMUI
               variant="contained"
