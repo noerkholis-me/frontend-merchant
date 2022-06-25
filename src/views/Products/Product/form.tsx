@@ -199,7 +199,7 @@ const ProductForm = () => {
       payload.product_detail.product_type &&
       payload.product_detail.product_price &&
       String(payload.product_detail.product_price).length <= 15 &&
-      !images.find((x) => x.file === "")
+      images[0].file !== ""
     ) {
       return true;
     }
@@ -552,9 +552,10 @@ const ProductForm = () => {
                   <NormalText fontSize={"12px"}>
                     Masukan foto produk dengan ukuran maksimal 512 KB{" "}
                   </NormalText>
-                  {secondStep && images.find((x) => x.file === "") && (
+                  {secondStep && images[0].file === "" && (
                     <NormalText fontSize={"12px"} color={"#f12147"}>
-                      Silahkan unggah foto produk{" "}
+                      Silahkan unggah foto produk, minimal gambar utama harus
+                      terisi
                     </NormalText>
                   )}
                   <Grid container>
