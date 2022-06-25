@@ -281,9 +281,9 @@ const UserListPage = () => {
           columns={columns}
           title="List Pengguna"
           isSearch={true}
-          addButton={checkPermission('User', 'is_create') ? true : false}
+          addButton={checkPermission('User', 'is_add') ? true : false}
           titleAdd={
-            checkPermission('User', 'is_create') ? 'Tambah Pengguna' : ''
+            checkPermission('User', 'is_add') ? 'Tambah Pengguna' : ''
           }
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}

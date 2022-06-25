@@ -203,7 +203,7 @@ const Page = () => {
           title="Pengaturan Loyalti Sub Category"
           isSearch={true}
           addButton={
-            checkPermission('Loyalty Setting', 'is_create') ? true : false
+            checkPermission('Loyalty Setting', 'is_add') ? true : false
           }
           titleAdd="Tambah Loyalti"
           onChangeSearch={(e) => setFilter(e.target.value)}

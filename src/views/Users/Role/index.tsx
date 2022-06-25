@@ -159,7 +159,7 @@ const ListRoles = () => {
           columns={columns}
           title="Daftar Role"
           isSearch={true}
-          addButton={checkPermission('Role', 'is_create') ? true : false}
+          addButton={checkPermission('Role', 'is_add') ? true : false}
           titleAdd="Tambah Role"
           handleAddButton={() => navigate('/users/roles/add-role')}
           onChangeSearch={(e) => setFilter(e.target.value)}

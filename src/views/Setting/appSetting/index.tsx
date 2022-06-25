@@ -533,7 +533,7 @@ const Page = () => {
           placeholder="Masukkan thesrhold anda"
         />
         <Box textAlign={'start'} margin={'20px 0 0 0 '}>
-          {(!dataFirst && checkPermission('App Setting', 'is_create') ||
+          {(!dataFirst && checkPermission('App Setting', 'is_add') ||
             (dataFirst && checkPermission('App Setting', 'is_edit'))) && (
             <ButtonMUI
               variant="contained"

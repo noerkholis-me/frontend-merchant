@@ -582,7 +582,7 @@ const StoreAccessPage = () => {
           title="Daftar Akses Toko"
           isSearch={true}
           addButton={
-            checkPermission('Store Access', 'is_create') ? true : false
+            checkPermission('Store Access', 'is_add') ? true : false
           }
           titleAdd="Tambah Pengguna"
           onChangeSearch={(e) => setFilter(e.target.value)}
