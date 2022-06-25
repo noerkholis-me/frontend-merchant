@@ -23,6 +23,7 @@ import {
 import useRedux from "src/redux/useRedux";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
+import checkPermission from "src/helper/checkPermission";
 
 const statusFilter = [
   {
@@ -83,6 +84,7 @@ const BannerPage = () => {
           <Switch
             checked={row.is_active}
             onChange={(e: any) => handleUpdate(e.target.checked, row.id)}
+            disabled={checkPermission("Banner", "is_edit") ? false : true}
           />
         );
       },
@@ -98,17 +100,19 @@ const BannerPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() =>
-                navigate("/informasi/banner/edit-banner", {
-                  state: { data: row, statusUrl: "edit" },
-                })
-              }
-            >
-              <Edit />
-            </IconButton>
+            {checkPermission("Banner", "is_edit") && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() =>
+                  navigate("/informasi/banner/edit-banner", {
+                    state: { data: row, statusUrl: "edit" },
+                  })
+                }
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
               aria-label="search"
               color="warning"
@@ -120,13 +124,15 @@ const BannerPage = () => {
             >
               <Search />
             </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => handleDeleteUser(row.id)}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission("Banner", "is_delete") && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => handleDeleteUser(row.id)}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Grid>
         );
       },
@@ -280,7 +286,7 @@ const BannerPage = () => {
         columns={columns}
         title="Daftar Banner"
         isSearch={true}
-        addButton={true}
+        addButton={checkPermission("Banner", "is_add")}
         titleAdd="Tambah Banner"
         onChangeSearch={(e) => setFilter(e.target.value)}
         valueSearch={filter}

@@ -13,6 +13,7 @@ import { formatCurrency } from "src/helper/generalFunction";
 import { Button } from "src/components/styled/button.styled";
 import { toast, ToastContainer } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import checkPermission from "src/helper/checkPermission";
 
 const RequestWithdrawPage = () => {
   const navigate = useNavigate();
@@ -134,142 +135,159 @@ const RequestWithdrawPage = () => {
     <MerchantLayout>
       <ToastContainer />
       <Box sx={{ background: "white", borderRadius: "10px" }} padding={"20px"}>
-        <NormalText fontSize={"20px"} fontWeight={"bold"} margin={"0 0 30px 0"}>
-          Request Penarikan Dana
-        </NormalText>
-        <NormalText fontSize={"14px"} fontWeight={"bold"}>
-          Saldo Sekarang
-        </NormalText>
-        <NormalText
-          fontSize={"15px"}
-          fontWeight={"bold"}
-          margin={"10px 0 10px 0"}
-        >
-          {status &&
-          status === "success" &&
-          user_type &&
-          user_type === "merchant"
-            ? formatCurrency(Number(balances.total_balance ?? 0))
-            : formatCurrency(Number(balances.active ?? 0))}
-        </NormalText>
-        <NormalText fontSize={"14px"} fontWeight={"bold"}>
-          Notes:
-        </NormalText>
-        <ol>
-          <li>Minimal Penarikan dana adalah</li>
-          <li>Charging fee untuk BCA sebesar Rp. 0</li>
-          <li>Charging fee untuk Bank Lain sebesar Rp. 6.500</li>
-          <li>Penarikan dana akan diproses maksimal 1x24 jam</li>
-        </ol>
-        <Box>
-          {status &&
-            status === "success" &&
-            user_type &&
-            user_type === "merchant" && (
-              <>
-                <NormalText fontSize={"12px"} margin={"0 0 5px 0"}>
-                  Pilih Toko*
-                </NormalText>
-                <Autocomplete
-                  id="combo-box-store-list"
-                  options={stores && stores.length > 0 ? stores : []}
-                  getOptionLabel={(option) => option.store_name || ""}
-                  onChange={(event: any, value: any) =>
-                    setPayload({ ...payload, store_id: value.id })
-                  }
-                  disableClearable
-                  sx={{ width: "100%" }}
-                  defaultChecked
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      style={{ fontSize: 12 }}
-                      size="small"
-                      placeholder="Pilih Toko"
-                      value={payload.store_id}
-                      defaultValue={payload.store_id}
-                    />
-                  )}
-                />
-                {submit && !payload.store_id && (
-                  <NormalText color={"red"} fontSize={"10px"}>
-                    Toko wajib diisi
-                  </NormalText>
-                )}
-              </>
-            )}
-          <NormalText fontSize={"12px"} margin={"10px 0 5px 0"}>
-            Nomor Rekening*
-          </NormalText>
-          <Autocomplete
-            id="combo-box-store-list"
-            options={banks && banks.length > 0 ? banks : []}
-            getOptionLabel={(option) =>
-              `${option.bank_name} - ${option.account_number} - ${option.account_name}` ||
-              ""
-            }
-            onChange={(event: any, value: any) =>
-              setPayload({ ...payload, account_number: value.account_number })
-            }
-            disableClearable
-            sx={{ width: "100%" }}
-            defaultChecked
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                style={{ fontSize: 12 }}
-                size="small"
-                placeholder="Pilih Bank"
-                value={payload.account_number}
-                defaultValue={payload.account_number}
-              />
-            )}
-          />
-          {submit && !payload.account_number && (
-            <NormalText color={"red"} fontSize={"10px"}>
-              Nomor rekening wajib diisi
-            </NormalText>
-          )}
-          <NormalText fontSize={"12px"} margin={"10px 0 5px 0"}>
-            Nominal (Rp)*
-          </NormalText>
-          <CurrencyFormat
-            thousandSeparator
-            customInput={TextInput}
-            onValueChange={(e: any) => {
-              setPayload({ ...payload, amount: e.value });
-            }}
-          />
-          {Number(payload.amount) >
-          Number(
-            user_type === "merchant" ? balances.total_balance : balances.active
-          ) ? (
-            <NormalText color={"red"} fontSize={"10px"}>
-              Nominal tidak boleh melebihi saldo
-            </NormalText>
-          ) : submit && Number(payload.amount) < 10000 ? (
-            <NormalText color={"red"} fontSize={"10px"}>
-              Minimal penarikan dana Rp. 10.000
-            </NormalText>
-          ) : submit && !payload.amount ? (
-            <NormalText color={"red"} fontSize={"10px"}>
-              Silahkan isi nominal
-            </NormalText>
-          ) : (
-            <></>
-          )}
-          <Stack direction={"row"} spacing={2} margin={"10px 0 0 0"}>
-            <Button
-              variant="danger"
-              onClick={() => navigate("/finance/withdraw")}
+        {checkPermission("Withdraw", "is_add") ? (
+          <Box>
+            <NormalText
+              fontSize={"20px"}
+              fontWeight={"bold"}
+              margin={"0 0 30px 0"}
             >
-              Batal
-            </Button>
-            <Button variant="primary" onClick={() => handleSubmit()}>
-              Buat Permintaan
-            </Button>
-          </Stack>
-        </Box>
+              Request Penarikan Dana
+            </NormalText>
+            <NormalText fontSize={"14px"} fontWeight={"bold"}>
+              Saldo Sekarang
+            </NormalText>
+            <NormalText
+              fontSize={"15px"}
+              fontWeight={"bold"}
+              margin={"10px 0 10px 0"}
+            >
+              {status &&
+              status === "success" &&
+              user_type &&
+              user_type === "merchant"
+                ? formatCurrency(Number(balances.total_balance ?? 0))
+                : formatCurrency(Number(balances.active ?? 0))}
+            </NormalText>
+            <NormalText fontSize={"14px"} fontWeight={"bold"}>
+              Notes:
+            </NormalText>
+            <ol>
+              <li>Minimal Penarikan dana adalah</li>
+              <li>Charging fee untuk BCA sebesar Rp. 0</li>
+              <li>Charging fee untuk Bank Lain sebesar Rp. 6.500</li>
+              <li>Penarikan dana akan diproses maksimal 1x24 jam</li>
+            </ol>
+            <Box>
+              {status &&
+                status === "success" &&
+                user_type &&
+                user_type === "merchant" && (
+                  <>
+                    <NormalText fontSize={"12px"} margin={"0 0 5px 0"}>
+                      Pilih Toko*
+                    </NormalText>
+                    <Autocomplete
+                      id="combo-box-store-list"
+                      options={stores && stores.length > 0 ? stores : []}
+                      getOptionLabel={(option) => option.store_name || ""}
+                      onChange={(event: any, value: any) =>
+                        setPayload({ ...payload, store_id: value.id })
+                      }
+                      disableClearable
+                      sx={{ width: "100%" }}
+                      defaultChecked
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          style={{ fontSize: 12 }}
+                          size="small"
+                          placeholder="Pilih Toko"
+                          value={payload.store_id}
+                          defaultValue={payload.store_id}
+                        />
+                      )}
+                    />
+                    {submit && !payload.store_id && (
+                      <NormalText color={"red"} fontSize={"10px"}>
+                        Toko wajib diisi
+                      </NormalText>
+                    )}
+                  </>
+                )}
+              <NormalText fontSize={"12px"} margin={"10px 0 5px 0"}>
+                Nomor Rekening*
+              </NormalText>
+              <Autocomplete
+                id="combo-box-store-list"
+                options={banks && banks.length > 0 ? banks : []}
+                getOptionLabel={(option) =>
+                  `${option.bank_name} - ${option.account_number} - ${option.account_name}` ||
+                  ""
+                }
+                onChange={(event: any, value: any) =>
+                  setPayload({
+                    ...payload,
+                    account_number: value.account_number,
+                  })
+                }
+                disableClearable
+                sx={{ width: "100%" }}
+                defaultChecked
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    style={{ fontSize: 12 }}
+                    size="small"
+                    placeholder="Pilih Bank"
+                    value={payload.account_number}
+                    defaultValue={payload.account_number}
+                  />
+                )}
+              />
+              {submit && !payload.account_number && (
+                <NormalText color={"red"} fontSize={"10px"}>
+                  Nomor rekening wajib diisi
+                </NormalText>
+              )}
+              <NormalText fontSize={"12px"} margin={"10px 0 5px 0"}>
+                Nominal (Rp)*
+              </NormalText>
+              <CurrencyFormat
+                thousandSeparator
+                customInput={TextInput}
+                onValueChange={(e: any) => {
+                  setPayload({ ...payload, amount: e.value });
+                }}
+              />
+              {Number(payload.amount) >
+              Number(
+                user_type === "merchant"
+                  ? balances.total_balance
+                  : balances.active
+              ) ? (
+                <NormalText color={"red"} fontSize={"10px"}>
+                  Nominal tidak boleh melebihi saldo
+                </NormalText>
+              ) : submit && Number(payload.amount) < 10000 ? (
+                <NormalText color={"red"} fontSize={"10px"}>
+                  Minimal penarikan dana Rp. 10.000
+                </NormalText>
+              ) : submit && !payload.amount ? (
+                <NormalText color={"red"} fontSize={"10px"}>
+                  Silahkan isi nominal
+                </NormalText>
+              ) : (
+                <></>
+              )}
+              <Stack direction={"row"} spacing={2} margin={"10px 0 0 0"}>
+                <Button
+                  variant="danger"
+                  onClick={() => navigate("/finance/withdraw")}
+                >
+                  Batal
+                </Button>
+                <Button variant="primary" onClick={() => handleSubmit()}>
+                  Buat Permintaan
+                </Button>
+              </Stack>
+            </Box>
+          </Box>
+        ) : (
+          <NormalText margin={"40px 0"} textAlign={"center"}>
+            Kamu tidak mempunyai akses!
+          </NormalText>
+        )}
       </Box>
     </MerchantLayout>
   );
