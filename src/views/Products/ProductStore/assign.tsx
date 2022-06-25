@@ -28,6 +28,7 @@ import CurrencyFormat from "react-currency-format";
 import { IconButton } from "@mui/material";
 import { Delete, Edit } from "@mui/icons-material";
 import ConfirmationModal from "src/components/Modal/confirmation";
+import checkPermission from "src/helper/checkPermission";
 
 const initial = {
   id: "",
@@ -170,6 +171,9 @@ const AssignStoreProduct = () => {
           <Switch
             checked={row.is_active}
             onChange={() => handleUpdateStatus(row.id, !row.is_active)}
+            disabled={
+              checkPermission("Product Store", "is_edit") ? false : true
+            }
           />
         );
       },
@@ -180,26 +184,30 @@ const AssignStoreProduct = () => {
       cell: (row: any) => {
         return (
           <>
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => {
-                setSubmit(false);
-                handleUpdateClick(row);
-              }}
-            >
-              <Edit />
-            </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => {
-                setDeleteID(row.id);
-                setDeleteModal(true);
-              }}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission("Product Store", "is_edit") && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => {
+                  setSubmit(false);
+                  handleUpdateClick(row);
+                }}
+              >
+                <Edit />
+              </IconButton>
+            )}
+            {checkPermission("Product Store", "is_delete") && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => {
+                  setDeleteID(row.id);
+                  setDeleteModal(true);
+                }}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </>
         );
       },
@@ -402,17 +410,19 @@ const AssignStoreProduct = () => {
         <NormalText fontWeight="bold" fontSize="14px">
           Rp. {Number(product?.product_detail.product_price)}
         </NormalText>
-        <Button
-          variant="primary"
-          onClick={() => {
-            setSubmit(false);
-            setOpen(true);
-            setIsCreate(true);
-          }}
-          margin={"20px 0 20px 0"}
-        >
-          Tambah Toko {"&"} Harga Toko
-        </Button>
+        {checkPermission("Product Store", "is_add") && (
+          <Button
+            variant="primary"
+            onClick={() => {
+              setSubmit(false);
+              setOpen(true);
+              setIsCreate(true);
+            }}
+            margin={"20px 0 20px 0"}
+          >
+            Tambah Toko {"&"} Harga Toko
+          </Button>
+        )}
 
         <NormalText fontWeight="bold" fontSize="20px" margin="20px 0 10px 0">
           Daftar Produk Toko
