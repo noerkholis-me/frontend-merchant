@@ -456,7 +456,7 @@ const AddBrandPage = () => {
               )}
             </form>
             <FormHelperText style={{ color: "#1565c0" }}>
-              Resolusi gambar maks. 1080x1755 Pixels dan ukuran file maks. 5MB
+              Resolusi gambar maks. 1755x1080 Pixels dan ukuran file maks. 5MB
             </FormHelperText>
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imageWeb}

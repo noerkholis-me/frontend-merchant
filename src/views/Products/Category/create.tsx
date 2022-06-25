@@ -126,13 +126,12 @@ const AddBrandPage = () => {
   const handleValidate = () => {
     if (
       !dataAdd.name ||
-      !dataAdd.imageWeb ||
       !dataAdd.imageMobile 
     ) {
       setErrorValidasi({
         ...errorValidasi,
         name: !dataAdd.name ? "Nama Kategori Wajib Diisi" : "",
-        imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
+        imageWeb: "",
         imageMobile: !dataAdd.imageMobile ? "Image Mobile Wajib Diisi" : "",
         metaTitle: !dataAdd.metaTitle ? "Judul Meta Wajib Diisi" : "",
         metaKeyword: !dataAdd.metaKeyword ? "Keyword Meta Wajib Diisi" : "",
@@ -289,7 +288,7 @@ const AddBrandPage = () => {
           placeholder="Masukkan nama kategori anda"
         />
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Gambar Web *
+          Gambar Web 
         </NormalText>
         <form>
           <input
@@ -302,7 +301,7 @@ const AddBrandPage = () => {
           />
           {dataAdd.imageWeb && <img
             src={dataAdd.imageWeb}
-            style={{ height: 270, width: 540 }}
+            style={{ height: 60, width: 180 }}
             className="brand-image"
             alt="image brand"
             loading="lazy"
@@ -328,7 +327,7 @@ const AddBrandPage = () => {
           />
           {dataAdd.imageMobile && <img
             src={dataAdd.imageMobile}
-            style={{ height: 270, width: 480 }}
+            style={{ height: 150, width: 150 }}
             className="brand-image"
             alt="image brand"
             loading="lazy"
