@@ -184,15 +184,19 @@ const Dropdown = ({
         defaultValue={defaultValue}
         value={value}
         onChange={onChange}
-        renderValue={value !== "" ? undefined : () => 'Silahkan Pilih'}
+        renderValue={value !== "" ? undefined : () => "Silahkan Pilih"}
       >
         {options &&
           options.length &&
-          options.map((item, index) => (
-            <StyledOption key={index} value={item.value}>
-              {item.label}
-            </StyledOption>
-          ))}
+          options.map(
+            (item, index) =>
+              item.label &&
+              item.value && (
+                <StyledOption key={index} value={item.value}>
+                  {item.label}
+                </StyledOption>
+              )
+          )}
       </CustomSelect>
       {validationType && (
         <NormalText fontSize={"12px"} color="#f12147">

@@ -312,10 +312,18 @@ const AssignStoreProduct = () => {
               options={
                 stores
                   ? stores.map((item) => {
-                      return {
-                        label: item.store_name,
-                        value: item.id,
-                      } as OptionProps;
+                      if (
+                        product?.productStore?.find(
+                          (x) => x.store_id !== item.id
+                        )
+                      ) {
+                        return {
+                          label: item.store_name,
+                          value: item.id,
+                        } as OptionProps;
+                      } else {
+                        return {} as OptionProps;
+                      }
                     })
                   : []
               }
