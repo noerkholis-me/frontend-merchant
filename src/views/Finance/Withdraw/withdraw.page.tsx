@@ -17,6 +17,7 @@ import { getAllStore, ListStoreData } from "src/redux/storelist";
 import { getWithdrawHistories, WithdrawResponse } from "src/redux/withdraw";
 import { useNavigate } from "react-router-dom";
 import axios, { AxiosRequestConfig } from "axios";
+import checkPermission from "src/helper/checkPermission";
 
 const WithdrawPage = () => {
   const {
@@ -226,13 +227,15 @@ const WithdrawPage = () => {
               ? formatCurrency(Number(balances.total_balance ?? 0))
               : formatCurrency(Number(balances.active ?? 0))}
           </NormalText>
-          <Button
-            variant="primary"
-            background="#21a421 !important"
-            onClick={() => navigate("/finance/withdraw/request")}
-          >
-            Tarik Dana
-          </Button>
+          {checkPermission("Withdraw", "is_add") && (
+            <Button
+              variant="primary"
+              background="#21a421 !important"
+              onClick={() => navigate("/finance/withdraw/request")}
+            >
+              Tarik Dana
+            </Button>
+          )}
         </Stack>
         <Grid container>
           <Grid item md={2} xs={12} sm={12}>

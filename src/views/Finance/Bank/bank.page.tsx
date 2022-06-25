@@ -32,6 +32,7 @@ import { toast, ToastContainer } from "react-toastify";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import Dialog from "src/components/Modal/dialog";
 import { IconX } from "@tabler/icons";
+import checkPermission from "src/helper/checkPermission";
 
 const BankPage = () => {
   const { thunkDispatch } = useRedux();
@@ -214,6 +215,7 @@ const BankPage = () => {
           <Switch
             checked={row.is_primary}
             onChange={() => handleChangePrimary(row.id, !row.is_primary)}
+            disabled={checkPermission("Bank", "is_edit") ? false : true}
           />
         );
       },
@@ -224,27 +226,31 @@ const BankPage = () => {
       cell: (row: BankTypes) => {
         return (
           <>
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => {
-                setEditModal(true);
-                setUpdatePayload(row);
-              }}
-            >
-              <Edit />
-            </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => {
-                console.log(row);
-                setDeleteId(row.id ?? "");
-                setDeleteModal(true);
-              }}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission("Bank", "is_edit") && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => {
+                  setEditModal(true);
+                  setUpdatePayload(row);
+                }}
+              >
+                <Edit />
+              </IconButton>
+            )}
+            {checkPermission("Bank", "is_delete") && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => {
+                  console.log(row);
+                  setDeleteId(row.id ?? "");
+                  setDeleteModal(true);
+                }}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </>
         );
       },
@@ -368,95 +374,118 @@ const BankPage = () => {
         </Stack>
       </Dialog>
       <Box sx={{ background: "white", borderRadius: "10px" }} padding={"20px"}>
-        <NormalText fontSize="20px" fontWeight="bold" margin={"0 0 20px 0"}>
-          Rekening Bank
-        </NormalText>
-        <NormalText fontSize="12px" margin={"20px 0 5px 0"}>
-          Nama Bank
-        </NormalText>
-        <Autocomplete
-          id="combo-box-bank-name"
-          options={availableBanks ?? []}
-          getOptionLabel={(option) => option.name || ""}
-          onChange={(event: any, value: any) =>
-            setPayload({ ...payload, bank_name: value.code ?? "" })
-          }
-          disableClearable
-          sx={{ width: "300px", margin: "0 0 10px 0" }}
-          defaultChecked
-          value={availableBanks?.find((x) => x.code === payload.bank_name)}
-          renderInput={(params) => (
-            <TextFieldMUI
-              {...params}
-              style={{ fontSize: 11 }}
-              size="small"
-              placeholder="Cari..."
-              value={payload.bank_name}
-              defaultValue={payload.bank_name}
+        {checkPermission("Bank", "is_add") && (
+          <Box>
+            <NormalText fontSize="20px" fontWeight="bold" margin={"0 0 20px 0"}>
+              Rekening Bank
+            </NormalText>
+            <NormalText fontSize="12px" margin={"20px 0 5px 0"}>
+              Nama Bank
+            </NormalText>
+            <Autocomplete
+              id="combo-box-bank-name"
+              options={availableBanks ?? []}
+              getOptionLabel={(option) => option.name || ""}
+              onChange={(event: any, value: any) =>
+                setPayload({ ...payload, bank_name: value.code ?? "" })
+              }
+              disableClearable
+              sx={{ width: "300px", margin: "0 0 10px 0" }}
+              defaultChecked
+              value={availableBanks?.find((x) => x.code === payload.bank_name)}
+              renderInput={(params) => (
+                <TextFieldMUI
+                  {...params}
+                  style={{ fontSize: 11 }}
+                  size="small"
+                  placeholder="Cari..."
+                  value={payload.bank_name}
+                  defaultValue={payload.bank_name}
+                />
+              )}
             />
-          )}
-        />
-        {submit && payload.bank_name === "" && (
-          <NormalText fontSize="12px" color={"#f12147"} margin={"-5px 0 0 0"}>
-            Silahkan isi nama bank
-          </NormalText>
+            {submit && payload.bank_name === "" && (
+              <NormalText
+                fontSize="12px"
+                color={"#f12147"}
+                margin={"-5px 0 0 0"}
+              >
+                Silahkan isi nama bank
+              </NormalText>
+            )}
+            <TextField
+              style={{ width: "300px" }}
+              label={"Nama Rekening"}
+              validationType={
+                submit && payload.account_name === "" ? "ERROR" : ""
+              }
+              validationText={"Silahkan isi nama rekening"}
+              value={payload.account_name}
+              onChange={(e) => {
+                setPayload({ ...payload, account_name: e.target.value });
+              }}
+            />
+            <NormalText fontSize="12px">Nomor Rekening</NormalText>
+            <CurrencyFormat
+              style={{ width: "300px" }}
+              customInput={TextField}
+              value={payload.account_number}
+              onValueChange={(e: any) => {
+                setPayload({
+                  ...payload,
+                  account_number: e.value,
+                });
+              }}
+            />
+            {submit && payload.account_number === "" && (
+              <NormalText
+                fontSize="12px"
+                color={"#f12147"}
+                margin={"-3px 0 0 0"}
+              >
+                Silahkan isi nomor rekening
+              </NormalText>
+            )}
+            <Stack direction={"row"} spacing={3} alignItems={"center"}>
+              <NormalText
+                textAlign="start"
+                fontSize={"12px"}
+                margin={"0 0 7px 0"}
+              >
+                Rekening Utama ?
+              </NormalText>
+              <RadioGroup
+                row
+                aria-labelledby="radio-group-account-primary"
+                name="primary_accound"
+                sx={{ fontSize: "20px" }}
+                value={payload?.is_primary}
+                onChange={(event: any) => {
+                  setPayload({
+                    ...payload,
+                    is_primary: event.target.value,
+                  });
+                }}
+              >
+                <FormControlLabel value={true} control={<Radio />} label="Ya" />
+                <FormControlLabel
+                  value={false}
+                  control={<Radio />}
+                  label="Tidak"
+                />
+              </RadioGroup>
+            </Stack>
+            {/* Bank@is_view */}
+            <Button
+              width="200px"
+              variant="primary"
+              margin="20px 0 20px"
+              onClick={() => handleSubmit()}
+            >
+              Tambah Rekening
+            </Button>
+          </Box>
         )}
-        <TextField
-          style={{ width: "300px" }}
-          label={"Nama Rekening"}
-          validationType={submit && payload.account_name === "" ? "ERROR" : ""}
-          validationText={"Silahkan isi nama rekening"}
-          value={payload.account_name}
-          onChange={(e) => {
-            setPayload({ ...payload, account_name: e.target.value });
-          }}
-        />
-        <NormalText fontSize="12px">Nomor Rekening</NormalText>
-        <CurrencyFormat
-          style={{ width: "300px" }}
-          customInput={TextField}
-          value={payload.account_number}
-          onValueChange={(e: any) => {
-            setPayload({
-              ...payload,
-              account_number: e.value,
-            });
-          }}
-        />
-        {submit && payload.account_number === "" && (
-          <NormalText fontSize="12px" color={"#f12147"} margin={"-3px 0 0 0"}>
-            Silahkan isi nomor rekening
-          </NormalText>
-        )}
-        <Stack direction={"row"} spacing={3} alignItems={"center"}>
-          <NormalText textAlign="start" fontSize={"12px"} margin={"0 0 7px 0"}>
-            Rekening Utama ?
-          </NormalText>
-          <RadioGroup
-            row
-            aria-labelledby="radio-group-account-primary"
-            name="primary_accound"
-            sx={{ fontSize: "20px" }}
-            value={payload?.is_primary}
-            onChange={(event: any) => {
-              setPayload({
-                ...payload,
-                is_primary: event.target.value,
-              });
-            }}
-          >
-            <FormControlLabel value={true} control={<Radio />} label="Ya" />
-            <FormControlLabel value={false} control={<Radio />} label="Tidak" />
-          </RadioGroup>
-        </Stack>
-        <Button
-          width="200px"
-          variant="primary"
-          margin="20px 0 20px"
-          onClick={() => handleSubmit()}
-        >
-          Tambah Rekening
-        </Button>
         <Tables
           hasContainer={false}
           records={banks && banks.data ? banks.data : []}

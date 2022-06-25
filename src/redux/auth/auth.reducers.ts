@@ -2,6 +2,7 @@ import { AuthState, AuthData } from './types'
 import { createSlice } from '@reduxjs/toolkit'
 import { AuthLogin, AuthLogout } from './authService';
 import { removeAllState } from 'src/helper/generalFunction';
+import history from 'src/helper/history'
 
 export const initialState: AuthState = {
     data: {} as AuthData,
@@ -30,12 +31,9 @@ export const AuthSlice = createSlice({
                 state.error = action.error
             })
             .addCase(AuthLogout.fulfilled, (state, action) => {
-                if (action.payload) {
-                    setTimeout(() => {
-                        removeAllState()
-                        window.location.pathname = '/login'
-                    }, 1000)
-                }
+                removeAllState().then(() => {
+                    window.location.href = '/login'
+                })
             })
     }
 })

@@ -17,6 +17,7 @@ import {
 } from 'src/redux/feesetting';
 import { toast, ToastContainer } from 'react-toastify';
 import HelpTooltip from './help.component';
+import checkPermission from 'src/helper/checkPermission';
 
 const FeeSettingPage = () => {
   const {
@@ -30,6 +31,7 @@ const FeeSettingPage = () => {
     },
   } = useRedux();
   const [search, setSearch] = useState('');
+  const permissionUpdate = checkPermission('Fee Setting', 'is_edit');
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(10);
   const [loading, setLoading] = useState(true);
@@ -350,13 +352,15 @@ const FeeSettingPage = () => {
                 Klik link berikut
               </NormalText>
             </Stack>
-            <Button
-              variant="primary"
-              margin="20px 0 20px"
-              onClick={() => saveSetting()}
-            >
-              Update
-            </Button>
+            {permissionUpdate && (
+              <Button
+                variant="primary"
+                margin="20px 0 20px"
+                onClick={() => saveSetting()}
+              >
+                Update
+              </Button>
+            )}
           </>
         ) : (
           <NormalText textAlign={'center'} margin={'50px 0'}>

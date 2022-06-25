@@ -25,6 +25,7 @@ import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import { getStore } from "./getStore";
 import { ListStoreData } from "src/redux/storelist";
+import checkPermission from "src/helper/checkPermission";
 
 const UserListPage = () => {
   const navigate = useNavigate();
@@ -90,18 +91,23 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => {
-                console.log("EDIT ROW", row);
-                navigate("/stores/pickup-point-setup/edit-pickup-point", {
-                  state: { data: row, statusUrl: "edit", dataStore: listStore },
-                });
-              }}
-            >
-              <Edit />
-            </IconButton>
+            {checkPermission("Pickup Point Store", "is_edit") && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => {
+                  navigate("/stores/pickup-point-setup/edit-pickup-point", {
+                    state: {
+                      data: row,
+                      statusUrl: "edit",
+                      dataStore: listStore,
+                    },
+                  });
+                }}
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
               aria-label="search"
               color="warning"
@@ -114,13 +120,15 @@ const UserListPage = () => {
             >
               <Search />
             </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => handleDeleteUser(row.id)}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission("Pickup Point Store", "is_delete") && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => handleDeleteUser(row.id)}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Grid>
         );
       },
@@ -273,7 +281,7 @@ const UserListPage = () => {
         columns={columns}
         title="Daftar Pickup Point Setup"
         isSearch={true}
-        addButton={true}
+        addButton={checkPermission("Pickup Point Store", "is_add")}
         titleAdd="Tambah Pickup Point Setup"
         onChangeSearch={(e) => setFilter(e.target.value)}
         valueSearch={filter}

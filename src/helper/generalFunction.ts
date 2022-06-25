@@ -70,5 +70,5 @@ export const objectToParams = (obj: any) => {
 }
 
 export const removeAllState = async () => {
-  await localStorage.removeItem('@sandboxdata')
+  return await localStorage.removeItem('@sandboxdata')
 }

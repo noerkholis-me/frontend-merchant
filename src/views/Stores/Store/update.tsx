@@ -234,7 +234,13 @@ const UpdateStoreForm = () => {
             value={payload.province_id}
             onChange={(value: number) => {
               fetchCities(value);
-              setPayload({ ...payload, province_id: value });
+              setPayload({
+                ...payload,
+                province_id: value,
+                city_id: 0,
+                suburb_id: 0,
+                area_id: 0,
+              });
             }}
           />
           <Dropdown
@@ -255,7 +261,12 @@ const UpdateStoreForm = () => {
             value={payload.city_id}
             onChange={(value: number) => {
               fetchSuburban(value);
-              setPayload({ ...payload, city_id: value });
+              setPayload({
+                ...payload,
+                city_id: value,
+                suburb_id: 0,
+                area_id: 0,
+              });
             }}
           />
           <Dropdown

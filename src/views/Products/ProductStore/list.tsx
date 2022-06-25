@@ -10,6 +10,7 @@ import {
 } from "src/redux/productStore";
 import useRedux from "src/redux/useRedux";
 import { ToastContainer, toast } from "react-toastify";
+import checkPermission from "src/helper/checkPermission";
 
 const ProductStoreList = () => {
   const navigate = useNavigate();
@@ -56,15 +57,17 @@ const ProductStoreList = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => {
-                navigate(`/products/store-product/${item.product_id}/assign`);
-              }}
-            >
-              <Edit />
-            </IconButton>
+            {checkPermission("Product Store", "is_add") && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => {
+                  navigate(`/products/store-product/${item.product_id}/assign`);
+                }}
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
               aria-label="edit"
               color="warning"

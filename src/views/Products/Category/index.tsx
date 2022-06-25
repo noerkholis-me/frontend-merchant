@@ -40,6 +40,7 @@ import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
+import checkPermission from "src/helper/checkPermission";
 // import "./stylesCss.css";
 
 const UserListPage = () => {
@@ -103,6 +104,7 @@ const UserListPage = () => {
             onChange={(e: any) =>
               handleUpdateCategory(e.target.checked, row.id, "category")
             }
+            disabled={checkPermission("Category", "is_edit") ? false : true}
           />
         );
       },
@@ -118,19 +120,21 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
+            {checkPermission("Category", "is_edit") && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() =>
+                  navigate("/products/categories/edit-categories", {
+                    state: { data: row, statusUrl: "edit" },
+                  })
+                }
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() =>
-                navigate("/products/categories/edit-categories", {
-                  state: { data: row, statusUrl: "edit" },
-                })
-              }
-            >
-              <Edit />
-            </IconButton>
-            <IconButton
-              aria-label="add"
+              aria-label="detail"
               color="success"
               onClick={() =>
                 navigate("/products/categories/view-categories", {
@@ -140,30 +144,34 @@ const UserListPage = () => {
             >
               <Search />
             </IconButton>
-            <IconButton
-              aria-label="add"
-              color="warning"
-              onClick={() =>
-                navigate("/products/categories/add-sub-categories", {
-                  state: {
-                    data: row,
-                    statusUrl: "add-level-2",
-                    categoryName: row.category_name,
-                    subCategoryName: "",
-                    idSub: "",
-                  },
-                })
-              }
-            >
-              <Add />
-            </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => handleDeleteUser(row.id)}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission("Category", "is_add") && (
+              <IconButton
+                aria-label="delete"
+                color="warning"
+                onClick={() =>
+                  navigate("/products/categories/add-sub-categories", {
+                    state: {
+                      data: row,
+                      statusUrl: "add-level-2",
+                      categoryName: row.category_name,
+                      subCategoryName: "",
+                      idSub: "",
+                    },
+                  })
+                }
+              >
+                <Add />
+              </IconButton>
+            )}
+            {checkPermission("Category", "is_delete") && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => handleDeleteUser(row.id)}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Grid>
         );
       },
@@ -386,10 +394,15 @@ const UserListPage = () => {
           ? row.data.subCategory.map((x: any, y: any) => {
               return (
                 <>
-                  <Grid container spacing={2} style={{ margin: 10, marginLeft: 0 }} key={y}>
+                  <Grid
+                    container
+                    spacing={2}
+                    style={{ margin: 10, marginLeft: 0 }}
+                    key={y}
+                  >
                     <Grid
                       item
-                      sx={{ width : '5%'}}
+                      sx={{ width: "5%" }}
                       container
                       direction="row"
                       justifyContent="center"
@@ -414,7 +427,7 @@ const UserListPage = () => {
                     </Grid>
                     <Grid
                       item
-                      sx={{ width : '35%', marginLeft: "-30px"}}
+                      sx={{ width: "35%", marginLeft: "-30px" }}
                       container
                       direction="row"
                       justifyContent="center"
@@ -426,7 +439,7 @@ const UserListPage = () => {
                     </Grid>
                     <Grid
                       item
-                      sx={{ width : '25%', marginLeft: '5px'}}
+                      sx={{ width: "25%", marginLeft: "5px" }}
                       container
                       direction="row"
                       justifyContent="center"
@@ -445,7 +458,7 @@ const UserListPage = () => {
                     </Grid>
                     <Grid
                       item
-                      sx={{ marginLeft: "25px", width : '35%' }}
+                      sx={{ marginLeft: "25px", width: "35%" }}
                       container
                       direction="row"
                       justifyContent="center"
@@ -520,7 +533,7 @@ const UserListPage = () => {
                           <Grid container key={index}>
                             <Grid
                               item
-                              sx={{ width: "49%", marginLeft: '-40px' }}
+                              sx={{ width: "49%", marginLeft: "-40px" }}
                               container
                               direction="row"
                               justifyContent="center"
@@ -547,7 +560,7 @@ const UserListPage = () => {
                             </Grid>
                             <Grid
                               item
-                              sx={{ width: "25%", paddingLeft: '65px' }}
+                              sx={{ width: "25%", paddingLeft: "65px" }}
                             >
                               <IconButton
                                 aria-label="edit"
@@ -674,7 +687,7 @@ const UserListPage = () => {
         columns={columns}
         title="Daftar Kategori"
         isSearch={true}
-        addButton={true}
+        addButton={checkPermission("Category", "is_edit")}
         titleAdd="Tambah Kategori"
         onChangeSearch={(e) => setFilter(e.target.value)}
         valueSearch={filter}
@@ -696,14 +709,16 @@ const UserListPage = () => {
         }
         expandableRowsComponent={ExpandedComponent}
         secondButton={
-          <Button
-            onClick={() => navigate("/products/categories/sequence")}
-            variant="primary"
-            width={"100%"}
-            margin={"0 20px 0 0"}
-          >
-            Sequence
-          </Button>
+          checkPermission("Category", "is_edit") && (
+            <Button
+              onClick={() => navigate("/products/categories/sequence")}
+              variant="primary"
+              width={"100%"}
+              margin={"0 20px 0 0"}
+            >
+              Sequence
+            </Button>
+          )
         }
       />
     </MerchantLayout>

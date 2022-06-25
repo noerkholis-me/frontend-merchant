@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { getProductAddons, ProductAddOnResponse } from "src/redux/productAddon";
 import useRedux from "src/redux/useRedux";
 import { ToastContainer, toast } from "react-toastify";
+import checkPermission from "src/helper/checkPermission";
 
 const ProductAddOnList = () => {
   const navigate = useNavigate();
@@ -53,17 +54,19 @@ const ProductAddOnList = () => {
             justifyContent="center"
             alignItems="center"
           >
+            {checkPermission("Product Add On", "is_add") && (
+              <IconButton
+                aria-label="assign"
+                color="primary"
+                onClick={() => {
+                  navigate(`/products/product-addon/${item.product_id}/assign`);
+                }}
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => {
-                navigate(`/products/product-addon/${item.product_id}/assign`);
-              }}
-            >
-              <Edit />
-            </IconButton>
-            <IconButton
-              aria-label="edit"
+              aria-label="detail"
               color="warning"
               onClick={() => {
                 navigate(`/products/product-addon/${item.product_id}/view`);
