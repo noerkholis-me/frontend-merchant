@@ -24,7 +24,7 @@ export const getList = createAsyncThunk(
     };
     try {
       const response = await axios.get(
-        `${process.env.REACT_APP_API_URL}/merchant/assign/store/list?limit=${props.limit}&offset=${props.offset}&filter=${props.filter}`,
+        `${process.env.REACT_APP_API_URL}/merchant/assign/store/list?limit=${props.limit}&offset=${props.offset}${props.filter ? `&filter=${props.filter}` : ''}`,
         config
       );
       if (response && response.data) {
