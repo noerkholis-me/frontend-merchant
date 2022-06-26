@@ -22,6 +22,7 @@ import { Button } from "../styled/button.styled";
 import { toast, ToastContainer } from "react-toastify";
 import { isAuthenticated, removeAllState } from "src/helper/generalFunction";
 import { useNavigate } from "react-router-dom";
+import 'react-toastify/dist/ReactToastify.css';
 
 interface Props {
   title?: String;
@@ -65,8 +66,11 @@ const MerchantLayout = ({ children, title }: Props) => {
 
   React.useEffect(() => {
     if (!isAuthenticated()) {
-      removeAllState();
-      navigate("/login");
+      toast.warning("Session anda telah habis, silahkan login ulang!");
+      setTimeout(() => {
+        removeAllState();
+        navigate("/login");
+      }, 3000);
     }
   }, []);
 
