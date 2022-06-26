@@ -6,7 +6,7 @@ export interface CustomizeProps {
 }
 
 export const initialState: CustomizeProps = {
-    SIDEBAR_OPEN: true
+    SIDEBAR_OPEN: false
 }
 
 export const customizeSlice = createSlice({
