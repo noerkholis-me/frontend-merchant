@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { Stack } from "src/components/styled/layout.styled";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
-import { records } from "./dummy";
 import {
   Switch,
   IconButton,
@@ -11,21 +9,32 @@ import {
   Button as ButtonMUI,
   Box,
 } from "@mui/material";
-import { Delete, Edit, Search } from "@mui/icons-material";
+import {
+  Delete,
+  Edit,
+  Search,
+  ForwardToInboxRounded,
+} from "@mui/icons-material";
 import UserGroups from "../layout";
-import { getListUser, UserResponseProps } from "src/redux/user";
+import {
+  getListUser,
+  UserResponseProps,
+  resendVerification,
+} from "src/redux/user";
 import { deleteUser } from "src/redux/deleteUser";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
 import { NormalText } from "src/components/styled/text.styled";
 import { getRole, RoleData } from "src/redux/role";
 import ConfirmationModal from "src/components/Modal/confirmation";
+import checkPermission from "src/helper/checkPermission";
+import { toast, ToastContainer } from "react-toastify";
 
 let temp = {
   id: null,
   name: "",
   description: "",
-}
+};
 
 const UserListPage = () => {
   const navigate = useNavigate();
@@ -46,29 +55,50 @@ const UserListPage = () => {
   };
 
   const findRole = (data: any, id: any) => {
-    let res = data.find((element: any) => element.id === id)
+    let res = data.find((element: any) => element.id === id);
     return res ? res : temp;
-  }
+  };
 
-  const editViewUser = (statusUser: string, id:any, row:any) => {
+  const editViewUser = (statusUser: string, id: any, row: any) => {
     let roleFind = roles && roles.length != 0 ? findRole(roles, id) : temp;
-    statusUser === 'edit' ?  navigate("/users/list/edit-user", {
-      state: { data: row, status: "edit", role : roleFind },
-    }) :  navigate("/users/list/view-user", {
-      state: { data: row, status: "view", role : roleFind },
-    })
-  }
+    statusUser === "edit"
+      ? navigate("/users/list/edit-user", {
+          state: { data: row, status: "edit", role: roleFind },
+        })
+      : navigate("/users/list/view-user", {
+          state: { data: row, status: "view", role: roleFind },
+        });
+  };
+
+  const handleResend = (email: string) => {
+    thunkDispatch(resendVerification({ email }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success(res.data.message);
+        } else if (res && res.status === "error") {
+          if (res.error.response) {
+            toast.error(res.error.response.data.message);
+          } else {
+            toast.error(res.error.message);
+          }
+        }
+      })
+      .catch((err) => {
+        toast.error(err.message);
+      });
+  };
 
   const columns = [
     {
       name: "Nama",
-      selector: (row : any) => row.full_name,
+      selector: (row: any) => row.full_name,
       sortable: true,
       center: true,
     },
     {
       name: "Role",
-      selector: (row: any) => row.role_id,
+      selector: (row: any) => row.role_name,
       center: true,
       sortable: true,
     },
@@ -94,30 +124,44 @@ const UserListPage = () => {
           <Grid
             container
             direction="row"
-            justifyContent="center"
-            alignItems="center"
+            justifyContent="left"
+            alignItems="start"
           >
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => editViewUser('edit', row.role_id, row)}
-            >
-              <Edit />
-            </IconButton>
+            {checkPermission("User", "is_edit") && !row.is_active && (
+              <IconButton
+                title="Kirim ulang email verifikasi akun"
+                aria-label="resend"
+                color="success"
+                onClick={() => handleResend(row.email)}
+              >
+                <ForwardToInboxRounded />
+              </IconButton>
+            )}
+            {checkPermission("User", "is_edit") && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => editViewUser("edit", row.role_id, row)}
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
               aria-label="search"
               color="warning"
-              onClick={() => editViewUser('view', row.role_id, row)}
+              onClick={() => editViewUser("view", row.role_id, row)}
             >
               <Search />
             </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => handleDeleteUser(row.id)}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission("User", "is_delete") && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => handleDeleteUser(row.id)}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Grid>
         );
       },
@@ -128,7 +172,6 @@ const UserListPage = () => {
     thunkDispatch,
     storeState: { Auth, User },
   } = useRedux();
-
 
   useEffect(() => {
     thunkDispatch(getRole({ limit: 0, offset: 0, filter: "" }))
@@ -145,6 +188,7 @@ const UserListPage = () => {
   }, []);
 
   const handleGetList = () => {
+    setLoading(true);
     let dataObject = {
       offset: offset - 1,
       limit: limit,
@@ -163,7 +207,6 @@ const UserListPage = () => {
         setLoading(false);
         console.error(err);
       });
-    setLoading(false);
   };
 
   const handleDelete = () => {
@@ -180,7 +223,7 @@ const UserListPage = () => {
           setStatusDel("success");
           handleGetList();
           setLoading(false);
-        } else{
+        } else {
           setOpenModal(true);
           setOpenModalDel(false);
           setStatusDel("failed");
@@ -202,7 +245,8 @@ const UserListPage = () => {
 
   return (
     <MerchantLayout>
-       <ConfirmationModal
+      <ToastContainer />
+      <ConfirmationModal
         title="Konfirmasi"
         titleStyle={{ fontWeight: "bold" }}
         description="Apakah anda yakin ingin menghapus pengguna ini?"
@@ -223,48 +267,52 @@ const UserListPage = () => {
           fontSize={"20px"}
           margin={"0 0 20px 0"}
         >
-          {statusDel ? 'Hapus Pengguna' : 'Konfirmasi'}
+          {statusDel ? "Hapus Pengguna" : "Konfirmasi"}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusDel == 'success' ? 'Sukses menghapus pengguna' : statusDel == 'failed' ? 'Gagal menghapus pengguna' : 'Apakah kamu yakin ingin menghapus pengguna?'}
+          {statusDel == "success"
+            ? "Sukses menghapus pengguna"
+            : statusDel == "failed"
+            ? "Gagal menghapus pengguna"
+            : "Apakah kamu yakin ingin menghapus pengguna?"}
         </NormalText>
         {statusDel ? (
           <Box textAlign={"center"} margin={"20px 0 0 0 "}>
             <ButtonMUI
               variant="contained"
               onClick={() => {
-                setOpenModal(!openModal)
-                setStatusDel('')
-                handleGetList()
+                setOpenModal(!openModal);
+                setStatusDel("");
+                handleGetList();
               }}
               sx={{ width: 100, height: 40, marginRight: 3 }}
               color="error"
             >
               Ok
             </ButtonMUI>
-        </Box>
+          </Box>
         ) : (
-        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
-          <ButtonMUI
-            variant="contained"
-            onClick={() => {
-              setOpenModal(!openModal)
-              setStatusDel('')
-            }}
-            sx={{ width: 100, height: 40, marginRight: 3 }}
-            color="error"
-          >
-            Tidak
-          </ButtonMUI>
-          <ButtonMUI
-            variant="contained"
-            onClick={() => handleDelete()}
-            sx={{ width: 100, height: 40, marginRight: 3 }}
-            color="primary"
-          >
-            Ya
-          </ButtonMUI>
-        </Box>
+          <Box textAlign={"center"} margin={"20px 0 0 0 "}>
+            <ButtonMUI
+              variant="contained"
+              onClick={() => {
+                setOpenModal(!openModal);
+                setStatusDel("");
+              }}
+              sx={{ width: 100, height: 40, marginRight: 3 }}
+              color="error"
+            >
+              Tidak
+            </ButtonMUI>
+            <ButtonMUI
+              variant="contained"
+              onClick={() => handleDelete()}
+              sx={{ width: 100, height: 40, marginRight: 3 }}
+              color="primary"
+            >
+              Ya
+            </ButtonMUI>
+          </Box>
         )}
       </PopUp>
       <UserGroups tabActive={0}>
@@ -273,8 +321,8 @@ const UserListPage = () => {
           columns={columns}
           title="List Pengguna"
           isSearch={true}
-          addButton={true}
-          titleAdd="Tambah Pengguna"
+          addButton={checkPermission("User", "is_add") ? true : false}
+          titleAdd={checkPermission("User", "is_add") ? "Tambah Pengguna" : ""}
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
           handleAddButton={() => navigate("/users/list/add-user")}

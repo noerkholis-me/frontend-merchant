@@ -8,7 +8,7 @@ import {
   SubMenu,
 } from "react-pro-sidebar";
 import { Link } from "react-router-dom";
-import { FiChevronsLeft, FiChevronsRight, FiSettings } from "react-icons/fi";
+import { FiChevronRight, FiChevronLeft, FiSettings } from "react-icons/fi";
 import styled from "styled-components";
 import "react-pro-sidebar/dist/css/styles.css";
 import "./Header.css";
@@ -35,25 +35,24 @@ const Header = ({
   } = useRedux();
 
   const checkFeatures = (permission: string[]) => {
-    let result = false;
     if (Auth && Auth.data && Auth.data.features_and_permissions) {
-      let finder = Auth.data.features_and_permissions.find((r) =>
-        permission.includes(`${r.feature_name}@is_view`)
+      let finder = Auth.data.features_and_permissions.some(
+        (r) =>
+          permission.includes(`${r.feature_name}@is_view`) && r.is_view === true
       );
 
-      if (finder) {
-        if (finder.is_view) {
-          result = true;
-        }
-      }
+      return finder;
+    } else {
+      return false;
     }
-
-    return result;
   };
 
   return (
     <>
       <div id="header">
+        <div className="closemenu" onClick={handleClickSideBar}>
+          {sidebar ? <FiChevronRight /> : <FiChevronLeft />}
+        </div>
         <ProSidebar collapsed={sidebar}>
           <SidebarHeader>
             {sidebar ? (
@@ -113,9 +112,6 @@ const Header = ({
                 </div>
               </div>
             )}
-            <div className="closemenu" onClick={handleClickSideBar}>
-              {sidebar ? <FiChevronsRight /> : <FiChevronsLeft />}
-            </div>
           </SidebarHeader>
           <SidebarContent>
             <Menu iconShape="square">
@@ -141,6 +137,7 @@ const Header = ({
                             (x, y) =>
                               checkFeatures(x.permission) && (
                                 <MenuItem
+                                  key={"child-" + y}
                                   active={
                                     window.location.pathname === x.path
                                       ? true
@@ -154,22 +151,26 @@ const Header = ({
                           )}
                       </SubMenu>
                     ) : (
-                      <MenuItem
-                        key={"menuitem-" + index}
-                        active={
-                          window.location.pathname === item.path ? true : false
-                        }
-                        icon={
-                          <img
-                            src={item.icon}
-                            alt="icon"
-                            style={{ width: "20px", height: "20px" }}
-                          />
-                        }
-                      >
-                        {item.text}
-                        <Link to={item.path} />
-                      </MenuItem>
+                      checkFeatures(item.permission) && (
+                        <MenuItem
+                          key={"menuitem-" + index}
+                          active={
+                            window.location.pathname === item.path
+                              ? true
+                              : false
+                          }
+                          icon={
+                            <img
+                              src={item.icon}
+                              alt="icon"
+                              style={{ width: "20px", height: "20px" }}
+                            />
+                          }
+                        >
+                          {item.text}
+                          <Link to={item.path} />
+                        </MenuItem>
+                      )
                     ))
                 )}
             </Menu>

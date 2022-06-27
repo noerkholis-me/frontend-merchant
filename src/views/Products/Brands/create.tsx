@@ -138,16 +138,16 @@ const AddBrandPage = () => {
       !dataAdd.name ||
       !dataAdd.brandType ||
       !dataAdd.brandDescription ||
-      !dataAdd.imageWeb ||
-      !dataAdd.imageMobile ||
+      // !dataAdd.imageWeb ||
+      // !dataAdd.imageMobile ||
       !dataAdd.icon_web ||
       !dataAdd.icon_mobile
     ) {
       setErrorValidasi({
         ...errorValidasi,
         name: !dataAdd.name ? "Nama Brand Wajib Diisi" : "",
-        imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
-        imageMobile: !dataAdd.imageMobile ? "Image Mobile Wajib Diisi" : "",
+        // imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
+        // imageMobile: !dataAdd.imageMobile ? "Image Mobile Wajib Diisi" : "",
         icon_web: !dataAdd.icon_web ? "Ikon Web Wajib Diisi" : "",
         icon_mobile: !dataAdd.icon_mobile ? "Ikon Mobile Wajib Diisi" : "",
         brand_type: !dataAdd.brandType ? "Tipe Brand Wajib Diisi" : "",
@@ -456,7 +456,7 @@ const AddBrandPage = () => {
               )}
             </form>
             <FormHelperText style={{ color: "#1565c0" }}>
-              Resolusi gambar maks. 1080x1755 Pixels dan ukuran file maks. 5MB
+              Resolusi gambar maks. 1755x1080 Pixels dan ukuran file maks. 5MB
             </FormHelperText>
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imageWeb}

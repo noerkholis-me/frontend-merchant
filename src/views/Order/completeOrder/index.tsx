@@ -32,7 +32,9 @@ const Page = () => {
     pdf.setFontSize(14);
     pdf.html(string, {
       callback: function (pdf) {
-        pdf.save(`closedOrder-${data.order_number}`);
+        // pdf.save(`newOrder-${data.order_number}`);
+        pdf.autoPrint();
+        pdf.output('dataurlnewwindow');
       },
     });
   };
@@ -255,7 +257,7 @@ const Page = () => {
 
   React.useEffect(() => {
     getAll();
-  }, [selected_store, filterStore]);
+  }, [offset, filter, limit, selected_store, filterStore]);
 
   return (
     <MerchantLayout>

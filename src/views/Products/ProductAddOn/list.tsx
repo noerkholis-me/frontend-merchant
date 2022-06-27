@@ -2,15 +2,12 @@ import React from "react";
 import Tables from "src/components/Table/tableData";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { IconButton, Grid } from "@mui/material";
-import { Delete, Edit, Search } from "@mui/icons-material";
+import { Edit, Search } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-import {
-  getAllProductStore,
-  ProductResponseProps,
-} from "src/redux/productStore";
 import { getProductAddons, ProductAddOnResponse } from "src/redux/productAddon";
 import useRedux from "src/redux/useRedux";
 import { ToastContainer, toast } from "react-toastify";
+import checkPermission from "src/helper/checkPermission";
 
 const ProductAddOnList = () => {
   const navigate = useNavigate();
@@ -19,9 +16,7 @@ const ProductAddOnList = () => {
   const [page, setPage] = React.useState(1);
   const [filter, setFilter] = React.useState("");
   const [status, setStatus] = React.useState("true");
-  const [loading, setLoading] = React.useState(false);
-  const [productStores, setProductStore] =
-    React.useState<ProductResponseProps>();
+  const [loading, setLoading] = React.useState(true);
   const [productAddOns, setProductAddons] =
     React.useState<ProductAddOnResponse>();
 
@@ -59,17 +54,19 @@ const ProductAddOnList = () => {
             justifyContent="center"
             alignItems="center"
           >
+            {checkPermission("Product Add On", "is_add") && (
+              <IconButton
+                aria-label="assign"
+                color="primary"
+                onClick={() => {
+                  navigate(`/products/product-addon/${item.product_id}/assign`);
+                }}
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => {
-                navigate(`/products/product-addon/${item.product_id}/assign`);
-              }}
-            >
-              <Edit />
-            </IconButton>
-            <IconButton
-              aria-label="edit"
+              aria-label="detail"
               color="warning"
               onClick={() => {
                 navigate(`/products/product-addon/${item.product_id}/view`);
@@ -83,23 +80,8 @@ const ProductAddOnList = () => {
     },
   ];
 
-  const fetchProduct = () => {
-    thunkDispatch(
-      getAllProductStore({
-        limit: limit,
-        offset: page - 1,
-        filter: filter ?? "",
-      })
-    )
-      .unwrap()
-      .then((res) => {
-        if (res && res.status === "success") {
-          setProductStore(res.data);
-        }
-      });
-  };
-
   const fetchProductAddOns = () => {
+    setLoading(true);
     thunkDispatch(
       getProductAddons({
         limit: limit,
@@ -110,6 +92,7 @@ const ProductAddOnList = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
+          setLoading(false);
           setProductAddons(res.data);
         }
       });

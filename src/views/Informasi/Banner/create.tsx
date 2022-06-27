@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import styles from "./styles";
@@ -21,6 +21,7 @@ import { convertToValidDate } from "src/helper/generalFunction";
 import moment from "moment";
 import Confirmation from "src/components/Modal/confirmation";
 import { toast, ToastContainer } from "react-toastify";
+import InputDateTime from "src/components/Inputs/DateTimePicker";
 import "./stylesDate.css";
 
 interface RouteState {
@@ -35,20 +36,12 @@ const AddBrandPage = () => {
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState("");
 
+  console.log("DATA", data);
+
   const [dataAdd, setDataAdd] = useState({
     name: statusUrl === "edit" ? data?.banner_name ?? "" : "",
-    dateFrom:
-      statusUrl === "edit"
-        ? data && data.date_from
-          ? convertToValidDate(data.date_from.slice(0, 10))
-          : new Date()
-        : new Date(),
-    dateTo:
-      statusUrl === "edit"
-        ? data && data.date_to
-          ? convertToValidDate(data.date_to.slice(0, 10))
-          : new Date()
-        : new Date(),
+    dateFrom: data && data.date_from ? data.date_from : null,
+    dateTo: data && data.date_to ? data.date_to : null,
     timeFrom:
       statusUrl === "edit"
         ? data && data.date_to
@@ -97,12 +90,8 @@ const AddBrandPage = () => {
       banner_image_kiosk: dataAdd.imagePotrait,
       is_active: dataAdd.status,
       is_deleted: false,
-      date_from: `${moment(dataAdd.dateFrom).format("DD-MM-YYYY")} ${
-        dataAdd.timeFrom
-      }`,
-      date_to: `${moment(dataAdd.dateTo).format("DD-MM-YYYY")} ${
-        dataAdd.timeTo
-      }`,
+      date_from: moment(dataAdd.dateFrom).format("DD-MM-YYYY HH:mm:ss"),
+      date_to: moment(dataAdd.dateTo).format("DD-MM-YYYY HH:mm:ss"),
     };
     let dataTemp = {
       id: data?.id ?? "",
@@ -139,12 +128,8 @@ const AddBrandPage = () => {
       banner_image_kiosk: dataAdd.imagePotrait,
       is_active: dataAdd.status,
       is_deleted: false,
-      date_from: `${moment(dataAdd.dateFrom).format("DD-MM-YYYY")} ${
-        dataAdd.timeFrom
-      }:00`,
-      date_to: `${moment(dataAdd.dateTo).format("DD-MM-YYYY")} ${
-        dataAdd.timeTo
-      }:00`,
+      date_from: moment(dataAdd.dateFrom).format("DD-MM-YYYY HH:mm:ss"),
+      date_to: moment(dataAdd.dateTo).format("DD-MM-YYYY HH:mm:ss"),
     };
     let dataTemp = {
       id: "",
@@ -170,14 +155,12 @@ const AddBrandPage = () => {
         setOpenModal(true);
         console.error(err);
       });
-    setLoading(false);
   };
 
   const handleValidate = () => {
     if (
       !dataAdd.name ||
       !dataAdd.imageWeb ||
-      !dataAdd.imageMobile ||
       !dataAdd.imagePotrait ||
       !dataAdd.dateFrom ||
       !dataAdd.timeFrom ||
@@ -189,7 +172,7 @@ const AddBrandPage = () => {
         ...errorValidasi,
         name: !dataAdd.name ? "Nama Banner Wajib Diisi" : "",
         imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
-        imageMobile: !dataAdd.imageMobile ? "Image Mobile Wajib Diisi" : "",
+        imageMobile: "",
         imagePotrait: !dataAdd.imagePotrait ? "Image Potrait Wajib Diisi" : "",
         dateTo: !dataAdd.dateTo ? "Waktu dan tanggal wajib diisi" : "",
         timeTo: !dataAdd.timeTo ? "Waktu dan tanggal wajib diisi" : "",
@@ -235,14 +218,29 @@ const AddBrandPage = () => {
       img.onload = function () {
         var width = img.naturalWidth;
         var height = img.naturalHeight;
-        var ValidHeight =
-          data === "imageWeb" || data === "imagePotrait" ? 1080 : 540;
-        var ValidWidth =
-          data === "imageWeb" ? 1755 : data === "imagePotrait" ? 1720 : 960;
+
+        var ValidHeight = 0;
+        var ValidWidth = 0;
+
+        if (data === "imageWeb") {
+          ValidWidth = 1080;
+          ValidHeight = 300;
+        }
+
+        if (data === "imageMobile") {
+          ValidWidth = 360;
+          ValidHeight = 120;
+        }
+
+        if (data === "imagePotrait") {
+          ValidWidth = 1080;
+          ValidHeight = 1720;
+        }
+
         if (width > ValidWidth || height > ValidHeight || fileSize > 5) {
           setErrorValidasi({
             ...errorValidasi,
-            [data]: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 5MB`,
+            [data]: `Resolusi gambar maks. ${ValidWidth}x${ValidHeight} & ukuran maks. 5MB`,
           });
         } else {
           handleUploadFile(imageName, data).then((res: any) => {
@@ -271,6 +269,35 @@ const AddBrandPage = () => {
       }
     });
   };
+
+  React.useEffect(() => {
+    setDataAdd({
+      name: statusUrl === "edit" ? data?.banner_name ?? "" : "",
+      dateFrom: data && data.date_from ? data.date_from : "",
+      dateTo: data && data.date_to ? data.date_to : "",
+      timeFrom:
+        statusUrl === "edit"
+          ? data && data.date_to
+            ? `${data.date_from.slice(11, 16)}:00`
+            : ""
+          : "",
+      timeTo:
+        statusUrl === "edit"
+          ? data && data.date_to
+            ? `${data.date_to.slice(11, 16)}:00`
+            : ""
+          : "",
+      imageWeb: statusUrl === "edit" ? data?.banner_image_web ?? "" : "",
+      imageWebName: statusUrl === "edit" ? data?.banner_image_web ?? "" : "",
+      imageMobileName:
+        statusUrl === "edit" ? data?.banner_image_mobile ?? "" : "",
+      imageMobile: statusUrl === "edit" ? data?.banner_image_mobile ?? "" : "",
+      imagePotrait: statusUrl === "edit" ? data?.banner_image_kiosk ?? "" : "",
+      imagePotraitName:
+        statusUrl === "edit" ? data?.banner_image_kiosk ?? "" : "",
+      status: statusUrl === "edit" ? data?.is_active : false,
+    });
+  }, []);
 
   return (
     <MerchantLayout>
@@ -347,7 +374,7 @@ const AddBrandPage = () => {
               {dataAdd.imageWeb && (
                 <img
                   src={dataAdd.imageWeb}
-                  style={{ height: 130, width: 340 }}
+                  style={{ height: 110, width: 310 }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
@@ -355,7 +382,7 @@ const AddBrandPage = () => {
               )}
             </form>
             <FormHelperText style={{ color: "#1565c0" }}>
-              Resolusi gambar maks. 1755x1080 Pixels {"&"} ukuran maks. 5MB
+              Resolusi gambar maks. 1080x300 Pixels {"&"} ukuran maks. 5MB
             </FormHelperText>
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imageWeb}
@@ -365,7 +392,7 @@ const AddBrandPage = () => {
               margin={"20px 0 5px 0"}
               fontSize={"14px"}
             >
-              Gambar Mobile *
+              Gambar Mobile
             </NormalText>
             <form>
               <input
@@ -378,7 +405,7 @@ const AddBrandPage = () => {
               {dataAdd.imageMobile && (
                 <img
                   src={dataAdd.imageMobile}
-                  style={{ height: 100, width: 220 }}
+                  style={{ height: 60, width: 180 }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
@@ -386,7 +413,7 @@ const AddBrandPage = () => {
               )}
             </form>
             <FormHelperText style={{ color: "#1565c0" }}>
-              Resolusi gambar maks. 960x540 Pixels {"&"} ukuran maks. 5MB
+              Resolusi gambar maks. 360x120 Pixels {"&"} ukuran maks. 5MB
             </FormHelperText>
             <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imageMobile}
@@ -435,38 +462,17 @@ const AddBrandPage = () => {
                   Tanggal dan Waktu Dari *
                 </NormalText>
                 <FormHelperText style={{ color: "#f12147" }}>
-                  {errorValidasi.timeFrom ?? errorValidasi.dateFrom}
+                  {errorValidasi.dateFrom}
                 </FormHelperText>
-                <Stack direction="row" spacing={1}>
-                  <div style={{ width: "50%" }}>
-                    <DatePicker
-                      selected={dataAdd.dateFrom}
-                      onChange={(date: any) =>
-                        setDataAdd({
-                          ...dataAdd,
-                          dateFrom: date,
-                        })
-                      }
-                      className="styleinput"
-                    />
-                  </div>
-                  <input
-                    type="time"
-                    id="appt"
-                    name="appt"
-                    min="00:00"
-                    max="24:00"
-                    required
-                    value={dataAdd.timeFrom}
-                    onChange={(val: any) =>
-                      setDataAdd({
-                        ...dataAdd,
-                        timeFrom: val.target.value,
-                      })
-                    }
-                    style={styles.inputStyle}
-                  />
-                </Stack>
+                <InputDateTime
+                  value={dataAdd.dateFrom ? new Date(dataAdd.dateFrom) : null}
+                  onChange={(e: any) => {
+                    setDataAdd({
+                      ...dataAdd,
+                      dateFrom: moment(e).format("MM-DD-YYYY HH:mm:ss"),
+                    });
+                  }}
+                />
               </Grid>
               <Grid item xs={12} sm={12} md={4}>
                 <NormalText
@@ -477,10 +483,31 @@ const AddBrandPage = () => {
                   Tanggal dan Waktu Sampai *
                 </NormalText>
                 <FormHelperText style={{ color: "#f12147" }}>
+                  {errorValidasi.dateTo}
+                </FormHelperText>
+                <InputDateTime
+                  value={dataAdd.dateTo ? new Date(dataAdd.dateTo) : null}
+                  onChange={(e: any) => {
+                    setDataAdd({
+                      ...dataAdd,
+                      dateTo: moment(e).format("MM-DD-YYYY HH:mm:ss"),
+                    });
+                  }}
+                />
+              </Grid>
+              {/* <Grid item xs={12} sm={12} md={4}>
+                <NormalText
+                  textAlign="left"
+                  margin={'20px 0 5px 0'}
+                  fontSize={'14px'}
+                >
+                  Tanggal dan Waktu Sampai *
+                </NormalText>
+                <FormHelperText style={{ color: '#f12147' }}>
                   {errorValidasi.timeTo ?? errorValidasi.dateTo}
                 </FormHelperText>
                 <Stack direction="row" spacing={1}>
-                  <div style={{ width: "50%" }}>
+                  <div style={{ width: '50%' }}>
                     <DatePicker
                       selected={dataAdd.dateTo}
                       onChange={(date: any) =>
@@ -510,6 +537,48 @@ const AddBrandPage = () => {
                   />
                 </Stack>
               </Grid>
+              <Grid item xs={12} sm={12} md={4}>
+                <NormalText
+                  textAlign="left"
+                  margin={'20px 0 5px 0'}
+                  fontSize={'14px'}
+                >
+                  Tanggal dan Waktu Sampai *
+                </NormalText>
+                <FormHelperText style={{ color: '#f12147' }}>
+                  {errorValidasi.timeTo ?? errorValidasi.dateTo}
+                </FormHelperText>
+                <Stack direction="row" spacing={1}>
+                  <div style={{ width: '50%' }}>
+                    <DatePicker
+                      selected={dataAdd.dateTo}
+                      onChange={(date: any) =>
+                        setDataAdd({
+                          ...dataAdd,
+                          dateTo: date,
+                        })
+                      }
+                      className="styleinput"
+                    />
+                  </div>
+                  <input
+                    type="time"
+                    id="appt"
+                    name="appt"
+                    min="00:00"
+                    max="24:00"
+                    required
+                    value={dataAdd.timeTo}
+                    onChange={(val: any) =>
+                      setDataAdd({
+                        ...dataAdd,
+                        timeTo: val.target.value,
+                      })
+                    }
+                    style={styles.inputStyle}
+                  />
+                </Stack>
+              </Grid> */}
             </Grid>
             <Stack
               direction={"row"}

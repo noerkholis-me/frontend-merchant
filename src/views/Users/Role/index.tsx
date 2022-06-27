@@ -1,38 +1,38 @@
-import React from "react";
-import Tables from "src/components/Table/tableData";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { IconButton, Grid } from "@mui/material";
-import { Delete, Edit, Search } from "@mui/icons-material";
-import UserGroups from "../layout";
-import { useNavigate } from "react-router-dom";
+import React from 'react';
+import Tables from 'src/components/Table/tableData';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import { IconButton, Grid } from '@mui/material';
+import { Delete, Edit, Search } from '@mui/icons-material';
+import UserGroups from '../layout';
+import { useNavigate } from 'react-router-dom';
 import {
   DeleteRoleProps,
   getRole,
   removeRole,
-  RoleData,
   RoleResponseProps,
-} from "src/redux/role";
-import useRedux from "src/redux/useRedux";
-import { ToastContainer, toast } from "react-toastify";
-import ConfirmationModal from "src/components/Modal/confirmation";
-import { isAuthenticated } from "src/helper/generalFunction";
-import "react-toastify/dist/ReactToastify.css";
+} from 'src/redux/role';
+import useRedux from 'src/redux/useRedux';
+import { ToastContainer, toast } from 'react-toastify';
+import ConfirmationModal from 'src/components/Modal/confirmation';
+import { isAuthenticated } from 'src/helper/generalFunction';
+import 'react-toastify/dist/ReactToastify.css';
+import checkPermission from 'src/helper/checkPermission';
 
 const ListRoles = () => {
   const navigate = useNavigate();
   const [roles, setRoles] = React.useState<RoleResponseProps>(
-    {} as RoleResponseProps
+    {} as RoleResponseProps,
   );
   const [offset, setOffset] = React.useState(0);
   const [limit, setLimit] = React.useState(10);
-  const [filter, setFilter] = React.useState("");
+  const [filter, setFilter] = React.useState('');
   const [loading, setLoading] = React.useState(true);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [id, setId] = React.useState(0);
 
   React.useEffect(() => {
     if (!isAuthenticated()) {
-      navigate("/login");
+      navigate('/login');
     }
   }, []);
 
@@ -41,44 +41,45 @@ const ListRoles = () => {
       removeRole({
         role_id: id,
         access_token: Auth.data.access_token,
-      } as DeleteRoleProps)
+      } as DeleteRoleProps),
     )
       .unwrap()
       .then((res) => {
-        toast.success("Berhasil menghapus role");
+        toast.success('Berhasil menghapus role');
         setLoading(!loading);
         getAll();
         setDeleteModal(!deleteModal);
       })
       .catch((err) => {
-        toast.error("Gagal menghapus role, coba lagi..");
+        toast.error('Gagal menghapus role, coba lagi..');
         console.log(err);
       });
   };
 
   const {
     thunkDispatch,
-    storeState: { Auth, Role },
+    storeState: { Auth },
   } = useRedux();
 
   const getAll = () => {
+    setLoading(true);
     thunkDispatch(
       getRole({
         filter: filter,
         limit: limit,
         offset: offset,
-      })
+      }),
     )
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setRoles(res.data);
+          setLoading(false);
         }
       })
       .catch((err) => {
         console.error(err);
       });
-    setLoading(false);
   };
 
   React.useEffect(() => {
@@ -87,17 +88,17 @@ const ListRoles = () => {
 
   const columns = [
     {
-      name: "Role",
+      name: 'Role',
       selector: (row: any) => row.name,
       sortable: true,
     },
     {
-      name: "Deskripsi",
+      name: 'Deskripsi',
       selector: (row: any) => row.description,
       sortable: true,
     },
     {
-      name: "Aksi",
+      name: 'Aksi',
       center: true,
       cell: (item: any) => {
         return (
@@ -107,13 +108,15 @@ const ListRoles = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => navigate(`/users/roles/${item.id}/update`)}
-            >
-              <Edit />
-            </IconButton>
+            {checkPermission('Role', 'is_edit') && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => navigate(`/users/roles/${item.id}/update`)}
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
               aria-label="edit"
               color="warning"
@@ -121,16 +124,18 @@ const ListRoles = () => {
             >
               <Search />
             </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => {
-                setId(item.id);
-                setDeleteModal(!deleteModal);
-              }}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission('Role', 'is_delete') && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => {
+                  setId(item.id);
+                  setDeleteModal(!deleteModal);
+                }}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Grid>
         );
       },
@@ -142,7 +147,7 @@ const ListRoles = () => {
       <ToastContainer />
       <ConfirmationModal
         title="Konfirmasi"
-        titleStyle={{ fontWeight: "bold" }}
+        titleStyle={{ fontWeight: 'bold' }}
         description="Apakah anda yakin ingin menghapus role ini?"
         open={deleteModal}
         handleConfirm={() => handleDelete(id)}
@@ -154,9 +159,9 @@ const ListRoles = () => {
           columns={columns}
           title="Daftar Role"
           isSearch={true}
-          addButton={true}
+          addButton={checkPermission('Role', 'is_add') ? true : false}
           titleAdd="Tambah Role"
-          handleAddButton={() => navigate("/users/roles/add-role")}
+          handleAddButton={() => navigate('/users/roles/add-role')}
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
           progressPending={loading}

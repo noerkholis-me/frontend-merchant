@@ -12,6 +12,7 @@ import {
   removeStore,
   StoreResponseProps,
 } from "src/redux/storelist";
+import checkPermission from "src/helper/checkPermission";
 
 const StoreList = () => {
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ const StoreList = () => {
   const [page, setPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [filter, setFilter] = React.useState("");
-  const [loading, setLoading] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
   const [open, setOpen] = React.useState(false);
   const [stores, setStores] = React.useState({} as StoreResponseProps);
   const [deleteId, setDeleteId] = React.useState(0);
@@ -61,13 +62,15 @@ const StoreList = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => navigate(`/stores/store/${item.id}/update`)}
-            >
-              <Edit />
-            </IconButton>
+            {checkPermission("Store", "is_edit") && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => navigate(`/stores/store/${item.id}/update`)}
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
               aria-label="edit"
               color="warning"
@@ -75,16 +78,18 @@ const StoreList = () => {
             >
               <Search />
             </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => {
-                setDeleteId(item.id);
-                setOpen(!open);
-              }}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission("Store", "is_delete") && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => {
+                  setDeleteId(item.id);
+                  setOpen(!open);
+                }}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Grid>
         );
       },
@@ -99,10 +104,10 @@ const StoreList = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
+          setLoading(false);
           setStores(res.data);
         }
       });
-    setLoading(false);
   };
 
   const handleDelete = () => {
@@ -132,7 +137,7 @@ const StoreList = () => {
         columns={columns}
         title="Daftar Toko"
         isSearch={true}
-        addButton={true}
+        addButton={checkPermission("Store", "is_add")}
         titleAdd="Tambah Toko"
         handleAddButton={() => navigate("/stores/store/form")}
         onChangeSearch={(e) => setFilter(e.target.value)}

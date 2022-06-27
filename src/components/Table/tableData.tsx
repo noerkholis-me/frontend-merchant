@@ -128,8 +128,8 @@ const Tables = ({
             <Button
               onClick={handleAddButton}
               variant="primary"
-              width={secondButton ? "50%" : "50%"}
-              margin={secondButton ? "0 0 0 10px" : "0 0 0 0"}
+              width={secondButton ? "40%" : "50%"}
+              margin={secondButton ? "0 20px 0 10px" : "0 0 0 0"}
             >
               {titleAdd}
             </Button>
@@ -170,7 +170,11 @@ const Tables = ({
             responsive
             pagination
             striped
-            noDataComponent={"Oops, belum ada data"}
+            noDataComponent={
+              <p style={{ margin: "20px 0", color: "grey" }}>
+                Oops, belum ada data
+              </p>
+            }
             noHeader={false}
             paginationTotalRows={totalRow}
             progressPending={progressPending}
@@ -180,6 +184,7 @@ const Tables = ({
             onChangePage={onChangePage}
             paginationServer
             expandableRows={expandableRows}
+            persistTableHead
             expandableRowDisabled={expandableRowDisabled}
             expandableRowsComponent={expandableRowsComponent}
           />

@@ -31,7 +31,8 @@
   }
 
   #header {
-    position: absolute;
+    z-index: 9;
+    position: fixed;
   }
 
   #header .pro-sidebar {
@@ -40,15 +41,18 @@
   }
 
   #header .closemenu {
-    color: rgb(107, 107, 107);
+    color: rgb(167, 167, 167);
     position: absolute;
-    right: 0;
+    right: -8px;
     z-index: 9999;
-    line-height: 20px;
+    line-height: 15px;
     border-radius: 50%;
     font-size: 20px;
-    top: 15px;
+    top: -40px;
     cursor: pointer;
+    background: rgb(152 152 152 / 16%);
+    width: 20px;
+    height: 20px;
   }
 
   #header .closemenu:hover {
@@ -58,7 +62,7 @@
 
   #header .pro-sidebar {
     width: 100%;
-    min-width: 100%;
+    min-width: 220px;
   }
 
   #header .pro-sidebar.collapsed {
@@ -130,9 +134,9 @@
   }
 
   @media only screen and (max-width: 720px) {
-    html {
+    /* html {
       overflow: hidden;
-    }
+    } */
   }
 
   .pro-sidebar .pro-sidebar-inner .pro-sidebar-layout .pro-sidebar-content {

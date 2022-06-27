@@ -23,6 +23,7 @@ import useRedux from "src/redux/useRedux";
 import { ToastContainer, toast } from "react-toastify";
 import { NormalText } from "src/components/styled/text.styled";
 import { formatCurrency } from "src/helper/generalFunction";
+import checkPermission from "src/helper/checkPermission";
 
 const ProductList = () => {
   const navigate = useNavigate();
@@ -31,7 +32,7 @@ const ProductList = () => {
   const [page, setPage] = React.useState(1);
   const [filter, setFilter] = React.useState("");
   const [status, setStatus] = React.useState("true");
-  const [loading, setLoading] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
   const [open, setOpen] = React.useState(false);
   const [deletedId, setDeletedId] = React.useState(0);
   const [products, setProducts] = React.useState<ProductResponseProps>();
@@ -71,6 +72,7 @@ const ProductList = () => {
           <Switch
             checked={row.status}
             onChange={() => handleUpdateStatus(row, "status")}
+            disabled={checkPermission("Product", "is_edit") ? false : true}
           />
         );
       },
@@ -83,6 +85,7 @@ const ProductList = () => {
           <Switch
             checked={row.product_detail.is_customizable}
             onChange={() => handleUpdateStatus(row, "customize")}
+            disabled={checkPermission("Product", "is_edit") ? false : true}
           />
         );
       },
@@ -98,17 +101,19 @@ const ProductList = () => {
             justifyContent="center"
             alignItems="center"
           >
+            {checkPermission("Product", "is_edit") && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() =>
+                  navigate(`/products/product/${item.product_id}/update`)
+                }
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() =>
-                navigate(`/products/product/${item.product_id}/update`)
-              }
-            >
-              <Edit />
-            </IconButton>
-            <IconButton
-              aria-label="edit"
+              aria-label="detail"
               color="warning"
               onClick={() =>
                 navigate("/products/product/view/" + item.product_id)
@@ -116,16 +121,18 @@ const ProductList = () => {
             >
               <Search />
             </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => {
-                setDeletedId(item.product_id);
-                setOpen(!open);
-              }}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission("Product", "is_delete") && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => {
+                  setDeletedId(item.product_id);
+                  setOpen(!open);
+                }}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Grid>
         );
       },
@@ -150,6 +157,7 @@ const ProductList = () => {
   };
 
   const fetchProduct = () => {
+    setLoading(true);
     thunkDispatch(
       getAllProduct({
         limit: limit,
@@ -162,8 +170,12 @@ const ProductList = () => {
       .then((res) => {
         if (res && res.status === "success") {
           setProducts(res.data);
+          setLoading(false);
+        } else {
+          setLoading(false);
         }
-      });
+      })
+      .catch((err) => console.log(err));
   };
 
   const handleUpdateStatus = (row: any, type: string) => {
@@ -220,7 +232,7 @@ const ProductList = () => {
         columns={columns}
         title="Daftar Produk"
         isSearch={true}
-        addButton={true}
+        addButton={checkPermission("Product", "is_add")}
         titleAdd="Tambah Produk"
         filter={
           <Stack direction={"row"} alignItems={"center"}>

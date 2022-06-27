@@ -19,16 +19,23 @@ import { getRole, RoleData } from 'src/redux/role';
 import useRedux from 'src/redux/useRedux';
 import PopUp from 'src/components/Modal/modal';
 import { updateProfileUser } from 'src/redux/profile';
+import { AuthLogout } from 'src/redux/auth';
 
 const ProfilPage = () => {
   const navigate = useNavigate();
+
+  const {
+    thunkDispatch,
+    storeState: { Auth, Profile, AddUser },
+  } = useRedux();
+
   const [roles, setRoles] = React.useState<RoleData[]>([]);
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState('');
   const [dataAdd, setDataAdd] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
+    firstName: Auth?.data?.profile_data?.first_name ?? '',
+    lastName: Auth?.data?.profile_data?.last_name ?? '',
+    email: Auth?.data?.profile_data?.email ?? '',
     role: {
       id: null,
       name: '',
@@ -42,11 +49,6 @@ const ProfilPage = () => {
     email: '',
     role: '',
   });
-
-  const {
-    thunkDispatch,
-    storeState: { Auth, Role, AddUser },
-  } = useRedux();
 
   useEffect(() => {
     thunkDispatch(getRole({ offset: 0, limit: 0, filter: '' }))
@@ -69,11 +71,11 @@ const ProfilPage = () => {
         last_name: dataAdd.lastName,
         email: dataAdd.email,
       },
-      id_user: 0,
+      id_user: Auth?.data?.profile_data?.store_access?.user_merchant_id ?? '',
     };
     thunkDispatch(updateProfileUser(dataObject))
       .unwrap()
-      .then((res) => {
+      .then((res: any) => {
         if (res && res.status == 'success') {
           setLoading(false);
           setOpenModal(true);
@@ -90,17 +92,16 @@ const ProfilPage = () => {
         setOpenModal(true);
         console.error(err);
       });
-    console.log(AddUser);
     setLoading(false);
   };
 
+  const handleLogout = () => {
+    thunkDispatch(AuthLogout());
+    navigate('/login');
+  };
+
   const handleValidate = () => {
-    if (
-      !dataAdd.firstName ||
-      !dataAdd.lastName ||
-      !dataAdd.email ||
-      !dataAdd.role.name
-    ) {
+    if (!dataAdd.firstName || !dataAdd.lastName || !dataAdd.email) {
       const regex =
         /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
       setErrorValidasi({
@@ -112,7 +113,6 @@ const ProfilPage = () => {
           : regex.test(dataAdd.email) === false
           ? 'Format data harus email (contoh : email@sandbox.co.id)'
           : '',
-        role: !dataAdd.role.name ? 'Role wajib diisi' : '',
       });
     } else if (dataAdd.firstName.length > 50 || dataAdd.lastName.length > 50) {
       setErrorValidasi({
@@ -138,6 +138,48 @@ const ProfilPage = () => {
 
   return (
     <MerchantLayout>
+      <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
+        <NormalText
+          textAlign="center"
+          fontWeight={'bold'}
+          fontSize={'20px'}
+          margin={'0 0 20px 0'}
+        >
+          {statusModal === 'success' ? 'Sukses' : 'Gagal'}
+        </NormalText>
+        <NormalText textAlign="center" fontSize={'14px'} margin={'0 0 20px 0'}>
+          {statusModal === 'success' ? (
+            <span>Sukses Update Profile user</span>
+          ) : Profile?.error?.response?.data?.message ? (
+            <span>{Profile.error.response.data.message}</span>
+          ) : (
+            <span>
+              Gagal mengupdate profile, <br /> mohon periksa kembali form data
+              anda
+            </span>
+          )}
+        </NormalText>
+        <Box textAlign={'center'} margin={'20px 0 0 0 '}>
+          <ButtonMUI
+            variant="contained"
+            onClick={() =>
+              statusModal === 'success'
+                ? Auth.data &&
+                  Auth.data.profile_data &&
+                  Auth.data.profile_data.email
+                  ? Auth.data.profile_data.email !== dataAdd.email
+                    ? handleLogout()
+                    : navigate('/')
+                  : navigate('/')
+                : setOpenModal(!openModal)
+            }
+            sx={{ width: 100, height: 40, marginRight: 3 }}
+            color="error"
+          >
+            Oke
+          </ButtonMUI>
+        </Box>
+      </PopUp>
       <UserGroups tabActive={0}>
         <Stack direction="column">
           <Box sx={styles.boxStyled}>
@@ -213,38 +255,12 @@ const ProfilPage = () => {
                 validationText={errorValidasi.email}
                 placeholder="Masukkan email anda"
               />
-              <NormalText
-                textAlign="left"
-                margin={'20px 0 5px 0'}
-                fontSize={'14px'}
-              >
-                Role *
-              </NormalText>
-              <Autocomplete
-                id="combo-box-demo"
-                // options={top100Films}
-                options={roles}
-                getOptionLabel={(option) => option.name || ''}
-                onChange={(event: any, value: any) =>
-                  setDataAdd({
-                    ...dataAdd,
-                    role: value,
-                  })
-                }
-                sx={{ width: '100%' }}
-                renderInput={(params) => (
-                  <TextFieldMUI
-                    {...params}
-                    style={{ fontSize: 14 }}
-                    size="small"
-                    placeholder="Masukkan role anda"
-                    value={dataAdd.role}
-                  />
-                )}
-              />
-              <FormHelperText style={{ color: '#f12147' }}>
-                {errorValidasi.role}
-              </FormHelperText>
+              {/* <TextField
+                label={'Role *'}
+                disabled
+                placeholder={'Silahkan Pilih Role anda'}
+                value={dataAdd.role.name}
+              ></TextField> */}
               <Box textAlign={'start'} margin={'20px 0 0 0 '}>
                 {/* <Button
                   variant={"danger"}
@@ -255,7 +271,7 @@ const ProfilPage = () => {
                 </Button> */}
                 <ButtonMUI
                   variant="contained"
-                  onClick={() => navigate('/users/list')}
+                  onClick={() => navigate('/')}
                   sx={{ width: 100, height: 40, marginRight: 3 }}
                   color="error"
                 >

@@ -2,17 +2,15 @@ import React from "react";
 import Tables from "src/components/Table/tableData";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { IconButton, Grid } from "@mui/material";
-import { Delete, Edit, Search } from "@mui/icons-material";
+import { Edit, Search } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-import ConfirmationModal from "src/components/Modal/confirmation";
 import {
   getAllProductStore,
   ProductResponseProps,
 } from "src/redux/productStore";
 import useRedux from "src/redux/useRedux";
 import { ToastContainer, toast } from "react-toastify";
-import { NormalText } from "src/components/styled/text.styled";
-import Modal from "src/components/Modal/modal";
+import checkPermission from "src/helper/checkPermission";
 
 const ProductStoreList = () => {
   const navigate = useNavigate();
@@ -21,8 +19,7 @@ const ProductStoreList = () => {
   const [page, setPage] = React.useState(1);
   const [filter, setFilter] = React.useState("");
   const [status, setStatus] = React.useState("true");
-  const [loading, setLoading] = React.useState(false);
-  const [open, setOpen] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
   const [productStores, setProductStore] =
     React.useState<ProductResponseProps>();
 
@@ -60,15 +57,17 @@ const ProductStoreList = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => {
-                navigate(`/products/store-product/${item.product_id}/assign`);
-              }}
-            >
-              <Edit />
-            </IconButton>
+            {checkPermission("Product Store", "is_add") && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => {
+                  navigate(`/products/store-product/${item.product_id}/assign`);
+                }}
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
               aria-label="edit"
               color="warning"
@@ -85,6 +84,7 @@ const ProductStoreList = () => {
   ];
 
   const fetchProduct = () => {
+    setLoading(true);
     thunkDispatch(
       getAllProductStore({
         limit: limit,
@@ -95,7 +95,10 @@ const ProductStoreList = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
+          setLoading(false);
           setProductStore(res.data);
+        } else {
+          setLoading(false);
         }
       });
   };
@@ -107,13 +110,6 @@ const ProductStoreList = () => {
   return (
     <MerchantLayout>
       <ToastContainer />
-      {/* <ConfirmationModal
-        open={open}
-        handleConfirm={() => handleDelete()}
-        handleClose={() => setOpen(!open)}
-        title="Konfirmasi"
-        description="Apakah anda yakin ingin menghapus produk ini?"
-      ></ConfirmationModal> */}
       <Tables
         records={productStores?.data ?? []}
         columns={columns}

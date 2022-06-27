@@ -12,6 +12,7 @@ import {
   Grid,
   TextField,
   Autocomplete,
+  Modal,
 } from "@mui/material";
 import {
   getDetailProductStore,
@@ -34,11 +35,32 @@ import {
 } from "src/redux/products";
 import { ToastContainer, toast } from "react-toastify";
 import DataTable from "react-data-table-component";
-import Dialog from "src/components/Modal/dialog";
 import { IconX, IconPlus } from "@tabler/icons";
 import { IconButton } from "@mui/material";
 import { Delete, Edit } from "@mui/icons-material";
 import ConfirmationModal from "src/components/Modal/confirmation";
+import styled from "styled-components";
+import checkPermission from "src/helper/checkPermission";
+
+const Container = styled(Box)`
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: white;
+  min-height: 200px;
+  transform: translate(-50%, -50%);
+  width: 700px;
+  border-radius: 10px;
+  padding: 20px;
+
+  &:focus {
+    border: none !important;
+  }
+
+  @media only screen and (max-width: 350px) {
+    width: 100%;
+  }
+`;
 
 const AssignProductAddOn = () => {
   const navigate = useNavigate();
@@ -143,6 +165,7 @@ const AssignProductAddOn = () => {
           <Switch
             checked={row.is_active}
             onChange={() => handleUpdateStatus(row)}
+            disabled={checkPermission("Product Add On", "is_edit")}
           />
         );
       },
@@ -153,25 +176,29 @@ const AssignProductAddOn = () => {
       cell: (row: any) => {
         return (
           <>
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => {
-                handleUpdateClick(row);
-              }}
-            >
-              <Edit />
-            </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => {
-                setDeleteID(row.id);
-                setDeleteModal(true);
-              }}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission("Product Add On", "is_edit") && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => {
+                  handleUpdateClick(row);
+                }}
+              >
+                <Edit />
+              </IconButton>
+            )}
+            {checkPermission("Product Add On", "is_delete") && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => {
+                  setDeleteID(row.id);
+                  setDeleteModal(true);
+                }}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </>
         );
       },
@@ -294,114 +321,124 @@ const AssignProductAddOn = () => {
         handleConfirm={() => handleDelete()}
         description={"Apakah anda yakin ingin menghapus item ini?"}
       />
-      <Dialog open={open} handleClose={() => setOpen(false)}>
-        <Box sx={{ backbround: "white" }}>
-          <Stack
-            margin={"0 0 10px 0"}
-            direction={"row"}
-            justifyContent={"space-between"}
-            alignItems={"center"}
-          >
-            <NormalText fontWeight="bold" fontSize={"18px"}>
-              {!isCreate ? "Ubah" : ""} Tambah Produk Add-On
-            </NormalText>
-            <IconX
-              style={{ cursor: "pointer" }}
-              onClick={() => setOpen(false)}
-            />
-          </Stack>
-          <NormalText
-            textAlign="left"
-            margin={"10px 0 5px 0"}
-            fontSize={"12px"}
-          >
-            Pilih produk add-ons *
-          </NormalText>
-          <Autocomplete
-            id="combo-box-product-additional"
-            options={additionals ?? []}
-            getOptionLabel={(option) => option.product_name || ""}
-            onChange={(event: any, value: any) =>
-              setPayload({ ...payload, product_assign_id: value.id ?? 0 })
-            }
-            sx={{ width: "100%" }}
-            defaultChecked
-            value={additionals?.find((x) => x.id === payload.product_assign_id)}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                style={{ fontSize: 12 }}
-                size="small"
-                placeholder="Cari produk"
-                value={payload.product_assign_id}
-                defaultValue={payload.product_assign_id}
-              />
-            )}
-          />
-          <NormalText
-            textAlign="left"
-            margin={"10px 0 5px 0"}
-            fontSize={"12px"}
-          >
-            Tipe produk *
-          </NormalText>
-          <Grid container spacing={1} alignItems={"center"}>
-            <Grid item xs={10} sm={10} md={10}>
-              <Autocomplete
-                id="combo-box-product-type"
-                options={productTypes ?? []}
-                getOptionLabel={(option) => option.product_type || ""}
-                onChange={(event: any, value: any) => {
-                  setPayload({
-                    ...payload,
-                    product_type: value.product_type,
-                  });
-                }}
-                selectOnFocus
-                clearOnBlur
-                value={productTypes?.find(
-                  (x) => x.product_type === payload.product_type
-                )}
-                defaultChecked={true}
-                sx={{ width: "100%" }}
-                noOptionsText={
-                  "Anda dapat menambah tipe produk baru dengan menekan tombol + disamping"
-                }
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    style={{ fontSize: 12 }}
-                    size="small"
-                    defaultValue={payload.product_type}
-                    value={payload.product_type}
-                    placeholder="Cari / Tambah produk"
-                    onChange={(e) => setProductTypeName(e.target.value)}
-                  />
-                )}
-              />
-            </Grid>
-            <Grid item xs={1} sm={1} md={1}>
-              <Button
-                onClick={() => handleSaveProdcutType()}
-                width={"50px !important"}
-              >
-                <IconPlus />
-              </Button>
-            </Grid>
-          </Grid>
-          <Stack direction={"row"} spacing={1} margin={"10px 0 0 0"}>
-            <Button
-              variant="primary"
-              onClick={() => (isCreate ? handleSave() : handleUpdate())}
+      <Modal
+        sx={{ minHeight: "auto" }}
+        open={open}
+        onClose={() => setOpen(false)}
+        aria-labelledby="modal-modal-description"
+        aria-describedby="modal-modal-description"
+      >
+        <Container>
+          <Box sx={{ backbround: "white", width: "650px" }}>
+            <Stack
+              margin={"0 0 10px 0"}
+              direction={"row"}
+              justifyContent={"space-between"}
+              alignItems={"center"}
             >
-              {isCreate ? "Simpan" : "Simpan Perubahan"}
-            </Button>
-            <Button variant="secondary" onClick={() => setOpen(false)}>
-              Batal
-            </Button>
-          </Stack>
-        </Box>
-      </Dialog>
+              <NormalText fontWeight="bold" fontSize={"18px"}>
+                {!isCreate ? "Ubah" : ""} Tambah Produk Add-On
+              </NormalText>
+              <IconX
+                style={{ cursor: "pointer" }}
+                onClick={() => setOpen(false)}
+              />
+            </Stack>
+            <NormalText
+              textAlign="left"
+              margin={"10px 0 5px 0"}
+              fontSize={"12px"}
+            >
+              Pilih produk add-ons *
+            </NormalText>
+            <Autocomplete
+              id="combo-box-product-additional"
+              options={additionals ?? []}
+              getOptionLabel={(option) => option.product_name || ""}
+              onChange={(event: any, value: any) =>
+                setPayload({ ...payload, product_assign_id: value.id ?? 0 })
+              }
+              sx={{ width: "100%" }}
+              defaultChecked
+              value={additionals?.find(
+                (x) => x.id === payload.product_assign_id
+              )}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  style={{ fontSize: 12 }}
+                  size="small"
+                  placeholder="Cari produk"
+                  value={payload.product_assign_id}
+                  defaultValue={payload.product_assign_id}
+                />
+              )}
+            />
+            <NormalText
+              textAlign="left"
+              margin={"10px 0 5px 0"}
+              fontSize={"12px"}
+            >
+              Tipe produk *
+            </NormalText>
+            <Grid container spacing={1} alignItems={"center"}>
+              <Grid item xs={10} sm={10} md={10}>
+                <Autocomplete
+                  id="combo-box-product-type"
+                  options={productTypes ?? []}
+                  getOptionLabel={(option) => option.product_type || ""}
+                  onChange={(event: any, value: any) => {
+                    setPayload({
+                      ...payload,
+                      product_type: value.product_type,
+                    });
+                  }}
+                  selectOnFocus
+                  clearOnBlur
+                  value={productTypes?.find(
+                    (x) => x.product_type === payload.product_type
+                  )}
+                  defaultChecked={true}
+                  sx={{ width: "100%" }}
+                  noOptionsText={
+                    "Anda dapat menambah tipe produk baru dengan menekan tombol + disamping"
+                  }
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      style={{ fontSize: 12 }}
+                      size="small"
+                      defaultValue={payload.product_type}
+                      value={payload.product_type}
+                      placeholder="Cari / Tambah produk"
+                      onChange={(e) => setProductTypeName(e.target.value)}
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid item xs={1} sm={1} md={1}>
+                <Button
+                  onClick={() => handleSaveProdcutType()}
+                  width={"50px !important"}
+                >
+                  <IconPlus />
+                </Button>
+              </Grid>
+            </Grid>
+            <Stack direction={"row"} spacing={1} margin={"10px 0 0 0"}>
+              <Button
+                variant="primary"
+                onClick={() => (isCreate ? handleSave() : handleUpdate())}
+              >
+                {isCreate ? "Simpan" : "Simpan Perubahan"}
+              </Button>
+              <Button variant="secondary" onClick={() => setOpen(false)}>
+                Batal
+              </Button>
+            </Stack>
+          </Box>
+        </Container>
+      </Modal>
       <Card>
         <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
           Assign Produk Add-On
@@ -410,16 +447,18 @@ const AssignProductAddOn = () => {
         <NormalText fontWeight="bold" fontSize="14px">
           {product?.product_name}
         </NormalText>
-        <Button
-          variant="primary"
-          onClick={() => {
-            setOpen(true);
-            setIsCreate(true);
-          }}
-          margin={"20px 0 20px 0"}
-        >
-          Tambah Produk Add-On
-        </Button>
+        {checkPermission("Product Add On", "is_add") && (
+          <Button
+            variant="primary"
+            onClick={() => {
+              setOpen(true);
+              setIsCreate(true);
+            }}
+            margin={"20px 0 20px 0"}
+          >
+            Tambah Produk Add-On
+          </Button>
+        )}
 
         <NormalText fontWeight="bold" fontSize="20px" margin="20px 0 10px 0">
           Daftar Produk Add-On

@@ -51,29 +51,29 @@ const features: MenuTypes[] = [
       },
     ],
   },
-  {
-    id: "customer",
-    text: "Customer",
-    path: "#",
-    type: "collapse",
-    permission: ["Customer@is_view"],
-    icon: IcUser,
-    children: [
-      {
-        id: "banner",
-        text: "Daftar Customer",
-        path: "/customer/list",
-        type: "item",
-        permission: ["Customer@is_view"],
-      },
-    ],
-  },
+  // {
+  //   id: "customer",
+  //   text: "Customer",
+  //   path: "#",
+  //   type: "collapse",
+  //   permission: ["Customer@is_view"],
+  //   icon: IcUser,
+  //   children: [
+  //     {
+  //       id: "customerlist",
+  //       text: "Daftar Customer",
+  //       path: "/customer/list",
+  //       type: "item",
+  //       permission: ["Customer@is_view"],
+  //     },
+  //   ],
+  // },
   {
     id: "product",
     text: "Produk",
     path: "#",
     type: "collapse",
-    permission: ["Product@is_view"],
+    permission: ["Product@is_view", "Brand@is_view", "Category@is_view", "Product Store@is_view"],
     icon: IcProduct,
     children: [
       {
@@ -99,7 +99,7 @@ const features: MenuTypes[] = [
       },
       {
         id: "productsstrore",
-        text: "Produk toko",
+        text: "Produk Toko",
         path: "/products/store-product",
         type: "item",
         permission: ["Product Store@is_view"],
@@ -118,7 +118,7 @@ const features: MenuTypes[] = [
     text: "Toko",
     path: "#",
     type: "collapse",
-    permission: ['Store@is_view', 'Pickup Point@is_view', 'Pickup Point Store@is_view'],
+    permission: ["Store@is_view", "Pickup Point@is_view", "Pickup Point Store@is_view"],
     icon: IcStore,
     children: [
       {
@@ -239,7 +239,7 @@ const features: MenuTypes[] = [
     text: "Report",
     path: "#",
     type: "collapse",
-    permission: ['Transaction@is_view'],
+    permission: ['Transaction@is_view', 'Report Order@is_view'],
     icon: IcReport,
     children: [
       {
@@ -247,7 +247,7 @@ const features: MenuTypes[] = [
         text: "Order",
         path: "/report/order",
         type: "item",
-        permission: ['Transaction@is_view'],
+        permission: ['Report Order@is_view'],
       },
       {
         id: "transactionreport",
@@ -294,16 +294,9 @@ const features: MenuTypes[] = [
     text: "Pengaturan",
     path: "#",
     type: "collapse",
-    permission: ["Fee Setting@is_view", "Fee Setting@is_view", "Loyalty Setting@is_view"],
+    permission: ["Fee Setting@is_view", "App Setting@is_view", "Loyalty Setting@is_view"],
     icon: IcSetting,
     children: [
-      {
-        id: "appsetting",
-        text: "Pengaturan Aplikasi",
-        path: "/setting/appsetting",
-        type: "item",
-        permission: ["App Setting@is_view"],
-      },
       {
         id: "feesetting",
         text: "Pengaturan Biaya",
@@ -312,12 +305,19 @@ const features: MenuTypes[] = [
         permission: ["Fee Setting@is_view"],
       },
       {
-        id: "loyaltysetting",
-        text: "Pengaturan Loyalti",
-        path: "/setting/loyaltysetting",
+        id: "appsetting",
+        text: "Pengaturan Aplikasi",
+        path: "/setting/appsetting",
         type: "item",
-        permission: ["Loyalty Setting@is_view"],
+        permission: ["App Setting@is_view"],
       },
+      // {
+      //   id: "loyaltysetting",
+      //   text: "Pengaturan Loyalti",
+      //   path: "/setting/loyaltysetting",
+      //   type: "item",
+      //   permission: ["Loyalty Setting@is_view"],
+      // },
     ],
   },
 ];

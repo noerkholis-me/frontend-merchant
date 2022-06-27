@@ -126,13 +126,12 @@ const AddBrandPage = () => {
   const handleValidate = () => {
     if (
       !dataAdd.name ||
-      !dataAdd.imageWeb ||
       !dataAdd.imageMobile 
     ) {
       setErrorValidasi({
         ...errorValidasi,
         name: !dataAdd.name ? "Nama Kategori Wajib Diisi" : "",
-        imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
+        imageWeb: "",
         imageMobile: !dataAdd.imageMobile ? "Image Mobile Wajib Diisi" : "",
         metaTitle: !dataAdd.metaTitle ? "Judul Meta Wajib Diisi" : "",
         metaKeyword: !dataAdd.metaKeyword ? "Keyword Meta Wajib Diisi" : "",
@@ -194,8 +193,8 @@ const AddBrandPage = () => {
       img.onload = function() {
         var width = img.naturalWidth;
         var height = img.naturalHeight;
-        let imageValidationWidth = data === 'imageWeb' ? 1080 : 960
-        let imageValidationHeight = data === 'imageWeb' ? 1755 : 540
+        let imageValidationWidth = data === 'imageWeb' ? 360 : 300
+        let imageValidationHeight = data === 'imageWeb' ? 120  : 300
         if(width > imageValidationWidth || height > imageValidationHeight || fileSize > 5){
           setDataAdd({
             ...dataAdd,
@@ -289,7 +288,7 @@ const AddBrandPage = () => {
           placeholder="Masukkan nama kategori anda"
         />
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Gambar Web *
+          Gambar Web 
         </NormalText>
         <form>
           <input
@@ -302,20 +301,20 @@ const AddBrandPage = () => {
           />
           {dataAdd.imageWeb && <img
             src={dataAdd.imageWeb}
-            style={{ height: 270, width: 540 }}
+            style={{ height: 160, width: 180 }}
             className="brand-image"
             alt="image brand"
             loading="lazy"
           />}
         </form>
         <FormHelperText style={{ color: "#1565c0" }}>
-          Resolusi gambar maks. 1080x1755 Pixels {"&"} ukuran maks. 5MB
+          Resolusi gambar maks. 360x120 Pixels {"&"} ukuran maks. 5MB
         </FormHelperText>
         <FormHelperText style={{ color: "#f12147" }}>
           {errorValidasi.imageWeb}
         </FormHelperText>
         <NormalText textAlign="left" margin={"20px 0 5px 0"} fontSize={"14px"}>
-          Gambar Mobile *
+          Icon *
         </NormalText>
         <form>
           <input
@@ -328,14 +327,14 @@ const AddBrandPage = () => {
           />
           {dataAdd.imageMobile && <img
             src={dataAdd.imageMobile}
-            style={{ height: 270, width: 480 }}
+            style={{ height: 150, width: 150 }}
             className="brand-image"
             alt="image brand"
             loading="lazy"
           />}
         </form>
         <FormHelperText style={{ color: "#1565c0" }}>
-         Resolusi gambar maks. 960x540 Pixels {"&"} ukuran maks. 5MB
+         Resolusi gambar maks. 300x300 Pixels {"&"} ukuran maks. 5MB
         </FormHelperText>
         <FormHelperText style={{ color: "#f12147" }}>
           {errorValidasi.imageMobile}

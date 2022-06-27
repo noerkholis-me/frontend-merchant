@@ -20,8 +20,9 @@ import {
 import { selectStore } from "src/redux/appOption/appoption.reducer";
 import { Button } from "../styled/button.styled";
 import { toast, ToastContainer } from "react-toastify";
-// import { useNavigate } from "react-router-dom";
-// import AuthService from "src/services/AuthService";
+import { isAuthenticated, removeAllState } from "src/helper/generalFunction";
+import { useNavigate } from "react-router-dom";
+import 'react-toastify/dist/ReactToastify.css';
 
 interface Props {
   title?: String;
@@ -29,8 +30,7 @@ interface Props {
 }
 
 const MerchantLayout = ({ children, title }: Props) => {
-  // const navigate = useNavigate();
-  // const auth = new AuthService();
+  const navigate = useNavigate();
   const [selectStoreModal, setSelectStoreModal] = React.useState(false);
   const [optionStore, setOptionStore] = React.useState("");
   const { width } = useWindowDimensions();
@@ -64,11 +64,15 @@ const MerchantLayout = ({ children, title }: Props) => {
     );
   };
 
-  // React.useEffect(() => {
-  //   if (!auth && !auth.isAuthenticated()) {
-  //     navigate("/login");
-  //   }
-  // }, []);
+  React.useEffect(() => {
+    if (!isAuthenticated()) {
+      toast.warning("Session anda telah habis, silahkan login ulang!");
+      setTimeout(() => {
+        removeAllState();
+        navigate("/login");
+      }, 3000);
+    }
+  }, []);
 
   React.useEffect(() => {
     if (

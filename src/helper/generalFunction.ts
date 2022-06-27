@@ -13,12 +13,18 @@ export const getDecryptedUser = () => {
 };
 
 export const isAuthenticated = () => {
+  const moment = require('moment')
   let isAuth = false
   const decrypt = getDecryptedUser()
   if (decrypt && decrypt.Auth) {
     const auth = JSON.parse(decrypt.Auth)
-    if (auth && auth.data && auth.data.expired_date > new Date().toISOString()) {
-      isAuth = true;
+    if (auth && auth.data && auth.data.expired_date) {
+      let exp: string = auth.data.expired_date
+      let date_string = exp.split('.');
+      if (date_string.length === 2) {
+        let exp_date = moment(date_string[0]);
+        isAuth = exp_date.isAfter(new Date());
+      }
     }
   }
 
@@ -70,5 +76,5 @@ export const objectToParams = (obj: any) => {
 }
 
 export const removeAllState = async () => {
-  await localStorage.removeItem('@sandboxdata')
+  return await localStorage.removeItem('@sandboxdata')
 }

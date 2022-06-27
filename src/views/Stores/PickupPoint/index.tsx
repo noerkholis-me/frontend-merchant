@@ -27,6 +27,7 @@ import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import { getStore } from "./getStore";
 import { ListStoreData } from "src/redux/storelist";
+import checkPermission from "src/helper/checkPermission";
 
 const statusFilter = [
   {
@@ -91,6 +92,7 @@ const UserListPage = () => {
           <Switch
             checked={row.is_active}
             onChange={(e: any) => handleUpdate(e.target.checked, row.id)}
+            disabled={checkPermission("Pickup Point", "is_edit") ? false : true}
           />
         );
       },
@@ -106,18 +108,24 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => {
-                console.log("EDIT ROW", row);
-                navigate("/stores/pickup-point-list/edit-pickup-point", {
-                  state: { data: row, statusUrl: "edit", dataStore: listStore },
-                });
-              }}
-            >
-              <Edit />
-            </IconButton>
+            {checkPermission("Pickup Point", "is_edit") && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => {
+                  console.log("EDIT ROW", row);
+                  navigate("/stores/pickup-point-list/edit-pickup-point", {
+                    state: {
+                      data: row,
+                      statusUrl: "edit",
+                      dataStore: listStore,
+                    },
+                  });
+                }}
+              >
+                <Edit />
+              </IconButton>
+            )}
             <IconButton
               aria-label="search"
               color="warning"
@@ -130,13 +138,15 @@ const UserListPage = () => {
             >
               <Search />
             </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => handleDeleteUser(row.id)}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission("Pickup Point", "is_delete") && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => handleDeleteUser(row.id)}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Grid>
         );
       },
@@ -145,10 +155,11 @@ const UserListPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Brand, StoreList },
+    storeState: { Auth, Brand },
   } = useRedux();
 
   const getAll = () => {
+    setLoading(true);
     let dataObject = {
       offset: offset - 1,
       limit: limit,
@@ -165,13 +176,12 @@ const UserListPage = () => {
               ? res.data.meta.total
               : 0
           );
+          setLoading(false);
         }
       })
       .catch((err) => {
         console.error(err);
       });
-    // if(Brand.data && Brand.data.data) setData(Brand.data.data)
-    setLoading(false);
   };
 
   const handleDelete = () => {
@@ -317,7 +327,7 @@ const UserListPage = () => {
         columns={columns}
         title="Daftar Pickup Point"
         isSearch={true}
-        addButton={true}
+        addButton={checkPermission("Pickup Point", "is_add")}
         titleAdd="Tambah Pickup Point"
         onChangeSearch={(e) => setFilter(e.target.value)}
         valueSearch={filter}
