@@ -301,7 +301,7 @@ const AddBrandPage = () => {
           />
           {dataAdd.imageWeb && <img
             src={dataAdd.imageWeb}
-            style={{ height: 60, width: 180 }}
+            style={{ height: 160, width: 180 }}
             className="brand-image"
             alt="image brand"
             loading="lazy"
