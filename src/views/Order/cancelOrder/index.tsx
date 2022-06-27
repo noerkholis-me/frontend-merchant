@@ -33,7 +33,9 @@ const Page = () => {
     pdf.setFontSize(14);
     pdf.html(string, {
       callback: function (pdf) {
-        pdf.save(`cancelOrder-${data.order_number}`);
+        // pdf.save(`newOrder-${data.order_number}`);
+        pdf.autoPrint();
+        pdf.output('dataurlnewwindow');
       },
     });
   };
