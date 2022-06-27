@@ -235,6 +235,8 @@ const AssignStoreProduct = () => {
             setOpen(false);
             setPayload(initial);
             fetchDetail();
+          }else if(res && res.status === 'error') {
+            toast.warning(res.error.response.data.message);
           }
         });
     }
