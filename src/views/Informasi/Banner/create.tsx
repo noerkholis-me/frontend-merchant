@@ -187,7 +187,7 @@ const AddBrandPage = () => {
         ...errorValidasi,
         name: !dataAdd.name ? "Nama Banner Wajib Diisi" : "",
         imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
-        imageMobile: "",
+        imageMobile: "Image Mobile Wajib Diisi",
         imagePotrait: !dataAdd.imagePotrait ? "Image Potrait Wajib Diisi" : "",
         dateTo: !dataAdd.dateTo ? "Waktu dan tanggal wajib diisi" : "",
         timeTo: !dataAdd.timeTo ? "Waktu dan tanggal wajib diisi" : "",
