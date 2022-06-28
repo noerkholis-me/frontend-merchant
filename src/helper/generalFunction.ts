@@ -56,8 +56,9 @@ export const validateEmail = (email: string) => {
 
 export const convertToValidDate = (val: any) => {
   let parts = val.split('-');
-  let mydate = new Date(parts[2], parts[1] - 1, parts[0]);
-  return mydate;
+  // let mydate = new Date(parts[2], parts[1] - 1, parts[0]);
+  let cons = parts[2] + '-' + parts[1] + '-' + parts[0];
+  return cons;
 }
 
 export const formatCurrency = (money: number) => {
