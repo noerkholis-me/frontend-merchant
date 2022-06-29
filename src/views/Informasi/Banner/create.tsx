@@ -93,6 +93,8 @@ const AddBrandPage = () => {
   });
   const [loading, setLoading] = useState(true);
   const [loadingImg, setLoadingImg] = useState(false);
+  const [loadingImgMobile, setLoadingImgMobile] = useState(false);
+  const [loadingImgPotrait, setLoadingImgPotrait] = useState(false);
   const [errorValidasi, setErrorValidasi] = useState({
     name: '',
     imageWeb: '',
@@ -292,13 +294,19 @@ const AddBrandPage = () => {
   };
 
   const handleUploadFile = async (file: any, typeUpload: string) => {
-    setLoadingImg(true);
+    typeUpload === 'imageWeb'
+      ? setLoadingImg(true)
+      : typeUpload === 'imageMobile'
+      ? setLoadingImgMobile(true)
+      : setLoadingImgPotrait(true);
     let formdata = new FormData();
     formdata.append('image_count', '1');
     formdata.append('image-1', file);
     await uploadImage(formdata, 'banner').then((res) => {
       if (res.status === 200) {
         setLoadingImg(false);
+        setLoadingImgMobile(false);
+        setLoadingImgPotrait(false);
         setDataAdd({
           ...dataAdd,
           [typeUpload]: res.data.data['image-1'],
@@ -306,6 +314,8 @@ const AddBrandPage = () => {
         });
       }
       setLoadingImg(false);
+      setLoadingImgMobile(false);
+      setLoadingImgPotrait(false);
     });
   };
 
@@ -465,7 +475,7 @@ const AddBrandPage = () => {
               {dataAdd.imagePotrait && (
                 <img
                   src={dataAdd.imagePotrait}
-                  style={{ height: 240, width: 140, marginLeft: '30px'  }}
+                  style={{ height: 240, width: 140, marginLeft: '30px' }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
