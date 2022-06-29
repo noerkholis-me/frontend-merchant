@@ -213,7 +213,7 @@ const ProductForm = () => {
     }
     if (
       payload.product_description.short_description &&
-      payload.product_description.short_description.length <= 50 &&
+      payload.product_description.short_description.length <= 150 &&
       payload.product_description.long_description
     ) {
       return true;
@@ -283,8 +283,8 @@ const ProductForm = () => {
                 validationText={
                   !payload.product_name
                     ? "Nama produk harus diisi"
-                    : payload.product_name.length > 50
-                    ? "Maksimum karakter untuk nama produk adalah 50 karakter"
+                    : payload.product_name.length > 150
+                    ? "Maksimum karakter untuk nama produk adalah 150 karakter"
                     : ""
                 }
                 value={payload.product_name}
