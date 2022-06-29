@@ -7,6 +7,7 @@ import {
   FormHelperText,
   Grid,
   Stack,
+  CircularProgress,
 } from '@mui/material';
 import TextField from 'src/components/Inputs/TextField';
 import UserGroups from '../layout';
@@ -23,6 +24,25 @@ import { NormalText } from 'src/components/styled/text.styled';
 import Confirmation from 'src/components/Modal/confirmation';
 import { SketchPicker } from 'react-color';
 import checkPermission from 'src/helper/checkPermission';
+import styled from 'styled-components';
+
+const UploadLabel = styled.label`
+  width: 100px;
+  height: 40px;
+  background-color: white;
+  color: black;
+  padding: 10px;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 12px;
+  border-radius: 2px;
+  border: 1px solid #1985d2;
+  text-align: center;
+  &:hover {
+    background-color: #1985d2;
+    color: #fff;
+  }
+`;
 
 const Page = () => {
   const navigate = useNavigate();
@@ -30,6 +50,8 @@ const Page = () => {
     useState(false);
   const [displaySecondaryColorPicker, setDisplaySecondaryColorPicker] =
     useState(false);
+  const [loadingImg, setLoadingImg] = useState(false);
+  const [loadingImgIcon, setLoadingImgIcon] = useState(false);
   const [data, setData] = useState({
     name: '',
     primaryColor: '#252525',
@@ -145,16 +167,21 @@ const Page = () => {
 
   const handleUploadFile = async (file: any, typeUpload: string) => {
     let nameUpload = typeUpload === 'applogo' ? 'appLogo' : 'favIcon';
+    typeUpload === 'applogo' ? setLoadingImg(true) : setLoadingImgIcon(true);
     let formdata = new FormData();
     formdata.append('image_count', '1');
     formdata.append('image-1', file);
     await uploadImage(formdata, 'setting').then((res) => {
       if (res.status === 200) {
+        setLoadingImg(false);
+        setLoadingImgIcon(false);
         setData({
           ...data,
           [nameUpload]: res.data.data['image-1'],
         });
       }
+      setLoadingImg(false);
+      setLoadingImgIcon(false);
     });
   };
 
@@ -458,17 +485,28 @@ const Page = () => {
           App Logo *
         </NormalText>
         <form>
+          <UploadLabel
+            htmlFor="appLogo"
+            style={{
+              backgroundColor: loadingImg ? '#ccc' : '',
+              borderColor: loadingImg ? '#ccc' : '',
+            }}
+          >
+            {loadingImg ? <CircularProgress size={15} /> : null}{' '}
+            {loadingImg ? '' : 'Pilih Gambar'}
+          </UploadLabel>
           <input
             accept="image/*"
-            id="contained-button-file"
+            id="appLogo"
             multiple
             type="file"
             onChange={(e: any) => handleImage(e, 'applogo')}
+            style={{ display: 'none' }}
           />
           {data.appLogo && (
             <img
               src={data.appLogo}
-              style={{ height: 200, width: 200 }}
+              style={{ height: 200, width: 200, marginLeft: '30px' }}
               className="brand-image"
               alt="image brand"
               loading="lazy"
@@ -482,20 +520,31 @@ const Page = () => {
           {errorValidasi.appLogo}
         </FormHelperText>
         <NormalText textAlign="left" margin={'20px 0 5px 0'} fontSize={'14px'}>
-          Favicon 
+          Favicon
         </NormalText>
         <form>
+          <UploadLabel
+            htmlFor="favicon"
+            style={{
+              backgroundColor: loadingImgIcon ? '#ccc' : '',
+              borderColor: loadingImgIcon ? '#ccc' : '',
+            }}
+          >
+            {loadingImg ? <CircularProgress size={15} /> : null}{' '}
+            {loadingImg ? '' : 'Pilih Gambar'}
+          </UploadLabel>
           <input
             accept="image/*"
-            id="contained-button-file"
+            id="favicon"
             multiple
             type="file"
             onChange={(e: any) => handleImage(e, 'favicon')}
+            style={{ display: 'none' }}
           />
           {data.favIcon && (
             <img
               src={data.favIcon}
-              style={{ height: 65, width: 65 }}
+              style={{ height: 65, width: 65, marginLeft: '30px' }}
               className="brand-image"
               alt="image brand"
               loading="lazy"
