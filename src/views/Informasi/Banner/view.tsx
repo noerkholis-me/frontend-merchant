@@ -1,17 +1,11 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { Stack } from "../../../components/styled/layout.styled";
 import { useNavigate, useLocation } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import styles from "./styles";
-import {
-  Box,
-  Button as ButtonMUI,
-  FormHelperText,
-  Switch,
-  TextField,
-} from "@mui/material";
+import { Box, Button as ButtonMUI, Switch, TextField } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
-import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
+import moment from "moment";
 
 interface RouteState {
   data: any;
@@ -21,7 +15,7 @@ interface RouteState {
 const AddBrandPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  let { data, status } = location.state as RouteState;
+  let { data } = location.state as RouteState;
   const [dataAdd, setDataAdd] = useState({
     name: data?.banner_name ?? "",
     dateFrom: data?.date_from ?? "",
@@ -70,7 +64,7 @@ const AddBrandPage = () => {
             <TextField
               id="outlined-read-only-input"
               sx={{ width: "100%" }}
-              value={dataAdd.dateFrom}
+              value={moment(dataAdd.dateFrom).format("DD MMMM YYYY HH:mm")}
               InputProps={{
                 readOnly: true,
               }}
@@ -85,7 +79,7 @@ const AddBrandPage = () => {
             <TextField
               id="outlined-read-only-input"
               sx={{ width: "100%" }}
-              value={dataAdd.dateTo}
+              value={moment(dataAdd.dateTo).format("DD MMMM YYYY HH:mm")}
               InputProps={{
                 readOnly: true,
               }}
