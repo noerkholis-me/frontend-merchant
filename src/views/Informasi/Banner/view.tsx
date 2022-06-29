@@ -93,7 +93,7 @@ const AddBrandPage = () => {
             </NormalText>
             <img
               src={dataAdd.imageWeb}
-              style={{ height: 100, width: 200 }}
+              style={{ height: 110, width: 310 }}
               className="brand-image"
               alt="image brand"
               loading="lazy"
@@ -107,7 +107,7 @@ const AddBrandPage = () => {
             </NormalText>
             <img
               src={dataAdd.imageMobile}
-              style={{ height: 100, width: 200 }}
+              style={{ height: 60, width: 180 }}
               className="brand-image"
               alt="image brand"
               loading="lazy"
@@ -121,7 +121,7 @@ const AddBrandPage = () => {
             </NormalText>
             <img
               src={dataAdd.imagePotrait}
-              style={{ height: 100, width: 200 }}
+              style={{ height: 240, width: 140 }}
               className="brand-image"
               alt="image brand"
               loading="lazy"
