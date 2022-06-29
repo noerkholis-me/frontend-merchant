@@ -295,8 +295,8 @@ const ProductForm = () => {
                 validationText={
                   !payload.product_name
                     ? 'Nama produk harus diisi'
-                    : payload.product_name.length > 150
-                    ? 'Maksimum karakter untuk nama produk adalah 150 karakter'
+                    : payload.product_name.length > 50
+                    ? 'Maksimum karakter untuk nama produk adalah 50 karakter'
                     : ''
                 }
                 value={payload.product_name}
@@ -625,8 +625,8 @@ const ProductForm = () => {
                   lastStep && !payload.product_description.short_description
                     ? 'Deskripsi singkat wajib diisi'
                     : lastStep &&
-                      payload.product_description.short_description.length > 50
-                    ? 'Maksimum karakter untuk deskripsi singkat adalah 50 karakter'
+                      payload.product_description.short_description.length > 150
+                    ? 'Maksimum karakter untuk deskripsi singkat adalah 150 karakter'
                     : ''
                 }
                 validationType={
@@ -634,7 +634,7 @@ const ProductForm = () => {
                     !payload.product_description.short_description) ||
                   (lastStep &&
                     lastStep &&
-                    payload.product_description.short_description.length > 50)
+                    payload.product_description.short_description.length > 150)
                     ? 'ERROR'
                     : ''
                 }

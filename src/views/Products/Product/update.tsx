@@ -297,7 +297,7 @@ const ProductUpdate = () => {
     }
     if (
       payload.product_description.short_description &&
-      payload.product_description.short_description.length <= 50 &&
+      payload.product_description.short_description.length <= 150 &&
       payload.product_description.long_description
     ) {
       return true;
@@ -715,8 +715,8 @@ const ProductUpdate = () => {
                   lastStep && !payload.product_description.short_description
                     ? 'Deskripsi singkat wajib diisi'
                     : lastStep &&
-                      payload.product_description.short_description.length > 50
-                    ? 'Maksimum karakter untuk deskripsi singkat adalah 50 karakter'
+                      payload.product_description.short_description.length > 150
+                    ? 'Maksimum karakter untuk deskripsi singkat adalah 150 karakter'
                     : ''
                 }
                 validationType={
