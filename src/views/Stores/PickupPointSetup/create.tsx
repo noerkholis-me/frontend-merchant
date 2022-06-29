@@ -1,27 +1,46 @@
-import React, { useState } from "react";
-import { Stack } from "../../../components/styled/layout.styled";
-import { useNavigate, useLocation } from "react-router-dom";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import styles from "./styles";
+import React, { useState } from 'react';
+import { Stack } from '../../../components/styled/layout.styled';
+import { useNavigate, useLocation } from 'react-router-dom';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import styles from './styles';
 import {
   Box,
   Button as ButtonMUI,
   FormHelperText,
-  Switch,
-} from "@mui/material";
-import { NormalText } from "src/components/styled/text.styled";
-import TextField from "src/components/Inputs/TextField";
-import useRedux from "src/redux/useRedux";
-import PopUp from "src/components/Modal/modal";
-import Dropdown, { OptionProps } from "src/components/Inputs/Dropdown";
-import { createPuplistSetup, updatePuplistSetup } from "src/redux/puplistsetup";
-import { uploadImage } from "src/helper/uploadFile";
+  CircularProgress,
+} from '@mui/material';
+import { NormalText } from 'src/components/styled/text.styled';
+import TextField from 'src/components/Inputs/TextField';
+import useRedux from 'src/redux/useRedux';
+import PopUp from 'src/components/Modal/modal';
+import Dropdown, { OptionProps } from 'src/components/Inputs/Dropdown';
+import { createPuplistSetup, updatePuplistSetup } from 'src/redux/puplistsetup';
+import { uploadImage } from 'src/helper/uploadFile';
+import styled from 'styled-components';
 
 interface RouteState {
   data: any;
   statusUrl: string;
   dataStore: any;
 }
+
+const UploadLabel = styled.label`
+  width: 100px;
+  height: 40px;
+  background-color: white;
+  color: black;
+  padding: 10px;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 12px;
+  border-radius: 2px;
+  border: 1px solid #1985d2;
+  text-align: center;
+  &:hover {
+    background-color: #1985d2;
+    color: #fff;
+  }
+`;
 
 const AddBrandPage = () => {
   const navigate = useNavigate();
@@ -38,42 +57,43 @@ const AddBrandPage = () => {
       id && dataStore && dataStore.length !== 0
         ? dataStore.find((element: any) => element.id === id)
         : null;
-    return res ? res.store_name : "";
+    return res ? res.store_name : '';
   };
 
   const [openModal, setOpenModal] = useState(false);
-  const [statusModal, setStatusModal] = useState("");
+  const [loadingImg, setLoadingImg] = useState(false);
+  const [statusModal, setStatusModal] = useState('');
   const [dataAdd, setDataAdd] = useState({
-    name: statusUrl === "edit" ? data?.image_pupoint_setup ?? "" : "",
-    store: statusUrl === "edit" ? data?.store_id ?? 0 : 0,
+    name: statusUrl === 'edit' ? data?.image_pupoint_setup ?? '' : '',
+    store: statusUrl === 'edit' ? data?.store_id ?? 0 : 0,
     store_name:
-      statusUrl === "edit" ? convertNamaStore(data?.store_id ?? null) : 0,
+      statusUrl === 'edit' ? convertNamaStore(data?.store_id ?? null) : 0,
   });
   const [errorValidasi, setErrorValidasi] = useState({
-    name: "",
-    store: "",
-    status: "",
+    name: '',
+    store: '',
+    status: '',
   });
 
   const handleEditUser = () => {
     let dataObject = {
-      id: data?.id ?? "",
+      id: data?.id ?? '',
       image_pupoint_setup: dataAdd.name,
       store_id: dataAdd.store,
     };
     thunkDispatch(updatePuplistSetup(dataObject))
       .unwrap()
       .then((res: any) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setOpenModal(true);
-          setStatusModal("success");
+          setStatusModal('success');
         } else {
           setOpenModal(true);
-          setStatusModal("failed");
+          setStatusModal('failed');
         }
       })
       .catch((err: any) => {
-        setStatusModal("failed");
+        setStatusModal('failed');
         setOpenModal(true);
         console.error(err);
       });
@@ -81,23 +101,23 @@ const AddBrandPage = () => {
 
   const handleAddUser = () => {
     let dataObject = {
-      id: "",
+      id: '',
       image_pupoint_setup: dataAdd.name,
       store_id: dataAdd.store,
     };
     thunkDispatch(createPuplistSetup(dataObject))
       .unwrap()
       .then((res: any) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setOpenModal(true);
-          setStatusModal("success");
+          setStatusModal('success');
         } else {
           setOpenModal(true);
-          setStatusModal("failed");
+          setStatusModal('failed');
         }
       })
       .catch((err: any) => {
-        setStatusModal("failed");
+        setStatusModal('failed');
         setOpenModal(true);
         console.error(err);
       });
@@ -112,8 +132,8 @@ const AddBrandPage = () => {
       img.onload = function () {
         var width = img.naturalWidth;
         var height = img.naturalHeight;
-        var ValidHeight = data === "name" ? 1080 : 540;
-        var ValidWidth = data === "name" ? 1755 : 960;
+        var ValidHeight = data === 'name' ? 1080 : 540;
+        var ValidWidth = data === 'name' ? 1755 : 960;
         if (width > ValidWidth || height > ValidHeight || fileSize > 5) {
           setErrorValidasi({
             ...errorValidasi,
@@ -121,11 +141,11 @@ const AddBrandPage = () => {
           });
         } else {
           handleUploadFile(imageName, data).then((res: any) => {
-            console.log("OK");
+            console.log('OK');
           });
           setErrorValidasi({
             ...errorValidasi,
-            [data]: "",
+            [data]: '',
           });
         }
       };
@@ -133,16 +153,19 @@ const AddBrandPage = () => {
   };
 
   const handleUploadFile = async (file: any, typeUpload: string) => {
+    setLoadingImg(true);
     let formdata = new FormData();
-    formdata.append("image_count", "1");
-    formdata.append("image-1", file);
-    await uploadImage(formdata, "pickuppoint").then((res) => {
+    formdata.append('image_count', '1');
+    formdata.append('image-1', file);
+    await uploadImage(formdata, 'pickuppoint').then((res) => {
       if (res.status === 200) {
+        setLoadingImg(false);
         setDataAdd({
           ...dataAdd,
-          [typeUpload]: res.data.data["image-1"],
+          [typeUpload]: res.data.data['image-1'],
         });
       }
+      setLoadingImg(false);
     });
   };
 
@@ -150,18 +173,18 @@ const AddBrandPage = () => {
     if (!dataAdd.name || !dataAdd.store) {
       setErrorValidasi({
         ...errorValidasi,
-        name: !dataAdd.name ? "Image PuP Wajib Diisi" : "",
-        store: !dataAdd.store ? "Toko Wajib Diisi" : "",
-        status: "",
+        name: !dataAdd.name ? 'Image PuP Wajib Diisi' : '',
+        store: !dataAdd.store ? 'Toko Wajib Diisi' : '',
+        status: '',
       });
     } else {
       setErrorValidasi({
         ...errorValidasi,
-        name: "",
-        store: "",
-        status: "",
+        name: '',
+        store: '',
+        status: '',
       });
-      statusUrl === "edit" ? handleEditUser() : handleAddUser();
+      statusUrl === 'edit' ? handleEditUser() : handleAddUser();
     }
   };
 
@@ -170,15 +193,15 @@ const AddBrandPage = () => {
       <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
         <NormalText
           textAlign="center"
-          fontWeight={"bold"}
-          fontSize={"20px"}
-          margin={"0 0 20px 0"}
+          fontWeight={'bold'}
+          fontSize={'20px'}
+          margin={'0 0 20px 0'}
         >
-          {statusModal === "success" ? "Sukses" : "Gagal"}
+          {statusModal === 'success' ? 'Sukses' : 'Gagal'}
         </NormalText>
-        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusModal === "success" ? (
-            statusUrl === "edit" ? (
+        <NormalText textAlign="center" fontSize={'14px'} margin={'0 0 20px 0'}>
+          {statusModal === 'success' ? (
+            statusUrl === 'edit' ? (
               <span>Berhasil mengupdate data Pickup Point Setup</span>
             ) : (
               <span>
@@ -187,7 +210,7 @@ const AddBrandPage = () => {
             )
           ) : PuplistsSetup?.error?.response?.data?.message ? (
             <span>{PuplistsSetup.error.response.data.message}</span>
-          ) : statusUrl === "edit" ? (
+          ) : statusUrl === 'edit' ? (
             <span>
               Gagal mengupate Pickup point Setup, <br /> silahkan periksa
               kembali data anda
@@ -199,12 +222,12 @@ const AddBrandPage = () => {
             </span>
           )}
         </NormalText>
-        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
+        <Box textAlign={'center'} margin={'20px 0 0 0 '}>
           <ButtonMUI
             variant="contained"
             onClick={() =>
-              statusModal === "success"
-                ? navigate("/stores/pickup-point-setup/list")
+              statusModal === 'success'
+                ? navigate('/stores/pickup-point-setup/list')
                 : setOpenModal(!openModal)
             }
             sx={{ width: 100, height: 40, marginRight: 3 }}
@@ -218,47 +241,58 @@ const AddBrandPage = () => {
         <Box sx={styles.boxStyled}>
           <NormalText
             textAlign="start"
-            fontWeight={"bold"}
-            fontSize={"18px"}
-            margin={"0 0 20px 0"}
+            fontWeight={'bold'}
+            fontSize={'18px'}
+            margin={'0 0 20px 0'}
           >
-            {statusUrl === "edit" ? "Edit Pickup Point" : "Tambah Pickup Point"}
+            {statusUrl === 'edit' ? 'Edit Pickup Point' : 'Tambah Pickup Point'}
           </NormalText>
           <form>
             <NormalText
               textAlign="left"
-              margin={"20px 0 5px 0"}
-              fontSize={"14px"}
+              margin={'20px 0 5px 0'}
+              fontSize={'14px'}
             >
               Image Pup Setup *
             </NormalText>
             <form>
+              <UploadLabel
+                htmlFor="imageUpload"
+                style={{
+                  backgroundColor: loadingImg ? '#ccc' : '',
+                  borderColor: loadingImg ? '#ccc' : '',
+                }}
+              >
+                {loadingImg ? <CircularProgress size={15} /> : null}{' '}
+                {loadingImg ? '' : 'Pilih Gambar'}
+              </UploadLabel>
               <input
                 accept="image/*"
-                id="contained-button-file"
+                id="imageUpload"
                 multiple
                 type="file"
-                onChange={(e: any) => handleImage(e, "name")}
+                onChange={(e: any) => handleImage(e, 'name')}
+                style={{ display: 'none' }}
               />
               {dataAdd.name && (
                 <img
                   src={dataAdd.name}
-                  style={{ height: 130, width: 340 }}
+                  style={{ height: 130, width: 340, marginLeft: '30px' }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
                 />
               )}
             </form>
-            <FormHelperText style={{ color: "#1565c0" }}>
-              Resolusi gambar maks. 1080x1755 Pixels {"&"} ukuran maks. 5MB
+            <FormHelperText style={{ color: '#1565c0' }}>
+              Resolusi gambar maks. 1080x1755 Pixels {'&'} ukuran maks. 5MB
             </FormHelperText>
-            <FormHelperText style={{ color: "#f12147" }}>
+            <FormHelperText style={{ color: '#f12147' }}>
               {errorValidasi.name}
             </FormHelperText>
             <Dropdown
-              label={"Toko"}
-              validationType={errorValidasi.store ? "ERROR" : ""}
+              label={'Toko'}
+              validationType={errorValidasi.store ? 'ERROR' : ''}
               validationText={errorValidasi.store}
               isRequired
               options={
@@ -280,10 +314,10 @@ const AddBrandPage = () => {
                 });
               }}
             />
-            <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+            <Box textAlign={'start'} margin={'20px 0 0 0 '}>
               <ButtonMUI
                 variant="contained"
-                onClick={() => navigate("/stores/pickup-point-setup/list")}
+                onClick={() => navigate('/stores/pickup-point-setup/list')}
                 sx={{ width: 100, height: 40, marginRight: 3 }}
                 color="error"
               >

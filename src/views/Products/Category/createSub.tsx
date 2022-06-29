@@ -8,6 +8,7 @@ import {
   Button as ButtonMUI,
   FormHelperText,
   Switch,
+  CircularProgress,
 } from '@mui/material';
 import { NormalText } from 'src/components/styled/text.styled';
 import TextField from 'src/components/Inputs/TextField';
@@ -20,6 +21,7 @@ import {
 import useRedux from 'src/redux/useRedux';
 import PopUp from 'src/components/Modal/modal';
 import { uploadImage } from 'src/helper/uploadFile';
+import styled from 'styled-components';
 
 interface RouteState {
   data: any;
@@ -29,6 +31,24 @@ interface RouteState {
   idSub: any;
   idCategory: any;
 }
+
+const UploadLabel = styled.label`
+  width: 100px;
+  height: 40px;
+  background-color: white;
+  color: black;
+  padding: 10px;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 12px;
+  border-radius: 2px;
+  border: 1px solid #1985d2;
+  text-align: center;
+  &:hover {
+    background-color: #1985d2;
+    color: #fff;
+  }
+`;
 
 const AddBrandPage = () => {
   const navigate = useNavigate();
@@ -82,6 +102,10 @@ const AddBrandPage = () => {
     metaKeyword: '',
     subName: '',
   });
+
+
+  const [loadingImg, setLoadingImg] = useState(false);
+  const [loadingImgIcon, setLoadingImgIcon] = useState(false);
 
   const {
     thunkDispatch,
@@ -272,6 +296,7 @@ const AddBrandPage = () => {
   };
 
   const handleUploadFile = async (file: any, typeUpload: string) => {
+    typeUpload === 'imageWeb' ? setLoadingImg(true) : setLoadingImgIcon(true);
     let key =
       typeUpload === 'imageWeb' ? 'subcategory_web' : 'subcategory_mobile';
     let type =
@@ -288,7 +313,11 @@ const AddBrandPage = () => {
           [typeUpload]: res.data.data['image-1'],
           [`${typeUpload}Name`]: res.data.data['image-1'],
         });
+        setLoadingImg(false);
+        setLoadingImgIcon(false);
       }
+      setLoadingImg(false);
+      setLoadingImgIcon(false);
     });
   };
 
@@ -457,17 +486,28 @@ const AddBrandPage = () => {
               Gambar Web 
             </NormalText>
             <form>
+              <UploadLabel
+                htmlFor="imageUploadWeb"
+                style={{
+                  backgroundColor: loadingImg ? '#ccc' : '',
+                  borderColor: loadingImg ? '#ccc' : '',
+                }}
+              >
+                {loadingImg ? <CircularProgress size={15} /> : null}{' '}
+                {loadingImg ? '' : 'Pilih Gambar'}
+              </UploadLabel>
               <input
                 accept="image/*"
-                id="contained-button-file"
+                id="imageUploadWeb"
                 multiple
                 type="file"
                 onChange={(e: any) => handleImage(e, 'imageWeb')}
+                style={{ display: 'none' }}
               />
               {dataAdd.imageWeb && (
                 <img
                   src={dataAdd.imageWeb}
-                  style={{ height: 160, width: 180 }}
+                  style={{ height: 160, width: 180, marginLeft: '30px' }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
@@ -488,17 +528,28 @@ const AddBrandPage = () => {
               Icon *
             </NormalText>
             <form>
+              <UploadLabel
+                htmlFor="imageIcon"
+                style={{
+                  backgroundColor: loadingImgIcon ? '#ccc' : '',
+                  borderColor: loadingImgIcon ? '#ccc' : '',
+                }}
+              >
+                {loadingImgIcon ? <CircularProgress size={15} /> : null}{' '}
+                {loadingImgIcon ? '' : 'Pilih Gambar'}
+              </UploadLabel>
               <input
                 accept="image/*"
-                id="contained-button-file"
+                id="imageIcon"
                 multiple
                 type="file"
                 onChange={(e: any) => handleImage(e, 'imageMobile')}
+                style={{ display: 'none' }}
               />
               {dataAdd.imageMobile && (
                 <img
                   src={dataAdd.imageMobile}
-                  style={{ height: 150, width: 150}}
+                  style={{ height: 150, width: 150, marginLeft: '30px' }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"

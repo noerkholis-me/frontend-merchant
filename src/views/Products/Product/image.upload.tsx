@@ -1,33 +1,37 @@
-import styled from "styled-components";
-import AddImage from "src/assets/media/icons/ic-add-image.svg";
+import styled from 'styled-components';
+import AddImage from 'src/assets/media/icons/ic-add-image.svg';
+import { CircularProgress } from '@mui/material';
 
 interface Props {
   main: boolean;
   file: any;
   onChange: any;
+  loading?: boolean;
 }
 
-const ImageUpload = ({ main, file, onChange }: Props) => {
+const ImageUpload = ({ main, file, onChange, loading }: Props) => {
   return (
     <Wrapper>
       <Button>
         {file ? (
           <img
-            style={{ width: "100px", height: "100px" }}
+            style={{ width: '100px', height: '100px' }}
             src={file}
-            alt={""}
+            alt={''}
           />
+        ) : loading ? (
+          <CircularProgress size={15} />
         ) : (
           <img
-            alt={""}
-            style={{ width: "30px", height: "30px" }}
+            alt={''}
+            style={{ width: '30px', height: '30px' }}
             src={AddImage}
           />
         )}
         <StyledInput
-          type={"file"}
+          type={'file'}
           onChange={onChange}
-          accept={"image/*"}
+          accept={'image/*'}
         ></StyledInput>
         {main && (
           <TextWrapper>
