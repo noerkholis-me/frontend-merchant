@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import MerchantLayout from 'src/components/Layouts/MerchantLayout';
 import styles from './styles';
@@ -15,13 +15,12 @@ import { NormalText } from 'src/components/styled/text.styled';
 import TextField from 'src/components/Inputs/TextField';
 import { createBanner, updateBanner } from 'src/redux/banner';
 import useRedux from 'src/redux/useRedux';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { uploadImage } from 'src/helper/uploadFile';
-import { convertToValidDate, getToken } from 'src/helper/generalFunction';
-import moment from 'moment';
+import moment from 'moment-timezone';
 import Confirmation from 'src/components/Modal/confirmation';
 import { toast, ToastContainer } from 'react-toastify';
+import InputDateTime from 'src/components/Inputs/DateTimePicker';
 import './stylesDate.css';
 import styled from 'styled-components';
 
@@ -57,30 +56,9 @@ const AddBrandPage = () => {
 
   const [dataAdd, setDataAdd] = useState({
     name: statusUrl === 'edit' ? data?.banner_name ?? '' : '',
-    dateFrom:
-      statusUrl === 'edit'
-        ? data && data.date_from
-          ? String(convertToValidDate(data.date_from.slice(0, 10)))
-          : ''
-        : '',
-    dateTo:
-      statusUrl === 'edit'
-        ? data && data.date_to
-          ? String(convertToValidDate(data.date_to.slice(0, 10)))
-          : ''
-        : '',
-    timeFrom:
-      statusUrl === 'edit'
-        ? data && data.date_to
-          ? `${data.date_from.slice(11, 16)}`
-          : ''
-        : '',
-    timeTo:
-      statusUrl === 'edit'
-        ? data && data.date_to
-          ? `${data.date_to.slice(11, 16)}`
-          : ''
-        : '',
+    dateFrom: data && data.date_from ? data.date_from : null,
+    dateTo: data && data.date_to ? data.date_to : null,
+
     imageWeb: statusUrl === 'edit' ? data?.banner_image_web ?? '' : '',
     imageWebName: statusUrl === 'edit' ? data?.banner_image_web ?? '' : '',
     imageMobileName:
@@ -102,9 +80,7 @@ const AddBrandPage = () => {
     imagePotrait: '',
     status: '',
     dateTo: '',
-    timeTo: '',
     dateFrom: '',
-    timeFrom: '',
   });
 
   const {
@@ -112,7 +88,7 @@ const AddBrandPage = () => {
     storeState: { Auth, Role, Banner },
   } = useRedux();
 
-  const handleEditUser = () => {
+  const handleEditBanner = () => {
     let dataObject = {
       banner_name: dataAdd.name,
       banner_image_web: dataAdd.imageWeb,
@@ -120,17 +96,13 @@ const AddBrandPage = () => {
       banner_image_kiosk: dataAdd.imagePotrait,
       is_active: dataAdd.status,
       is_deleted: false,
-      date_from: `${moment(dataAdd.dateFrom).format('DD-MM-YYYY')} ${
-        dataAdd.timeFrom
-      }:00`,
-      date_to: `${moment(dataAdd.dateTo).format('DD-MM-YYYY')} ${
-        dataAdd.timeTo
-      }:00`,
+      date_from: dataAdd.dateFrom,
+      date_to: dataAdd.dateTo,
     };
     let dataTemp = {
       id: data?.id ?? '',
       data: dataObject,
-      access_token: getToken(),
+      access_token: Auth.data.access_token,
     };
     thunkDispatch(updateBanner(dataTemp))
       .unwrap()
@@ -154,7 +126,7 @@ const AddBrandPage = () => {
     setLoading(false);
   };
 
-  const handleAddUser = () => {
+  const handleCreateBanner = () => {
     let dataObject = {
       banner_name: dataAdd.name,
       banner_image_web: dataAdd.imageWeb,
@@ -162,12 +134,8 @@ const AddBrandPage = () => {
       banner_image_kiosk: dataAdd.imagePotrait,
       is_active: dataAdd.status,
       is_deleted: false,
-      date_from: `${moment(dataAdd.dateFrom).format('DD-MM-YYYY')} ${
-        dataAdd.timeFrom
-      }:00`,
-      date_to: `${moment(dataAdd.dateTo).format('DD-MM-YYYY')} ${
-        dataAdd.timeTo
-      }:00`,
+      date_from: dataAdd.dateFrom,
+      date_to: dataAdd.dateTo,
     };
     let dataTemp = {
       id: '',
@@ -193,11 +161,9 @@ const AddBrandPage = () => {
         setOpenModal(true);
         console.error(err);
       });
-    setLoading(false);
   };
 
   const handleValidate = () => {
-    console.log('DATA ADD', dataAdd);
     if (
       !dataAdd.name ||
       !dataAdd.imageWeb ||
@@ -213,9 +179,7 @@ const AddBrandPage = () => {
         imageMobile: '',
         imagePotrait: !dataAdd.imagePotrait ? 'Image Potrait Wajib Diisi' : '',
         dateTo: !dataAdd.dateTo ? 'Waktu dan tanggal wajib diisi' : '',
-        timeTo: !dataAdd.timeTo ? 'Waktu dan tanggal wajib diisi' : '',
         dateFrom: !dataAdd.dateFrom ? 'Waktu dan tanggal wajib diisi' : '',
-        timeFrom: !dataAdd.timeFrom ? 'Waktu dan tanggal wajib diisi' : '',
       });
     } else if (dataAdd.name.length > 50) {
       toast.warning('Silahkan cek kembali inputan anda');
@@ -226,9 +190,7 @@ const AddBrandPage = () => {
         imageMobile: '',
         imagePotrait: '',
         dateTo: '',
-        timeTo: '',
         dateFrom: '',
-        timeFrom: '',
       });
     } else {
       setErrorValidasi({
@@ -239,11 +201,9 @@ const AddBrandPage = () => {
         imagePotrait: '',
         status: '',
         dateTo: '',
-        timeTo: '',
         dateFrom: '',
-        timeFrom: '',
       });
-      statusUrl === 'edit' ? handleEditUser() : handleAddUser();
+      statusUrl === 'edit' ? handleEditBanner() : handleCreateBanner();
     }
   };
 
@@ -318,6 +278,23 @@ const AddBrandPage = () => {
       setLoadingImgPotrait(false);
     });
   };
+
+  React.useEffect(() => {
+    setDataAdd({
+      name: statusUrl === 'edit' ? data?.banner_name ?? '' : '',
+      dateFrom: data && data.date_from ? data.date_from : '',
+      dateTo: data && data.date_to ? data.date_to : '',
+      imageWeb: statusUrl === 'edit' ? data?.banner_image_web ?? '' : '',
+      imageWebName: statusUrl === 'edit' ? data?.banner_image_web ?? '' : '',
+      imageMobileName:
+        statusUrl === 'edit' ? data?.banner_image_mobile ?? '' : '',
+      imageMobile: statusUrl === 'edit' ? data?.banner_image_mobile ?? '' : '',
+      imagePotrait: statusUrl === 'edit' ? data?.banner_image_kiosk ?? '' : '',
+      imagePotraitName:
+        statusUrl === 'edit' ? data?.banner_image_kiosk ?? '' : '',
+      status: statusUrl === 'edit' ? data?.is_active : false,
+    });
+  }, []);
 
   return (
     <MerchantLayout>
@@ -426,8 +403,15 @@ const AddBrandPage = () => {
               Gambar Mobile
             </NormalText>
             <form>
-              <UploadLabel htmlFor="imageUploadMobile">
-                Pilih Gambar
+              <UploadLabel
+                htmlFor="imageUploadMobile"
+                style={{
+                  backgroundColor: loadingImgMobile ? '#ccc' : '',
+                  borderColor: loadingImgMobile ? '#ccc' : '',
+                }}
+              >
+                {loadingImgMobile ? <CircularProgress size={15} /> : null}{' '}
+                {loadingImgMobile ? '' : 'Pilih Gambar'}
               </UploadLabel>
               <input
                 accept="image/*"
@@ -461,8 +445,15 @@ const AddBrandPage = () => {
               Gambar Potrait *
             </NormalText>
             <form>
-              <UploadLabel htmlFor="imageUploadPotrait">
-                Pilih Gambar
+              <UploadLabel
+                htmlFor="imageUploadPotrait"
+                style={{
+                  backgroundColor: loadingImgPotrait ? '#ccc' : '',
+                  borderColor: loadingImgPotrait ? '#ccc' : '',
+                }}
+              >
+                {loadingImgPotrait ? <CircularProgress size={15} /> : null}{' '}
+                {loadingImgPotrait ? '' : 'Pilih Gambar'}
               </UploadLabel>
               <input
                 accept="image/*"
@@ -501,48 +492,26 @@ const AddBrandPage = () => {
                   Tanggal dan Waktu Dari *
                 </NormalText>
                 <FormHelperText style={{ color: '#f12147' }}>
-                  {errorValidasi.timeFrom ?? errorValidasi.dateFrom}
+                  {errorValidasi.dateFrom}
                 </FormHelperText>
-                <Stack direction="row" spacing={1}>
-                  <div style={{ width: '50%' }}>
-                    {/* <DatePicker
-                      selected={dataAdd.dateFrom}
-                      onChange={(date: any) =>
-                        setDataAdd({
-                          ...dataAdd,
-                          dateFrom: date,
-                        })
-                      }
-                      className="styleinput"
-                    /> */}
-                    <input
-                      type={'date'}
-                      id={'bannerInput'}
-                      value={dataAdd.dateFrom ?? ''}
-                      // defaultValue={new Date().toDateString()}
-                      className="styleinput"
-                      onChange={(e) => {
-                        setDataAdd({
-                          ...dataAdd,
-                          dateFrom: e.target.value,
-                        });
-                      }}
-                    />
-                  </div>
-                  <input
-                    type="time"
-                    required
-                    className="styleinput"
-                    value={dataAdd.timeFrom ?? ''}
-                    onChange={(val: any) => {
-                      setDataAdd({
-                        ...dataAdd,
-                        timeFrom: val.target.value,
-                      });
-                    }}
-                    style={styles.inputStyle}
-                  />
-                </Stack>
+                <InputDateTime
+                  value={
+                    dataAdd.dateFrom
+                      ? moment(dataAdd.dateFrom).format('YYYY-MM-DD[T]HH:mm:ss')
+                      : null
+                  }
+                  onChange={(e) => {
+                    console.log('CAHNGE', e);
+                    console.log(
+                      'CAHNGE PARSED',
+                      moment(e).format('YYYY-MM-DD[T]HH:mm:ss'),
+                    );
+                    setDataAdd({
+                      ...dataAdd,
+                      dateFrom: moment(e).format('YYYY-MM-DD[T]HH:mm:ss'),
+                    });
+                  }}
+                />
               </Grid>
               <Grid item xs={12} sm={12} md={4}>
                 <NormalText
@@ -553,49 +522,21 @@ const AddBrandPage = () => {
                   Tanggal dan Waktu Sampai *
                 </NormalText>
                 <FormHelperText style={{ color: '#f12147' }}>
-                  {errorValidasi.timeTo ?? errorValidasi.dateTo}
+                  {errorValidasi.dateTo}
                 </FormHelperText>
-                <Stack direction="row" spacing={1}>
-                  <div style={{ width: '50%' }}>
-                    <input
-                      type={'date'}
-                      value={dataAdd.dateTo}
-                      className="styleinput"
-                      onChange={(e) => {
-                        setDataAdd({
-                          ...dataAdd,
-                          dateTo: e.target.value,
-                        });
-                      }}
-                    />
-                    {/* <DatePicker
-                      selected={dataAdd.dateTo}
-                      onChange={(date: any) =>
-                        setDataAdd({
-                          ...dataAdd,
-                          dateTo: date,
-                        })
-                      }
-                      className="styleinput"
-                    /> */}
-                  </div>
-                  <input
-                    type="time"
-                    id="appt"
-                    name="appt"
-                    min="00:00"
-                    max="24:00"
-                    required
-                    value={dataAdd.timeTo}
-                    onChange={(val: any) =>
-                      setDataAdd({
-                        ...dataAdd,
-                        timeTo: val.target.value,
-                      })
-                    }
-                    style={styles.inputStyle}
-                  />
-                </Stack>
+                <InputDateTime
+                  value={
+                    dataAdd.dateTo
+                      ? moment(dataAdd.dateTo).format('YYYY-MM-DD[T]HH:mm:ss')
+                      : null
+                  }
+                  onChange={(e: any) => {
+                    setDataAdd({
+                      ...dataAdd,
+                      dateTo: moment(e).format('YYYY-MM-DD[T]HH:mm:ss'),
+                    });
+                  }}
+                />
               </Grid>
             </Grid>
             <Stack
