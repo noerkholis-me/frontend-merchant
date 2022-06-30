@@ -235,7 +235,7 @@ const AssignStoreProduct = () => {
             setOpen(false);
             setPayload(initial);
             fetchDetail();
-          }else if(res && res.status === 'error') {
+          } else if (res && res.status === "error") {
             toast.warning(res.error.response.data.message);
           }
         });
@@ -314,18 +314,10 @@ const AssignStoreProduct = () => {
               options={
                 stores
                   ? stores.map((item) => {
-                      if (
-                        product?.productStore?.find(
-                          (x) => x.store_id !== item.id
-                        )
-                      ) {
-                        return {
-                          label: item.store_name,
-                          value: item.id,
-                        } as OptionProps;
-                      } else {
-                        return {} as OptionProps;
-                      }
+                      return {
+                        label: item.store_name,
+                        value: item.id,
+                      } as OptionProps;
                     })
                   : []
               }
@@ -418,7 +410,7 @@ const AssignStoreProduct = () => {
           Harga Produk
         </NormalText>
         <NormalText fontWeight="bold" fontSize="14px">
-          Rp. {Number(product?.product_detail.product_price)}
+          {formatCurrency(Number(product?.product_detail.product_price ?? 0))}
         </NormalText>
         {checkPermission("Product Store", "is_add") && (
           <Button
