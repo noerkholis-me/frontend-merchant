@@ -27,7 +27,7 @@ import checkPermission from 'src/helper/checkPermission';
 import styled from 'styled-components';
 
 const UploadLabel = styled.label`
-  width: 100px;
+  width: 9%;
   height: 40px;
   background-color: white;
   color: black;
