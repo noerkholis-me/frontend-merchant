@@ -33,7 +33,7 @@ interface RouteState {
 }
 
 const UploadLabel = styled.label`
-  width: 100px;
+  width: 9%;
   height: 40px;
   background-color: white;
   color: black;
@@ -102,7 +102,6 @@ const AddBrandPage = () => {
     metaKeyword: '',
     subName: '',
   });
-
 
   const [loadingImg, setLoadingImg] = useState(false);
   const [loadingImgIcon, setLoadingImgIcon] = useState(false);
@@ -483,7 +482,7 @@ const AddBrandPage = () => {
               margin={'20px 0 5px 0'}
               fontSize={'14px'}
             >
-              Gambar Web 
+              Gambar Web
             </NormalText>
             <form>
               <UploadLabel
