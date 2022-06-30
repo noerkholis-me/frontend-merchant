@@ -123,7 +123,7 @@ const ProductForm = () => {
     body.product_detail.product_image_4 = images[4].file;
     thunkDispatch(createNewProducts(body))
       .unwrap()
-      .then((res) => {
+      .then(res => {
         if (res && res.status === 'success') {
           toast.success('Berhasil menambahkan produk baru');
           setTimeout(() => {
@@ -170,14 +170,14 @@ const ProductForm = () => {
   React.useEffect(() => {
     thunkDispatch(getCategory({ filter: '', offset: 0, limit: 0 }))
       .unwrap()
-      .then((res) => {
+      .then(res => {
         if (res && res.status === 'success') {
           setCategories(res.data.data);
         }
       });
     thunkDispatch(getBrand({ filter: '', offset: 0, limit: 0 }))
       .unwrap()
-      .then((res) => {
+      .then(res => {
         if (res && res.status === 'success') {
           setBrands(res.data.data);
         }
@@ -236,16 +236,22 @@ const ProductForm = () => {
     setLoadingImg(loadingUpload);
     formdata.append('image_count', '1');
     formdata.append('image-1', file);
-    await uploadImage(formdata, 'brand').then((res) => {
-      if (res.status === 200) {
+    await uploadImage(formdata, 'brand')
+      .then(res => {
+        if (res.status === 200) {
+          setLoadingImg([false, false, false, false, false]);
+          var temp = [...images];
+          temp[index].file = res.data.data['image-1'];
+          setImages(temp);
+          console.log('Ini Image', res.data.data['image-1']);
+        }
         setLoadingImg([false, false, false, false, false]);
-        var temp = [...images];
-        temp[index].file = res.data.data['image-1'];
-        setImages(temp);
-        console.log('Ini Image', res.data.data['image-1']);
-      }
-      setLoadingImg([false, false, false, false, false]);
-    });
+      })
+      .catch(err => {
+        setLoadingImg([false, false, false, false, false]);
+        console.error(err);
+        toast.warning('Gagal mengupload image');
+      });
   };
 
   React.useEffect(() => {
@@ -276,8 +282,7 @@ const ProductForm = () => {
             <Tab
               onChange={() =>
                 canGoToStepTwo() && canGotoStepThree() ? setActiveTab(2) : null
-              }
-            >
+              }>
               Deskripsi
             </Tab>
           </TabsList>
@@ -300,10 +305,9 @@ const ProductForm = () => {
                     : ''
                 }
                 value={payload.product_name}
-                onChange={(e) =>
+                onChange={e =>
                   setPayload({ ...payload, product_name: e.target.value })
-                }
-              ></TextField>
+                }></TextField>
               <Dropdown
                 label={'Kategori'}
                 isRequired
@@ -313,7 +317,7 @@ const ProductForm = () => {
                 validationText="Kategori harus diisi"
                 options={
                   categories
-                    ? categories.map((item) => {
+                    ? categories.map(item => {
                         return {
                           label: item.category_name,
                           value: item.id,
@@ -325,7 +329,7 @@ const ProductForm = () => {
                 onChange={(value: any) => {
                   setPayload({ ...payload, category_id: value });
                   let subcategory = categories?.find(
-                    (x) => x.id === Number(value),
+                    x => x.id === Number(value),
                   );
                   setSubCategories(subcategory?.subCategory ?? []);
                 }}
@@ -339,7 +343,7 @@ const ProductForm = () => {
                 validationText="Sub kategori harus diisi"
                 options={
                   subCategories
-                    ? subCategories.map((x) => {
+                    ? subCategories.map(x => {
                         return {
                           label: x.subcategory_name,
                           value: x.id,
@@ -351,7 +355,7 @@ const ProductForm = () => {
                 onChange={(value: any) => {
                   setPayload({ ...payload, sub_category_id: value });
                   let subcategory = subCategories?.find(
-                    (x) => x.id === Number(value),
+                    x => x.id === Number(value),
                   );
                   setSubsCategories(subcategory?.subsCategory ?? []);
                 }}
@@ -365,7 +369,7 @@ const ProductForm = () => {
                 validationText="Sub kategori turunan harus diisi"
                 options={
                   subsCategories
-                    ? subsCategories.map((x) => {
+                    ? subsCategories.map(x => {
                         return {
                           label: x.subscategory_name,
                           value: x.id,
@@ -385,7 +389,7 @@ const ProductForm = () => {
                 validationText="Brand harus diisi"
                 options={
                   brands
-                    ? brands.map((x) => {
+                    ? brands.map(x => {
                         return {
                           label: x.brand_name,
                           value: x.id,
@@ -401,8 +405,7 @@ const ProductForm = () => {
               <Box width={'100%'} textAlign={'right'}>
                 <Button
                   variant="primary"
-                  onClick={() => (canGoToStepTwo() ? setActiveTab(1) : null)}
-                >
+                  onClick={() => (canGoToStepTwo() ? setActiveTab(1) : null)}>
                   Selanjutnya
                 </Button>
               </Box>
@@ -554,8 +557,7 @@ const ProductForm = () => {
                     }
                     value={
                       payload.product_detail.product_price_after_discount ?? ''
-                    }
-                  ></TextField>
+                    }></TextField>
                 </Grid>
                 <Grid item xs={12} sm={12} md={12}>
                   <NormalText fontSize={'15px'} fontWeight={'bold'}>
@@ -607,8 +609,7 @@ const ProductForm = () => {
                     variant="primary"
                     onClick={() =>
                       canGotoStepThree() ? setActiveTab(2) : null
-                    }
-                  >
+                    }>
                     Selanjutnya
                   </Button>
                 </Stack>
@@ -638,7 +639,7 @@ const ProductForm = () => {
                     ? 'ERROR'
                     : ''
                 }
-                onChange={(e) =>
+                onChange={e =>
                   setPayload({
                     ...payload,
                     product_description: {
@@ -646,8 +647,7 @@ const ProductForm = () => {
                       short_description: e.target.value,
                     },
                   })
-                }
-              ></TextField>
+                }></TextField>
               <NormalText fontSize={'12px'} margin={'10px 0 5px 0'}>
                 Deskripsi *
               </NormalText>
@@ -661,14 +661,12 @@ const ProductForm = () => {
                       long_description: value,
                     },
                   })
-                }
-              ></Editor>
+                }></Editor>
               {lastStep && !payload.product_description.long_description && (
                 <NormalText
                   fontSize={'12px'}
                   margin={'2px 0 10px 0'}
-                  color={'#f12147'}
-                >
+                  color={'#f12147'}>
                   Deskripsi wajib diisi
                 </NormalText>
               )}
@@ -679,8 +677,7 @@ const ProductForm = () => {
                   </Button>
                   <Button
                     variant="primary"
-                    onClick={() => (canSubmit() ? handleSubmit() : '')}
-                  >
+                    onClick={() => (canSubmit() ? handleSubmit() : '')}>
                     Simpan
                   </Button>
                 </Stack>

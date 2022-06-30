@@ -305,19 +305,29 @@ const AddBrandPage = () => {
     let formdata = new FormData();
     formdata.append('image_count', '1');
     formdata.append('image-1', file);
-    await uploadImage(formdata, type).then((res) => {
-      if (res.status === 200) {
-        setDataAdd({
-          ...dataAdd,
-          [typeUpload]: res.data.data['image-1'],
-          [`${typeUpload}Name`]: res.data.data['image-1'],
-        });
+    await uploadImage(formdata, type)
+      .then(res => {
+        if (res.status === 200) {
+          setDataAdd({
+            ...dataAdd,
+            [typeUpload]: res.data.data['image-1'],
+            [`${typeUpload}Name`]: res.data.data['image-1'],
+          });
+          setLoadingImg(false);
+          setLoadingImgIcon(false);
+        }
         setLoadingImg(false);
         setLoadingImgIcon(false);
-      }
-      setLoadingImg(false);
-      setLoadingImgIcon(false);
-    });
+      })
+      .catch(err => {
+        setLoadingImg(false);
+        setLoadingImgIcon(false);
+        console.error(err);
+        setErrorValidasi({
+          ...errorValidasi,
+          [typeUpload]: 'Gagal mengupload image',
+        });
+      });
   };
 
   const handleImage = (e: any, data: string) => {
@@ -366,8 +376,7 @@ const AddBrandPage = () => {
           textAlign="center"
           fontWeight={'bold'}
           fontSize={'20px'}
-          margin={'0 0 20px 0'}
-        >
+          margin={'0 0 20px 0'}>
           {statusModal === 'success' ? 'Sukses' : 'Gagal'}
         </NormalText>
         <NormalText textAlign="center" fontSize={'14px'} margin={'0 0 20px 0'}>
@@ -394,8 +403,7 @@ const AddBrandPage = () => {
                 : setOpenModal(!openModal)
             }
             sx={{ width: 100, height: 40, marginRight: 3 }}
-            color="error"
-          >
+            color="error">
             Oke
           </ButtonMUI>
         </Box>
@@ -406,8 +414,7 @@ const AddBrandPage = () => {
             textAlign="start"
             fontWeight={'bold'}
             fontSize={'18px'}
-            margin={'0 0 20px 0'}
-          >
+            margin={'0 0 20px 0'}>
             {statusUrl === 'edit-level-2'
               ? 'Edit Sub Kategori'
               : 'Tambah Sub Kategori'}
@@ -416,16 +423,14 @@ const AddBrandPage = () => {
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'14px'}
-            >
+              fontSize={'14px'}>
               Nama Kategori *
             </NormalText>
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
               fontSize={'18px'}
-              fontWeight="bold"
-            >
+              fontWeight="bold">
               {dataAdd.name}
             </NormalText>
             {statusUrl === 'add-level-3' || statusUrl === 'edit-level-3' ? (
@@ -433,16 +438,14 @@ const AddBrandPage = () => {
                 <NormalText
                   textAlign="left"
                   margin={'20px 0 5px 0'}
-                  fontSize={'14px'}
-                >
+                  fontSize={'14px'}>
                   Nama Sub Kategori *
                 </NormalText>
                 <NormalText
                   textAlign="left"
                   margin={'20px 0 5px 0'}
                   fontSize={'18px'}
-                  fontWeight="bold"
-                >
+                  fontWeight="bold">
                   {dataAdd.subName}
                 </NormalText>
               </>
@@ -450,8 +453,7 @@ const AddBrandPage = () => {
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'14px'}
-            >
+              fontSize={'14px'}>
               Nama Sub Kategori *
             </NormalText>
             <TextField
@@ -480,8 +482,7 @@ const AddBrandPage = () => {
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'14px'}
-            >
+              fontSize={'14px'}>
               Gambar Web
             </NormalText>
             <form>
@@ -490,8 +491,7 @@ const AddBrandPage = () => {
                 style={{
                   backgroundColor: loadingImg ? '#ccc' : '',
                   borderColor: loadingImg ? '#ccc' : '',
-                }}
-              >
+                }}>
                 {loadingImg ? <CircularProgress size={15} /> : null}{' '}
                 {loadingImg ? '' : 'Pilih Gambar'}
               </UploadLabel>
@@ -522,8 +522,7 @@ const AddBrandPage = () => {
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'14px'}
-            >
+              fontSize={'14px'}>
               Icon *
             </NormalText>
             <form>
@@ -532,8 +531,7 @@ const AddBrandPage = () => {
                 style={{
                   backgroundColor: loadingImgIcon ? '#ccc' : '',
                   borderColor: loadingImgIcon ? '#ccc' : '',
-                }}
-              >
+                }}>
                 {loadingImgIcon ? <CircularProgress size={15} /> : null}{' '}
                 {loadingImgIcon ? '' : 'Pilih Gambar'}
               </UploadLabel>
@@ -564,8 +562,7 @@ const AddBrandPage = () => {
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'14px'}
-            >
+              fontSize={'14px'}>
               Status *
             </NormalText>
             <Switch
@@ -585,15 +582,13 @@ const AddBrandPage = () => {
                 variant="contained"
                 onClick={() => navigate('/products/categories')}
                 sx={{ width: 100, height: 40, marginRight: 3 }}
-                color="error"
-              >
+                color="error">
                 Kembali
               </ButtonMUI>
               <ButtonMUI
                 variant="contained"
                 onClick={() => handleValidate()}
-                sx={{ width: 100, height: 40 }}
-              >
+                sx={{ width: 100, height: 40 }}>
                 Simpan
               </ButtonMUI>
             </Box>
