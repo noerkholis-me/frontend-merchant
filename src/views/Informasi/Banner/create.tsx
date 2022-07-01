@@ -30,7 +30,7 @@ interface RouteState {
 }
 
 const UploadLabel = styled.label`
-  width: 100px;
+  width: 9%;
   height: 40px;
   background-color: white;
   color: black;
@@ -106,7 +106,7 @@ const AddBrandPage = () => {
     };
     thunkDispatch(updateBanner(dataTemp))
       .unwrap()
-      .then((res) => {
+      .then(res => {
         if (res && res.status == 'success') {
           setLoading(false);
           setOpenModal(true);
@@ -117,7 +117,7 @@ const AddBrandPage = () => {
           setStatusModal('failed');
         }
       })
-      .catch((err) => {
+      .catch(err => {
         setLoading(false);
         setStatusModal('failed');
         setOpenModal(true);
@@ -144,7 +144,7 @@ const AddBrandPage = () => {
     };
     thunkDispatch(createBanner(dataTemp))
       .unwrap()
-      .then((res) => {
+      .then(res => {
         if (res && res.status == 'success') {
           setLoading(false);
           setOpenModal(true);
@@ -155,7 +155,7 @@ const AddBrandPage = () => {
           setStatusModal('failed');
         }
       })
-      .catch((err) => {
+      .catch(err => {
         setLoading(false);
         setStatusModal('failed');
         setOpenModal(true);
@@ -262,21 +262,33 @@ const AddBrandPage = () => {
     let formdata = new FormData();
     formdata.append('image_count', '1');
     formdata.append('image-1', file);
-    await uploadImage(formdata, 'banner').then((res) => {
-      if (res.status === 200) {
+    await uploadImage(formdata, 'banner')
+      .then(res => {
+        if (res.status === 200) {
+          setLoadingImg(false);
+          setLoadingImgMobile(false);
+          setLoadingImgPotrait(false);
+          setDataAdd({
+            ...dataAdd,
+            [typeUpload]: res.data.data['image-1'],
+            [`${typeUpload}Name`]: res.data.data['image-1'],
+          });
+        } else {
+          setLoadingImg(false);
+          setLoadingImgMobile(false);
+          setLoadingImgPotrait(false);
+        }
+      })
+      .catch(err => {
         setLoadingImg(false);
         setLoadingImgMobile(false);
         setLoadingImgPotrait(false);
-        setDataAdd({
-          ...dataAdd,
-          [typeUpload]: res.data.data['image-1'],
-          [`${typeUpload}Name`]: res.data.data['image-1'],
+        console.error(err);
+        setErrorValidasi({
+          ...errorValidasi,
+          [typeUpload]: 'Gagal mengupload image',
         });
-      }
-      setLoadingImg(false);
-      setLoadingImgMobile(false);
-      setLoadingImgPotrait(false);
-    });
+      });
   };
 
   React.useEffect(() => {
@@ -319,24 +331,21 @@ const AddBrandPage = () => {
             : statusUrl === 'edit'
             ? 'Gagal mengupate banner, silahkan periksa kembali data anda'
             : 'Gagal menambah banner, silahkan periksa kembali data anda'
-        }
-      ></Confirmation>
+        }></Confirmation>
       <Stack direction="column">
         <Box sx={styles.boxStyled}>
           <NormalText
             textAlign="start"
             fontWeight={'bold'}
             fontSize={'18px'}
-            margin={'0 0 20px 0'}
-          >
+            margin={'0 0 20px 0'}>
             {statusUrl === 'edit' ? 'Edit Banner' : 'Tambah Banner'}
           </NormalText>
           <form>
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'14px'}
-            >
+              fontSize={'14px'}>
               Nama Banner *
             </NormalText>
             <TextField
@@ -356,8 +365,7 @@ const AddBrandPage = () => {
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'14px'}
-            >
+              fontSize={'14px'}>
               Gambar Web *
             </NormalText>
             <form>
@@ -366,8 +374,7 @@ const AddBrandPage = () => {
                 style={{
                   backgroundColor: loadingImg ? '#ccc' : '',
                   borderColor: loadingImg ? '#ccc' : '',
-                }}
-              >
+                }}>
                 {loadingImg ? <CircularProgress size={15} /> : null}{' '}
                 {loadingImg ? '' : 'Pilih Gambar'}
               </UploadLabel>
@@ -398,8 +405,7 @@ const AddBrandPage = () => {
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'14px'}
-            >
+              fontSize={'14px'}>
               Gambar Mobile
             </NormalText>
             <form>
@@ -408,8 +414,7 @@ const AddBrandPage = () => {
                 style={{
                   backgroundColor: loadingImgMobile ? '#ccc' : '',
                   borderColor: loadingImgMobile ? '#ccc' : '',
-                }}
-              >
+                }}>
                 {loadingImgMobile ? <CircularProgress size={15} /> : null}{' '}
                 {loadingImgMobile ? '' : 'Pilih Gambar'}
               </UploadLabel>
@@ -440,8 +445,7 @@ const AddBrandPage = () => {
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'14px'}
-            >
+              fontSize={'14px'}>
               Gambar Potrait *
             </NormalText>
             <form>
@@ -450,8 +454,7 @@ const AddBrandPage = () => {
                 style={{
                   backgroundColor: loadingImgPotrait ? '#ccc' : '',
                   borderColor: loadingImgPotrait ? '#ccc' : '',
-                }}
-              >
+                }}>
                 {loadingImgPotrait ? <CircularProgress size={15} /> : null}{' '}
                 {loadingImgPotrait ? '' : 'Pilih Gambar'}
               </UploadLabel>
@@ -487,8 +490,7 @@ const AddBrandPage = () => {
                 <NormalText
                   textAlign="left"
                   margin={'20px 0 5px 0'}
-                  fontSize={'14px'}
-                >
+                  fontSize={'14px'}>
                   Tanggal dan Waktu Dari *
                 </NormalText>
                 <FormHelperText style={{ color: '#f12147' }}>
@@ -500,7 +502,7 @@ const AddBrandPage = () => {
                       ? moment(dataAdd.dateFrom).format('YYYY-MM-DD[T]HH:mm:ss')
                       : null
                   }
-                  onChange={(e) => {
+                  onChange={e => {
                     console.log('CAHNGE', e);
                     console.log(
                       'CAHNGE PARSED',
@@ -517,8 +519,7 @@ const AddBrandPage = () => {
                 <NormalText
                   textAlign="left"
                   margin={'20px 0 5px 0'}
-                  fontSize={'14px'}
-                >
+                  fontSize={'14px'}>
                   Tanggal dan Waktu Sampai *
                 </NormalText>
                 <FormHelperText style={{ color: '#f12147' }}>
@@ -543,8 +544,7 @@ const AddBrandPage = () => {
               direction={'row'}
               spacing={2}
               alignItems={'center'}
-              margin={'20px 0 10px 0'}
-            >
+              margin={'20px 0 10px 0'}>
               <NormalText textAlign="left" fontSize={'14px'}>
                 Status *
               </NormalText>
@@ -563,15 +563,13 @@ const AddBrandPage = () => {
                 variant="contained"
                 onClick={() => navigate('/informasi/banner')}
                 sx={{ width: 100, height: 40, marginRight: 3 }}
-                color="error"
-              >
+                color="error">
                 Kembali
               </ButtonMUI>
               <ButtonMUI
                 variant="contained"
                 onClick={() => handleValidate()}
-                sx={{ width: 100, height: 40 }}
-              >
+                sx={{ width: 100, height: 40 }}>
                 Save
               </ButtonMUI>
             </Box>
