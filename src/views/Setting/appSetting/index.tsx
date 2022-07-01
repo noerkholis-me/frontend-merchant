@@ -27,7 +27,7 @@ import checkPermission from 'src/helper/checkPermission';
 import styled from 'styled-components';
 
 const UploadLabel = styled.label`
-  width: 100px;
+  width: 9%;
   height: 40px;
   background-color: white;
   color: black;
@@ -94,7 +94,7 @@ const Page = () => {
   const getAll = () => {
     thunkDispatch(getAppSetting())
       .unwrap()
-      .then((res) => {
+      .then(res => {
         if (res && res.status == 'success') {
           console.log(res.data.data);
           res.data.data &&
@@ -111,7 +111,7 @@ const Page = () => {
           // setData(res.data.data);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         console.error(err);
       });
   };
@@ -171,18 +171,28 @@ const Page = () => {
     let formdata = new FormData();
     formdata.append('image_count', '1');
     formdata.append('image-1', file);
-    await uploadImage(formdata, 'setting').then((res) => {
-      if (res.status === 200) {
+    await uploadImage(formdata, 'setting')
+      .then(res => {
+        if (res.status === 200) {
+          setLoadingImg(false);
+          setLoadingImgIcon(false);
+          setData({
+            ...data,
+            [nameUpload]: res.data.data['image-1'],
+          });
+        }
         setLoadingImg(false);
         setLoadingImgIcon(false);
-        setData({
-          ...data,
-          [nameUpload]: res.data.data['image-1'],
+      })
+      .catch(err => {
+        setLoadingImg(false);
+        setLoadingImgIcon(false);
+        console.error(err);
+        setErrorValidasi({
+          ...errorValidasi,
+          [nameUpload]: 'Gagal mengupload image',
         });
-      }
-      setLoadingImg(false);
-      setLoadingImgIcon(false);
-    });
+      });
   };
 
   const handleAdd = () => {
@@ -198,7 +208,7 @@ const Page = () => {
     };
     thunkDispatch(createAppSetting(dataObject))
       .unwrap()
-      .then((res) => {
+      .then(res => {
         if (res && res.status == 'success') {
           getAll();
           setOpenModal(true);
@@ -208,7 +218,7 @@ const Page = () => {
           setStatusModal('failed');
         }
       })
-      .catch((err) => {
+      .catch(err => {
         setStatusModal('failed');
         setOpenModal(true);
         console.error(err);
@@ -228,7 +238,7 @@ const Page = () => {
     };
     thunkDispatch(updateAppSetting(dataObject))
       .unwrap()
-      .then((res) => {
+      .then(res => {
         if (res && res.status == 'success') {
           getAll();
           setOpenModal(true);
@@ -238,7 +248,7 @@ const Page = () => {
           setStatusModal('failed');
         }
       })
-      .catch((err) => {
+      .catch(err => {
         setStatusModal('failed');
         setOpenModal(true);
         console.error(err);
@@ -309,15 +319,13 @@ const Page = () => {
             : AppSetting?.error?.response?.data?.message
             ? AppSetting.error.response.data.message
             : 'Gagal menyimpan data, silahkan periksa kembali data anda'
-        }
-      ></Confirmation>
+        }></Confirmation>
       <UserGroups tabActive={0}>
         <NormalText
           textAlign="start"
           fontWeight={'bold'}
           fontSize={'18px'}
-          margin={'10px 0 20px 0'}
-        >
+          margin={'10px 0 20px 0'}>
           Tampilan
         </NormalText>
         <TextField
@@ -353,8 +361,7 @@ const Page = () => {
                 height: '30px',
                 margin: '0 20px 0 20px',
               }}
-              onClick={() => handleClick()}
-            >
+              onClick={() => handleClick()}>
               <div
                 style={{
                   width: '36px',
@@ -421,8 +428,7 @@ const Page = () => {
                 height: '30px',
                 margin: '0 20px 0 20px',
               }}
-              onClick={() => handleClickSecondary()}
-            >
+              onClick={() => handleClickSecondary()}>
               <div
                 style={{
                   width: '36px',
@@ -477,8 +483,7 @@ const Page = () => {
           textAlign="start"
           fontWeight={'bold'}
           fontSize={'18px'}
-          margin={'35px 0 20px 0'}
-        >
+          margin={'35px 0 20px 0'}>
           Gambar
         </NormalText>
         <NormalText textAlign="left" margin={'20px 0 5px 0'} fontSize={'14px'}>
@@ -490,8 +495,7 @@ const Page = () => {
             style={{
               backgroundColor: loadingImg ? '#ccc' : '',
               borderColor: loadingImg ? '#ccc' : '',
-            }}
-          >
+            }}>
             {loadingImg ? <CircularProgress size={15} /> : null}{' '}
             {loadingImg ? '' : 'Pilih Gambar'}
           </UploadLabel>
@@ -528,8 +532,7 @@ const Page = () => {
             style={{
               backgroundColor: loadingImgIcon ? '#ccc' : '',
               borderColor: loadingImgIcon ? '#ccc' : '',
-            }}
-          >
+            }}>
             {loadingImg ? <CircularProgress size={15} /> : null}{' '}
             {loadingImg ? '' : 'Pilih Gambar'}
           </UploadLabel>
@@ -561,8 +564,7 @@ const Page = () => {
           textAlign="start"
           fontWeight={'bold'}
           fontSize={'18px'}
-          margin={'35px 0 20px 0'}
-        >
+          margin={'35px 0 20px 0'}>
           Radius Toko
         </NormalText>
         <TextField
@@ -586,8 +588,7 @@ const Page = () => {
             <ButtonMUI
               variant="contained"
               onClick={() => handleValidate()}
-              sx={{ width: 100, height: 40 }}
-            >
+              sx={{ width: 100, height: 40 }}>
               Simpan
             </ButtonMUI>
           )}
