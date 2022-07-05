@@ -24,6 +24,7 @@ import useRedux from "src/redux/useRedux";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import checkPermission from "src/helper/checkPermission";
+import moment, { locale } from "moment";
 
 const statusFilter = [
   {
@@ -66,13 +67,15 @@ const BannerPage = () => {
     },
     {
       name: "Dari Tanggal",
-      selector: (row: any) => row.date_from,
+      cell: (row: any) =>
+        moment(row.date_from).format("DD MMMM YYYY HH:mm"),
       sortable: true,
       center: true,
     },
     {
       name: "Sampai Tanggal",
-      selector: (row: any) => row.date_to,
+      cell: (row: any) =>
+        moment(row.date_to).format("DD MMMM YYYY HH:mm"),
       sortable: true,
       center: true,
     },
