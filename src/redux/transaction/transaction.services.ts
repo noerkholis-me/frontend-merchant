@@ -1,5 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { TransactionState, ActiveBalanceState } from "./types";
+import { TransactionState, ActiveBalanceState, TransactionTotalState, TransactionAmountState } from "./types";
 import ApiService from "src/services/ApiService";
 import { getToken } from "src/helper/generalFunction";
 
@@ -83,6 +83,80 @@ export const getActiveBalance = createAsyncThunk(
           status: "error",
           error: err,
         } as unknown as ActiveBalanceState;
+    }
+  }
+);
+
+export const getTotalTransaction = createAsyncThunk(
+  "transaction/dashboard/total",
+  async ({ start_date, end_date }: { start_date: string, end_date: string }) => {
+    try {
+      const config = {
+        headers: {
+          token: getToken(),
+        },
+      };
+      const response = await ApiService.get(
+        `${process.env.REACT_APP_API_URL}/merchant/dashboard/total-transaction?start_date=${start_date}&end_date=${end_date}`,
+        config
+      );
+      if (response && response.data) {
+        return {
+          data: response.data,
+          status: "success",
+          error: null,
+        } as unknown as TransactionTotalState;
+      } else {
+        return {
+          data: response.data?.message,
+          status: "empty",
+          error: null,
+        } as unknown as TransactionTotalState;
+      }
+    } catch (err) {
+      if (err)
+        return {
+          data: "Something went wrong!",
+          status: "error",
+          error: err,
+        } as unknown as TransactionTotalState;
+    }
+  }
+);
+
+export const getAmountTransaction = createAsyncThunk(
+  "transaction/dashboard/amount",
+  async ({ start_date, end_date }: { start_date: string, end_date: string }) => {
+    try {
+      const config = {
+        headers: {
+          token: getToken(),
+        },
+      };
+      const response = await ApiService.get(
+        `${process.env.REACT_APP_API_URL}/merchant/dashboard/total-transaction-amount?start_date=${start_date}&end_date=${end_date}`,
+        config
+      );
+      if (response && response.data) {
+        return {
+          data: response.data,
+          status: "success",
+          error: null,
+        } as unknown as TransactionAmountState;
+      } else {
+        return {
+          data: response.data?.message,
+          status: "empty",
+          error: null,
+        } as unknown as TransactionAmountState;
+      }
+    } catch (err) {
+      if (err)
+        return {
+          data: "Something went wrong!",
+          status: "error",
+          error: err,
+        } as unknown as TransactionAmountState;
     }
   }
 );

@@ -27,3 +27,22 @@ export interface WithdrawData {
   store_id: number;
   store_name: string;
 }
+
+export interface WithdrawTotalState {
+  status: ReduxStatus;
+  error: any;
+  data: WithdrawTotalResponse;
+}
+
+export interface WithdrawTotalResponse {
+  meta: {
+    total: number,
+    offset: number,
+    limit: number
+  },
+  message: string,
+  data: {
+    total_withdraw: number
+  }
+
+}
