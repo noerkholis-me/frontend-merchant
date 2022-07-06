@@ -205,7 +205,7 @@ const AddUserPage = () => {
                 }
                 validationType={errorValidasi.firstName ? "ERROR" : ""}
                 validationText={errorValidasi.firstName}
-                placeholder="Masukkan nama depan anda "
+                placeholder="Masukkan nama depan"
               />
               <NormalText
                 textAlign="left"
@@ -226,7 +226,7 @@ const AddUserPage = () => {
                 }
                 validationType={errorValidasi.lastName ? "ERROR" : ""}
                 validationText={errorValidasi.lastName}
-                placeholder="Masukkan nama belakang anda"
+                placeholder="Masukkan nama belakang"
               />
               <NormalText
                 textAlign="left"
@@ -247,7 +247,7 @@ const AddUserPage = () => {
                 }
                 validationType={errorValidasi.email ? "ERROR" : ""}
                 validationText={errorValidasi.email}
-                placeholder="Masukkan email anda"
+                placeholder="Masukkan email"
               />
               <NormalText
                 textAlign="left"
@@ -273,7 +273,7 @@ const AddUserPage = () => {
                     {...params}
                     style={{ fontSize: 14 }}
                     size="small"
-                    placeholder="Masukkan role anda"
+                    placeholder="Masukkan role"
                     value={dataAdd.role}
                   />
                 )}
