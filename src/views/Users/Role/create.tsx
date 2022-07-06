@@ -286,9 +286,14 @@ const AddRolePage = () => {
               </Table>
             </TableContainer>
           </Box>
+          {featuresEmpty || (submitted && !complete) ? (
+            <NormalText color={'#f12147'} fontSize={'12px'}>
+              Form yang diisi belum lengkap
+            </NormalText>
+          ) : null}
           <Button
             variant="danger"
-            margin="0 10px 0 0"
+            margin="10px 10px 0 0"
             onClick={() => navigate('/users/roles')}
           >
             Batal
