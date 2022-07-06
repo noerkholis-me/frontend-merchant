@@ -103,7 +103,9 @@ const UpdateRolePage = () => {
         });
         console.log(payload);
         setFeatures(result.features);
-        var tempSelectAll = new Array<boolean>(result.features.length).fill(false);
+        var tempSelectAll = new Array<boolean>(result.features.length).fill(
+          false,
+        );
         setSelectAll(tempSelectAll);
       })
       .catch((err: any) => console.log('Err', err));
@@ -212,7 +214,7 @@ const UpdateRolePage = () => {
                         {row.feature_name}
                       </TableCell>
                       <TableCell align="right">
-                      <Checkbox
+                        <Checkbox
                           checked={
                             row.is_add &&
                             row.is_delete &&
@@ -288,6 +290,11 @@ const UpdateRolePage = () => {
               </Table>
             </TableContainer>
           </Box>
+          {featuresEmpty || (submitted && !complete) ? (
+            <NormalText color={'#f12147'} fontSize={'12px'}>
+              Form yang diisi belum lengkap
+            </NormalText>
+          ) : null}
           <Button
             variant="danger"
             margin="0 10px 0 0"
