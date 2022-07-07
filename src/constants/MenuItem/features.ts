@@ -51,23 +51,23 @@ const features: MenuTypes[] = [
       },
     ],
   },
-  // {
-  //   id: "customer",
-  //   text: "Customer",
-  //   path: "#",
-  //   type: "collapse",
-  //   permission: ["Customer@is_view"],
-  //   icon: IcUser,
-  //   children: [
-  //     {
-  //       id: "customerlist",
-  //       text: "Daftar Customer",
-  //       path: "/customer/list",
-  //       type: "item",
-  //       permission: ["Customer@is_view"],
-  //     },
-  //   ],
-  // },
+  {
+    id: "customer",
+    text: "Customer",
+    path: "#",
+    type: "collapse",
+    permission: ["Customer@is_view"],
+    icon: IcUser,
+    children: [
+      {
+        id: "customerlist",
+        text: "Daftar Customer",
+        path: "/customer/list",
+        type: "item",
+        permission: ["Customer@is_view"],
+      },
+    ],
+  },
   {
     id: "product",
     text: "Produk",
