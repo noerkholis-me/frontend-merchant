@@ -47,7 +47,7 @@ export interface BankListType {
 export const getMasterBankList = async () => {
     const config = {
         headers: {
-            apI_key: `${process.env.REACT_APP_API_KEY}`
+            api_key: `${process.env.REACT_APP_API_KEY}`
         }
     };
 
