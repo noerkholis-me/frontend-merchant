@@ -1,18 +1,18 @@
 import React from "react";
-import { NormalText } from "../../components/styled/text.styled";
-import { Stack, Box, Grid } from "@mui/material";
+// import { NormalText } from "../../components/styled/text.styled";
+import { Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { isAuthenticated } from "src/helper/generalFunction";
-import {
-  IconUsers,
-  IconPackage,
-  IconReportMoney,
-  IconSwitchHorizontal,
-  IconCoin
-} from "@tabler/icons";
+// import {
+//   IconUsers,
+//   IconPackage,
+//   IconReportMoney,
+//   IconSwitchHorizontal,
+//   IconCoin
+// } from "@tabler/icons";
 import styled from "styled-components";
-import TransactionChart from "./transaction.charts";
+// import TransactionChart from "./transaction.charts";
 
 const DashboardPage = () => {
   const navigate = useNavigate();
@@ -26,7 +26,7 @@ const DashboardPage = () => {
   return (
     <MerchantLayout title={"Dashboard"}>
       <Box>
-        <Box>
+        {/* <Box>
           <NormalText
             fontWeight={"bold"}
             fontSize={"15px"}
@@ -100,48 +100,48 @@ const DashboardPage = () => {
           }}
         >
           <TransactionChart />
-        </Box>
+        </Box> */}
       </Box>
     </MerchantLayout>
   );
 };
 
-const CardBox = ({
-  icon,
-  count,
-  title,
-}: {
-  icon: React.ReactNode;
-  count: number | string;
-  title: string;
-}) => {
-  return (
-    <CardBoxContainer>
-      <Stack
-        direction={"row"}
-        alignItems={"center"}
-        justifyContent={"space-between"}
-      >
-        <Stack direction={"column"}>
-          <NormalText fontWeight="bold" fontSize="30px">
-            {count}
-          </NormalText>
-          <NormalText fontWeight="bold" fontSize="15px">
-            {title}
-          </NormalText>
-        </Stack>
-        {icon}
-      </Stack>
-    </CardBoxContainer>
-  );
-};
+// const CardBox = ({
+//   icon,
+//   count,
+//   title,
+// }: {
+//   icon: React.ReactNode;
+//   count: number | string;
+//   title: string;
+// }) => {
+//   return (
+//     <CardBoxContainer>
+//       <Stack
+//         direction={"row"}
+//         alignItems={"center"}
+//         justifyContent={"space-between"}
+//       >
+//         <Stack direction={"column"}>
+//           <NormalText fontWeight="bold" fontSize="30px">
+//             {count}
+//           </NormalText>
+//           <NormalText fontWeight="bold" fontSize="15px">
+//             {title}
+//           </NormalText>
+//         </Stack>
+//         {icon}
+//       </Stack>
+//     </CardBoxContainer>
+//   );
+// };
 
-const CardBoxContainer = styled.div`
-  min-width: 100px;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 10px 20px;
-  box-shadow: 4px 4px #00000012;
-`;
+// const CardBoxContainer = styled.div`
+//   min-width: 100px;
+//   border-radius: 10px;
+//   background: #ffffff;
+//   padding: 10px 20px;
+//   box-shadow: 4px 4px #00000012;
+// `;
 
 export default DashboardPage;
