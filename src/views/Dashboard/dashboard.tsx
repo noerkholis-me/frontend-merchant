@@ -22,6 +22,8 @@ import { getCustomerTotal } from "src/redux/customer";
 import {
   getTotalTransaction,
   getAmountTransaction,
+  getChartTransaction,
+  TransactionChartProps,
 } from "src/redux/transaction";
 import { getWithdrawalTotal } from "src/redux/withdraw";
 import useRedux from "src/redux/useRedux";
@@ -39,6 +41,7 @@ const DashboardPage = () => {
       key: "selection",
     },
   ]);
+  const [charts, setCharts] = React.useState<TransactionChartProps[]>();
   const [product, setProduct] = React.useState(0);
   const [productLoading, setProductLoading] = React.useState(true);
   const [customer, setCustomer] = React.useState(0);
@@ -151,6 +154,17 @@ const DashboardPage = () => {
     fetchAmountTransaction();
   }, [ranges]);
 
+  React.useEffect(() => {
+    thunkDispatch(getChartTransaction())
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setCharts(res.data.data);
+        }
+      })
+      .catch((e) => console.log("ERR", e));
+  }, []);
+
   return (
     <MerchantLayout title={"Dashboard"}>
       <Box>
@@ -165,7 +179,6 @@ const DashboardPage = () => {
                   key: e.selection.key,
                 },
               ]);
-              console.log("CAHNGE", e);
             }}
           />
         </Stack>
@@ -247,7 +260,7 @@ const DashboardPage = () => {
             borderRadius: "10px",
           }}
         >
-          <TransactionChart />
+          <TransactionChart transactions={charts ?? []} />
         </Box>
       </Box>
     </MerchantLayout>

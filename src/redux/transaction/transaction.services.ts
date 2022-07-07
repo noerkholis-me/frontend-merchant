@@ -1,5 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { TransactionState, ActiveBalanceState, TransactionTotalState, TransactionAmountState } from "./types";
+import { TransactionState, ActiveBalanceState, TransactionTotalState, TransactionAmountState, TransactionChartState } from "./types";
 import ApiService from "src/services/ApiService";
 import { getToken } from "src/helper/generalFunction";
 
@@ -157,6 +157,44 @@ export const getAmountTransaction = createAsyncThunk(
           status: "error",
           error: err,
         } as unknown as TransactionAmountState;
+    }
+  }
+
+);
+export const getChartTransaction = createAsyncThunk(
+  "transaction/dashboard/chart",
+  async () => {
+    try {
+      const config = {
+        headers: {
+          token: getToken(),
+        },
+      };
+      let year = new Date().getFullYear();
+      const response = await ApiService.get(
+        `${process.env.REACT_APP_API_URL}/merchant/dashboard/chart/total-transaction-customer?start_date=${year + '-01'}&end_date=${year + '-12'}`,
+        config
+      );
+      if (response && response.data) {
+        return {
+          data: response.data,
+          status: "success",
+          error: null,
+        } as unknown as TransactionChartState;
+      } else {
+        return {
+          data: response.data?.message,
+          status: "empty",
+          error: null,
+        } as unknown as TransactionChartState;
+      }
+    } catch (err) {
+      if (err)
+        return {
+          data: "Something went wrong!",
+          status: "error",
+          error: err,
+        } as unknown as TransactionChartState;
     }
   }
 );

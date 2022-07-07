@@ -83,3 +83,26 @@ export interface TransactionAmountResponse {
     total_transaction_amount: number,
   }
 }
+
+// Total Transaction Amount Dashboard
+export interface TransactionChartState {
+  status: ReduxStatus;
+  error: any;
+  data: TransactionChartResponse
+}
+
+export interface TransactionChartResponse {
+  meta: {
+    total: number,
+    offset: number,
+    limit: number
+  },
+  message: string,
+  data: TransactionChartProps[]
+}
+
+export interface TransactionChartProps {
+  date: string,
+  total_transaction: number,
+  total_member: number
+}
