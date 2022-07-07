@@ -1,4 +1,27 @@
-import { ReduxStatus } from "../types";
+import { ReduxStatus, MetaProps } from "../types";
+
+
+export interface CustomerState {
+  status: ReduxStatus;
+  error: any;
+  data: CustomerResponse;
+}
+
+export interface CustomerResponse {
+  meta: MetaProps;
+  message: string;
+  data: CustomerProps[]
+}
+
+export interface CustomerProps {
+  id: number,
+  name?: string,
+  email?: string,
+  phone?: string,
+  register_date: string,
+  last_purchase: string,
+  status: boolean
+}
 
 export interface CustomerTotalState {
   status: ReduxStatus;

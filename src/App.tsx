@@ -84,13 +84,13 @@ import RequestWithdrawPage from "./views/Finance/Withdraw/request.page";
 import CustomerListPage from "./views/Customer/list.page";
 
 //profil
-import ProfilUser from "./views/Profile/User/Profil";
-import UbahSandiUser from "./views/Profile/User/ResetPassword";
-import ProfilMerchant from "./views/Profile/Merchant/Profil";
-import UbahSandiMerchant from "./views/Profile/Merchant/ResetPassword";
+import ProfilUser from "./views/Profile/User/Profil/index";
+import UbahSandiUser from "./views/Profile/User/ResetPassword/index";
+import ProfilMerchant from "./views/Profile/Merchant/Profil/index";
+import UbahSandiMerchant from "./views/Profile/Merchant/ResetPassword/index";
 
 //help
-import HelpPage from "./views/Help";
+import HelpPage from "./views/Help/index";
 
 // const RouteGuard = (element, path) => {
 //   if (checkPermision()) {
