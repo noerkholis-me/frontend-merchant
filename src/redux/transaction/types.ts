@@ -45,3 +45,64 @@ export interface ActiveBalanceResponse {
     total_active_balance: string
   }
 }
+
+// Total Transaction Dashboard
+export interface TransactionTotalState {
+  status: ReduxStatus;
+  error: any;
+  data: TransactionTotalResponse
+}
+
+export interface TransactionTotalResponse {
+  meta: {
+    total: number,
+    offset: number,
+    limit: number
+  },
+  message: string,
+  data: {
+    total_transaction: number,
+  }
+}
+
+// Total Transaction Amount Dashboard
+export interface TransactionAmountState {
+  status: ReduxStatus;
+  error: any;
+  data: TransactionAmountResponse
+}
+
+export interface TransactionAmountResponse {
+  meta: {
+    total: number,
+    offset: number,
+    limit: number
+  },
+  message: string,
+  data: {
+    total_transaction_amount: number,
+  }
+}
+
+// Total Transaction Amount Dashboard
+export interface TransactionChartState {
+  status: ReduxStatus;
+  error: any;
+  data: TransactionChartResponse
+}
+
+export interface TransactionChartResponse {
+  meta: {
+    total: number,
+    offset: number,
+    limit: number
+  },
+  message: string,
+  data: TransactionChartProps[]
+}
+
+export interface TransactionChartProps {
+  date: string,
+  total_transaction: number,
+  total_member: number
+}

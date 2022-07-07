@@ -1,5 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { WithdrawState } from "./types";
+import { WithdrawState, WithdrawTotalState } from "./types";
 import ApiService from "src/services/ApiService";
 import { getToken } from "src/helper/generalFunction";
 
@@ -83,6 +83,43 @@ export const createRequestWithdraw = createAsyncThunk(
           status: "error",
           error: err,
         } as unknown as WithdrawState;
+    }
+  }
+);
+
+export const getWithdrawalTotal = createAsyncThunk(
+  "withdraw/dashboard/total",
+  async ({ start_date, end_date }: { start_date: string, end_date: string }) => {
+    try {
+      const config = {
+        headers: {
+          token: getToken(),
+        },
+      };
+      const response = await ApiService.get(
+        `${process.env.REACT_APP_API_URL}/merchant/dashboard/total-withdraw?start_date=${start_date}&end_date=${end_date}`,
+        config
+      );
+      if (response && response.data) {
+        return {
+          data: response.data,
+          status: "success",
+          error: null,
+        } as unknown as WithdrawTotalState;
+      } else {
+        return {
+          data: response.data?.message,
+          status: "empty",
+          error: null,
+        } as unknown as WithdrawTotalState;
+      }
+    } catch (err) {
+      if (err)
+        return {
+          data: "Something went wrong!",
+          status: "error",
+          error: err,
+        } as unknown as WithdrawTotalState;
     }
   }
 );
