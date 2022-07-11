@@ -159,7 +159,7 @@ const CustomerListPage = () => {
             ? customers.meta.total
             : 0
         }
-        onChangePage={(page) => setOffset(page)}
+        onChangePage={(page) => setOffset(page - 1)}
         onChangeRowsPerPage={(currentRowsPerPage) =>
           setLimit(currentRowsPerPage)
         }
@@ -189,32 +189,5 @@ const CustomerListPage = () => {
     </MerchantLayout>
   );
 };
-
-const dummy = [
-  {
-    name: "Galih",
-    email: "galih@gmail.com",
-    phone: "0765567788334",
-    register: "2 June 2022",
-    last_order: "15 June 2022",
-    is_active: true,
-  },
-  {
-    name: "Faki Naki",
-    email: "fikinaki@gmail.com",
-    phone: "0765567788334",
-    register: "10 June 2022",
-    last_order: "14 June 2022",
-    is_active: true,
-  },
-  {
-    name: "Faki Naki",
-    email: "fikinaki@gmail.com",
-    phone: "0765567788334",
-    register: "10 June 2022",
-    last_order: "14 June 2022",
-    is_active: false,
-  },
-];
 
 export default CustomerListPage;
