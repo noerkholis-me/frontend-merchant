@@ -52,6 +52,23 @@ const features: MenuTypes[] = [
     ],
   },
   {
+    id: "kasir",
+    text: "Kasir",
+    path: "#",
+    type: "collapse",
+    permission: ["Banner@is_view"],
+    icon: IcInfo,
+    children: [
+      {
+        id: "sesikasir",
+        text: "Sesi Kasir",
+        path: "/kasir/sesi-kasir",
+        type: "item",
+        permission: ["Banner@is_view"],
+      },
+    ],
+  },
+  {
     id: "customer",
     text: "Customer",
     path: "#",
