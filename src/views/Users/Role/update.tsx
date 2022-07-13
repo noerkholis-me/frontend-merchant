@@ -1,10 +1,10 @@
-import React from 'react';
-import MerchantLayout from 'src/components/Layouts/MerchantLayout';
-import UserGroups from '../layout';
-import { Box, Checkbox } from '@mui/material';
-import { NormalText } from 'src/components/styled/text.styled';
-import { Button } from 'src/components/styled/button.styled';
-import InputField from 'src/components/Inputs/InputField';
+import React from "react";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import UserGroups from "../layout";
+import { Box, Checkbox, Stack, Switch } from "@mui/material";
+import { NormalText } from "src/components/styled/text.styled";
+import { Button } from "src/components/styled/button.styled";
+import InputField from "src/components/Inputs/InputField";
 import {
   Table,
   TableBody,
@@ -12,16 +12,16 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-} from '@mui/material';
-import { useNavigate, useParams } from 'react-router-dom';
-import useRedux from 'src/redux/useRedux';
+} from "@mui/material";
+import { useNavigate, useParams } from "react-router-dom";
+import useRedux from "src/redux/useRedux";
 import {
   showRole,
   ShowRoleProps,
   updateRole,
-} from 'src/redux/role/roleService';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+} from "src/redux/role/roleService";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 interface FeaturesProps {
   feature_id: number;
@@ -42,8 +42,9 @@ const UpdateRolePage = () => {
   } = useRedux();
 
   const [payload, setPayload] = React.useState({
-    name: '',
-    description: '',
+    name: "",
+    description: "",
+    is_cashier: false,
     features: [],
   });
   const [complete, setComplete] = React.useState(false);
@@ -54,7 +55,7 @@ const UpdateRolePage = () => {
 
   const checkFeaturesEmpty = () => {
     return features.find(
-      (x) => x.is_view || x.is_add || x.is_edit || x.is_delete,
+      (x) => x.is_view || x.is_add || x.is_edit || x.is_delete
     );
   };
 
@@ -72,12 +73,16 @@ const UpdateRolePage = () => {
       thunkDispatch(updateRole(reqPayload))
         .unwrap()
         .then((res) => {
-          toast.success('Berhasil menyimpan role');
-          navigate('/users/roles');
+          if (res && res.status === "success") {
+            toast.success(res.data.message);
+            navigate("/users/roles");
+          } else if (res && res.status === "error") {
+            toast.error(res.error.response.data.message);
+          }
         })
         .catch((err) => {
-          toast.error('Gagal menyimpan role');
-          console.log('Error', err);
+          toast.error("Gagal menyimpan role");
+          console.log("Error", err);
         });
     }
   };
@@ -87,7 +92,7 @@ const UpdateRolePage = () => {
       showRole({
         role_id: id,
         access_token: Auth.data.access_token,
-      } as unknown as ShowRoleProps),
+      } as unknown as ShowRoleProps)
     )
       .unwrap()
       .then((res) => {
@@ -100,21 +105,22 @@ const UpdateRolePage = () => {
           name: result.name,
           description: result.description,
           features: result.features,
+          is_cashier: result.is_cashier,
         });
         console.log(payload);
         setFeatures(result.features);
         var tempSelectAll = new Array<boolean>(result.features.length).fill(
-          false,
+          false
         );
         setSelectAll(tempSelectAll);
       })
-      .catch((err: any) => console.log('Err', err));
+      .catch((err: any) => console.log("Err", err));
   }, []);
 
   React.useEffect(() => {
     if (
-      payload.name !== '' &&
-      payload.description !== '' &&
+      payload.name !== "" &&
+      payload.description !== "" &&
       payload.name.length <= 50 &&
       payload.description.length <= 100
     ) {
@@ -130,13 +136,13 @@ const UpdateRolePage = () => {
       <UserGroups tabActive={1}>
         <Box
           sx={{
-            height: '100%',
-            backgroundColor: 'white',
-            justifyContent: 'center',
-            border: '0 solid rgba(0,0,0,.125)',
-            borderRadius: '0.25rem',
-            padding: '10px',
-            boxShadow: '0 0 1px rgb(0 0 0 / 13%), 0 1px 3px rgb(0 0 0 / 20%)',
+            height: "100%",
+            backgroundColor: "white",
+            justifyContent: "center",
+            border: "0 solid rgba(0,0,0,.125)",
+            borderRadius: "0.25rem",
+            padding: "10px",
+            boxShadow: "0 0 1px rgb(0 0 0 / 13%), 0 1px 3px rgb(0 0 0 / 20%)",
           }}
         >
           <NormalText margin="20px 0 20px 0" fontWeight="bold" fontSize="20px">
@@ -149,52 +155,61 @@ const UpdateRolePage = () => {
               setPayload({ ...payload, name: e.target.value })
             }
             validationText={
-              payload.name === ''
-                ? 'Wajib diisi'
+              payload.name === ""
+                ? "Wajib diisi"
                 : payload.name.length > 50
-                ? 'Maks 50 karakter nama role'
-                : ''
+                ? "Maks 50 karakter nama role"
+                : ""
             }
             validationType={
               (submitted && !payload.name) || payload.name.length > 50
-                ? 'ERROR'
-                : ''
+                ? "ERROR"
+                : ""
             }
           />
-          <NormalText margin="10px 0 10px 0">Short Description *</NormalText>
+          <NormalText margin="10px 0 10px 0">Deskripsi Singkat *</NormalText>
           <InputField
             value={payload.description}
             onChange={(e: any) =>
               setPayload({ ...payload, description: e.target.value })
             }
             validationText={
-              payload.description === ''
-                ? 'Wajib diisi'
+              payload.description === ""
+                ? "Wajib diisi"
                 : payload.description.length > 100
-                ? 'Maks 100 karakter deskripsi singkat '
-                : ''
+                ? "Maks 100 karakter deskripsi singkat "
+                : ""
             }
             validationType={
               (submitted && !payload.description) ||
               payload.description.length > 100
-                ? 'ERROR'
-                : ''
+                ? "ERROR"
+                : ""
             }
           />
-          <Box sx={{ margin: '0 0 20px 0' }}>
+          <Stack direction={"row"} spacing={2} alignItems={"center"}>
+            <NormalText>Akses POS?</NormalText>
+            <Switch
+              value={payload.is_cashier}
+              onChange={(e) =>
+                setPayload({ ...payload, is_cashier: !payload.is_cashier })
+              }
+            />
+          </Stack>
+          <Box sx={{ margin: "15px 0 20px 0" }}>
             <NormalText>Daftar Fitur diaktifkan *</NormalText>
-            {featuresEmpty && (
-              <NormalText color={'#f12147'} fontSize={'12px'}>
+            {featuresEmpty && !payload.is_cashier && (
+              <NormalText color={"#f12147"} fontSize={"12px"}>
                 Mohon pilih minimal 1 fitur
               </NormalText>
             )}
-            <TableContainer sx={{ margin: '10px 0 0 0' }}>
+            <TableContainer sx={{ margin: "10px 0 0 0" }}>
               <Table
                 sx={{ minWidth: 650 }}
                 size="small"
                 aria-label="a dense table"
               >
-                <TableHead sx={{ background: '#f1f1f1', fontWeight: 'bold' }}>
+                <TableHead sx={{ background: "#f1f1f1", fontWeight: "bold" }}>
                   <TableRow>
                     <TableCell>Menu</TableCell>
                     <TableCell align="right">Pilih Semua</TableCell>
@@ -208,7 +223,7 @@ const UpdateRolePage = () => {
                   {features.map((row, index) => (
                     <TableRow
                       key={row.feature_id}
-                      sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+                      sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
                     >
                       <TableCell component="th" scope="row">
                         {row.feature_name}
@@ -290,19 +305,19 @@ const UpdateRolePage = () => {
               </Table>
             </TableContainer>
           </Box>
-          {featuresEmpty || (submitted && !complete) ? (
-            <NormalText color={'#f12147'} fontSize={'12px'}>
+          {submitted && !complete ? (
+            <NormalText color={"#f12147"} fontSize={"12px"}>
               Form yang diisi belum lengkap
             </NormalText>
           ) : null}
           <Button
             variant="danger"
             margin="0 10px 0 0"
-            onClick={() => navigate('/users/roles')}
+            onClick={() => navigate("/users/roles")}
           >
             Kembali
           </Button>
-          <Button variant={'primary'} onClick={() => handleSubmit()}>
+          <Button variant={"primary"} onClick={() => handleSubmit()}>
             Save
           </Button>
         </Box>
