@@ -1,10 +1,10 @@
-import React from 'react';
-import MerchantLayout from 'src/components/Layouts/MerchantLayout';
-import UserGroups from '../layout';
-import { Box, Checkbox } from '@mui/material';
-import { NormalText } from 'src/components/styled/text.styled';
-import { Button } from 'src/components/styled/button.styled';
-import InputField from 'src/components/Inputs/InputField';
+import React from "react";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import UserGroups from "../layout";
+import { Box, Checkbox, Stack, Switch } from "@mui/material";
+import { NormalText } from "src/components/styled/text.styled";
+import { Button } from "src/components/styled/button.styled";
+import InputField from "src/components/Inputs/InputField";
 import {
   Table,
   TableBody,
@@ -12,15 +12,15 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-} from '@mui/material';
-import { useNavigate } from 'react-router-dom';
-import useRedux from 'src/redux/useRedux';
-import { getFeatures } from 'src/redux/feature/feature.services';
-import { createRole } from 'src/redux/role/roleService';
-import { CreateRoleTypes } from 'src/redux/role/types';
-import { ToastContainer, toast } from 'react-toastify';
-import { isAuthenticated } from 'src/helper/generalFunction';
-import 'react-toastify/dist/ReactToastify.css';
+} from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import useRedux from "src/redux/useRedux";
+import { getFeatures } from "src/redux/feature/feature.services";
+import { createRole } from "src/redux/role/roleService";
+import { CreateRoleTypes } from "src/redux/role/types";
+import { ToastContainer, toast } from "react-toastify";
+import { isAuthenticated } from "src/helper/generalFunction";
+import "react-toastify/dist/ReactToastify.css";
 
 interface FeaturesProps {
   feature_id: number;
@@ -40,8 +40,9 @@ const AddRolePage = () => {
   } = useRedux();
 
   const [payload, setPayload] = React.useState<CreateRoleTypes>({
-    name: '',
-    description: '',
+    name: "",
+    description: "",
+    is_cashier: false,
     features: [],
   } as unknown as CreateRoleTypes);
   const [complete, setComplete] = React.useState(false);
@@ -52,13 +53,13 @@ const AddRolePage = () => {
 
   React.useEffect(() => {
     if (!isAuthenticated()) {
-      navigate('/login');
+      navigate("/login");
     }
   }, []);
 
   const checkFeaturesEmpty = () => {
     return features.find(
-      (x) => x.is_view || x.is_add || x.is_edit || x.is_delete,
+      (x) => x.is_view || x.is_add || x.is_edit || x.is_delete
     );
   };
 
@@ -75,20 +76,24 @@ const AddRolePage = () => {
       thunkDispatch(createRole(reqPayload))
         .unwrap()
         .then((res) => {
-          toast.success('Berhasil menyimpan role');
-          navigate('/users/roles');
+          if (res && res.status === "success") {
+            toast.success("Berhasil menyimpan role");
+            navigate("/users/roles");
+          } else if (res && res.status === "error") {
+            toast.error(res.error.response.data.message);
+          }
         })
         .catch((err) => {
-          toast.success('Gagal menyimpan role');
-          console.log('Error', err);
+          toast.error("Gagal menyimpan role");
+          console.log("Error", err);
         });
     }
   };
 
   React.useEffect(() => {
     if (
-      payload.name !== '' &&
-      payload.description !== '' &&
+      payload.name !== "" &&
+      payload.description !== "" &&
       payload.name.length <= 50 &&
       payload.description.length <= 100
     ) {
@@ -103,7 +108,7 @@ const AddRolePage = () => {
       .unwrap()
       .then((res) => {
         var temp: any = [];
-        if (res && res.status === 'success')
+        if (res && res.status === "success")
           res.data.data.forEach((item) => {
             temp.push({
               feature_id: item.id,
@@ -128,13 +133,13 @@ const AddRolePage = () => {
       <UserGroups tabActive={1}>
         <Box
           sx={{
-            height: '100%',
-            backgroundColor: 'white',
-            justifyContent: 'center',
-            border: '0 solid rgba(0,0,0,.125)',
-            borderRadius: '0.25rem',
-            padding: '10px',
-            boxShadow: '0 0 1px rgb(0 0 0 / 13%), 0 1px 3px rgb(0 0 0 / 20%)',
+            height: "100%",
+            backgroundColor: "white",
+            justifyContent: "center",
+            border: "0 solid rgba(0,0,0,.125)",
+            borderRadius: "0.25rem",
+            padding: "10px",
+            boxShadow: "0 0 1px rgb(0 0 0 / 13%), 0 1px 3px rgb(0 0 0 / 20%)",
           }}
         >
           <NormalText margin="20px 0 20px 0" fontWeight="bold" fontSize="20px">
@@ -146,51 +151,60 @@ const AddRolePage = () => {
               setPayload({ ...payload, name: e.target.value })
             }
             validationText={
-              payload.name === ''
-                ? 'Wajib diisi'
+              payload.name === ""
+                ? "Wajib diisi"
                 : payload.name.length > 50
-                ? 'Maks 50 karakter nama role'
-                : ''
+                ? "Maks 50 karakter nama role"
+                : ""
             }
             validationType={
               (submitted && !payload.name) || payload.name.length > 50
-                ? 'ERROR'
-                : ''
+                ? "ERROR"
+                : ""
             }
           />
-          <NormalText margin="10px 0 10px 0">Short Description *</NormalText>
+          <NormalText margin="10px 0 10px 0">Deskripsi singkat *</NormalText>
           <InputField
             onChange={(e: any) =>
               setPayload({ ...payload, description: e.target.value })
             }
             validationText={
-              payload.description === ''
-                ? 'Wajib diisi'
+              payload.description === ""
+                ? "Wajib diisi"
                 : payload.description.length > 100
-                ? 'Maks 100 karakter deksripsi singkat'
-                : ''
+                ? "Maks 100 karakter deksripsi singkat"
+                : ""
             }
             validationType={
               (submitted && !payload.description) ||
               payload.description.length > 100
-                ? 'ERROR'
-                : ''
+                ? "ERROR"
+                : ""
             }
           />
-          <Box sx={{ margin: '0 0 20px 0' }}>
+          <Stack direction={"row"} spacing={2} alignItems={"center"}>
+            <NormalText>Akses POS?</NormalText>
+            <Switch
+              value={payload.is_cashier}
+              onChange={(e) =>
+                setPayload({ ...payload, is_cashier: !payload.is_cashier })
+              }
+            />
+          </Stack>
+          <Box sx={{ margin: "15px 0 20px 0" }}>
             <NormalText>Daftar Fitur diaktifkan *</NormalText>
-            {featuresEmpty && (
-              <NormalText color={'#f12147'} fontSize={'12px'}>
+            {featuresEmpty && !payload.is_cashier && (
+              <NormalText color={"#f12147"} fontSize={"12px"}>
                 Mohon memilih minimal 1 fitur
               </NormalText>
             )}
-            <TableContainer sx={{ margin: '10px 0 0 0' }}>
+            <TableContainer sx={{ margin: "10px 0 0 0" }}>
               <Table
                 sx={{ minWidth: 650 }}
                 size="small"
                 aria-label="a dense table"
               >
-                <TableHead sx={{ background: '#f1f1f1', fontWeight: 'bold' }}>
+                <TableHead sx={{ background: "#f1f1f1", fontWeight: "bold" }}>
                   <TableRow>
                     <TableCell>Menu</TableCell>
                     <TableCell align="right">Pilih Semua</TableCell>
@@ -204,7 +218,7 @@ const AddRolePage = () => {
                   {features.map((row, index) => (
                     <TableRow
                       key={row.feature_id}
-                      sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+                      sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
                     >
                       <TableCell component="th" scope="row">
                         {row.feature_name}
@@ -286,19 +300,19 @@ const AddRolePage = () => {
               </Table>
             </TableContainer>
           </Box>
-          {featuresEmpty || (submitted && !complete) ? (
-            <NormalText color={'#f12147'} fontSize={'12px'}>
+          {submitted && !complete && (
+            <NormalText color={"#f12147"} fontSize={"12px"}>
               Form yang diisi belum lengkap
             </NormalText>
-          ) : null}
+          )}
           <Button
             variant="danger"
             margin="10px 10px 0 0"
-            onClick={() => navigate('/users/roles')}
+            onClick={() => navigate("/users/roles")}
           >
             Batal
           </Button>
-          <Button variant={'primary'} onClick={() => handleSubmit()}>
+          <Button variant={"primary"} onClick={() => handleSubmit()}>
             Simpan
           </Button>
         </Box>

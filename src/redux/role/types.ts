@@ -36,6 +36,7 @@ export interface RoleData {
     isDeleted: boolean | null,
     name: string,
     key: string,
+    is_cashier: boolean,
     description: string,
     merchant_id: string
     features?: any
@@ -46,6 +47,7 @@ export interface CreateRoleTypes {
     name: string;
     access_token: string;
     key: string;
+    is_cashier: boolean;
     description: string;
     features: FeatureProps[]
 }

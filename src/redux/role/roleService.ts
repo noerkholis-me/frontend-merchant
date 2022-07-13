@@ -81,9 +81,9 @@ export const showRole = createAsyncThunk('role/show', async (props: ShowRoleProp
 
 export const createRole = createAsyncThunk('role/post', async (props: CreateRoleTypes) => {
     try {
-        const { key, description, features, name } = props;
+        const { key, description, features, name, is_cashier } = props;
         const response = await axios.post(process.env.REACT_APP_API_URL + '/merchant/role', JSON.stringify({
-            key, name, description, features
+            key, name, description, features, is_cashier
         }), {
             headers: {
                 api_key: process.env.REACT_APP_API_KEY,
@@ -116,9 +116,9 @@ export const createRole = createAsyncThunk('role/post', async (props: CreateRole
 })
 export const updateRole = createAsyncThunk('role/update', async (props: CreateRoleTypes) => {
     try {
-        const { key, description, features, name } = props;
+        const { key, description, features, name, is_cashier } = props;
         const response = await axios.put(`${process.env.REACT_APP_API_URL}/merchant/role/${props.id}/updaterole`, JSON.stringify({
-            key, name, description, features
+            key, name, description, features, is_cashier
         }), {
             headers: {
                 api_key: process.env.REACT_APP_API_KEY,

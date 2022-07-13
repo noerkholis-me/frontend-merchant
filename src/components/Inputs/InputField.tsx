@@ -32,6 +32,7 @@ export interface InputProps {
   defaultValue?: any;
   style?: CSSProperties;
   inputDirection?: string;
+  onKeyUp?: React.KeyboardEventHandler<HTMLInputElement> | undefined;
 }
 export const InputField: FC<InputProps> = ({
   id,
@@ -51,12 +52,17 @@ export const InputField: FC<InputProps> = ({
   disabled,
   style,
   defaultValue,
-  inputDirection
+  inputDirection,
+  onKeyUp,
 }) => {
   return (
     <Stack margin={margin} direction="column">
       <BorderInput
-        style={validationType ? { border: "1px solid #d51f40", margin: '0 0 5px 0' } : style}
+        style={
+          validationType
+            ? { border: "1px solid #d51f40", margin: "0 0 5px 0" }
+            : style
+        }
       >
         <Label>{label}</Label>
         <Input
@@ -80,6 +86,7 @@ export const InputField: FC<InputProps> = ({
           defaultValue={defaultValue}
           disabled={disabled}
           onInvalid={onInvalid}
+          onKeyUp={onKeyUp}
           autoFocus={validationType ? true : false}
         />
       </BorderInput>
@@ -98,7 +105,7 @@ export const InputField: FC<InputProps> = ({
             fontSize="12px"
             fontStyle="normal"
             fontWeight="400"
-            margin={'0 0 5px 0'}
+            margin={"0 0 5px 0"}
           >
             {validationText}
           </NormalText>
