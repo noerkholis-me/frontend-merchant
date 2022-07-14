@@ -56,7 +56,7 @@ const features: MenuTypes[] = [
     text: "Kasir",
     path: "#",
     type: "collapse",
-    permission: ["Banner@is_view"],
+    permission: ["Cashier History@is_view"],
     icon: IcInfo,
     children: [
       {
@@ -64,7 +64,7 @@ const features: MenuTypes[] = [
         text: "Sesi Kasir",
         path: "/kasir/sesi-kasir",
         type: "item",
-        permission: ["Banner@is_view"],
+        permission: ["Cashier History@is_view"],
       },
     ],
   },
