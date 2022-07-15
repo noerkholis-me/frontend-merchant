@@ -24,25 +24,25 @@ const BannerPage = () => {
   const columns = [
     {
       name: 'Nama Kasir',
-      selector: (row: any) => row.banner_name,
+      selector: (row: any) => row.cashier_name,
       sortable: true,
       center: true,
     },
     {
       name: 'Toko',
-      cell: (row: any) => row.banner_name,
+      cell: (row: any) => row.store_name,
       sortable: true,
       center: true,
     },
     {
       name: 'Waktu Buka Kasir',
-      cell: (row: any) => moment(row.date_to).format('DD MMMM YYYY HH:mm'),
+      cell: (row: any) => moment(new Date(row.start_time)).format('HH:mm'),
       sortable: true,
       center: true,
     },
     {
       name: 'Kode Sesi',
-      cell: (row: any) => row.banner_name,
+      cell: (row: any) => row.session_code,
       sortable: true,
       center: true,
     },
