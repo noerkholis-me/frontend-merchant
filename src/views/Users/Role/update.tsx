@@ -100,12 +100,13 @@ const UpdateRolePage = () => {
           name: res?.data?.data?.name,
           description: res?.data?.data?.description,
           features: res?.data?.data?.features,
+          is_cashier: res?.data?.data?.is_cashier,
         };
         setPayload({
           name: result.name,
           description: result.description,
           features: result.features,
-          is_cashier: result.is_cashier,
+          is_cashier: result.is_cashier ?? false,
         });
         console.log(payload);
         setFeatures(result.features);
@@ -191,6 +192,7 @@ const UpdateRolePage = () => {
             <NormalText>Akses POS?</NormalText>
             <Switch
               value={payload.is_cashier}
+              checked={payload.is_cashier}
               onChange={(e) =>
                 setPayload({ ...payload, is_cashier: !payload.is_cashier })
               }
