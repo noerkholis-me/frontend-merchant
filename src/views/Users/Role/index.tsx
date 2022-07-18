@@ -118,9 +118,9 @@ const ListRoles = () => {
               </IconButton>
             )}
             <IconButton
-              aria-label="edit"
+              aria-label="view"
               color="warning"
-              onClick={() => navigate(`/users/roles/${item.id}/update`)}
+              onClick={() => navigate(`/users/roles/${item.id}/view`)}
             >
               <Search />
             </IconButton>
