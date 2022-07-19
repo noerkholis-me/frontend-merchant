@@ -328,13 +328,13 @@ const features: MenuTypes[] = [
         type: "item",
         permission: ["App Setting@is_view"],
       },
-      // {
-      //   id: "loyaltysetting",
-      //   text: "Pengaturan Loyalti",
-      //   path: "/setting/loyaltysetting",
-      //   type: "item",
-      //   permission: ["Loyalty Setting@is_view"],
-      // },
+      {
+        id: "loyaltysetting",
+        text: "Pengaturan Loyalti",
+        path: "/setting/loyaltysetting",
+        type: "item",
+        permission: ["Loyalty Setting@is_view"],
+      },
     ],
   },
 ];
