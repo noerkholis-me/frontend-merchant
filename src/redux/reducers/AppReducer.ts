@@ -27,6 +27,7 @@ import { LoyaltyReducer } from "../loyaltySettings";
 import { ProfileReducer } from "../profile";
 import StoreState from "../state";
 import { AppOptionReducer } from "../appOption/appoption.reducer";
+import { SesiKasirReducer } from "../sesiKasir";
 
 const AppReducer = persistCombineReducers<StoreState>(
   {
@@ -70,6 +71,7 @@ const AppReducer = persistCombineReducers<StoreState>(
     LoyaltySetting: LoyaltyReducer,
     AppOption: AppOptionReducer,
     Profile: ProfileReducer,
+    SesiKasir: SesiKasirReducer,
   }
 );
 
