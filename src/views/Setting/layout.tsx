@@ -29,11 +29,11 @@ const UserGroups = ({ tabActive, children }: Props) => {
             Pengaturan Biaya
           </Tab>
         )}
-        {/* {checkPermission("Loyalty Setting", "is_view") && (
+        {checkPermission("Loyalty Setting", "is_view") && (
           <Tab value={2} onClick={() => navigate("/setting/loyaltysetting")}>
             Pengaturan Loyalti
           </Tab>
-        )} */}
+        )}
       </TabsList>
       <TabPanel value={0}>
         <StyledBox>{tabActive === 0 && children}</StyledBox>
@@ -41,9 +41,9 @@ const UserGroups = ({ tabActive, children }: Props) => {
       <TabPanel value={1}>
         <StyledBox>{tabActive === 1 && children}</StyledBox>
       </TabPanel>
-      {/* <TabPanel value={2}>
+      <TabPanel value={2}>
         <StyledBox>{tabActive === 2 && children}</StyledBox>
-      </TabPanel> */}
+      </TabPanel>
     </TabsUnstyled>
   );
 };
