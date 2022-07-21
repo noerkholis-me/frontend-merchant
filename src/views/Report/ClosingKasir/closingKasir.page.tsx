@@ -3,25 +3,52 @@ import MerchantLayout from 'src/components/Layouts/MerchantLayout';
 import { NormalText } from 'src/components/styled/text.styled';
 import { Button } from 'src/components/styled/button.styled';
 import Tables from 'src/components/Table/tableData';
-import { Box, Stack, Grid } from '@mui/material';
+import { Box, Stack, Grid, InputBase } from '@mui/material';
 import InputDate from 'src/components/Inputs/DatePicker';
 import { IconArrowDownCircle, IconArrowUpCircle } from '@tabler/icons';
 import Dropdown from 'src/components/Inputs/Dropdown';
 import OrderGroups from '../layout';
 import { formatCurrency, getToken } from 'src/helper/generalFunction';
 import useRedux from 'src/redux/useRedux';
-import {
-  getTransactions,
-  TransactionData,
-  TransactionResponse,
-  getActiveBalance,
-  ActiveBalanceResponse,
-} from 'src/redux/transaction';
+import { getList, ClosingResponseProps } from 'src/redux/closingCashierReport';
 import moment from 'moment';
 import 'moment/locale/id';
 import axios, { AxiosRequestConfig } from 'axios';
-import FilterStore from 'src/views/Order/storeFilter';
 moment.locale('id');
+import { styled, alpha } from '@mui/material/styles';
+
+const Search = styled('div')(({ theme }) => ({
+  position: 'relative',
+  borderRadius: '5px',
+  border: '1px solid #aaa',
+  backgroundColor: alpha(theme.palette.common.white, 0.15),
+  '&:hover': {
+    backgroundColor: alpha(theme.palette.common.white, 0.25),
+  },
+  marginLeft: 0,
+  width: '230px',
+  height: '45px',
+  marginTop: '10px',
+  [theme.breakpoints.down('sm')]: {
+    marginTop: '10px',
+    maxWidth: 'unset',
+    width: '230px',
+  },
+}));
+
+const StyledInputBase = styled(InputBase)(({ theme }) => ({
+  color: 'inherit',
+  '& .MuiInputBase-input': {
+    fontSize: '14px',
+    padding: theme.spacing(1, 1, 1, 1),
+    transition: theme.transitions.create('width'),
+    width: '100%',
+    [theme.breakpoints.down('sm')]: {
+      maxWidth: 'unset',
+      width: '100%',
+    },
+  },
+}));
 
 const TransactionReportPage = () => {
   const {
@@ -37,17 +64,15 @@ const TransactionReportPage = () => {
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [limit, setLimit] = useState(10);
+  const [filter, setFilter] = useState('');
   const [filterStore, setFilterStore] = useState(0);
-  const [transactions, setTransactions] = useState<TransactionResponse>();
-  const [activeBalance, setActiveBalance] = useState<ActiveBalanceResponse>();
+  const [transactions, setTransactions] = useState<ClosingResponseProps>();
   const [filterPayload, setFilterPayload] = React.useState<{
     start_date?: string;
     end_date?: string;
-    status?: 'IN' | 'OUT' | '';
   }>({
     start_date: undefined,
     end_date: undefined,
-    status: '',
   });
 
   const handleExport = async () => {
@@ -65,9 +90,7 @@ const TransactionReportPage = () => {
       : null;
     let url = `/merchant/finance/transaction/download?${
       startDate ? `&start_date=${startDate}` : ''
-    }${endDate ? `&end_date=${endDate}` : ''}${
-      filterPayload.status ? `&status=${filterPayload.status}` : ''
-    }`;
+    }${endDate ? `&end_date=${endDate}` : ''}`;
     const config: AxiosRequestConfig = {
       method: 'GET',
       url: `${process.env.REACT_APP_API_URL}${url}`,
@@ -107,7 +130,7 @@ const TransactionReportPage = () => {
       );
     }
     thunkDispatch(
-      getTransactions({
+      getList({
         end_date: filterPayload.end_date
           ? moment(filterPayload.end_date).format('YYYY-MM-DD')
           : '',
@@ -116,8 +139,8 @@ const TransactionReportPage = () => {
         start_date: filterPayload.start_date
           ? moment(filterPayload.start_date).format('YYYY-MM-DD')
           : null,
-        status: filterPayload.status,
         store_id: storeId,
+        filter: filter,
       }),
     )
       .unwrap()
@@ -143,41 +166,31 @@ const TransactionReportPage = () => {
         selected_store && selected_store.id ? selected_store.id : '',
       );
     }
-    thunkDispatch(getActiveBalance(storeId))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status === 'success') {
-          setActiveBalance(res.data);
-        }
-      })
-      .catch((err) => {
-        console.log('ERR', err);
-      });
   }, [selected_store]);
 
   React.useEffect(() => {
     fetchTransactions();
-  }, [limit, offset, selected_store, filterStore]);
+  }, [limit, offset, selected_store, filterStore, filter]);
 
   const columns = [
     {
       name: 'Nama Kasir',
-      selector: (row: TransactionData) => row.reference_number,
+      selector: (row: any) => row.reference_number,
       sortable: true,
     },
     {
       name: 'Waktu Buka Kasir',
-      selector: (row: TransactionData) => row.date,
+      selector: (row: any) => row.date,
       sortable: true,
     },
     {
       name: 'Waktu Tutup Kasir',
-      selector: (row: TransactionData) => row.date,
+      selector: (row: any) => row.date,
       sortable: true,
     },
     {
       name: 'Kode Sesi',
-      cell: (row: TransactionData) => {
+      cell: (row: any) => {
         return row.transaction_type === 'TRANSACTION'
           ? 'Transaksi'
           : 'Penarikan Dana';
@@ -186,7 +199,7 @@ const TransactionReportPage = () => {
     },
     {
       name: 'Initial Cash',
-      cell: (row: TransactionData) => {
+      cell: (row: any) => {
         return row.transaction_type === 'TRANSACTION'
           ? 'Transaksi'
           : 'Penarikan Dana';
@@ -195,7 +208,7 @@ const TransactionReportPage = () => {
     },
     {
       name: 'Closing Cash (by System)',
-      cell: (row: TransactionData) => {
+      cell: (row: any) => {
         return row.transaction_type === 'TRANSACTION'
           ? 'Transaksi'
           : 'Penarikan Dana';
@@ -204,7 +217,7 @@ const TransactionReportPage = () => {
     },
     {
       name: 'Closing Cash (by Kasir)',
-      cell: (row: TransactionData) => {
+      cell: (row: any) => {
         return row.transaction_type === 'TRANSACTION'
           ? 'Transaksi'
           : 'Penarikan Dana';
@@ -213,7 +226,7 @@ const TransactionReportPage = () => {
     },
     {
       name: 'Margin Cash',
-      cell: (row: TransactionData) => {
+      cell: (row: any) => {
         return row.transaction_type === 'TRANSACTION'
           ? 'Transaksi'
           : 'Penarikan Dana';
@@ -222,7 +235,7 @@ const TransactionReportPage = () => {
     },
     {
       name: 'Notes',
-      cell: (row: TransactionData) => {
+      cell: (row: any) => {
         return row.status === 'IN' ? (
           <Stack direction={'row'} alignItems={'center'} spacing={1}>
             <IconArrowDownCircle color={'green'} />
@@ -271,6 +284,25 @@ const TransactionReportPage = () => {
                   }
                 />
               </Stack>
+            </Grid>
+          </Grid>
+          <Grid container margin={'20px 0 0 0'}>
+            <Grid item xs={12} sm={12} md={2}>
+              <NormalText fontSize="15px" fontWeight="bold">
+                Cari Nomor Resi
+              </NormalText>
+            </Grid>
+            <Grid item xs={12} sm={12} md={6}>
+              <Box width={'250px'}>
+                <Search>
+                  <StyledInputBase
+                    placeholder="Search Nomor Resi…"
+                    inputProps={{ 'aria-label': 'search' }}
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                  />
+                </Search>
+              </Box>
             </Grid>
           </Grid>
           <Grid container margin={'20px 0 0 0'}>
