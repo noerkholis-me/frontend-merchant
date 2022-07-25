@@ -23,6 +23,7 @@ import { LoyaltyState } from './loyaltySettings/types';
 import { AppOptionState } from './appOption/appoption.reducer';
 import { ProfileState } from './profile/types';
 import { SesiKasirState } from './sesiKasir/types';
+import { ClosingReportState } from './closingCashierReport/types';
 
 export default interface StoreState {
   Auth: AuthState;
@@ -50,4 +51,5 @@ export default interface StoreState {
   AppOption: AppOptionState;
   Profile: ProfileState;
   SesiKasir: SesiKasirState;
+  ClosingReport: ClosingReportState;
 }

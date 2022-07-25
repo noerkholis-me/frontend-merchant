@@ -7,7 +7,7 @@ import DashboardPage from './views/Dashboard/dashboard';
 import RolesPage from './views/Users/Role';
 import AddRolePage from './views/Users/Role/create';
 import UpdateRolePage from './views/Users/Role/update';
-import ViewRolePage from "./views/Users/Role/view";
+import ViewRolePage from './views/Users/Role/view';
 import StoreAccessPage from './views/Users/StoreAccess';
 import UserListPage from './views/Users/User';
 import AddUserPage from './views/Users/User/create';
@@ -74,6 +74,7 @@ import CancelOrders from './views/Order/cancelOrder';
 // Report
 import TransactionReportPage from './views/Report/Transaction/transaction.page';
 import OrderReportPage from './views/Report/Order/order.page';
+import ClosingKasirPage from './views/Report/ClosingKasir/closingKasir.page';
 
 //store access
 import StoreAccessAddPage from './views/Users/StoreAccess/create';
@@ -255,6 +256,8 @@ const App = () => {
       {/* Report Router */}
       <Route path="/report/transaction" element={<TransactionReportPage />} />
       <Route path="/report/order" element={<OrderReportPage />} />
+      <Route path="/report/closing-kasir" element={<ClosingKasirPage />} />
+
       {/* store akses */}
       <Route path="/users/store-access/add" element={<StoreAccessAddPage />} />
       {/* loyalty */}
