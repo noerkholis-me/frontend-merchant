@@ -1,101 +1,101 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
-import './App.css';
-import LoginPage from './views/Auth/login';
-import ActivatedPage from './views/Auth/activated';
-import ResetPasswordPage from './views/Auth/reset.password';
-import DashboardPage from './views/Dashboard/dashboard';
-import RolesPage from './views/Users/Role';
-import AddRolePage from './views/Users/Role/create';
-import UpdateRolePage from './views/Users/Role/update';
-import ViewRolePage from './views/Users/Role/view';
-import StoreAccessPage from './views/Users/StoreAccess';
-import UserListPage from './views/Users/User';
-import AddUserPage from './views/Users/User/create';
-import ViewUserPage from './views/Users/User/view';
-import EditUserPage from './views/Users/User/edit';
-import CreatePasswordPage from './views/Users/User/create.password';
-import StoreList from './views/Stores/Store/list';
-import StoreForm from './views/Stores/Store/form';
-import UpdateStoreForm from './views/Stores/Store/update';
-import DetailStore from './views/Stores/Store/view';
+import { Routes, Route, Navigate } from "react-router-dom";
+import "./App.css";
+import LoginPage from "./views/Auth/login";
+import ActivatedPage from "./views/Auth/activated";
+import ResetPasswordPage from "./views/Auth/reset.password";
+import DashboardPage from "./views/Dashboard/dashboard";
+import RolesPage from "./views/Users/Role";
+import AddRolePage from "./views/Users/Role/create";
+import UpdateRolePage from "./views/Users/Role/update";
+import ViewRolePage from "./views/Users/Role/view";
+import StoreAccessPage from "./views/Users/StoreAccess";
+import UserListPage from "./views/Users/User";
+import AddUserPage from "./views/Users/User/create";
+import ViewUserPage from "./views/Users/User/view";
+import EditUserPage from "./views/Users/User/edit";
+import CreatePasswordPage from "./views/Users/User/create.password";
+import StoreList from "./views/Stores/Store/list";
+import StoreForm from "./views/Stores/Store/form";
+import UpdateStoreForm from "./views/Stores/Store/update";
+import DetailStore from "./views/Stores/Store/view";
 // import TableTypeList from "./views/Stores/TableType/list";
 // import TableTypeForm from "./views/Stores/TableType/form";
 // import TableTypeUpdate from "./views/Stores/TableType/update";
 // import TableList from "./views/Stores/TableList/list";
 // import TableForm from "./views/Stores/TableList/form";
 // import TableUpdateForm from "./views/Stores/TableList/update";
-import BrandsPage from './views/Products/Brands';
-import ProductList from './views/Products/Product/list';
-import ProductView from './views/Products/Product/view';
-import ProductForm from './views/Products/Product/form';
-import ProductStoreList from './views/Products/ProductStore/list';
-import AssignStoreProduct from './views/Products/ProductStore/assign';
-import DetailProductStore from './views/Products/ProductStore/view';
-import AddBrandsPage from './views/Products/Brands/create';
-import ViewBrandsPage from './views/Products/Brands/view';
-import EditBrandsPage from './views/Products/Brands/create';
-import CategoryPage from './views/Products/Category';
-import AddCategoryPage from './views/Products/Category/create';
-import AddSubCategoryPage from './views/Products/Category/createSub';
-import ViewSubCategoryPage from './views/Products/Category/viewSub';
-import ViewCategoryPage from './views/Products/Category/view';
-import SequencePage from './views/Products/Category/sequence';
-import ProductUpdate from './views/Products/Product/update';
-import ProductAddOnList from './views/Products/ProductAddOn/list';
-import AssignProductAddOn from './views/Products/ProductAddOn/assign';
-import ViewProductAddOn from './views/Products/ProductAddOn/view';
-import BannerPage from './views/Informasi/Banner';
-import AddBannerPage from './views/Informasi/Banner/create';
-import ViewBannerPage from './views/Informasi/Banner/view';
-import EditBannerPage from './views/Informasi/Banner/create';
-import PickupPointPage from './views/Stores/PickupPoint';
-import CreatePickupPointPage from './views/Stores/PickupPoint/create';
-import ViewPickupPointPage from './views/Stores/PickupPoint/view';
-import UpdatePickupPointPage from './views/Stores/PickupPoint/create';
-import AppSettingPage from './views/Setting/appSetting';
-import FeeSettingPage from './views/Setting/feeSetting';
+import BrandsPage from "./views/Products/Brands";
+import ProductList from "./views/Products/Product/list";
+import ProductView from "./views/Products/Product/view";
+import ProductForm from "./views/Products/Product/form";
+import ProductStoreList from "./views/Products/ProductStore/list";
+import AssignStoreProduct from "./views/Products/ProductStore/assign";
+import DetailProductStore from "./views/Products/ProductStore/view";
+import AddBrandsPage from "./views/Products/Brands/create";
+import ViewBrandsPage from "./views/Products/Brands/view";
+import EditBrandsPage from "./views/Products/Brands/create";
+import CategoryPage from "./views/Products/Category";
+import AddCategoryPage from "./views/Products/Category/create";
+import AddSubCategoryPage from "./views/Products/Category/createSub";
+import ViewSubCategoryPage from "./views/Products/Category/viewSub";
+import ViewCategoryPage from "./views/Products/Category/view";
+import SequencePage from "./views/Products/Category/sequence";
+import ProductUpdate from "./views/Products/Product/update";
+import ProductAddOnList from "./views/Products/ProductAddOn/list";
+import AssignProductAddOn from "./views/Products/ProductAddOn/assign";
+import ViewProductAddOn from "./views/Products/ProductAddOn/view";
+import BannerPage from "./views/Informasi/Banner";
+import AddBannerPage from "./views/Informasi/Banner/create";
+import ViewBannerPage from "./views/Informasi/Banner/view";
+import EditBannerPage from "./views/Informasi/Banner/create";
+import PickupPointPage from "./views/Stores/PickupPoint";
+import CreatePickupPointPage from "./views/Stores/PickupPoint/create";
+import ViewPickupPointPage from "./views/Stores/PickupPoint/view";
+import UpdatePickupPointPage from "./views/Stores/PickupPoint/create";
+import AppSettingPage from "./views/Setting/appSetting";
+import FeeSettingPage from "./views/Setting/feeSetting";
 // Finances
-import BankPage from './views/Finance/Bank/bank.page';
-import WithdrawPage from './views/Finance/Withdraw/withdraw.page';
+import BankPage from "./views/Finance/Bank/bank.page";
+import WithdrawPage from "./views/Finance/Withdraw/withdraw.page";
 //setup PUP
-import PickupPointSetupPage from './views/Stores/PickupPointSetup';
-import CreatePickupPointSetupPage from './views/Stores/PickupPointSetup/create';
-import ViewPickupPointSetupPage from './views/Stores/PickupPointSetup/view';
-import UpdatePickupPointSetupPage from './views/Stores/PickupPointSetup/create';
-import NotFound from './views/NotFound';
+import PickupPointSetupPage from "./views/Stores/PickupPointSetup";
+import CreatePickupPointSetupPage from "./views/Stores/PickupPointSetup/create";
+import ViewPickupPointSetupPage from "./views/Stores/PickupPointSetup/view";
+import UpdatePickupPointSetupPage from "./views/Stores/PickupPointSetup/create";
+import NotFound from "./views/NotFound";
 
 //orders
-import NewOrders from './views/Order/newOrder';
-import ProcesOrders from './views/Order/procesOrder';
-import ReadyOrders from './views/Order/readyOrder';
-import SendOrders from './views/Order/sendOrder';
-import CompleteOrders from './views/Order/completeOrder';
-import CancelOrders from './views/Order/cancelOrder';
+import NewOrders from "./views/Order/newOrder";
+import ProcesOrders from "./views/Order/procesOrder";
+import ReadyOrders from "./views/Order/readyOrder";
+import SendOrders from "./views/Order/sendOrder";
+import CompleteOrders from "./views/Order/completeOrder";
+import CancelOrders from "./views/Order/cancelOrder";
 // Report
-import TransactionReportPage from './views/Report/Transaction/transaction.page';
-import OrderReportPage from './views/Report/Order/order.page';
-import ClosingKasirPage from './views/Report/ClosingKasir/closingKasir.page';
+import TransactionReportPage from "./views/Report/Transaction/transaction.page";
+import OrderReportPage from "./views/Report/Order/order.page";
+import ClosingKasirPage from "./views/Report/ClosingKasir/closingKasir.page";
 
 //store access
-import StoreAccessAddPage from './views/Users/StoreAccess/create';
+import StoreAccessAddPage from "./views/Users/StoreAccess/create";
 
 //loyalty
-import LoyaltyPageList from './views/Setting/loyalty';
-import LoyaltyPageCreate from './views/Setting/loyalty/create';
-import RequestWithdrawPage from './views/Finance/Withdraw/request.page';
-import CustomerListPage from './views/Customer/list.page';
+import LoyaltyPageList from "./views/Setting/loyalty";
+import LoyaltyPageCreate from "./views/Setting/loyalty/create";
+import RequestWithdrawPage from "./views/Finance/Withdraw/request.page";
+import CustomerListPage from "./views/Customer/list.page";
 
 //profil
-import ProfilUser from './views/Profile/User/Profil/index';
-import UbahSandiUser from './views/Profile/User/ResetPassword/index';
-import ProfilMerchant from './views/Profile/Merchant/Profil/index';
-import UbahSandiMerchant from './views/Profile/Merchant/ResetPassword/index';
+import ProfilUser from "./views/Profile/User/Profil/index";
+import UbahSandiUser from "./views/Profile/User/ResetPassword/index";
+import ProfilMerchant from "./views/Profile/Merchant/Profil/index";
+import UbahSandiMerchant from "./views/Profile/Merchant/ResetPassword/index";
 
 //help
-import HelpPage from './views/Help/index';
+import HelpPage from "./views/Help/index";
 
 //Kasir
-import SesiKasirPage from './views/Kasir/SesiKasir';
+import SesiKasirPage from "./views/Kasir/SesiKasir";
 
 // const RouteGuard = (element, path) => {
 //   if (checkPermision()) {
@@ -112,10 +112,7 @@ const App = () => {
       <Route path="/" element={<DashboardPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/activation" element={<ActivatedPage />} />
-      <Route
-        path="/reset-password/:token/:key"
-        element={<ResetPasswordPage />}
-      />
+      <Route path="/password-recovery/:key" element={<ResetPasswordPage />} />
       <Route path="/users/list" element={<UserListPage />} />
       <Route path="/users/list/add-user" element={<AddUserPage />} />
       <Route path="/users/roles" element={<RolesPage />} />
