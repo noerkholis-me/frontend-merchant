@@ -30,7 +30,7 @@ const OrderGroups = ({ tabActive, children }: Props) => {
               Laporan Transaksi
             </Tab>
           )}
-          {checkPermission('Transaction', 'is_view') && (
+          {checkPermission('Cashier Closing History', 'is_view') && (
             <Tab value={2} onClick={() => navigate('/report/closing-kasir')}>
               Closing Kasir
             </Tab>

@@ -278,7 +278,7 @@ const features: MenuTypes[] = [
         text: "Closing Kasir",
         path: "/report/closing-kasir",
         type: "item",
-        permission: ['Transaction@is_view'],
+        permission: ['Cashier Closing History@is_view'],
       },
     ],
   },

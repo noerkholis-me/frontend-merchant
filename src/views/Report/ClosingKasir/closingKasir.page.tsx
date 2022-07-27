@@ -88,9 +88,23 @@ const TransactionReportPage = () => {
     let endDate = filterPayload.end_date
       ? moment(filterPayload.end_date).format('YYYY-MM-DD')
       : null;
-    let url = `/merchant/finance/transaction/download?${
+    let storeId = String(filterStore ?? '');
+    if (
+      status &&
+      status === 'success' &&
+      user_type &&
+      user_type !== 'merchant'
+    ) {
+      storeId = String(
+        selected_store && selected_store.id ? selected_store.id : '',
+      );
+    }
+    let url = `/pos/close-pos/report/download?${
       startDate ? `&start_date=${startDate}` : ''
-    }${endDate ? `&end_date=${endDate}` : ''}`;
+    }${endDate ? `&end_date=${endDate}` : ''}${
+      storeId ? `&store_id=${storeId}` : ''
+    }${limit ? `&limit=${limit}` : ''}
+      ${offset ? `&offset=${offset}` : ''}`;
     const config: AxiosRequestConfig = {
       method: 'GET',
       url: `${process.env.REACT_APP_API_URL}${url}`,
