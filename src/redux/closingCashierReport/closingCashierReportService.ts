@@ -21,11 +21,12 @@ export const getList = createAsyncThunk(
         token: getToken(),
       },
     };
-    let url = `/pos/close-pos/report?limit=${props.limit}&offset=${
+    // {{LOCAL_URL}}/merchant/close-pos/report?store_id=1&session_code=100001&offset=0&limit=10&start_date=2022-01-01&end_date=2022-07-30;
+    let url = `/merchant/close-pos/report?limit=${props.limit}&offset=${
       props.offset
     }${props.start_date ? `&start_date=${props.start_date}` : ''}${
       props.end_date ? `&end_date=${props.end_date}` : ''
-    }${props.filter ? `&filter=${props.filter}` : ''}${
+    }${props.filter ? `&session_code=${props.filter}` : ''}${
       props.store_id && props.store_id !== '0'
         ? `&store_id=${props.store_id}`
         : ''

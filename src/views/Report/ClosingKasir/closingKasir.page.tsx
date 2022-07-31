@@ -189,79 +189,47 @@ const TransactionReportPage = () => {
   const columns = [
     {
       name: 'Nama Kasir',
-      selector: (row: any) => row.reference_number,
+      selector: (row: any) => row.cashier_name,
       sortable: true,
     },
     {
       name: 'Waktu Buka Kasir',
-      selector: (row: any) => row.date,
+      selector: (row: any) => row.start_time,
       sortable: true,
     },
     {
       name: 'Waktu Tutup Kasir',
-      selector: (row: any) => row.date,
+      selector: (row: any) => row.end_time,
       sortable: true,
     },
     {
       name: 'Kode Sesi',
-      cell: (row: any) => {
-        return row.transaction_type === 'TRANSACTION'
-          ? 'Transaksi'
-          : 'Penarikan Dana';
-      },
+      cell: (row: any) => row.session_code,
       sortable: true,
     },
     {
       name: 'Initial Cash',
-      cell: (row: any) => {
-        return row.transaction_type === 'TRANSACTION'
-          ? 'Transaksi'
-          : 'Penarikan Dana';
-      },
+      cell: (row: any) => row.initial_cash,
       sortable: true,
     },
     {
       name: 'Closing Cash (by System)',
-      cell: (row: any) => {
-        return row.transaction_type === 'TRANSACTION'
-          ? 'Transaksi'
-          : 'Penarikan Dana';
-      },
+      cell: (row: any) => row.closing_cash_system,
       sortable: true,
     },
     {
       name: 'Closing Cash (by Kasir)',
-      cell: (row: any) => {
-        return row.transaction_type === 'TRANSACTION'
-          ? 'Transaksi'
-          : 'Penarikan Dana';
-      },
+      cell: (row: any) => row.closing_cash_cashier,
       sortable: true,
     },
     {
       name: 'Margin Cash',
-      cell: (row: any) => {
-        return row.transaction_type === 'TRANSACTION'
-          ? 'Transaksi'
-          : 'Penarikan Dana';
-      },
+      cell: (row: any) => row.margin_cash,
       sortable: true,
     },
     {
       name: 'Notes',
-      cell: (row: any) => {
-        return row.status === 'IN' ? (
-          <Stack direction={'row'} alignItems={'center'} spacing={1}>
-            <IconArrowDownCircle color={'green'} />
-            <NormalText color={'green'}>Masuk</NormalText>
-          </Stack>
-        ) : (
-          <Stack direction={'row'} alignItems={'center'} spacing={1}>
-            <IconArrowUpCircle color={'red'} />
-            <NormalText color={'red'}>Keluar</NormalText>
-          </Stack>
-        );
-      },
+      cell: (row: any) => row.notes,
     },
   ];
 
