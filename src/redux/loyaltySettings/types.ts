@@ -68,3 +68,7 @@ export interface EditLoyaltyTypes {
   sub_category_id: any;
   id: any;
 }
+
+export interface DeleteLoyaltyProps {
+  id: any;
+}
