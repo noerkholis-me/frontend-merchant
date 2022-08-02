@@ -330,7 +330,7 @@ const Page = () => {
             : 'Gagal mengubah status'
         }
       ></Confirmation>
-      <UserGroups tabActive={0}>
+      <UserGroups tabActive={1}>
         {/* <PdfDocument data={data && data.length !== 0 ? data[0] : null} /> */}
         <Tables
           records={data}
