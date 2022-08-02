@@ -4,85 +4,148 @@ import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import Tables from "src/components/Table/tableData";
 import { Switch, FormControl, Select, MenuItem, Stack } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
+import {
+  getCustomerList,
+  CustomerResponse,
+  CustomerProps,
+  updateCustomerStatus,
+} from "src/redux/customer";
+import useRedux from "src/redux/useRedux";
+import ConfirmationModal from "src/components/Modal/confirmation";
+import { toast, ToastContainer } from "react-toastify";
 
 const statusFilter = [
   {
-    id: 1,
+    id: "",
+    label: "Semua",
+  },
+  {
+    id: "ACTIVE",
     label: "Aktif",
   },
   {
-    id: 0,
+    id: "INACTIVE",
     label: "Non Aktif",
   },
 ];
 
 const CustomerListPage = () => {
   const navigate = useNavigate();
-  const [offset, setOffset] = useState(1);
+  const { thunkDispatch } = useRedux();
+  const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<"ACTIVE" | "INACTIVE" | "">("");
+  const [customers, setCustomers] = useState<CustomerResponse>();
+  const [updateModal, setUpdateModal] = useState(false);
+  const [updateId, setUpdateId] = useState(0);
+  const [statusUpdate, setStatusUpdate] = useState(false);
 
   const columns = [
     {
       name: "Nama",
-      selector: (row: any) => row.name,
+      cell: (row: CustomerProps) => {
+        return row.name;
+      },
       sortable: true,
       center: true,
     },
     {
       name: "Email",
-      selector: (row: any) => row.email,
+      cell: (row: CustomerProps) => {
+        return row.email ?? "-";
+      },
       sortable: true,
       center: true,
     },
     {
       name: "No Telepon",
-      selector: (row: any) => row.phone,
+      selector: (row: CustomerProps) => row.phone,
       sortable: true,
       center: true,
     },
     {
       name: "Tanggal Daftar",
-      selector: (row: any) => row.register,
+      selector: (row: CustomerProps) => row.register_date,
       sortable: true,
       center: true,
     },
     {
       name: "Pembelian Terakhir",
-      selector: (row: any) => row.last_order,
+      cell: (row: CustomerProps) => {
+        return row.last_purchase;
+      },
       sortable: true,
       center: true,
     },
     {
       name: "Status",
-      selector: (row: any) => row.is_active,
       center: true,
-      cell: (row: any) => {
+      cell: (row: CustomerProps) => {
         return (
           <Switch
-            checked={row.is_active}
-            onChange={(e: any) => console.log(e.target.checked)}
+            checked={row.status}
+            onChange={(e: any) => {
+              setStatusUpdate(e.target.checked);
+              setUpdateId(row.id);
+              setUpdateModal(true);
+            }}
           />
         );
       },
     },
   ];
 
+  const handleUpdateStatus = () => {
+    thunkDispatch(updateCustomerStatus({ id: updateId, status: statusUpdate }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          getAllCustomer();
+          toast.success(res.data.message);
+          setUpdateModal(false);
+        } else if (res && res.status === "error") {
+          toast.error(res.error.response.data.message);
+        }
+      });
+  };
+
   const getAllCustomer = () => {
     setLoading(true);
-    setLoading(false);
+    thunkDispatch(
+      getCustomerList({
+        limit: limit,
+        offset: offset,
+        status: status,
+        filter: filter,
+      })
+    )
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setCustomers(res.data);
+          setLoading(false);
+        }
+      });
   };
 
   useEffect(() => {
     getAllCustomer();
-  }, []);
+  }, [limit, offset, filter, status]);
 
   return (
     <MerchantLayout>
+      <ToastContainer />
+      <ConfirmationModal
+        open={updateModal}
+        handleClose={() => setUpdateModal(false)}
+        handleConfirm={() => handleUpdateStatus()}
+        title={"Konfirmasi"}
+        description={"Apakah anda yakin ingin menon-aktifkan customer?"}
+      />
       <Tables
-        records={dummy}
+        records={customers && customers.data ? customers.data : []}
         columns={columns}
         title="Daftar Customer"
         isSearch={true}
@@ -91,8 +154,12 @@ const CustomerListPage = () => {
         handleAddButton={() => navigate("/customer/list")}
         progressPending={loading}
         paginationPerPage={limit}
-        totalRow={dummy.length}
-        onChangePage={(page) => setOffset(page)}
+        totalRow={
+          customers && customers.meta && customers.meta.total
+            ? customers.meta.total
+            : 0
+        }
+        onChangePage={(page) => setOffset(page - 1)}
         onChangeRowsPerPage={(currentRowsPerPage) =>
           setLimit(currentRowsPerPage)
         }
@@ -104,14 +171,13 @@ const CustomerListPage = () => {
             <FormControl sx={{ minWidth: 250 }}>
               <Select
                 value={status}
-                onChange={(e) => console.log(e.target.value)}
+                onChange={(e) =>
+                  setStatus(e.target.value as "ACTIVE" | "INACTIVE" | "")
+                }
                 displayEmpty
                 inputProps={{ "aria-label": "Without label" }}
                 sx={{ height: 40 }}
               >
-                <MenuItem value="">
-                  <em>Pilih Status</em>
-                </MenuItem>
                 {statusFilter.map((value, index) => {
                   return <MenuItem value={value.id}>{value.label}</MenuItem>;
                 })}
@@ -123,32 +189,5 @@ const CustomerListPage = () => {
     </MerchantLayout>
   );
 };
-
-const dummy = [
-  {
-    name: "Galih",
-    email: "galih@gmail.com",
-    phone: "0765567788334",
-    register: "2 June 2022",
-    last_order: "15 June 2022",
-    is_active: true,
-  },
-  {
-    name: "Faki Naki",
-    email: "fikinaki@gmail.com",
-    phone: "0765567788334",
-    register: "10 June 2022",
-    last_order: "14 June 2022",
-    is_active: true,
-  },
-  {
-    name: "Faki Naki",
-    email: "fikinaki@gmail.com",
-    phone: "0765567788334",
-    register: "10 June 2022",
-    last_order: "14 June 2022",
-    is_active: false,
-  },
-];
 
 export default CustomerListPage;

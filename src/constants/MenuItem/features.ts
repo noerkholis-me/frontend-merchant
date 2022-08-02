@@ -51,23 +51,40 @@ const features: MenuTypes[] = [
       },
     ],
   },
-  // {
-  //   id: "customer",
-  //   text: "Customer",
-  //   path: "#",
-  //   type: "collapse",
-  //   permission: ["Customer@is_view"],
-  //   icon: IcUser,
-  //   children: [
-  //     {
-  //       id: "customerlist",
-  //       text: "Daftar Customer",
-  //       path: "/customer/list",
-  //       type: "item",
-  //       permission: ["Customer@is_view"],
-  //     },
-  //   ],
-  // },
+  {
+    id: "kasir",
+    text: "Kasir",
+    path: "#",
+    type: "collapse",
+    permission: ["Cashier History@is_view"],
+    icon: IcInfo,
+    children: [
+      {
+        id: "sesikasir",
+        text: "Sesi Kasir",
+        path: "/kasir/sesi-kasir",
+        type: "item",
+        permission: ["Cashier History@is_view"],
+      },
+    ],
+  },
+  {
+    id: "customer",
+    text: "Customer",
+    path: "#",
+    type: "collapse",
+    permission: ["Customer@is_view"],
+    icon: IcUser,
+    children: [
+      {
+        id: "customerlist",
+        text: "Daftar Customer",
+        path: "/customer/list",
+        type: "item",
+        permission: ["Customer@is_view"],
+      },
+    ],
+  },
   {
     id: "product",
     text: "Produk",
@@ -256,6 +273,13 @@ const features: MenuTypes[] = [
         type: "item",
         permission: ['Transaction@is_view'],
       },
+      {
+        id: "closingkasirreport",
+        text: "Closing Kasir",
+        path: "/report/closing-kasir",
+        type: "item",
+        permission: ['Cashier Closing History@is_view'],
+      },
     ],
   },
   {
@@ -311,13 +335,13 @@ const features: MenuTypes[] = [
         type: "item",
         permission: ["App Setting@is_view"],
       },
-      // {
-      //   id: "loyaltysetting",
-      //   text: "Pengaturan Loyalti",
-      //   path: "/setting/loyaltysetting",
-      //   type: "item",
-      //   permission: ["Loyalty Setting@is_view"],
-      // },
+      {
+        id: "loyaltysetting",
+        text: "Pengaturan Loyalti",
+        path: "/setting/loyaltysetting",
+        type: "item",
+        permission: ["Loyalty Setting@is_view"],
+      },
     ],
   },
 ];

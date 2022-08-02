@@ -1,37 +1,39 @@
 //import { encryptTransform } from "redux-persist-transform-encrypt";
-import autoMergeLevel2 from "redux-persist/es/stateReconciler/autoMergeLevel2";
-import storage from "redux-persist/lib/storage";
-import { persistCombineReducers } from "redux-persist";
-import { AuthReducer } from "../auth";
-import { RoleReducer } from "../role";
-import { ListUserReducer } from "../user";
-import { FeatureReducer } from "../feature";
-import { AddUserReducer } from "../addUser";
-import { EditUserReducer } from "../editUser";
-import { DeleteUserReducer } from "../deleteUser";
-import { CustomizeReducer } from "../customize/customize.reducer";
-import { StoreListReducer } from "../storelist";
-import { BrandsReducer } from "../brands";
-import { CategoryReducer } from "../category";
-import { SubCategoryReducer } from "../subCategory";
-import { SubSubCategoryReducer } from "../subCategoryLevel3";
-import { SequenceReducer } from "../sequence";
-import { BannerReducer } from "../banner";
-import { AppSettingReducer } from "../appsetting";
-import { PuplistsReducer } from "../puplist";
-import { PuplistsSetupReducer } from "../puplistsetup";
-import { OrderReducer } from "../order";
-import { StoreAccessReducer } from "../storeAccess";
-import { OrderReportReducer } from "../orderReport";
-import { LoyaltyReducer } from "../loyaltySettings";
-import { ProfileReducer } from "../profile";
-import StoreState from "../state";
-import { AppOptionReducer } from "../appOption/appoption.reducer";
+import autoMergeLevel2 from 'redux-persist/es/stateReconciler/autoMergeLevel2';
+import storage from 'redux-persist/lib/storage';
+import { persistCombineReducers } from 'redux-persist';
+import { AuthReducer } from '../auth';
+import { RoleReducer } from '../role';
+import { ListUserReducer } from '../user';
+import { FeatureReducer } from '../feature';
+import { AddUserReducer } from '../addUser';
+import { EditUserReducer } from '../editUser';
+import { DeleteUserReducer } from '../deleteUser';
+import { CustomizeReducer } from '../customize/customize.reducer';
+import { StoreListReducer } from '../storelist';
+import { BrandsReducer } from '../brands';
+import { CategoryReducer } from '../category';
+import { SubCategoryReducer } from '../subCategory';
+import { SubSubCategoryReducer } from '../subCategoryLevel3';
+import { SequenceReducer } from '../sequence';
+import { BannerReducer } from '../banner';
+import { AppSettingReducer } from '../appsetting';
+import { PuplistsReducer } from '../puplist';
+import { PuplistsSetupReducer } from '../puplistsetup';
+import { OrderReducer } from '../order';
+import { StoreAccessReducer } from '../storeAccess';
+import { OrderReportReducer } from '../orderReport';
+import { LoyaltyReducer } from '../loyaltySettings';
+import { ProfileReducer } from '../profile';
+import StoreState from '../state';
+import { AppOptionReducer } from '../appOption/appoption.reducer';
+import { SesiKasirReducer } from '../sesiKasir';
+import { ClosingReportReducer } from '../closingCashierReport';
 
 const AppReducer = persistCombineReducers<StoreState>(
   {
-    keyPrefix: "@",
-    key: "sandboxdata",
+    keyPrefix: '@',
+    key: 'sandboxdata',
     stateReconciler: autoMergeLevel2,
     storage,
     timeout: 0,
@@ -70,7 +72,9 @@ const AppReducer = persistCombineReducers<StoreState>(
     LoyaltySetting: LoyaltyReducer,
     AppOption: AppOptionReducer,
     Profile: ProfileReducer,
-  }
+    SesiKasir: SesiKasirReducer,
+    ClosingReport: ClosingReportReducer,
+  },
 );
 
 export default AppReducer;

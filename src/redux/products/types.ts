@@ -130,3 +130,19 @@ export interface CreateProductTypes {
     long_description: string
   }
 }
+
+
+// Dashboard
+export interface ProductDashboardState {
+  status: ReduxStatus;
+  error: any;
+  data: ProductDashboardResponse;
+}
+
+export interface ProductDashboardResponse {
+  meta: MetaType;
+  data: {
+    total_product: number
+  };
+  message: string;
+}

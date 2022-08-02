@@ -19,8 +19,6 @@ const ResetPasswordPage = () => {
     confirmPassword: "",
   });
 
-  console.log("Key", key);
-
   useEffect(() => {
     setIsSuccess(
       payloads.confirmPassword === payloads.password &&
@@ -43,14 +41,12 @@ const ResetPasswordPage = () => {
         toast.success("Sukses mengganti password");
       } else {
         toast.error("Terjadi Kesalahan atau token expired");
+        navigate("/login");
       }
     } catch (err) {
       toast.error("Terjadi Kesalahan atau token expired");
-    }
-
-    setInterval(() => {
       navigate("/login");
-    }, 2000);
+    }
   };
 
   return (

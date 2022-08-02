@@ -7,6 +7,7 @@ import DashboardPage from "./views/Dashboard/dashboard";
 import RolesPage from "./views/Users/Role";
 import AddRolePage from "./views/Users/Role/create";
 import UpdateRolePage from "./views/Users/Role/update";
+import ViewRolePage from "./views/Users/Role/view";
 import StoreAccessPage from "./views/Users/StoreAccess";
 import UserListPage from "./views/Users/User";
 import AddUserPage from "./views/Users/User/create";
@@ -73,6 +74,7 @@ import CancelOrders from "./views/Order/cancelOrder";
 // Report
 import TransactionReportPage from "./views/Report/Transaction/transaction.page";
 import OrderReportPage from "./views/Report/Order/order.page";
+import ClosingKasirPage from "./views/Report/ClosingKasir/closingKasir.page";
 
 //store access
 import StoreAccessAddPage from "./views/Users/StoreAccess/create";
@@ -84,13 +86,16 @@ import RequestWithdrawPage from "./views/Finance/Withdraw/request.page";
 import CustomerListPage from "./views/Customer/list.page";
 
 //profil
-import ProfilUser from "./views/Profile/User/Profil";
-import UbahSandiUser from "./views/Profile/User/ResetPassword";
-import ProfilMerchant from "./views/Profile/Merchant/Profil";
-import UbahSandiMerchant from "./views/Profile/Merchant/ResetPassword";
+import ProfilUser from "./views/Profile/User/Profil/index";
+import UbahSandiUser from "./views/Profile/User/ResetPassword/index";
+import ProfilMerchant from "./views/Profile/Merchant/Profil/index";
+import UbahSandiMerchant from "./views/Profile/Merchant/ResetPassword/index";
 
 //help
-import HelpPage from "./views/Help";
+import HelpPage from "./views/Help/index";
+
+//Kasir
+import SesiKasirPage from "./views/Kasir/SesiKasir";
 
 // const RouteGuard = (element, path) => {
 //   if (checkPermision()) {
@@ -107,15 +112,13 @@ const App = () => {
       <Route path="/" element={<DashboardPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/activation" element={<ActivatedPage />} />
-      <Route
-        path="/reset-password/:token/:key"
-        element={<ResetPasswordPage />}
-      />
+      <Route path="/password-recovery/:key" element={<ResetPasswordPage />} />
       <Route path="/users/list" element={<UserListPage />} />
       <Route path="/users/list/add-user" element={<AddUserPage />} />
       <Route path="/users/roles" element={<RolesPage />} />
       <Route path="/users/roles/add-role" element={<AddRolePage />} />
       <Route path="/users/roles/:id/update" element={<UpdateRolePage />} />
+      <Route path="/users/roles/:id/view" element={<ViewRolePage />} />
       <Route path="/users/store-access" element={<StoreAccessPage />} />
       <Route path="/users/list/view-user" element={<ViewUserPage />} />
       <Route path="/users/list/edit-user" element={<EditUserPage />} />
@@ -233,7 +236,6 @@ const App = () => {
         path="/stores/pickup-point-setup/edit-pickup-point"
         element={<UpdatePickupPointSetupPage />}
       />
-
       {/* route orders */}
       <Route path="/orders/new" element={<NewOrders />} />
       <Route path="/orders/process" element={<ProcesOrders />} />
@@ -251,6 +253,8 @@ const App = () => {
       {/* Report Router */}
       <Route path="/report/transaction" element={<TransactionReportPage />} />
       <Route path="/report/order" element={<OrderReportPage />} />
+      <Route path="/report/closing-kasir" element={<ClosingKasirPage />} />
+
       {/* store akses */}
       <Route path="/users/store-access/add" element={<StoreAccessAddPage />} />
       {/* loyalty */}
@@ -275,6 +279,8 @@ const App = () => {
       <Route path="/help" element={<HelpPage />} />
       {/* 404 Page */}
       <Route path="/404" element={<NotFound />} />
+      {/* Sesi Kasir Page */}
+      <Route path="/kasir/sesi-kasir" element={<SesiKasirPage />} />
     </Routes>
   );
 };
