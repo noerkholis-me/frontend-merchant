@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { renderToString } from "react-dom/server";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import UserGroups from "../layout";
