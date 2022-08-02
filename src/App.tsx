@@ -65,6 +65,7 @@ import NotFound from "./views/NotFound";
 
 //orders
 import NewOrders from "./views/Order/newOrder";
+import PendingOrders from "./views/Order/pending";
 import ProcesOrders from "./views/Order/procesOrder";
 import ReadyOrders from "./views/Order/readyOrder";
 import SendOrders from "./views/Order/sendOrder";
@@ -235,6 +236,7 @@ const App = () => {
       />
 
       {/* route orders */}
+      <Route path="/orders/pending" element={<PendingOrders />} />
       <Route path="/orders/new" element={<NewOrders />} />
       <Route path="/orders/process" element={<ProcesOrders />} />
       <Route path="/orders/ready" element={<ReadyOrders />} />

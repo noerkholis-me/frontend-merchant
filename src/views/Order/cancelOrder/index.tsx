@@ -275,7 +275,7 @@ const Page = () => {
             : "Gagal menyimpan data, silahkan periksa kembali data anda"
         }
       ></Confirmation>
-      <UserGroups tabActive={5}>
+      <UserGroups tabActive={6}>
         <Tables
           records={data}
           columns={columns}
