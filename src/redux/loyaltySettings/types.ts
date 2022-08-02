@@ -1,4 +1,4 @@
-import { ReduxStatus } from "../types";
+import { ReduxStatus } from '../types';
 
 export interface LoyaltyState {
   status: ReduxStatus;
@@ -54,4 +54,17 @@ export interface CreateLoyaltyTypes {
     max_cashback_value: any;
   };
   sub_category_id: any;
+}
+
+export interface EditLoyaltyTypes {
+  data: {
+    usage_type: any;
+    loyalty_usage_value: any;
+    max_loyalty_usage_value: any;
+    cashback_type: any;
+    cashback_value: any;
+    max_cashback_value: any;
+  };
+  sub_category_id: any;
+  id: any;
 }

@@ -1,5 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { LoyaltyState, CreateLoyaltyTypes, ShowBrandState } from "./types";
+import { LoyaltyState, CreateLoyaltyTypes, EditLoyaltyTypes } from "./types";
 import ApiService from "src/services/ApiService";
 import axios from "axios";
 import { getToken } from "src/helper/generalFunction";
@@ -58,6 +58,47 @@ export const createBrand = createAsyncThunk(
       const response = await axios.post(
         process.env.REACT_APP_API_URL +
           "/merchant/loyalty/point/setting?subs_category_id=" +
+          props.sub_category_id,
+        props.data,
+        {
+          headers: {
+            api_key: process.env.REACT_APP_API_KEY,
+            token: getToken(),
+          },
+        }
+      );
+      if (response && response.data) {
+        return {
+          data: response.data,
+          status: "success",
+          error: null,
+        } as unknown as LoyaltyState;
+      } else {
+        return {
+          data: response.data?.message,
+          status: "empty",
+          error: null,
+        } as unknown as LoyaltyState;
+      }
+    } catch (err) {
+      if (err)
+        return {
+          data: "Something went wrong!",
+          status: "error",
+          error: err,
+        } as unknown as LoyaltyState;
+    }
+  }
+);
+
+
+export const editLoyalty = createAsyncThunk(
+  "loyaltySettings/put",
+  async (props: EditLoyaltyTypes) => {
+    try {
+      const response = await axios.put(
+        process.env.REACT_APP_API_URL +
+          `/merchant/loyalty/point/${props.id}/setting?subs_category_id=` +
           props.sub_category_id,
         props.data,
         {
