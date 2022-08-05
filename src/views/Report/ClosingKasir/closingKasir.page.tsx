@@ -271,14 +271,14 @@ const TransactionReportPage = () => {
           <Grid container margin={'20px 0 0 0'}>
             <Grid item xs={12} sm={12} md={2}>
               <NormalText fontSize="15px" fontWeight="bold">
-                Cari Nomor Resi
+                Cari Nomor Sesi
               </NormalText>
             </Grid>
             <Grid item xs={12} sm={12} md={6}>
               <Box width={'250px'}>
                 <Search>
                   <StyledInputBase
-                    placeholder="Search Nomor Resi…"
+                    placeholder="Search Nomor Sesi"
                     inputProps={{ 'aria-label': 'search' }}
                     value={filter}
                     onChange={(e) => setFilter(e.target.value)}

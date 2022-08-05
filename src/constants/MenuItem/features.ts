@@ -184,6 +184,13 @@ const features: MenuTypes[] = [
     icon: IcOrder,
     children: [
       {
+        id: "pendingOrders",
+        text: "Pending",
+        path: "/orders/pending",
+        type: "item",
+        permission: ['Order@is_view'],
+      },
+      {
         id: "newOrders",
         text: "Baru",
         path: "/orders/new",

@@ -1,23 +1,27 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import UserGroups from "../layout";
-import useRedux from "src/redux/useRedux";
-import { getLoyaltySetting, LoyaltyData } from "src/redux/loyaltySettings";
-// import PopUp from "src/components/Modal/modal";
-import { NormalText } from "src/components/styled/text.styled";
-import Confirmation from "src/components/Modal/confirmation";
-import Tables from "src/components/Table/tableData";
-import { Button as ButtonMUI, Grid, IconButton } from "@mui/material";
-import { Delete, Edit } from "@mui/icons-material";
-import checkPermission from "src/helper/checkPermission";
-import { formatCurrency } from "src/helper/generalFunction";
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import UserGroups from '../layout';
+import useRedux from 'src/redux/useRedux';
+import {
+  getLoyaltySetting,
+  LoyaltyData,
+  deleteLoyalty,
+} from 'src/redux/loyaltySettings';
+import PopUp from 'src/components/Modal/modal';
+import { NormalText } from 'src/components/styled/text.styled';
+import Confirmation from 'src/components/Modal/confirmation';
+import Tables from 'src/components/Table/tableData';
+import { Button as ButtonMUI, Grid, IconButton, Box } from '@mui/material';
+import { Delete, Edit } from '@mui/icons-material';
+import checkPermission from 'src/helper/checkPermission';
+import { formatCurrency } from 'src/helper/generalFunction';
 
 const Page = () => {
   const navigate = useNavigate();
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState('');
   const [loading, setLoading] = useState(false);
   const [totalData, setTotalData] = useState(0);
   const [data, setData] = useState<LoyaltyData[]>();
@@ -25,11 +29,11 @@ const Page = () => {
 
   const columns = [
     {
-      name: "Sub Category",
+      name: 'Sub Category',
       selector: (row: any) => {
         return (
           <div>
-            <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
+            <NormalText fontSize={'12px'} margin={'0px 0px 0px 0px'}>
               {row.subs_category_name}
             </NormalText>
           </div>
@@ -80,10 +84,10 @@ const Page = () => {
     // },
 
     {
-      name: "Tipe Cashback",
+      name: 'Tipe Cashback',
       selector: (row: any) => {
         return (
-          <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
+          <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
             {row.cashback_type}
           </NormalText>
         );
@@ -92,13 +96,13 @@ const Page = () => {
       center: true,
     },
     {
-      name: "Nilai Cashback",
+      name: 'Nilai Cashback',
 
       selector: (row: any) => {
         return (
-          <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
-            {row.cashback_type === "Percentage"
-              ? Number(row.cashback_value) + "%"
+          <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
+            {row.cashback_type === 'Percentage'
+              ? Number(row.cashback_value) + '%'
               : formatCurrency(Number(row.cashback_value))}
           </NormalText>
         );
@@ -107,12 +111,12 @@ const Page = () => {
       center: true,
     },
     {
-      name: "Maks.Nilai Cashback",
+      name: 'Maks.Nilai Cashback',
       selector: (row: any) => {
         return (
-          <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
-            {row.cashback_type === "Percentage"
-              ? Number(row.max_cashback_value) + "%"
+          <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
+            {row.cashback_type === 'Percentage'
+              ? Number(row.max_cashback_value) + '%'
               : formatCurrency(Number(row.max_cashback_value))}
           </NormalText>
         );
@@ -121,7 +125,7 @@ const Page = () => {
       center: true,
     },
     {
-      name: "Aksi",
+      name: 'Aksi',
       center: true,
       cell: (row: any) => {
         return (
@@ -131,21 +135,25 @@ const Page = () => {
             justifyContent="center"
             alignItems="center"
           >
-            {checkPermission("Loyalty Setting", "is_edit") && (
+            {checkPermission('Loyalty Setting', 'is_edit') && (
               <IconButton
                 aria-label="edit"
                 color="primary"
                 onClick={() => {
-                  navigate("/setting/loyaltysetting/edit", {
-                    state: { data: row, statusUrl: "edit" },
+                  navigate('/setting/loyaltysetting/edit', {
+                    state: { data: row, statusUrl: 'edit' },
                   });
                 }}
               >
                 <Edit />
               </IconButton>
             )}
-            {checkPermission("Loyalty Setting", "is_delete") && (
-              <IconButton aria-label="delete" color="error">
+            {checkPermission('Loyalty Setting', 'is_delete') && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => deletLoyalty(row.id)}
+              >
                 <Delete />
               </IconButton>
             )}
@@ -156,11 +164,11 @@ const Page = () => {
   ];
 
   const [openModal, setOpenModal] = useState(false);
-  const [statusModal, setStatusModal] = useState("");
-  const [orderNo, setOrderNo] = useState("");
+  const [statusModal, setStatusModal] = useState('');
+  const [orderNo, setOrderNo] = useState('');
   const {
     thunkDispatch,
-    storeState: { Auth, AppSetting },
+    storeState: { Auth, AppSetting, LoyaltySetting },
   } = useRedux();
 
   const getAll = () => {
@@ -172,7 +180,7 @@ const Page = () => {
     thunkDispatch(getLoyaltySetting(dataObject))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           console.log(res.data.data);
           if (res.data.data && res.data.data.length !== 0) {
             setData(res.data.data);
@@ -180,7 +188,7 @@ const Page = () => {
           setTotalData(
             res.data && res.data.meta && res.data.meta.total
               ? res.data.meta.total
-              : 0
+              : 0,
           );
         }
       })
@@ -193,21 +201,83 @@ const Page = () => {
     getAll();
   }, []);
 
+  const deletLoyalty = (idLoyalty: any) => {
+    let dataObject = {
+      id: idLoyalty ?? '',
+    };
+    thunkDispatch(deleteLoyalty(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == 'success') {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal('success');
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal('failed');
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusModal('failed');
+        setOpenModal(true);
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
   return (
     <MerchantLayout>
       <UserGroups tabActive={2}>
+        <PopUp open={openModal} handleClose={() => setOpenModal(false)}>
+          <NormalText
+            textAlign="center"
+            fontWeight={'bold'}
+            fontSize={'20px'}
+            margin={'0 0 20px 0'}
+          >
+            {statusModal === 'success' ? 'Sukses' : 'Gagal'}
+          </NormalText>
+          <NormalText
+            textAlign="center"
+            fontSize={'14px'}
+            margin={'0 0 20px 0'}
+          >
+            {statusModal === 'success' ? (
+              <span>Berhasil menghapus data loyalti</span>
+            ) : LoyaltySetting?.error?.response?.data?.message ? (
+              <span>{LoyaltySetting.error.response.data.message}</span>
+            ) : (
+              <span>
+                Gagal menghapus loyalti, <br /> silahkan periksa kembali data
+                anda
+              </span>
+            )}
+          </NormalText>
+          <Box textAlign={'center'} margin={'20px 0 0 0 '}>
+            <ButtonMUI
+              variant="contained"
+              onClick={() => setOpenModal(false)}
+              sx={{ width: 100, height: 40, marginRight: 3 }}
+              color="error"
+            >
+              Oke
+            </ButtonMUI>
+          </Box>
+        </PopUp>
         <Tables
           records={data}
           handleAddButton={() =>
-            navigate("/setting/loyaltysetting/create", {
-              state: { data: null, statusUrl: "add" },
+            navigate('/setting/loyaltysetting/create', {
+              state: { data: null, statusUrl: 'add' },
             })
           }
           columns={columns}
           title="Pengaturan Loyalti Sub Category"
           isSearch={true}
           addButton={
-            checkPermission("Loyalty Setting", "is_add") ? true : false
+            checkPermission('Loyalty Setting', 'is_add') ? true : false
           }
           titleAdd="Tambah Loyalti"
           onChangeSearch={(e) => setFilter(e.target.value)}

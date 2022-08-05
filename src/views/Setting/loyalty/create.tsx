@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
-import { Stack } from "../../../components/styled/layout.styled";
-import { useNavigate, useLocation } from "react-router-dom";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import styles from "./styles";
+import React, { useState, useEffect } from 'react';
+import { Stack } from '../../../components/styled/layout.styled';
+import { useNavigate, useLocation } from 'react-router-dom';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import styles from './styles';
 import {
   Box,
   Button as ButtonMUI,
@@ -12,16 +12,16 @@ import {
   MenuItem,
   TextField as TextFieldMUI,
   Autocomplete,
-} from "@mui/material";
-import { NormalText } from "src/components/styled/text.styled";
-import TextField from "src/components/Inputs/TextField";
-import { createBrand } from "src/redux/loyaltySettings";
-import useRedux from "src/redux/useRedux";
-import PopUp from "src/components/Modal/modal";
+} from '@mui/material';
+import { NormalText } from 'src/components/styled/text.styled';
+import TextField from 'src/components/Inputs/TextField';
+import { createBrand, editLoyalty } from 'src/redux/loyaltySettings';
+import useRedux from 'src/redux/useRedux';
+import PopUp from 'src/components/Modal/modal';
 import {
   getSubSubCategory,
   SubCategoryData,
-} from "src/redux/subCategoryLevel3";
+} from 'src/redux/subCategoryLevel3';
 
 interface RouteState {
   data: any;
@@ -30,12 +30,12 @@ interface RouteState {
 
 let valueType = [
   {
-    value: "Percentage",
-    name: "Percentage",
+    value: 'Percentage',
+    name: 'Percentage',
   },
   {
-    value: "Normal",
-    name: "Normal",
+    value: 'Normal',
+    name: 'Normal',
   },
 ];
 
@@ -44,26 +44,26 @@ const AddBrandPage = () => {
   const location = useLocation();
   let { data, statusUrl } = location.state as RouteState;
   const [openModal, setOpenModal] = useState(false);
-  const [statusModal, setStatusModal] = useState("");
+  const [statusModal, setStatusModal] = useState('');
   const [dataAdd, setDataAdd] = useState({
-    usage_type: statusUrl === "edit" ? data?.usage_type : "",
-    loyalty_usage_value: statusUrl === "edit" ? data?.loyalty_usage_value : 0,
+    usage_type: statusUrl === 'edit' ? data?.usage_type : '',
+    loyalty_usage_value: statusUrl === 'edit' ? data?.loyalty_usage_value : 0,
     max_loyalty_usage_value:
-      statusUrl === "edit" ? data?.max_loyalty_usage_value : 0,
-    cashback_type: statusUrl === "edit" ? data?.cashback_type : "",
-    cashback_value: statusUrl === "edit" ? data?.cashback_value : 0,
-    max_cashback_value: statusUrl === "edit" ? data?.max_cashback_value : 0,
-    sub_category_id: statusUrl === "edit" ? data?.sub_category_id : 0,
+      statusUrl === 'edit' ? data?.max_loyalty_usage_value : 0,
+    cashback_type: statusUrl === 'edit' ? data?.cashback_type : '',
+    cashback_value: statusUrl === 'edit' ? data?.cashback_value : 0,
+    max_cashback_value: statusUrl === 'edit' ? data?.max_cashback_value : 0,
+    sub_category_id: statusUrl === 'edit' ? data?.subs_category_id : 0,
   });
   const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({
-    usage_type: "",
-    loyalty_usage_value: "",
-    max_loyalty_usage_value: "",
-    cashback_type: "",
-    cashback_value: "",
-    max_cashback_value: "",
-    sub_category_id: "",
+    usage_type: '',
+    loyalty_usage_value: '',
+    max_loyalty_usage_value: '',
+    cashback_type: '',
+    cashback_value: '',
+    max_cashback_value: '',
+    sub_category_id: '',
   });
   const [sub, setSub] = useState<SubCategoryData[]>([]);
 
@@ -71,25 +71,25 @@ const AddBrandPage = () => {
     let dataGet = {
       offset: 0,
       limit: 1000,
-      filter: "",
+      filter: '',
     };
     thunkDispatch(getSubSubCategory(dataGet))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setLoading(false);
           if (res.data.data && res.data.data.length !== 0) {
             setSub(res.data.data);
-            if (statusUrl === "edit" && data.sub_category_id) {
+            if (statusUrl === 'edit' && data.subs_category_id) {
               let findIndex = res.data.data.findIndex(
-                (element) => element.id == data.sub_category_id
+                (element) => element.id == data.subs_category_id,
               );
-              findIndex > 0
-                ? setDataAdd({
-                    ...dataAdd,
-                    sub_category_id: res.data.data[findIndex],
-                  })
-                : null;
+              if (findIndex !== -1) {
+                setDataAdd({
+                  ...dataAdd,
+                  sub_category_id: res.data.data[findIndex],
+                });
+              }
             }
           }
         }
@@ -121,19 +121,54 @@ const AddBrandPage = () => {
     thunkDispatch(createBrand(dataObject))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setLoading(false);
           setOpenModal(true);
-          setStatusModal("success");
+          setStatusModal('success');
         } else {
           setLoading(false);
           setOpenModal(true);
-          setStatusModal("failed");
+          setStatusModal('failed');
         }
       })
       .catch((err) => {
         setLoading(false);
-        setStatusModal("failed");
+        setStatusModal('failed');
+        setOpenModal(true);
+        console.error(err);
+      });
+    setLoading(false);
+  };
+
+  const handleEditBrand = () => {
+    let dataObject = {
+      data: {
+        usage_type: dataAdd.usage_type,
+        loyalty_usage_value: dataAdd.loyalty_usage_value,
+        max_loyalty_usage_value: dataAdd.max_loyalty_usage_value,
+        cashback_type: dataAdd.cashback_type,
+        cashback_value: dataAdd.cashback_value,
+        max_cashback_value: dataAdd.max_cashback_value,
+      },
+      sub_category_id: dataAdd.sub_category_id.id,
+      id: data?.id ?? '',
+    };
+    thunkDispatch(editLoyalty(dataObject))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == 'success') {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal('success');
+        } else {
+          setLoading(false);
+          setOpenModal(true);
+          setStatusModal('failed');
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        setStatusModal('failed');
         setOpenModal(true);
         console.error(err);
       });
@@ -150,30 +185,30 @@ const AddBrandPage = () => {
       setErrorValidasi({
         ...errorValidasi,
         cashback_type: !dataAdd.cashback_type
-          ? "Tipe Cashback Wajib Diisi"
-          : "",
+          ? 'Tipe Cashback Wajib Diisi'
+          : '',
         cashback_value: !dataAdd.cashback_value
-          ? "Nilai Cashback Wajib Diisi"
-          : "",
+          ? 'Nilai Cashback Wajib Diisi'
+          : '',
         max_cashback_value: !dataAdd.max_cashback_value
-          ? "Maks Nilai Cashback Wajib Diisi"
-          : "",
+          ? 'Maks Nilai Cashback Wajib Diisi'
+          : '',
         sub_category_id: !dataAdd.sub_category_id
-          ? "Nama Sub Kategori Wajib Diisi"
-          : "",
+          ? 'Nama Sub Kategori Wajib Diisi'
+          : '',
       });
     } else {
       setErrorValidasi({
         ...errorValidasi,
-        usage_type: "",
-        loyalty_usage_value: "",
-        max_loyalty_usage_value: "",
-        cashback_type: "",
-        cashback_value: "",
-        max_cashback_value: "",
-        sub_category_id: "",
+        usage_type: '',
+        loyalty_usage_value: '',
+        max_loyalty_usage_value: '',
+        cashback_type: '',
+        cashback_value: '',
+        max_cashback_value: '',
+        sub_category_id: '',
       });
-      handleAddNewBrand();
+      statusUrl === 'edit' ? handleEditBrand() : handleAddNewBrand();
     }
   };
 
@@ -182,16 +217,16 @@ const AddBrandPage = () => {
       <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
         <NormalText
           textAlign="center"
-          fontWeight={"bold"}
-          fontSize={"20px"}
-          margin={"0 0 20px 0"}
+          fontWeight={'bold'}
+          fontSize={'20px'}
+          margin={'0 0 20px 0'}
         >
-          {statusModal === "success" ? "Sukses" : "Gagal"}
+          {statusModal === 'success' ? 'Sukses' : 'Gagal'}
         </NormalText>
-        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
-          {statusModal === "success" ? (
-            statusUrl === "edit" ? (
-              <span>Berhasil mengupdate data brands</span>
+        <NormalText textAlign="center" fontSize={'14px'} margin={'0 0 20px 0'}>
+          {statusModal === 'success' ? (
+            statusUrl === 'edit' ? (
+              <span>Berhasil mengupdate data loyalti</span>
             ) : (
               <span>
                 Berhasil menambahkan <br /> loyalti baru
@@ -199,7 +234,7 @@ const AddBrandPage = () => {
             )
           ) : LoyaltySetting?.error?.response?.data?.message ? (
             <span>{LoyaltySetting.error.response.data.message}</span>
-          ) : statusUrl === "edit" ? (
+          ) : statusUrl === 'edit' ? (
             <span>
               Gagal mengupate loyalti, <br /> silahkan periksa kembali data anda
             </span>
@@ -209,12 +244,12 @@ const AddBrandPage = () => {
             </span>
           )}
         </NormalText>
-        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
+        <Box textAlign={'center'} margin={'20px 0 0 0 '}>
           <ButtonMUI
             variant="contained"
             onClick={() =>
-              statusModal === "success"
-                ? navigate("/setting/loyaltysetting")
+              statusModal === 'success'
+                ? navigate('/setting/loyaltysetting')
                 : setOpenModal(!openModal)
             }
             sx={{ width: 100, height: 40, marginRight: 3 }}
@@ -228,31 +263,32 @@ const AddBrandPage = () => {
         <Box sx={styles.boxStyled}>
           <NormalText
             textAlign="start"
-            fontWeight={"bold"}
-            fontSize={"18px"}
-            margin={"0 0 20px 0"}
+            fontWeight={'bold'}
+            fontSize={'18px'}
+            margin={'0 0 20px 0'}
           >
-            {statusUrl === "edit" ? "Edit Loyalti" : "Tambah Loyalti"}
+            {statusUrl === 'edit' ? 'Edit Loyalti' : 'Tambah Loyalti'}
           </NormalText>
           <form>
             <NormalText
               textAlign="left"
-              margin={"20px 0 5px 0"}
-              fontSize={"14px"}
+              margin={'20px 0 5px 0'}
+              fontSize={'14px'}
             >
               Nama Sub Kategori *
             </NormalText>
             <Autocomplete
               id="combo-box-demo"
               options={sub}
-              getOptionLabel={(option) => option.subscategory_name || ""}
+              getOptionLabel={(option) => option.subscategory_name || ''}
               onChange={(event: any, value: any) =>
                 setDataAdd({
                   ...dataAdd,
                   sub_category_id: value,
                 })
               }
-              sx={{ width: "100%" }}
+              value={dataAdd.sub_category_id}
+              sx={{ width: '100%' }}
               renderInput={(params) => (
                 <TextFieldMUI
                   {...params}
@@ -263,7 +299,7 @@ const AddBrandPage = () => {
                 />
               )}
             />
-            <FormHelperText style={{ color: "#f12147" }}>
+            <FormHelperText style={{ color: '#f12147' }}>
               {errorValidasi.sub_category_id}
             </FormHelperText>
             {/* <NormalText
@@ -340,19 +376,19 @@ const AddBrandPage = () => {
             <NormalText
               textAlign="left"
               fontWeight="bold"
-              margin={"20px 0 20px 0"}
-              fontSize={"14px"}
+              margin={'20px 0 20px 0'}
+              fontSize={'14px'}
             >
               Pengaturan Cashback
             </NormalText>
             <NormalText
               textAlign="start"
-              fontSize={"16px"}
-              margin={"0 20px 20px 0"}
+              fontSize={'16px'}
+              margin={'0 20px 20px 0'}
             >
               Tipe Cashback
             </NormalText>
-            <FormControl sx={{ minWidth: "100%" }}>
+            <FormControl sx={{ minWidth: '100%' }}>
               <Select
                 value={dataAdd.cashback_type}
                 onChange={(e) =>
@@ -362,7 +398,7 @@ const AddBrandPage = () => {
                   })
                 }
                 displayEmpty
-                inputProps={{ "aria-label": "Without label" }}
+                inputProps={{ 'aria-label': 'Without label' }}
                 sx={{ height: 40 }}
               >
                 <MenuItem value="">
@@ -373,12 +409,12 @@ const AddBrandPage = () => {
                 })}
               </Select>
             </FormControl>
-            <FormHelperText style={{ color: "#f12147" }}>
+            <FormHelperText style={{ color: '#f12147' }}>
               {errorValidasi.cashback_type}
             </FormHelperText>
             <TextField
-              type={"number"}
-              label={"Nilai Cashback"}
+              type={'number'}
+              label={'Nilai Cashback'}
               isRequired
               placeholder="Masukan nilai cashback anda"
               value={dataAdd.cashback_value}
@@ -388,12 +424,12 @@ const AddBrandPage = () => {
                   cashback_value: event.target.value,
                 })
               }
-              validationType={errorValidasi.cashback_value ? "ERROR" : ""}
+              validationType={errorValidasi.cashback_value ? 'ERROR' : ''}
               validationText={errorValidasi.cashback_value}
             />
             <TextField
-              type={"number"}
-              label={"Maksimal Nilai Cashback"}
+              type={'number'}
+              label={'Maksimal Nilai Cashback'}
               isRequired
               placeholder="Masukan maksimal nilai Cashback anda"
               value={dataAdd.max_cashback_value}
@@ -403,13 +439,13 @@ const AddBrandPage = () => {
                   max_cashback_value: event.target.value,
                 })
               }
-              validationType={errorValidasi.max_cashback_value ? "ERROR" : ""}
+              validationType={errorValidasi.max_cashback_value ? 'ERROR' : ''}
               validationText={errorValidasi.max_cashback_value}
             />
-            <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+            <Box textAlign={'start'} margin={'20px 0 0 0 '}>
               <ButtonMUI
                 variant="contained"
-                onClick={() => navigate("/setting/loyaltysetting")}
+                onClick={() => navigate('/setting/loyaltysetting')}
                 sx={{ width: 100, height: 40, marginRight: 3 }}
                 color="error"
               >
