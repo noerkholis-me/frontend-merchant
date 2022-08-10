@@ -102,7 +102,7 @@ const TransactionReportPage = () => {
     let url = `/pos/close-pos/report/download?${
       startDate ? `&start_date=${startDate}` : ''
     }${endDate ? `&end_date=${endDate}` : ''}${
-      storeId ? `&store_id=${storeId}` : ''
+      storeId ? (storeId !== '0' ? `&store_id=${storeId}` : '') : ''
     }${limit ? `&limit=${limit}` : ''}
       ${offset ? `&offset=${offset}` : ''}`;
     const config: AxiosRequestConfig = {
