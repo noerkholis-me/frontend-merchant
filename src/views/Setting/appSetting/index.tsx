@@ -32,6 +32,7 @@ import {
   getPaymentMethodList,
   IPaymentMethod,
 } from "src/redux/paymentmethod/paymentmethod.services";
+import { toast, ToastContainer } from "react-toastify";
 
 const UploadLabel = styled.label`
   width: 9%;
@@ -73,6 +74,7 @@ const Page = () => {
   const [pointOfSales, setPointOfSales] = useState<IPaymentMethod[]>();
 
   const [dataFirst, setDataFirst] = useState<AppSettingData>();
+  const [kioskDataFirst, setKioskDataFirst] = useState<AppSettingData>();
   const [data, setData] = useState({
     name: "",
     primaryColor: "#252525",
@@ -142,7 +144,7 @@ const Page = () => {
               if (res && res.status == "success") {
                 res.data.data &&
                   setKioskPayload({
-                    ...data,
+                    ...kioskPayload,
                     name: res.data.data.merchant_name ?? "",
                     primaryColor: res.data.data.primary_color ?? "",
                     secondaryColor: res.data.data.secondary_color ?? "",
@@ -150,6 +152,7 @@ const Page = () => {
                     favIcon: res.data.data.favicon ?? "",
                     threshold: res.data.data.threshold ?? "",
                   });
+                setKioskDataFirst(res.data.data);
               }
             })
             .catch((err) => {
@@ -227,9 +230,7 @@ const Page = () => {
             });
           }
         } else {
-          handleUploadFile(imageName, data, device).catch((e) =>
-            console.log(e)
-          );
+          handleUploadFile(imageName, data, device).catch();
           if (device === "KIOSK") {
             setKioskValidasi({
               ...kioskValidasi,
@@ -296,92 +297,18 @@ const Page = () => {
   };
 
   const handleAdd = async () => {
-    let createPayload: CreateAppSettingTypes = {
-      id: "",
-      merchant_name: data.name,
-      primary_color: data.primaryColor,
-      secondary_color: data.secondaryColor,
-      app_logo: data.appLogo,
-      favicon: data.favIcon,
-      threshold: data.threshold,
+    let kiosk: CreateAppSettingTypes = {
+      id: kioskDataFirst?.id ?? "",
+      merchant_name: kioskPayload.name,
+      primary_color: kioskPayload.primaryColor,
+      secondary_color: kioskPayload.secondaryColor,
+      app_logo: kioskPayload.appLogo,
+      favicon: kioskPayload.favIcon,
+      threshold: kioskPayload.threshold,
       is_deleted: false,
     };
-    await createOrUpdateRequest("create", createPayload);
-  };
 
-  const createOrUpdateRequest = async (
-    action: "create" | "update",
-    params: CreateAppSettingTypes
-  ) => {
-    if (action === "update") {
-      // First job for update KIOSK setting
-      thunkDispatch(updateAppSetting({ ...params, device: "MOBILEQR" }))
-        .unwrap()
-        .then((res) => {
-          if (res && res.status == "success") {
-            // Second job for update MobileQR Setting
-            thunkDispatch(updateAppSetting({ ...params, device: "KIOSK" }))
-              .unwrap()
-              .then((res) => {
-                if (res && res.status == "success") {
-                  getAll();
-                  setOpenModal(true);
-                  setStatusModal("success");
-                } else {
-                  setStatusModal("failed");
-                  setOpenModal(true);
-                }
-              })
-              .catch(() => {
-                setStatusModal("failed");
-                setOpenModal(true);
-              });
-          } else {
-            setOpenModal(true);
-            setStatusModal("failed");
-          }
-        })
-        .catch(() => {
-          setStatusModal("failed");
-          setOpenModal(true);
-        });
-    } else {
-      // First job to create MOBILEQR Setting
-      thunkDispatch(createAppSetting({ ...params, device: "MOBILEQR" }))
-        .unwrap()
-        .then((res) => {
-          if (res && res.status == "success") {
-            // Second job for update Kiosk Setting
-            thunkDispatch(createAppSetting({ ...params, device: "KIOSK" }))
-              .unwrap()
-              .then((res) => {
-                if (res && res.status == "success") {
-                  getAll();
-                  setOpenModal(true);
-                  setStatusModal("success");
-                } else {
-                  setStatusModal("failed");
-                  setOpenModal(true);
-                }
-              })
-              .catch(() => {
-                setStatusModal("failed");
-                setOpenModal(true);
-              });
-          } else {
-            setOpenModal(true);
-            setStatusModal("failed");
-          }
-        })
-        .catch(() => {
-          setStatusModal("failed");
-          setOpenModal(true);
-        });
-    }
-  };
-
-  const handleUpdate = async () => {
-    let updatePayload: CreateAppSettingTypes = {
+    let mob: CreateAppSettingTypes = {
       id: dataFirst?.id ?? "",
       merchant_name: data.name,
       primary_color: data.primaryColor,
@@ -391,7 +318,82 @@ const Page = () => {
       threshold: data.threshold,
       is_deleted: false,
     };
-    await createOrUpdateRequest("update", updatePayload);
+    await createOrUpdate({ type: "create", kiosk: kiosk, mobileQr: mob });
+  };
+
+  const createOrUpdate = async ({
+    type,
+    kiosk,
+    mobileQr,
+  }: {
+    type: "create" | "update";
+    kiosk: CreateAppSettingTypes;
+    mobileQr: CreateAppSettingTypes;
+  }) => {
+    const payload = {
+      app_setting_kiosk: {
+        kiosk_name: kiosk.merchant_name,
+        primary_color: kiosk.primary_color,
+        secondary_color: kiosk.secondary_color,
+        app_logo: kiosk.app_logo,
+        favicon: kiosk.favicon,
+      },
+      app_setting_mobile_qr: {
+        mobile_qr_name: mobileQr.merchant_name,
+        primary_color: mobileQr.primary_color,
+        secondary_color: mobileQr.secondary_color,
+        app_logo: mobileQr.app_logo,
+        favicon: mobileQr.favicon,
+        threshold: mobileQr.threshold,
+      },
+    };
+
+    if (type === "create") {
+      thunkDispatch(createAppSetting(payload))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            toast.success("Berhasil menyimpan pengaturan aplikasi");
+          }
+        });
+    } else if (type === "update") {
+      thunkDispatch(
+        updateAppSetting({ props: payload, setting_id: kiosk.id ?? "" })
+      )
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            toast.success("Berhasil menyimpan pengaturan aplikasi");
+          }
+        });
+    } else {
+      alert("Something went wrong");
+    }
+  };
+
+  const handleUpdate = async () => {
+    let kiosk: CreateAppSettingTypes = {
+      id: kioskDataFirst?.id ?? "",
+      merchant_name: kioskPayload.name,
+      primary_color: kioskPayload.primaryColor,
+      secondary_color: kioskPayload.secondaryColor,
+      app_logo: kioskPayload.appLogo,
+      favicon: kioskPayload.favIcon,
+      threshold: kioskPayload.threshold,
+      is_deleted: false,
+    };
+
+    let mob: CreateAppSettingTypes = {
+      id: dataFirst?.id ?? "",
+      merchant_name: data.name,
+      primary_color: data.primaryColor,
+      secondary_color: data.secondaryColor,
+      app_logo: data.appLogo,
+      favicon: data.favIcon,
+      threshold: data.threshold,
+      is_deleted: false,
+    };
+    await createOrUpdate({ type: "update", kiosk: kiosk, mobileQr: mob });
   };
 
   const handleValidate = async () => {
@@ -1057,7 +1059,7 @@ const Page = () => {
               <Grid container spacing={2} alignItems={"center"}>
                 <Grid item xs={12} sm={12} md={4} lg={4}>
                   <UploadLabel
-                    htmlFor="appLogo"
+                    htmlFor="mobileQrAppLogo"
                     style={{
                       width: "100%",
                       backgroundColor: loadingImg ? "#ccc" : "",
@@ -1069,8 +1071,7 @@ const Page = () => {
                   </UploadLabel>
                   <input
                     accept="image/*"
-                    id="appLogo"
-                    multiple
+                    id="mobileQrAppLogo"
                     type="file"
                     onChange={(e: any) => handleImage(e, "applogo", "MOBILEQR")}
                     style={{ display: "none" }}
@@ -1108,7 +1109,7 @@ const Page = () => {
               <Grid container spacing={2} alignItems={"center"}>
                 <Grid item xs={12} sm={12} md={4} lg={4}>
                   <UploadLabel
-                    htmlFor="favicon"
+                    htmlFor="mobileQrFavicon"
                     style={{
                       width: "100%",
                       backgroundColor: loadingImg ? "#ccc" : "",
@@ -1120,7 +1121,7 @@ const Page = () => {
                   </UploadLabel>
                   <input
                     accept="image/*"
-                    id="favicon"
+                    id="mobileQrFavicon"
                     multiple
                     type="file"
                     onChange={(e: any) => handleImage(e, "favicon", "MOBILEQR")}
