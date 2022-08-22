@@ -158,7 +158,6 @@ const ProfilPage = () => {
   const handleValidate = () => {
     if (
       !dataAdd.name ||
-      !dataAdd.merchantUrl ||
       !dataAdd.email ||
       !dataAdd.telepon ||
       !dataAdd.alamat ||
@@ -172,7 +171,7 @@ const ProfilPage = () => {
         /^(([^<>()[\]\.,;:\s@\"]+(\.[^<>()[\]\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\.,;:\s@\"]+\.)+[^<>()[\]\.,;:\s@\"]{2,})$/i;
       setErrorValidasi({
         ...errorValidasi,
-        name: !dataAdd.name ? 'Nama wajib diisi' : '',
+        name: '',
         merchantUrl: !dataAdd.merchantUrl ? 'Merchant URL wajib diisi' : '',
         email: !dataAdd.email
           ? 'Email wajib diisi'
@@ -310,7 +309,7 @@ const ProfilPage = () => {
                 margin={'20px 0 5px 0'}
                 fontSize={'14px'}
               >
-                Merchant URL *
+                Merchant URL
               </NormalText>
               <TextField
                 type={'text'}
