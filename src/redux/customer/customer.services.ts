@@ -10,7 +10,7 @@ export const getCustomerList = createAsyncThunk('customer/list', async ({ limit,
                 token: getToken()
             }
         };
-        const response = await ApiService.get(`${process.env.REACT_APP_API_URL}/merchant/customer?limit=${limit ?? 10}&offset=${offset ?? 0}${status ? `&status=${status}` : ''}${filter ? `&filter=${filter}` : ''}`, config)
+        const response = await ApiService.get(`${process.env.REACT_APP_API_URL}/merchant/customer?limit=${limit ?? 10}&offset=${offset ?? 0}${status ? `&status=${status}` : ''}${filter ? `&keyword=${filter}` : ''}`, config)
 
         if (response && response.data) {
             return {
