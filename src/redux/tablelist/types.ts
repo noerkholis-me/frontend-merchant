@@ -35,6 +35,7 @@ export interface TableProps {
   id: number,
   name: string,
   status: boolean,
+  is_available?: boolean,
   store: {
     id: number,
     name: string
