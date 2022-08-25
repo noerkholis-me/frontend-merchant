@@ -166,3 +166,35 @@ export const removeTable = createAsyncThunk('tables/delete', async (type_id: num
 
     }
 })
+
+export const changeAvailablity = createAsyncThunk('changeAvailable/put', async ({id, is_available}: {id: number, is_available: boolean}) => {
+    try {
+        const config = {
+            headers: {
+                token: getToken()
+            }
+        };
+        const response = await ApiService.put(`${process.env.REACT_APP_API_URL}/merchant/${id}/change-availability-table`, { is_available }, config)
+        if (response && response.data) {
+            return {
+                data: response.data,
+                status: "success",
+                error: null
+            } as unknown as TableListState;
+        } else {
+            return {
+                data: response.data?.message,
+                status: "empty",
+                error: null
+            } as unknown as TableListState;
+        }
+    } catch (err) {
+        if (err)
+            return {
+                data: 'Something went wrong!',
+                status: "error",
+                error: err
+            } as unknown as TableListState;
+
+    }
+})

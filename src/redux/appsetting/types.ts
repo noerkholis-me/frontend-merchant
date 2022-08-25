@@ -32,16 +32,15 @@ export interface MetaProps {
 }
 
 export interface AppSettingData {
-    id: number,
-    isDeleted: boolean,
-    merchant_name: string,
-    primary_color: string,
-    secondary_color: string,
-    app_logo: string,
-    favicon: string,
-    threshold: number,
-    merchant_id: number,
-    is_deleted : boolean
+    app_logo: string
+    favicon: string
+    id: null
+    is_deleted: false
+    merchant_id: number
+    merchant_name: string
+    primary_color: string
+    secondary_color: string
+    threshold: number
 }
 
 export interface CreateAppSettingTypes {
@@ -52,5 +51,6 @@ export interface CreateAppSettingTypes {
     app_logo: string;
     favicon: string;
     threshold: any;
-    is_deleted : boolean;
+    is_deleted: boolean;
+    device?: 'KIOSK' | 'MINIPOS' | 'MOBILEQR'
 }

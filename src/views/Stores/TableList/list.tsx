@@ -13,7 +13,7 @@ import { Delete, Edit } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import useRedux from "src/redux/useRedux";
 import {
   CreateTableProps,
@@ -21,6 +21,7 @@ import {
   TableListResponse,
   updateTables,
   removeTable,
+  changeAvailablity,
 } from "src/redux/tablelist";
 import { getAllStore, ListStoreData } from "src/redux/storelist";
 
@@ -52,6 +53,33 @@ const TableList = () => {
       name: "Tipe",
       selector: (row: any) => row.table_type.name,
       sortable: true,
+    },
+    {
+      name: "Ketersediaan",
+      center: true,
+      cell: (item: any) => {
+        return (
+          <Switch
+            checked={item.is_available}
+            onChange={() => {
+              let is_available = item.is_available ? false : true;
+              thunkDispatch(
+                changeAvailablity({
+                  id: item.id,
+                  is_available: is_available,
+                })
+              )
+                .unwrap()
+                .then((res) => {
+                  if (res && res.status === "success") {
+                    toast.success("Berhasil mengubah status");
+                    fetchTables();
+                  }
+                });
+            }}
+          />
+        );
+      },
     },
     {
       name: "Status",
@@ -160,7 +188,6 @@ const TableList = () => {
 
   return (
     <MerchantLayout>
-      <ToastContainer />
       <ConfirmationModal
         open={open}
         description={"Yakin ingin menghapus tipe meja ini?"}
