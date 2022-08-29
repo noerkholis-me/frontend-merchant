@@ -67,6 +67,7 @@ const ProductForm = () => {
 
   const [payload, setPayload] = React.useState<CreateProductTypes>({
     product_name: '',
+    no_sku: '',
     category_id: 0,
     sub_category_id: 0,
     subs_category_id: 0,
@@ -113,8 +114,6 @@ const ProductForm = () => {
   ];
 
   const handleSubmit = () => {
-    console.log('Images', images);
-    console.log('payload', payload);
     let body = { ...payload };
     body.product_detail.product_image_main = images[0].file;
     body.product_detail.product_image_1 = images[1].file;
@@ -189,6 +188,8 @@ const ProductForm = () => {
     if (
       payload.product_name &&
       payload.product_name.length <= 50 &&
+      payload.no_sku &&
+      payload.no_sku.length <= 50 &&
       payload.category_id &&
       payload.sub_category_id &&
       payload.brand_id
@@ -243,13 +244,11 @@ const ProductForm = () => {
           var temp = [...images];
           temp[index].file = res.data.data['image-1'];
           setImages(temp);
-          console.log('Ini Image', res.data.data['image-1']);
         }
         setLoadingImg([false, false, false, false, false]);
       })
       .catch(err => {
         setLoadingImg([false, false, false, false, false]);
-        console.error(err);
         toast.warning('Gagal mengupload image');
       });
   };
@@ -288,6 +287,26 @@ const ProductForm = () => {
           </TabsList>
           <TabPanel value={0}>
             <StyledBox>
+              <TextField
+                label={'No. SKU'}
+                isRequired
+                validationType={
+                  (firstStep && !payload.no_sku) ||
+                  (firstStep && payload.no_sku.length > 50)
+                    ? 'ERROR'
+                    : ''
+                }
+                validationText={
+                  !payload.no_sku
+                    ? 'Nomor SKU harus diisi'
+                    : payload.no_sku.length > 50
+                    ? 'Maksimum karakter untuk Nomor SKU adalah 50 karakter'
+                    : ''
+                }
+                value={payload.no_sku}
+                onChange={e =>
+                  setPayload({ ...payload, no_sku: e.target.value })
+                }></TextField>
               <TextField
                 label={'Nama Produk'}
                 isRequired
