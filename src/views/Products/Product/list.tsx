@@ -44,6 +44,11 @@ const ProductList = () => {
       sortable: true,
     },
     {
+      name: "No. SKU",
+      selector: (row: any) => row.no_sku,
+      sortable: true,
+    },
+    {
       name: "Tipe",
       cell: (row: any) => {
         return row.product_detail.product_type === "MAIN"

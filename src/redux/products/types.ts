@@ -70,6 +70,7 @@ export interface MetaType {
 export interface ProductType {
   product_id: string,
   product_name: string,
+  no_sku: string,
   category: {
     id: number,
     category_name: string
@@ -108,6 +109,7 @@ export interface ProductType {
 export interface CreateProductTypes {
   id?: string,
   product_name: string,
+  no_sku: string,
   category_id: number,
   sub_category_id: number,
   subs_category_id: number,
