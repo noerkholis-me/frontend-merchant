@@ -21,6 +21,7 @@ const ProductView = () => {
 
   const [payload, setPayload] = React.useState({
     product_name: "",
+    no_sku: "",
     category_name: "",
     sub_category_name: "",
     subs_category_name: "",
@@ -56,6 +57,7 @@ const ProductView = () => {
           let response = res.data.data;
           var temp = {
             product_name: response.product_name,
+            no_sku: response.no_sku,
             category_name:
               response && response.category && response.category.category_name
                 ? response.category.category_name
@@ -99,6 +101,12 @@ const ProductView = () => {
           </TabsList>
           <TabPanel value={0}>
             <StyledBox>
+              <TextField
+                label={"No. SKU"}
+                isRequired
+                readonly
+                value={payload.no_sku}
+              ></TextField>
               <TextField
                 label={"Nama Produk"}
                 isRequired

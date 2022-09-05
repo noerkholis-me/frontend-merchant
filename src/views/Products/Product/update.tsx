@@ -72,6 +72,7 @@ const ProductUpdate = () => {
 
   const [payload, setPayload] = React.useState<CreateProductTypes>({
     product_name: '',
+    no_sku: '',
     category_id: 0,
     sub_category_id: 0,
     subs_category_id: 0,
@@ -170,7 +171,6 @@ const ProductUpdate = () => {
   ]);
 
   React.useEffect(() => {
-    console.log('DIs', id);
     if (id) {
       thunkDispatch(showProduct(Number(id)))
         .unwrap()
@@ -180,6 +180,7 @@ const ProductUpdate = () => {
             let temp = {
               id: response.product_id,
               product_name: response.product_name,
+              no_sku: response.no_sku,
               category_id:
                 response.category && response.category.id
                   ? response.category.id
@@ -346,6 +347,26 @@ const ProductUpdate = () => {
           </TabsList>
           <TabPanel value={0}>
             <StyledBox>
+              <TextField
+                label={'No. SKU'}
+                isRequired
+                validationType={
+                  (firstStep && !payload.no_sku) ||
+                  (firstStep && payload.no_sku.length > 50)
+                    ? 'ERROR'
+                    : ''
+                }
+                validationText={
+                  !payload.no_sku
+                    ? 'Nomor SKU harus diisi'
+                    : payload.no_sku.length > 50
+                    ? 'Maksimum karakter untuk Nomor SKU adalah 50 karakter'
+                    : ''
+                }
+                value={payload.no_sku}
+                onChange={e =>
+                  setPayload({ ...payload, no_sku: e.target.value })
+                }></TextField>
               <TextField
                 label={'Nama Produk'}
                 isRequired
