@@ -96,26 +96,26 @@ export function PdfDocument({ data }: PdfProps) {
         >
           {data && data.order_detail && data.order_detail.length !== 0
             ? data.order_detail.map((item, i) => {
-                return (
-                  <div style={{ marginBottom: "2px" }} key={i}>
-                    <p style={styles.vote_text}>
-                      {item.product_name} ({item.product_qty}x)
-                    </p>
-                    {item.productAddOn && item.productAddOn.length !== 0 && (
-                      <p style={styles.vote_text}>Additional:</p>
-                    )}
-                    {item.productAddOn && item.productAddOn.length !== 0
-                      ? item.productAddOn.map((x, y) => {
-                          return (
-                            <p style={styles.vote_text} key={y}>
-                              {x.product_name} ({x.product_qty}x)
-                            </p>
-                          );
-                        })
-                      : null}
-                  </div>
-                );
-              })
+              return (
+                <div style={{ marginBottom: "2px" }} key={i}>
+                  <p style={styles.vote_text}>
+                    {item.product_name} ({item.product_qty}x)
+                  </p>
+                  {item.productAddOn && item.productAddOn.length !== 0 && (
+                    <p style={styles.vote_text}>Additional:</p>
+                  )}
+                  {item.productAddOn && item.productAddOn.length !== 0
+                    ? item.productAddOn.map((x, y) => {
+                      return (
+                        <p style={styles.vote_text} key={y}>
+                          {x.product_name} ({x.product_qty}x)
+                        </p>
+                      );
+                    })
+                    : null}
+                </div>
+              );
+            })
             : null}
         </div>
       </div>
@@ -128,7 +128,7 @@ export function PdfDocument({ data }: PdfProps) {
         }}
       >
         <p style={styles.movieTitle}>Nama Pelanggan : </p>
-        <p style={styles.vote_text}>{data && data.customer_name}</p>
+        <p style={{ ...styles.vote_text, wordSpacing: '2px' }}>{data && data.customer_name}</p>
       </div>
       <div
         style={{
