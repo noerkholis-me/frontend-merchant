@@ -97,3 +97,16 @@ export const formatDate = (date: string) => {
 
   return [year, month, day].join('-');
 }
+
+export function titleCase(str: string) {
+  var format = /[ `!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~]/;
+  var splitStr = str.split(' ');
+  for (var i = 0; i < splitStr.length; i++) {
+    if (!format.test(splitStr[i].charAt(0))) {
+      splitStr[i] = splitStr[i].charAt(0).toUpperCase() + splitStr[i].substring(1).toLowerCase();
+    } else {
+      splitStr[i] = splitStr[i].charAt(0) + splitStr[i].substring(1);
+    }
+  }
+  return splitStr.join(' ');
+}
