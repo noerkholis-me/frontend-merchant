@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Grid } from "@mui/material";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import { titleCase } from "src/helper/generalFunction";
 
 const styles = {
   container: {
@@ -128,7 +129,7 @@ export function PdfDocument({ data }: PdfProps) {
         }}
       >
         <p style={styles.movieTitle}>Nama Pelanggan : </p>
-        <p style={{ ...styles.vote_text, wordSpacing: '2px' }}>{data && data.customer_name}</p>
+        <p style={{ ...styles.vote_text, wordSpacing: '2px' }}>{data && data.customer_name ? titleCase(data.customer_name) : ''}</p>
       </div>
       <div
         style={{
