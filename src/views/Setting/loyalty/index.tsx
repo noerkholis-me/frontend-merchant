@@ -16,6 +16,7 @@ import { Button as ButtonMUI, Grid, IconButton, Box } from '@mui/material';
 import { Delete, Edit } from '@mui/icons-material';
 import checkPermission from 'src/helper/checkPermission';
 import { formatCurrency } from 'src/helper/generalFunction';
+import ConfirmationModal from 'src/components/Modal/confirmation';
 
 const Page = () => {
   const navigate = useNavigate();
@@ -152,7 +153,10 @@ const Page = () => {
               <IconButton
                 aria-label="delete"
                 color="error"
-                onClick={() => deletLoyalty(row.id)}
+                onClick={() => {
+                  setDeleteModal(true)
+                  setDeleteId(row.id)
+                }}
               >
                 <Delete />
               </IconButton>
@@ -164,6 +168,8 @@ const Page = () => {
   ];
 
   const [openModal, setOpenModal] = useState(false);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [deleteId, setDeleteId] = useState('');
   const [statusModal, setStatusModal] = useState('');
   const [orderNo, setOrderNo] = useState('');
   const {
@@ -210,6 +216,8 @@ const Page = () => {
       .then((res) => {
         if (res && res.status == 'success') {
           setLoading(false);
+          getAll()
+          setDeleteModal(false)
           setOpenModal(true);
           setStatusModal('success');
         } else {
@@ -230,6 +238,7 @@ const Page = () => {
   return (
     <MerchantLayout>
       <UserGroups tabActive={2}>
+        <ConfirmationModal open={deleteModal} title={'Konfirmasi'} description={'Apakah anda yakin akan menghapus data'} handleConfirm={() => deletLoyalty(deleteId)} handleClose={() => setDeleteModal(false)} />
         <PopUp open={openModal} handleClose={() => setOpenModal(false)}>
           <NormalText
             textAlign="center"

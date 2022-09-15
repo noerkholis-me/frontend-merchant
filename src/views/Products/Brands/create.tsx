@@ -162,6 +162,7 @@ const AddBrandPage = () => {
   const handleValidate = () => {
     if (
       !dataAdd.name ||
+      dataAdd.name.length > 50 ||
       !dataAdd.brandType ||
       !dataAdd.brandDescription ||
       // !dataAdd.imageWeb ||
@@ -171,7 +172,7 @@ const AddBrandPage = () => {
     ) {
       setErrorValidasi({
         ...errorValidasi,
-        name: !dataAdd.name ? 'Nama Brand Wajib Diisi' : '',
+        name: !dataAdd.name ? 'Nama Brand Wajib Diisi' : dataAdd.name.length > 50 ? 'Maksimum karakter untuk nama brand adalah 50 karakter' : '',
         // imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
         // imageMobile: !dataAdd.imageMobile ? "Image Mobile Wajib Diisi" : "",
         icon_web: !dataAdd.icon_web ? 'Ikon Web Wajib Diisi' : '',
@@ -182,18 +183,6 @@ const AddBrandPage = () => {
           : dataAdd.brandDescription.length > 50
           ? 'Maksimum karakter untuk deskripsi singkat adalah 50 karakter'
           : '',
-      });
-    } else if (dataAdd.name.length > 50) {
-      setErrorValidasi({
-        ...errorValidasi,
-        name:
-          dataAdd.name.length > 50
-            ? 'Maksimum karakter untuk nama brand adalah 50 karakter'
-            : '',
-        imageWeb: '',
-        imageMobile: '',
-        icon_web: '',
-        icon_mobile: '',
       });
     } else if (dataAdd.brandDescription.length > 50) {
       setErrorValidasi({
@@ -358,7 +347,7 @@ const AddBrandPage = () => {
                 })
               }
               validationType={
-                errorValidasi.name || dataAdd.name.length > 50 ? 'ERROR' : ''
+                errorValidasi.name ? 'ERROR' : ''
               }
               validationText={errorValidasi.name}
               placeholder="Masukkan nama brand anda"
