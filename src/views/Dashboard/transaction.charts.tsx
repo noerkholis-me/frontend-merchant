@@ -103,11 +103,11 @@ const CustomTooltip = ({
         <p style={{ margin: "0 0 -7px 0" }}>{`${moment(label).format(
           "MMMM"
         )}`}</p>
-        <p style={{ color: payload.length > 0 ? payload[0].stroke : 'yellow', margin: "0 0 -7px 0" }}>
-          {payload[0].textAnchor} : {payload[0].value}
+        <p style={{ color: payload && payload.length > 0 ? payload[0].stroke : 'yellow', margin: "0 0 -7px 0" }}>
+          {payload && payload[0].textAnchor} : {payload[0].value}
         </p>
         <p style={{ color: payload.length > 1 ? payload[1].stroke : 'black', margin: "0 0 -7px 0" }}>
-          {payload[1].textAnchor} : {payload[1].value}
+          {payload && payload.length > 1 ? payload[1].textAnchor : 'blue'} : {payload[1].value}
         </p>
       </Box>
     );
