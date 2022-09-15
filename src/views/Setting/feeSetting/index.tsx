@@ -170,6 +170,7 @@ const FeeSettingPage = () => {
               <TextField
                 placeholder="Contoh 11% untuk field pajak"
                 type={'text'}
+                disabled={!permissionUpdate}
                 label={
                   <Stack direction={'row'} alignItems={'center'} spacing={2}>
                     Pajak {'(%)'}{' '}
@@ -197,6 +198,7 @@ const FeeSettingPage = () => {
             <div style={{ width: '20%' }}>
               <TextField
                 type={'text'}
+                disabled={!permissionUpdate}
                 label={
                   <Stack direction={'row'} alignItems={'center'} spacing={2}>
                     Biaya Layanan {'(%)'}{' '}
@@ -310,16 +312,19 @@ const FeeSettingPage = () => {
               >
                 <FormControlLabel
                   value="SPLIT"
+                  disabled={!permissionUpdate}
                   control={<Radio />}
                   label="Split"
-                />
+                  />
                 <FormControlLabel
                   value="OWNER"
+                  disabled={!permissionUpdate}
                   control={<Radio />}
                   label="Owner"
-                />
+                  />
                 <FormControlLabel
                   value="CUSTOMER"
+                  disabled={!permissionUpdate}
                   control={<Radio />}
                   label="Customer"
                 />
