@@ -27,7 +27,6 @@ const Page = () => {
   const print = (data: OrderProps) => {
     let camel = titleCase(data.customer_name);
     data = { ...data, customer_name: camel }
-    console.log('data', data)
 
     const string = renderToString(<PdfDocument data={data} />);
     const pdf = new jsPDF({
