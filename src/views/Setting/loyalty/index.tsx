@@ -116,9 +116,7 @@ const Page = () => {
       selector: (row: any) => {
         return (
           <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
-            {row.cashback_type === 'Percentage'
-              ? Number(row.max_cashback_value) + '%'
-              : formatCurrency(Number(row.max_cashback_value))}
+            {formatCurrency(Number(row.max_cashback_value))}
           </NormalText>
         );
       },

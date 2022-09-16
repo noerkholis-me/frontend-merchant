@@ -13,6 +13,7 @@ import {
   TextField as TextFieldMUI,
   Autocomplete,
 } from '@mui/material';
+import CurrencyFormat from 'react-currency-format';
 import { NormalText } from 'src/components/styled/text.styled';
 import TextField from 'src/components/Inputs/TextField';
 import { createBrand, editLoyalty } from 'src/redux/loyaltySettings';
@@ -180,7 +181,8 @@ const AddBrandPage = () => {
       !dataAdd.cashback_type ||
       !dataAdd.cashback_value ||
       !dataAdd.max_cashback_value ||
-      !dataAdd.sub_category_id
+      !dataAdd.sub_category_id ||
+      dataAdd.cashback_type === 'Percentage' && dataAdd.cashback_value > 100
     ) {
       setErrorValidasi({
         ...errorValidasi,
@@ -189,7 +191,9 @@ const AddBrandPage = () => {
           : '',
         cashback_value: !dataAdd.cashback_value
           ? 'Nilai Cashback Wajib Diisi'
-          : '',
+          : dataAdd.cashback_type === 'Percentage' && dataAdd.cashback_value > 100
+            ? 'Tipe cashback persentase tidak boleh melebihi 100'
+            : '',
         max_cashback_value: !dataAdd.max_cashback_value
           ? 'Maks Nilai Cashback Wajib Diisi'
           : '',
@@ -381,13 +385,7 @@ const AddBrandPage = () => {
             >
               Pengaturan Cashback
             </NormalText>
-            <NormalText
-              textAlign="start"
-              fontSize={'16px'}
-              margin={'0 20px 20px 0'}
-            >
-              Tipe Cashback
-            </NormalText>
+            <NormalText fontSize={"12px"}>Nilai Cashback *</NormalText>
             <FormControl sx={{ minWidth: '100%' }}>
               <Select
                 value={dataAdd.cashback_type}
@@ -412,36 +410,41 @@ const AddBrandPage = () => {
             <FormHelperText style={{ color: '#f12147' }}>
               {errorValidasi.cashback_type}
             </FormHelperText>
-            <TextField
-              type={'number'}
-              label={'Nilai Cashback'}
-              isRequired
-              placeholder="Masukan nilai cashback anda"
+            <NormalText fontSize={"12px"}>Nilai Cashback *</NormalText>
+            <CurrencyFormat
+              customInput={TextField}
+              thousandSeparator={true}
               value={dataAdd.cashback_value}
-              onChange={(event: any) =>
+              onValueChange={(e: any) => {
                 setDataAdd({
                   ...dataAdd,
-                  cashback_value: event.target.value,
+                  cashback_value: e.value,
                 })
-              }
-              validationType={errorValidasi.cashback_value ? 'ERROR' : ''}
-              validationText={errorValidasi.cashback_value}
+              }}
             />
-            <TextField
-              type={'number'}
-              label={'Maksimal Nilai Cashback'}
-              isRequired
-              placeholder="Masukan maksimal nilai Cashback anda"
-              value={dataAdd.max_cashback_value}
-              onChange={(event: any) =>
+            {errorValidasi.cashback_value && (
+              <NormalText fontSize={"12px"} color={"#f12147"}>
+                {errorValidasi.cashback_value}
+              </NormalText>
+            )}
+            <NormalText fontSize={"12px"}>Maksimal Nilai Cashback *</NormalText>
+            <CurrencyFormat
+              customInput={TextField}
+              thousandSeparator={true}
+              value={dataAdd.max_cashback_value ?? ''}
+              min={0}
+              onValueChange={(e: any) => {
                 setDataAdd({
                   ...dataAdd,
-                  max_cashback_value: event.target.value,
+                  max_cashback_value: e.value,
                 })
-              }
-              validationType={errorValidasi.max_cashback_value ? 'ERROR' : ''}
-              validationText={errorValidasi.max_cashback_value}
+              }}
             />
+            {errorValidasi.max_cashback_value && (
+              <NormalText fontSize={"12px"} color={"#f12147"}>
+                {errorValidasi.max_cashback_value}
+              </NormalText>
+            )}
             <Box textAlign={'start'} margin={'20px 0 0 0 '}>
               <ButtonMUI
                 variant="contained"
