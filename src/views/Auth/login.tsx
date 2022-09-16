@@ -8,7 +8,12 @@ import PopUp from "src/components/Modal/modal";
 import styled from "styled-components";
 import { AuthLoginProps } from "src/redux/auth/types";
 import useRedux from "src/redux/useRedux";
-import { AuthLogin, AuthForgotPassword } from "src/redux/auth/authService";
+import {
+  AuthLogin,
+  AuthForgotPassword,
+  GetAccountList,
+  AuthLoginStep2,
+} from "src/redux/auth/authService";
 import TextField from "src/components/Inputs/TextField";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLock, faEnvelope } from "@fortawesome/free-solid-svg-icons";
@@ -16,10 +21,15 @@ import { faLock, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import LoginCover from "../../assets/media/images/newBackgroundImage.png";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { isAuthenticated, validateEmail } from "src/helper/generalFunction";
+import {
+  isAuthenticated,
+  validateEmail,
+  getDecryptedUser,
+} from "src/helper/generalFunction";
 
 const Login = () => {
   const navigate = useNavigate();
+
   const {
     thunkDispatch,
     storeState: { Auth },
@@ -35,7 +45,7 @@ const Login = () => {
     email: "",
     password: "",
   });
-
+  const delay = (t: any) => new Promise((resolve) => setTimeout(resolve, t));
   useEffect(() => {
     if (isAuthenticated()) {
       navigate("/");
@@ -64,11 +74,38 @@ const Login = () => {
             }
             setLoading(false);
           } else {
-            setTimeout(() => {
+            return setTimeout(() => {
               setLoading(false);
               setIsLoginFailed(false);
-              navigate("/");
-            }, 1000);
+            }, 500);
+          }
+        })
+        .then(() => {
+          return delay(1000);
+        })
+        .then(() => {
+          const decrypted = getDecryptedUser();
+          const auth = JSON.parse(decrypted.Auth);
+          let token = auth.data.access_token;
+          return token;
+        })
+        .then((token) => {
+          return thunkDispatch(GetAccountList(token)).unwrap();
+        })
+        .then((res) => {
+          const data = res.data;
+          if (data.length === 1) {
+            navigate("/choose-account");
+            let payload: any = { id: data[0].id, email: data[0].email };
+            // return thunkDispatch(AuthLoginStep2(payload))
+            //   .unwrap()
+            //   .then(() => {
+            //     setTimeout(() => {
+            //       navigate("/");
+            //     }, 500);
+            //   });
+          } else if (data.length > 1) {
+            navigate("/choose-account");
           }
         })
         .catch((err) => {
