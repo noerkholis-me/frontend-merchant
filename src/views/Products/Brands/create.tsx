@@ -25,7 +25,7 @@ interface RouteState {
 }
 
 const UploadLabel = styled.label`
-  width: 9%;
+  min-width: 9%;
   height: 40px;
   background-color: white;
   color: black;
@@ -173,8 +173,8 @@ const AddBrandPage = () => {
       setErrorValidasi({
         ...errorValidasi,
         name: !dataAdd.name ? 'Nama Brand Wajib Diisi' : dataAdd.name.length > 50 ? 'Maksimum karakter untuk nama brand adalah 50 karakter' : '',
-        // imageWeb: !dataAdd.imageWeb ? "Image Web Wajib Diisi" : "",
-        // imageMobile: !dataAdd.imageMobile ? "Image Mobile Wajib Diisi" : "",
+        imageWeb: !dataAdd.imageWeb ? "Banner Web Wajib Diisi" : "",
+        imageMobile: !dataAdd.imageMobile ? "Banner Mobile Wajib Diisi" : "",
         icon_web: !dataAdd.icon_web ? 'Ikon Web Wajib Diisi' : '',
         icon_mobile: !dataAdd.icon_mobile ? 'Ikon Mobile Wajib Diisi' : '',
         brand_type: !dataAdd.brandType ? 'Tipe Brand Wajib Diisi' : '',
