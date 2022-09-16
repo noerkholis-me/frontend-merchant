@@ -18,7 +18,7 @@ import useRedux from "src/redux/useRedux";
 import { getFeatures } from "src/redux/feature/feature.services";
 import { createRole } from "src/redux/role/roleService";
 import { CreateRoleTypes } from "src/redux/role/types";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import { isAuthenticated } from "src/helper/generalFunction";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -47,7 +47,7 @@ const AddRolePage = () => {
   } as unknown as CreateRoleTypes);
   const [complete, setComplete] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
-  const [featuresEmpty, setFeaturesEmpty] = React.useState(false);
+  const [featuresEmpty, setFeaturesEmpty] = React.useState(true);
   const [features, setFeatures] = React.useState([] as FeaturesProps[]);
   const [selectAll, setSelectAll] = React.useState<boolean[]>([]);
 
@@ -58,14 +58,19 @@ const AddRolePage = () => {
   }, []);
 
   const checkFeaturesEmpty = () => {
-    return features.find(
+    if (features.find(
       (x) => x.is_view || x.is_add || x.is_edit || x.is_delete
-    );
+    )) {
+      setFeaturesEmpty(false)
+      return false
+    } else {
+      setFeaturesEmpty(true)
+      return true
+    }
   };
 
   const handleSubmit = () => {
     setSubmitted(true);
-    setFeaturesEmpty(!checkFeaturesEmpty() ? true : false);
     if (complete) {
       var reqPayload: any = {
         ...payload,
@@ -87,6 +92,8 @@ const AddRolePage = () => {
           toast.error("Gagal menyimpan role");
           console.log("Error", err);
         });
+    } else {
+      toast.warning('Silahkan cek kembali inputan anda')
     }
   };
 
@@ -129,7 +136,6 @@ const AddRolePage = () => {
 
   return (
     <MerchantLayout>
-      <ToastContainer />
       <UserGroups tabActive={1}>
         <Box
           sx={{
@@ -154,8 +160,8 @@ const AddRolePage = () => {
               payload.name === ""
                 ? "Wajib diisi"
                 : payload.name.length > 50
-                ? "Maks 50 karakter nama role"
-                : ""
+                  ? "Maks 50 karakter nama role"
+                  : ""
             }
             validationType={
               (submitted && !payload.name) || payload.name.length > 50
@@ -172,12 +178,12 @@ const AddRolePage = () => {
               payload.description === ""
                 ? "Wajib diisi"
                 : payload.description.length > 100
-                ? "Maks 100 karakter deksripsi singkat"
-                : ""
+                  ? "Maks 100 karakter deksripsi singkat"
+                  : ""
             }
             validationType={
               (submitted && !payload.description) ||
-              payload.description.length > 100
+                payload.description.length > 100
                 ? "ERROR"
                 : ""
             }
@@ -227,13 +233,13 @@ const AddRolePage = () => {
                         <Checkbox
                           checked={
                             row.is_add &&
-                            row.is_delete &&
-                            row.is_edit &&
-                            row.is_view
+                              row.is_delete &&
+                              row.is_edit &&
+                              row.is_view
                               ? true
                               : selectAll[index]
-                              ? selectAll[index]
-                              : false
+                                ? selectAll[index]
+                                : false
                           }
                           onClick={() => {
                             let temp = [...features];
@@ -300,7 +306,7 @@ const AddRolePage = () => {
               </Table>
             </TableContainer>
           </Box>
-          {submitted && !complete && (
+          {submitted && !complete && !featuresEmpty && (
             <NormalText color={"#f12147"} fontSize={"12px"}>
               Form yang diisi belum lengkap
             </NormalText>
@@ -310,10 +316,20 @@ const AddRolePage = () => {
             margin="10px 10px 0 0"
             onClick={() => navigate("/users/roles")}
           >
-            Batal
+            Batalin
           </Button>
-          <Button variant={"primary"} onClick={() => handleSubmit()}>
-            Simpan
+          <Button variant={"primary"} onClick={() => {
+            if (payload.is_cashier) {
+              handleSubmit()
+            } else {
+              if (!checkFeaturesEmpty()) {
+                handleSubmit()
+              } else {
+                toast.warning('Silahkan cek kembali inputan anda')
+              }
+            }
+          }}>
+            Simpanan
           </Button>
         </Box>
       </UserGroups>
