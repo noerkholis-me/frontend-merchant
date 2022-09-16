@@ -163,7 +163,7 @@ const RequestWithdrawPage = () => {
               Notes:
             </NormalText>
             <ol>
-              <li>Minimal Penarikan dana adalah</li>
+              <li>Minimal Penarikan dana adalah 10.000</li>
               <li>Charging fee untuk BCA sebesar Rp. 0</li>
               <li>Charging fee untuk Bank Lain sebesar Rp. 6.500</li>
               <li>Penarikan dana akan diproses maksimal 1x24 jam</li>
