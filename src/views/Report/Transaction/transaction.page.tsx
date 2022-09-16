@@ -21,6 +21,7 @@ import moment from 'moment';
 import 'moment/locale/id';
 import axios, { AxiosRequestConfig } from 'axios';
 import FilterStore from 'src/views/Order/storeFilter';
+import { toast } from 'react-toastify'
 moment.locale('id');
 
 const TransactionReportPage = () => {
@@ -41,8 +42,8 @@ const TransactionReportPage = () => {
   const [transactions, setTransactions] = useState<TransactionResponse>();
   const [activeBalance, setActiveBalance] = useState<ActiveBalanceResponse>();
   const [filterPayload, setFilterPayload] = React.useState<{
-    start_date?: string;
-    end_date?: string;
+    start_date?: Date;
+    end_date?: Date;
     status?: 'IN' | 'OUT' | '';
   }>({
     start_date: undefined,
@@ -63,11 +64,9 @@ const TransactionReportPage = () => {
     let endDate = filterPayload.end_date
       ? moment(filterPayload.end_date).format('YYYY-MM-DD')
       : null;
-    let url = `/merchant/finance/transaction/download?${
-      startDate ? `&start_date=${startDate}` : ''
-    }${endDate ? `&end_date=${endDate}` : ''}${
-      filterPayload.status ? `&status=${filterPayload.status}` : ''
-    }`;
+    let url = `/merchant/finance/transaction/download?${startDate ? `&start_date=${startDate}` : ''
+      }${endDate ? `&end_date=${endDate}` : ''}${filterPayload.status ? `&status=${filterPayload.status}` : ''
+      }`;
     const config: AxiosRequestConfig = {
       method: 'GET',
       url: `${process.env.REACT_APP_API_URL}${url}`,
@@ -214,13 +213,13 @@ const TransactionReportPage = () => {
             {activeBalance && activeBalance.data && (
               <>
                 {status &&
-                status === 'success' &&
-                user_type &&
-                user_type !== 'merchant'
+                  status === 'success' &&
+                  user_type &&
+                  user_type !== 'merchant'
                   ? formatCurrency(Number(activeBalance.data.active_balance))
                   : formatCurrency(
-                      Number(activeBalance.data.total_active_balance),
-                    )}
+                    Number(activeBalance.data.total_active_balance),
+                  )}
               </>
             )}
           </NormalText>
@@ -241,10 +240,19 @@ const TransactionReportPage = () => {
                 />
                 <InputDate
                   disableFuture
+                  minDate={filterPayload.start_date ?? undefined}
                   value={filterPayload.end_date}
-                  onChange={(v: any) =>
-                    setFilterPayload({ ...filterPayload, end_date: v })
-                  }
+                  onChange={(v: any) => {
+                    if (filterPayload.start_date) {
+                      if (moment(v).isAfter(filterPayload.start_date)) {
+                        setFilterPayload({ ...filterPayload, end_date: v })
+                      } else {
+                        toast.warning('Tanggal akhir tidak boleh melebihi tanggal awal')
+                      }
+                    } else {
+                      toast.warning('Silahkan pilih tanggal awal terlebih dahulu')
+                    }
+                  }}
                 />
               </Stack>
             </Grid>
