@@ -102,7 +102,7 @@ const AddBrandPage = () => {
     };
     thunkDispatch(updateBrand(dataObject))
       .unwrap()
-      .then(res => {
+      .then((res) => {
         if (res && res.status == 'success') {
           setLoading(false);
           setOpenModal(true);
@@ -113,7 +113,7 @@ const AddBrandPage = () => {
           setStatusModal('failed');
         }
       })
-      .catch(err => {
+      .catch((err) => {
         setLoading(false);
         setStatusModal('failed');
         setOpenModal(true);
@@ -138,7 +138,7 @@ const AddBrandPage = () => {
     };
     thunkDispatch(createBrand(dataObject))
       .unwrap()
-      .then(res => {
+      .then((res) => {
         if (res && res.status == 'success') {
           setLoading(false);
           setOpenModal(true);
@@ -149,7 +149,7 @@ const AddBrandPage = () => {
           setStatusModal('failed');
         }
       })
-      .catch(err => {
+      .catch((err) => {
         setLoading(false);
         setStatusModal('failed');
         setOpenModal(true);
@@ -164,20 +164,29 @@ const AddBrandPage = () => {
       !dataAdd.name ||
       dataAdd.name.length > 50 ||
       !dataAdd.brandType ||
+      dataAdd.brandType.length > 50 ||
       !dataAdd.brandDescription ||
-      // !dataAdd.imageWeb ||
-      // !dataAdd.imageMobile ||
+      !dataAdd.imageWeb ||
+      !dataAdd.imageMobile ||
       !dataAdd.icon_web ||
       !dataAdd.icon_mobile
     ) {
       setErrorValidasi({
         ...errorValidasi,
-        name: !dataAdd.name ? 'Nama Brand Wajib Diisi' : dataAdd.name.length > 50 ? 'Maksimum karakter untuk nama brand adalah 50 karakter' : '',
-        imageWeb: !dataAdd.imageWeb ? "Banner Web Wajib Diisi" : "",
-        imageMobile: !dataAdd.imageMobile ? "Banner Mobile Wajib Diisi" : "",
+        name: !dataAdd.name
+          ? 'Nama Brand Wajib Diisi'
+          : dataAdd.name.length > 50
+          ? 'Maksimum karakter untuk nama brand adalah 50 karakter'
+          : '',
+        imageWeb: !dataAdd.imageWeb ? 'Banner Web Wajib Diisi' : '',
+        imageMobile: !dataAdd.imageMobile ? 'Banner Mobile Wajib Diisi' : '',
         icon_web: !dataAdd.icon_web ? 'Ikon Web Wajib Diisi' : '',
         icon_mobile: !dataAdd.icon_mobile ? 'Ikon Mobile Wajib Diisi' : '',
-        brand_type: !dataAdd.brandType ? 'Tipe Brand Wajib Diisi' : '',
+        brand_type: !dataAdd.brandType
+          ? 'Tipe Brand Wajib Diisi'
+          : dataAdd.brandType.length > 50
+          ? 'Maksimum karakter untuk tipe brand adalah 50 karakter'
+          : '',
         brand_description: !dataAdd.brandDescription
           ? 'Deskripsi Brand Wajib Diisi'
           : dataAdd.brandDescription.length > 50
@@ -218,7 +227,7 @@ const AddBrandPage = () => {
     formdata.append('image_count', '1');
     formdata.append('image-1', file);
     await uploadImage(formdata, 'brand')
-      .then(res => {
+      .then((res) => {
         if (res.status === 200) {
           setLoadingImg({
             ...loadingImg,
@@ -234,7 +243,7 @@ const AddBrandPage = () => {
           [typeName]: false,
         });
       })
-      .catch(err => {
+      .catch((err) => {
         setLoadingImg({
           ...loadingImg,
           [typeName]: false,
@@ -283,7 +292,7 @@ const AddBrandPage = () => {
             [data]: `Resolusi gambar maks. ${ValidWidth}x${ValidHeight} Pixels dan ukuran file maks. 5MB`,
           });
         } else {
-          handleUploadFile(imageName, data).then(r => {
+          handleUploadFile(imageName, data).then((r) => {
             console.info('OK', r);
             console.info('Name', data);
           });
@@ -331,7 +340,8 @@ const AddBrandPage = () => {
             textAlign="start"
             fontWeight={'bold'}
             fontSize={'18px'}
-            margin={'0 0 20px 0'}>
+            margin={'0 0 20px 0'}
+          >
             {statusUrl === 'edit' ? 'Edit Brands' : 'Tambah Brands'}
           </NormalText>
           <form>
@@ -346,9 +356,7 @@ const AddBrandPage = () => {
                   name: event.target.value,
                 })
               }
-              validationType={
-                errorValidasi.name ? 'ERROR' : ''
-              }
+              validationType={errorValidasi.name ? 'ERROR' : ''}
               validationText={errorValidasi.name}
               placeholder="Masukkan nama brand anda"
             />
@@ -386,13 +394,15 @@ const AddBrandPage = () => {
               textAlign="left"
               fontWeight="bold"
               margin={'20px 0 5px 0'}
-              fontSize={'18px'}>
+              fontSize={'18px'}
+            >
               Ikon Brand
             </NormalText>
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'12px'}>
+              fontSize={'12px'}
+            >
               Gambar Web *
             </NormalText>
             <form>
@@ -401,7 +411,8 @@ const AddBrandPage = () => {
                 style={{
                   backgroundColor: loadingImg.icon_web ? '#ccc' : '',
                   borderColor: loadingImg.icon_web ? '#ccc' : '',
-                }}>
+                }}
+              >
                 {loadingImg.icon_web ? <CircularProgress size={15} /> : null}{' '}
                 {loadingImg.icon_web ? '' : 'Pilih Gambar'}
               </UploadLabel>
@@ -436,7 +447,8 @@ const AddBrandPage = () => {
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'12px'}>
+              fontSize={'12px'}
+            >
               Gambar Mobile *
             </NormalText>
             <form>
@@ -445,7 +457,8 @@ const AddBrandPage = () => {
                 style={{
                   backgroundColor: loadingImg.icon_mobile ? '#ccc' : '',
                   borderColor: loadingImg.icon_mobile ? '#ccc' : '',
-                }}>
+                }}
+              >
                 {loadingImg.icon_mobile ? <CircularProgress size={15} /> : null}{' '}
                 {loadingImg.icon_mobile ? '' : 'Pilih Gambar'}
               </UploadLabel>
@@ -481,13 +494,15 @@ const AddBrandPage = () => {
               textAlign="left"
               fontWeight="bold"
               margin={'20px 0 5px 0'}
-              fontSize={'18px'}>
+              fontSize={'18px'}
+            >
               Banner Brand
             </NormalText>
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'12px'}>
+              fontSize={'12px'}
+            >
               Gambar Web *
             </NormalText>
             <form>
@@ -496,7 +511,8 @@ const AddBrandPage = () => {
                 style={{
                   backgroundColor: loadingImg.imageWeb ? '#ccc' : '',
                   borderColor: loadingImg.imageWeb ? '#ccc' : '',
-                }}>
+                }}
+              >
                 {loadingImg.imageWeb ? <CircularProgress size={15} /> : null}{' '}
                 {loadingImg.imageWeb ? '' : 'Pilih Gambar'}
               </UploadLabel>
@@ -527,7 +543,8 @@ const AddBrandPage = () => {
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'12px'}>
+              fontSize={'12px'}
+            >
               Gambar Mobile *
             </NormalText>
             <form>
@@ -536,7 +553,8 @@ const AddBrandPage = () => {
                 style={{
                   backgroundColor: loadingImg.imageMobile ? '#ccc' : '',
                   borderColor: loadingImg.imageMobile ? '#ccc' : '',
-                }}>
+                }}
+              >
                 {loadingImg.imageMobile ? <CircularProgress size={15} /> : null}{' '}
                 {loadingImg.imageMobile ? '' : 'Pilih Gambar'}
               </UploadLabel>
@@ -567,7 +585,8 @@ const AddBrandPage = () => {
             <NormalText
               textAlign="left"
               margin={'20px 0 5px 0'}
-              fontSize={'14px'}>
+              fontSize={'14px'}
+            >
               Status *
             </NormalText>
             <Switch
@@ -587,13 +606,15 @@ const AddBrandPage = () => {
                 variant="contained"
                 onClick={() => navigate('/products/brands')}
                 sx={{ width: 100, height: 40, marginRight: 3 }}
-                color="error">
+                color="error"
+              >
                 Kembali
               </ButtonMUI>
               <ButtonMUI
                 variant="contained"
                 onClick={() => handleValidate()}
-                sx={{ width: 100, height: 40 }}>
+                sx={{ width: 100, height: 40 }}
+              >
                 Save
               </ButtonMUI>
             </Box>
