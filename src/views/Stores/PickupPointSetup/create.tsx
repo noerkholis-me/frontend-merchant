@@ -25,7 +25,7 @@ interface RouteState {
 }
 
 const UploadLabel = styled.label`
-  width: 9%;
+  min-width: 9%;
   height: 40px;
   background-color: white;
   color: black;
