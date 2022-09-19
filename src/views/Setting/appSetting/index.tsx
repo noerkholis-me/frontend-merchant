@@ -35,7 +35,7 @@ import {
 import { toast, ToastContainer } from "react-toastify";
 
 const UploadLabel = styled.label`
-  min-width: 9%;
+  width: 9%;
   height: 40px;
   background-color: white;
   color: black;
@@ -77,8 +77,8 @@ const Page = () => {
   const [kioskDataFirst, setKioskDataFirst] = useState<AppSettingData>();
   const [data, setData] = useState({
     name: "",
-    primaryColor: "#252525",
-    secondaryColor: "#353535",
+    primaryColor: "#ffc535",
+    secondaryColor: "#000000",
     appLogo: "",
     favIcon: "",
     threshold: 0,
@@ -94,8 +94,8 @@ const Page = () => {
 
   const [kioskPayload, setKioskPayload] = useState({
     name: "",
-    primaryColor: "#252525",
-    secondaryColor: "#353535",
+    primaryColor: "#ffc535",
+    secondaryColor: "#ffffff",
     appLogo: "",
     favIcon: "",
     threshold: 0,
