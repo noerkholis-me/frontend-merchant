@@ -1,19 +1,19 @@
-import React, { useState } from "react";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import TextField from "src/components/Inputs/TextField";
+import React, { useState } from 'react';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import TextField from 'src/components/Inputs/TextField';
 import {
   Stack,
   RadioGroup,
   FormControlLabel,
   Radio,
   Switch,
-} from "@mui/material";
-import { NormalText } from "src/components/styled/text.styled";
-import { Button } from "src/components/styled/button.styled";
-import Tables from "src/components/Table/tableData";
-import { Box, IconButton } from "@mui/material";
-import { Edit, Delete } from "@mui/icons-material";
-import CurrencyFormat from "react-currency-format";
+} from '@mui/material';
+import { NormalText } from 'src/components/styled/text.styled';
+import { Button } from 'src/components/styled/button.styled';
+import Tables from 'src/components/Table/tableData';
+import { Box, IconButton } from '@mui/material';
+import { Edit, Delete } from '@mui/icons-material';
+import CurrencyFormat from 'react-currency-format';
 import {
   getAllBanks,
   BankResponse,
@@ -24,15 +24,15 @@ import {
   removeBank,
   updateBank,
   updatePrimaryBank,
-} from "src/redux/bank";
-import useRedux from "src/redux/useRedux";
-import { TextField as TextFieldMUI } from "@mui/material";
-import Autocomplete from "@mui/material/Autocomplete";
-import { toast, ToastContainer } from "react-toastify";
-import ConfirmationModal from "src/components/Modal/confirmation";
-import Dialog from "src/components/Modal/dialog";
-import { IconX } from "@tabler/icons";
-import checkPermission from "src/helper/checkPermission";
+} from 'src/redux/bank';
+import useRedux from 'src/redux/useRedux';
+import { TextField as TextFieldMUI } from '@mui/material';
+import Autocomplete from '@mui/material/Autocomplete';
+import { toast, ToastContainer } from 'react-toastify';
+import ConfirmationModal from 'src/components/Modal/confirmation';
+import Dialog from 'src/components/Modal/dialog';
+import { IconX } from '@tabler/icons';
+import checkPermission from 'src/helper/checkPermission';
 
 const BankPage = () => {
   const { thunkDispatch } = useRedux();
@@ -43,19 +43,19 @@ const BankPage = () => {
   const [loading, setLoading] = useState(true);
   const [editModal, setEditModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
-  const [deleteId, setDeleteId] = useState("");
+  const [deleteId, setDeleteId] = useState('');
   const [limit, setLimit] = useState(10);
   const [banks, setBanks] = useState<BankResponse>();
   const [payload, setPayload] = useState<BankTypes>({
-    account_name: "",
-    account_number: "",
-    bank_name: "",
+    account_name: '',
+    account_number: '',
+    bank_name: '',
     is_primary: false,
   });
   const [updatePayload, setUpdatePayload] = useState<BankTypes>({
-    account_name: "",
-    account_number: "",
-    bank_name: "",
+    account_name: '',
+    account_number: '',
+    bank_name: '',
     is_primary: false,
   });
 
@@ -65,11 +65,11 @@ const BankPage = () => {
       getAllBanks({
         limit: limit,
         offset: offset,
-      })
+      }),
     )
       .unwrap()
       .then((res) => {
-        if (res && res.status === "success") {
+        if (res && res.status === 'success') {
           setBanks(res.data);
           setLoading(false);
         }
@@ -80,7 +80,7 @@ const BankPage = () => {
     thunkDispatch(removeBank(deleteId))
       .unwrap()
       .then((res) => {
-        if (res && res.status === "success") {
+        if (res && res.status === 'success') {
           toast.success(res.data.message);
           fetchBanks();
           setDeleteModal(false);
@@ -93,30 +93,40 @@ const BankPage = () => {
       });
   };
 
+  const clearData = () => {
+    setPayload({
+      ...payload,
+      account_name: '',
+      account_number: '',
+      bank_name: '',
+      is_primary: false,
+    });
+  };
+
   const handleSubmit = () => {
     setSubmit(true);
+    setPayload({
+      ...payload,
+      is_primary: String(payload.is_primary) === 'false' ? false : true,
+    });
     if (
-      payload.account_name != "" &&
-      payload.account_number !== "" &&
-      payload.bank_name !== ""
+      payload.account_name != '' &&
+      payload.account_number !== '' &&
+      payload.bank_name !== ''
     ) {
-      thunkDispatch(
-        createNewBank({
-          ...payload,
-          is_primary: String(payload.is_primary) === "false" ? false : true,
-        })
-      )
+      thunkDispatch(createNewBank(payload))
         .unwrap()
         .then((res) => {
-          if (res && res.status === "success") {
+          if (res && res.status === 'success') {
             toast.success(res.data.message);
             fetchBanks();
-          } else if (res && res.status === "error") {
+            clearData();
+          } else if (res && res.status === 'error') {
             toast.error(res.error.response.data.message);
           }
         })
         .catch((err) => {
-          if (err.response) {
+          if (err.error) {
             console.log(err.response);
           }
         });
@@ -126,32 +136,32 @@ const BankPage = () => {
   const handleUpdateBank = () => {
     setUpdateSubmit(true);
     if (
-      updatePayload.account_name != "" &&
-      updatePayload.account_number !== "" &&
-      updatePayload.bank_name !== ""
+      updatePayload.account_name != '' &&
+      updatePayload.account_number !== '' &&
+      updatePayload.bank_name !== ''
     ) {
       thunkDispatch(
         updateBank({
           ...updatePayload,
           is_primary:
-            String(updatePayload.is_primary) === "false" ? false : true,
-        })
+            String(updatePayload.is_primary) === 'false' ? false : true,
+        }),
       )
         .unwrap()
         .then((res) => {
-          if (res && res.status === "success") {
+          if (res && res.status === 'success') {
             toast.success(res.data.message);
             fetchBanks();
             setEditModal(false);
-          } else if (res && res.status === "error") {
+          } else if (res && res.status === 'error') {
             toast.error(res.error.response.data.message);
           }
         })
         .catch((err) => {
           if (err.response) {
-            console.log("error", err);
+            console.log('error', err);
           } else {
-            console.log("err", err);
+            console.log('err', err);
           }
         });
     }
@@ -159,12 +169,12 @@ const BankPage = () => {
 
   const handleChangePrimary = (
     id: string | number | undefined,
-    is_primary: boolean
+    is_primary: boolean,
   ) => {
-    thunkDispatch(updatePrimaryBank({ id: id ?? "", is_primary: is_primary }))
+    thunkDispatch(updatePrimaryBank({ id: id ?? '', is_primary: is_primary }))
       .unwrap()
       .then((res) => {
-        if (res && res.status === "success") {
+        if (res && res.status === 'success') {
           toast.success(res.data.message);
           fetchBanks();
           setEditModal(false);
@@ -172,9 +182,9 @@ const BankPage = () => {
       })
       .catch((err) => {
         if (err.response) {
-          console.log("error", err);
+          console.log('error', err);
         } else {
-          console.log("err", err);
+          console.log('err', err);
         }
       });
   };
@@ -194,39 +204,39 @@ const BankPage = () => {
 
   const columns = [
     {
-      name: "Bank",
+      name: 'Bank',
       selector: (row: any) => row.bank_name,
       sortable: true,
     },
     {
-      name: "No Rekening",
+      name: 'No Rekening',
       selector: (row: any) => row.account_number,
       sortable: true,
     },
     {
-      name: "Nama Rekening",
+      name: 'Nama Rekening',
       selector: (row: any) => row.account_name,
       sortable: true,
     },
     {
-      name: "Utama?",
+      name: 'Utama?',
       cell: (row: BankTypes) => {
         return (
           <Switch
             checked={row.is_primary}
             onChange={() => handleChangePrimary(row.id, !row.is_primary)}
-            disabled={checkPermission("Bank", "is_edit") ? false : true}
+            disabled={checkPermission('Bank', 'is_edit') ? false : true}
           />
         );
       },
       sortable: false,
     },
     {
-      name: "Aksi",
+      name: 'Aksi',
       cell: (row: BankTypes) => {
         return (
           <>
-            {checkPermission("Bank", "is_edit") && (
+            {checkPermission('Bank', 'is_edit') && (
               <IconButton
                 aria-label="edit"
                 color="primary"
@@ -238,13 +248,13 @@ const BankPage = () => {
                 <Edit />
               </IconButton>
             )}
-            {checkPermission("Bank", "is_delete") && (
+            {checkPermission('Bank', 'is_delete') && (
               <IconButton
                 aria-label="delete"
                 color="error"
                 onClick={() => {
                   console.log(row);
-                  setDeleteId(row.id ?? "");
+                  setDeleteId(row.id ?? '');
                   setDeleteModal(true);
                 }}
               >
@@ -263,37 +273,37 @@ const BankPage = () => {
       <ToastContainer />
       <ConfirmationModal
         open={deleteModal}
-        description={"Apakah anda yakin ingin menghapus akun bank?"}
+        description={'Apakah anda yakin ingin menghapus akun bank?'}
         handleConfirm={() => handleDelete()}
         handleClose={() => setDeleteModal(false)}
       />
       <Dialog open={editModal} handleClose={() => setEditModal(false)}>
         <Stack
-          margin={"0 0 20px 0"}
-          direction={"row"}
-          justifyContent={"space-between"}
-          alignItems={"center"}
+          margin={'0 0 20px 0'}
+          direction={'row'}
+          justifyContent={'space-between'}
+          alignItems={'center'}
         >
           <NormalText fontSize="20px" fontWeight="bold">
             Ubah Rekening Bank
           </NormalText>
-          <IconX cursor={"pointer"} onClick={() => setEditModal(false)} />
+          <IconX cursor={'pointer'} onClick={() => setEditModal(false)} />
         </Stack>
-        <NormalText fontSize="12px" margin={"20px 0 5px 0"}>
+        <NormalText fontSize="12px" margin={'20px 0 5px 0'}>
           Nama Bank
         </NormalText>
         <Autocomplete
           id="combo-box-bank-name"
           disableClearable
           options={availableBanks ?? []}
-          getOptionLabel={(option) => option.name || ""}
+          getOptionLabel={(option) => option.name || ''}
           onChange={(event: any, value: any) =>
-            setUpdatePayload({ ...updatePayload, bank_name: value.code ?? "" })
+            setUpdatePayload({ ...updatePayload, bank_name: value.code ?? '' })
           }
-          sx={{ width: "300px", margin: "0 0 10px 0" }}
+          sx={{ width: '300px', margin: '0 0 10px 0' }}
           defaultChecked
           value={availableBanks?.find(
-            (x) => x.code === updatePayload.bank_name
+            (x) => x.code === updatePayload.bank_name,
           )}
           renderInput={(params) => (
             <TextFieldMUI
@@ -306,17 +316,17 @@ const BankPage = () => {
             />
           )}
         />
-        {updateSubmit && updatePayload.bank_name === "" && (
-          <NormalText fontSize="12px" color={"#f12147"} margin={"-5px 0 0 0"}>
+        {updateSubmit && updatePayload.bank_name === '' && (
+          <NormalText fontSize="12px" color={'#f12147'} margin={'-5px 0 0 0'}>
             Silahkan isi nama bank
           </NormalText>
         )}
         <TextField
-          label={"Nama Rekening"}
+          label={'Nama Rekening'}
           validationType={
-            updateSubmit && updatePayload.account_name === "" ? "ERROR" : ""
+            updateSubmit && updatePayload.account_name === '' ? 'ERROR' : ''
           }
-          validationText={"Silahkan isi nama rekening"}
+          validationText={'Silahkan isi nama rekening'}
           value={updatePayload.account_name}
           onChange={(e) => {
             setUpdatePayload({
@@ -336,20 +346,20 @@ const BankPage = () => {
             });
           }}
         />
-        {updateSubmit && updatePayload.account_number === "" && (
-          <NormalText fontSize="12px" color={"#f12147"} margin={"-3px 0 0 0"}>
+        {updateSubmit && updatePayload.account_number === '' && (
+          <NormalText fontSize="12px" color={'#f12147'} margin={'-3px 0 0 0'}>
             Silahkan isi nomor rekening
           </NormalText>
         )}
-        <Stack direction={"row"} spacing={3} alignItems={"center"}>
-          <NormalText textAlign="start" fontSize={"12px"} margin={"0 0 7px 0"}>
+        <Stack direction={'row'} spacing={3} alignItems={'center'}>
+          <NormalText textAlign="start" fontSize={'12px'} margin={'0 0 7px 0'}>
             Rekening Utama ?
           </NormalText>
           <RadioGroup
             row
             aria-labelledby="radio-group-account-primary"
             name="primary_accound"
-            sx={{ fontSize: "20px" }}
+            sx={{ fontSize: '20px' }}
             value={updatePayload?.is_primary}
             onChange={(event: any) => {
               setUpdatePayload({
@@ -362,7 +372,7 @@ const BankPage = () => {
             <FormControlLabel value={false} control={<Radio />} label="Tidak" />
           </RadioGroup>
         </Stack>
-        <Stack justifyContent={"end"}>
+        <Stack justifyContent={'end'}>
           <Button
             width="200px"
             variant="primary"
@@ -373,24 +383,24 @@ const BankPage = () => {
           </Button>
         </Stack>
       </Dialog>
-      <Box sx={{ background: "white", borderRadius: "10px" }} padding={"20px"}>
-        {checkPermission("Bank", "is_add") && (
+      <Box sx={{ background: 'white', borderRadius: '10px' }} padding={'20px'}>
+        {checkPermission('Bank', 'is_add') && (
           <Box>
-            <NormalText fontSize="20px" fontWeight="bold" margin={"0 0 20px 0"}>
+            <NormalText fontSize="20px" fontWeight="bold" margin={'0 0 20px 0'}>
               Rekening Bank
             </NormalText>
-            <NormalText fontSize="12px" margin={"20px 0 5px 0"}>
+            <NormalText fontSize="12px" margin={'20px 0 5px 0'}>
               Nama Bank
             </NormalText>
             <Autocomplete
               id="combo-box-bank-name"
               options={availableBanks ?? []}
-              getOptionLabel={(option) => option.name || ""}
+              getOptionLabel={(option) => option.name || ''}
               onChange={(event: any, value: any) =>
-                setPayload({ ...payload, bank_name: value.code ?? "" })
+                setPayload({ ...payload, bank_name: value.code ?? '' })
               }
               disableClearable
-              sx={{ width: "300px", margin: "0 0 10px 0" }}
+              sx={{ width: '300px', margin: '0 0 10px 0' }}
               defaultChecked
               value={availableBanks?.find((x) => x.code === payload.bank_name)}
               renderInput={(params) => (
@@ -404,22 +414,22 @@ const BankPage = () => {
                 />
               )}
             />
-            {submit && payload.bank_name === "" && (
+            {submit && payload.bank_name === '' && (
               <NormalText
                 fontSize="12px"
-                color={"#f12147"}
-                margin={"-5px 0 0 0"}
+                color={'#f12147'}
+                margin={'-5px 0 0 0'}
               >
                 Silahkan isi nama bank
               </NormalText>
             )}
             <TextField
-              style={{ width: "300px" }}
-              label={"Nama Rekening"}
+              style={{ width: '300px' }}
+              label={'Nama Rekening'}
               validationType={
-                submit && payload.account_name === "" ? "ERROR" : ""
+                submit && payload.account_name === '' ? 'ERROR' : ''
               }
-              validationText={"Silahkan isi nama rekening"}
+              validationText={'Silahkan isi nama rekening'}
               value={payload.account_name}
               onChange={(e) => {
                 setPayload({ ...payload, account_name: e.target.value });
@@ -427,7 +437,7 @@ const BankPage = () => {
             />
             <NormalText fontSize="12px">Nomor Rekening</NormalText>
             <CurrencyFormat
-              style={{ width: "300px" }}
+              style={{ width: '300px' }}
               customInput={TextField}
               value={payload.account_number}
               onValueChange={(e: any) => {
@@ -437,20 +447,20 @@ const BankPage = () => {
                 });
               }}
             />
-            {submit && payload.account_number === "" && (
+            {submit && payload.account_number === '' && (
               <NormalText
                 fontSize="12px"
-                color={"#f12147"}
-                margin={"-3px 0 0 0"}
+                color={'#f12147'}
+                margin={'-3px 0 0 0'}
               >
                 Silahkan isi nomor rekening
               </NormalText>
             )}
-            <Stack direction={"row"} spacing={3} alignItems={"center"}>
+            <Stack direction={'row'} spacing={3} alignItems={'center'}>
               <NormalText
                 textAlign="start"
-                fontSize={"12px"}
-                margin={"0 0 7px 0"}
+                fontSize={'12px'}
+                margin={'0 0 7px 0'}
               >
                 Rekening Utama ?
               </NormalText>
@@ -458,7 +468,7 @@ const BankPage = () => {
                 row
                 aria-labelledby="radio-group-account-primary"
                 name="primary_accound"
-                sx={{ fontSize: "20px" }}
+                sx={{ fontSize: '20px' }}
                 value={payload?.is_primary}
                 onChange={(event: any) => {
                   setPayload({
@@ -508,21 +518,21 @@ const BankPage = () => {
 
 const dummy = [
   {
-    bank_name: "BCA",
-    account: "094754565",
-    account_name: "Bakti Baktian",
+    bank_name: 'BCA',
+    account: '094754565',
+    account_name: 'Bakti Baktian',
     primary: true,
   },
   {
-    bank_name: "BCA",
-    account: "788485657",
-    account_name: "Asri Bestie",
+    bank_name: 'BCA',
+    account: '788485657',
+    account_name: 'Asri Bestie',
     primary: false,
   },
   {
-    bank_name: "BCA",
-    account: "348348934",
-    account_name: "Andre Tauga",
+    bank_name: 'BCA',
+    account: '348348934',
+    account_name: 'Andre Tauga',
     primary: false,
   },
 ];
