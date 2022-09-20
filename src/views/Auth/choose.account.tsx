@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import MainLayout from "src/components/Layouts/MainLayout";
 import {
   Grid,
@@ -17,8 +17,13 @@ import { useNavigate } from "react-router-dom";
 import useRedux from "src/redux/useRedux";
 import { AuthLoginStep2 } from "src/redux/auth";
 import styled from "styled-components";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const ChooseAccount = () => {
+  const [isLoginFailed, setIsLoginFailed] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const {
     thunkDispatch,
@@ -35,23 +40,24 @@ const ChooseAccount = () => {
 
   const handleLogin = (id: any) => {
     const user = accounts.find((account: { id: any }) => account.id == id);
-    console.log(user);
+
     const data = { id: user?.id, email: user?.email };
     thunkDispatch(AuthLoginStep2(data))
       .unwrap()
       .then((res) => {
         if (res.status === "error") {
-          // setIsLoginFailed(true);
-          // if (res.error.response) {
-          //   setErrorMessage(res.error.response.data.message);
-          // } else {
-          //   toast.error(res.error.message);
-          // }
-          // setLoading(false);
+          setIsLoginFailed(true);
+          if (res.error.response) {
+            setErrorMessage(res.error.response.data.message);
+          } else {
+            toast.error(res.error.message);
+          }
+          setLoading(false);
         } else {
+          toast.success("Login Sukses!");
           setTimeout(() => {
-            // setLoading(false);
-            // setIsLoginFailed(false);
+            setLoading(false);
+            setIsLoginFailed(false);
             navigate("/");
           }, 1000);
         }
@@ -62,6 +68,7 @@ const ChooseAccount = () => {
   };
   return (
     <MainLayout>
+      <ToastContainer />
       <Grid
         container
         direction="row"
