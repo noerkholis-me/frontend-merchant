@@ -7,13 +7,39 @@ import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
 import TextField from "src/components/Inputs/TextField";
 import Dropdown, { OptionProps } from "src/components/Inputs/Dropdown";
-import { Stack, Box } from "@mui/material";
+import {
+  Stack,
+  Box,
+  Grid,
+  FormHelperText,
+  CircularProgress,
+} from "@mui/material";
 import { ProvincesData, getAllProvinces } from "src/redux/regions/province";
 import { CityData, getAllCity } from "src/redux/regions/city";
 import { getAllSubUrban, SubUrbanData } from "src/redux/regions/suburban";
 import { getAllArea, AreaData } from "src/redux/regions/area";
 import { updateStore, showDetailStore } from "src/redux/storelist";
+import { uploadImage } from "src/helper/uploadFile";
 import { ToastContainer, toast } from "react-toastify";
+import styled from "styled-components";
+
+const UploadLabel = styled.label`
+  width: 9%;
+  height: 40px;
+  background-color: white;
+  color: black;
+  padding: 10px;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 12px;
+  border-radius: 2px;
+  border: 1px solid #1985d2;
+  text-align: center;
+  &:hover {
+    background-color: #1985d2;
+    color: #fff;
+  }
+`;
 
 const UpdateStoreForm = () => {
   const navigate = useNavigate();
@@ -38,7 +64,13 @@ const UpdateStoreForm = () => {
     suburb_id: 0,
     area_id: 0,
     google_maps_url: "",
+    store_logo: "",
   });
+
+  const [errorValidasi, setErrorValidasi] = React.useState({
+    logoToko: "",
+  });
+  const [loadingImg, setLoadingImg] = React.useState(false);
 
   const fetchCities = (prov_id: number) => {
     thunkDispatch(getAllCity(prov_id))
@@ -119,6 +151,7 @@ const UpdateStoreForm = () => {
               suburb_id: response.suburb.id,
               area_id: response.area.id,
               google_maps_url: response.google_maps_url,
+              store_logo: response.store_logo,
             });
             setGeolocation({
               lat: String(response.latitude),
@@ -139,8 +172,67 @@ const UpdateStoreForm = () => {
       });
   }, []);
 
+  const handleImage = (e: any, data: string) => {
+    if (e.target.files && e.target.files[0]) {
+      let imageName = e.target.files[0];
+      let fileSize = imageName.size / (1024 * 1024);
+      var img = new Image();
+      img.src = window.URL.createObjectURL(imageName);
+      img.onload = function () {
+        let width = img.naturalWidth;
+        let height = img.naturalHeight;
+
+        let ValidHeight = 300;
+        let ValidWidth = 300;
+
+        if (width > ValidWidth || height > ValidHeight || fileSize > 2) {
+          setErrorValidasi({
+            ...errorValidasi,
+            [data]: `Resolusi gambar maks. ${ValidWidth}x${ValidHeight} & ukuran maks. 2MB`,
+          });
+        } else {
+          handleUploadFile(imageName, data).then((res: any) => {
+            console.log("OK");
+          });
+          setErrorValidasi({
+            ...errorValidasi,
+            [data]: "",
+          });
+        }
+      };
+    }
+  };
+
+  const handleUploadFile = async (file: any, typeUpload: string) => {
+    let nameUpload = typeUpload;
+    setLoadingImg(true);
+    let formdata = new FormData();
+    formdata.append("image_count", "1");
+    formdata.append("image-1", file);
+    await uploadImage(formdata, "setting")
+      .then((res) => {
+        if (res.status === 200) {
+          setLoadingImg(false);
+          setPayload({
+            ...payload,
+            store_logo: res.data.data["image-1"],
+          });
+          console.log(payload);
+        }
+        setLoadingImg(false);
+      })
+      .catch(() => {
+        setLoadingImg(false);
+        setErrorValidasi({
+          ...errorValidasi,
+          [nameUpload]: "Gagal mengupload image",
+        });
+      });
+  };
+
   const handleSubmit = () => {
     setIsSubmit(true);
+    console.log(payload);
     if (
       payload.store_name &&
       payload.address &&
@@ -149,6 +241,7 @@ const UpdateStoreForm = () => {
       payload.suburb_id != 0 &&
       payload.area_id != 0 &&
       payload.store_name.length <= 32 &&
+      payload.store_logo &&
       validPhone() &&
       validMapsUrl(payload.google_maps_url)
     ) {
@@ -371,6 +464,51 @@ const UpdateStoreForm = () => {
           readonly
           value={geolocation.long}
         ></TextField>
+        <Box>
+          <NormalText textAlign="left" margin={"7px 0 5px 0"} fontSize={"12px"}>
+            Logo Toko *
+          </NormalText>
+          <Grid container spacing={2} alignItems={"center"}>
+            <Grid item xs={12} sm={12} md={4} lg={4}>
+              <UploadLabel
+                htmlFor="logoToko"
+                style={{
+                  width: "100%",
+                  backgroundColor: "#ccc",
+                  borderColor: "#ccc",
+                }}
+              >
+                {loadingImg ? <CircularProgress size={15} /> : null}{" "}
+                {loadingImg ? "" : "Pilih Gambar"}
+              </UploadLabel>
+              <input
+                accept="image/*"
+                id="logoToko"
+                multiple
+                type="file"
+                onChange={(e: any) => handleImage(e, "logoToko")}
+                style={{ display: "none" }}
+              />
+            </Grid>
+            <Grid item xs={12} sm={12} md={8} lg={8}>
+              {payload.store_logo && (
+                <img
+                  src={payload.store_logo}
+                  style={{ height: 150, width: 150, marginLeft: "30px" }}
+                  className="brand-image"
+                  alt="image brand"
+                  loading="lazy"
+                />
+              )}
+            </Grid>
+          </Grid>
+          <FormHelperText style={{ color: "#1565c0" }}>
+            Resolusi gambar maks. 300x300 Pixels {"&"} ukuran maks. 2MB
+          </FormHelperText>
+          <FormHelperText style={{ color: "#f12147" }}>
+            {errorValidasi.logoToko}
+          </FormHelperText>
+        </Box>
         <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
           <Button
             variant="danger"
