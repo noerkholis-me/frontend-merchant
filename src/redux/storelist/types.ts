@@ -32,50 +32,52 @@ export interface StoreListProps {
 }
 
 export interface ListStoreData {
-  id: number,
-  store_name: string,
-  store_phone: string,
-  store_code: string,
-  address: string,
-  province: ProvinceProps,
-  city: CityProps,
-  suburb: SubUrbanProps,
-  area: AreaProps,
-  google_maps_url: string,
-  latitude: number,
-  longitude: number,
-  store_qr_code: string
+  id: number;
+  store_name: string;
+  store_phone: string;
+  store_code: string;
+  address: string;
+  province: ProvinceProps;
+  city: CityProps;
+  suburb: SubUrbanProps;
+  area: AreaProps;
+  google_maps_url: string;
+  latitude: number;
+  longitude: number;
+  store_qr_code: string;
+  store_logo: string;
 }
 
 export interface CreateStoreType {
-  store_name: string,
-  store_phone: string,
-  address: string,
-  province_id: number,
-  city_id: number,
-  suburb_id: number,
-  area_id: number,
-  google_maps_url: string,
-  id?: number
+  store_name: string;
+  store_phone: string;
+  address: string;
+  province_id: number;
+  city_id: number;
+  suburb_id: number;
+  area_id: number;
+  google_maps_url: string;
+  id?: number;
+  store_logo: string;
 }
 
 interface CityProps {
-  id: number,
-  city_name: string
+  id: number;
+  city_name: string;
 }
 
 interface ProvinceProps {
-  id: number,
-  province_name: string
+  id: number;
+  province_name: string;
 }
 
 interface SubUrbanProps {
-  id: number,
-  suburbName: string
+  id: number;
+  suburbName: string;
 }
 
 interface AreaProps {
-  id: number,
-  area_name: string,
-  postal_code: number
+  id: number;
+  area_name: string;
+  postal_code: number;
 }
