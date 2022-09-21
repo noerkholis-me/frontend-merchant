@@ -28,7 +28,7 @@ import {
 import useRedux from 'src/redux/useRedux';
 import { TextField as TextFieldMUI } from '@mui/material';
 import Autocomplete from '@mui/material/Autocomplete';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import ConfirmationModal from 'src/components/Modal/confirmation';
 import Dialog from 'src/components/Modal/dialog';
 import { IconX } from '@tabler/icons';
@@ -120,6 +120,7 @@ const BankPage = () => {
           if (res && res.status === 'success') {
             toast.success(res.data.message);
             fetchBanks();
+            setSubmit(false);
             clearData();
           } else if (res && res.status === 'error') {
             toast.error(res.error.response.data.message);
@@ -193,7 +194,6 @@ const BankPage = () => {
     getMasterBankList().then((res) => {
       if (res && res.length > 0) {
         setAvailableBanks(res);
-        console.log(res);
       }
     });
   }, []);
@@ -270,7 +270,6 @@ const BankPage = () => {
 
   return (
     <MerchantLayout>
-      <ToastContainer />
       <ConfirmationModal
         open={deleteModal}
         description={'Apakah anda yakin ingin menghapus akun bank?'}
@@ -399,10 +398,8 @@ const BankPage = () => {
               onChange={(event: any, value: any) =>
                 setPayload({ ...payload, bank_name: value.code ?? '' })
               }
-              disableClearable
               sx={{ width: '300px', margin: '0 0 10px 0' }}
-              defaultChecked
-              value={availableBanks?.find((x) => x.code === payload.bank_name)}
+              value={availableBanks?.find((x) => x.code === payload.bank_name) ?? {} as BankListType}
               renderInput={(params) => (
                 <TextFieldMUI
                   {...params}
