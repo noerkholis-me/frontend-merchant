@@ -33,13 +33,15 @@ const ChooseAccount = () => {
   } = useRedux();
 
   useEffect(() => {
-    if (accounts && !accounts.length) {
+    if (accounts && !accounts.data.data.length) {
       navigate("/login");
     }
   }, [accounts, thunkDispatch]);
 
   const handleLogin = (id: any) => {
-    const user = accounts.find((account: { id: any }) => account.id == id);
+    const user = accounts.data.data.find(
+      (account: { id: any }) => account.id == id
+    );
 
     const data = { id: user?.id, email: user?.email };
     thunkDispatch(AuthLoginStep2(data))
@@ -86,7 +88,8 @@ const ChooseAccount = () => {
             Choose Account
           </NormalText>
           {accounts &&
-            accounts.map((account: any) => {
+            accounts.data.data.length &&
+            accounts.data.data.map((account: any) => {
               return (
                 <Box key={account.id} onClick={() => handleLogin(account.id)}>
                   <CardStyled sx={{ marginBottom: "1rem" }}>
@@ -103,9 +106,6 @@ const ChooseAccount = () => {
               );
             })}
         </Box>
-        {/* <Box mr={2}>
-          <h2>Choose Account</h2>
-        </Box> */}
       </Grid>
     </MainLayout>
   );
