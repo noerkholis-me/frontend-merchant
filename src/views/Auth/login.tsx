@@ -45,12 +45,54 @@ const Login = () => {
     email: "",
     password: "",
   });
-  const delay = (t: any) => new Promise((resolve) => setTimeout(resolve, t));
+
   useEffect(() => {
     if (isAuthenticated()) {
       navigate("/");
     }
   }, [Auth, thunkDispatch]);
+
+  async function accountCheck() {
+    try {
+      const authLogin = await thunkDispatch(AuthLogin(credentials)).unwrap();
+      const authLoginResponse = await authLogin;
+      if (authLoginResponse.status === "error") {
+        setIsLoginFailed(true);
+        if (authLoginResponse.error.response) {
+          setErrorMessage(authLoginResponse.error.response.data.message);
+        } else {
+          toast.error(authLoginResponse.error.message);
+        }
+        setLoading(false);
+      } else {
+        setIsLoginFailed(false);
+        setLoading(false);
+        accountList(authLoginResponse.data.access_token);
+      }
+    } catch (error) {
+      console.log("error");
+      setLoading(false);
+    }
+  }
+
+  async function accountList(token: any) {
+    try {
+      const getAccounts = await thunkDispatch(GetAccountList(token)).unwrap();
+      const getAccountsResponse = await getAccounts;
+      if (getAccountsResponse.accounts.status === 200) {
+        if (getAccountsResponse.accounts.data.data.length) {
+          setTimeout(() => {
+            navigate("/choose-account");
+          }, 1000);
+        }
+      } else {
+        toast.error(getAccountsResponse.accounts.data.message);
+      }
+    } catch (error) {
+      console.log(error);
+      setLoading(false);
+    }
+  }
 
   const handleLogin = (e: any) => {
     e.preventDefault();
@@ -62,56 +104,25 @@ const Login = () => {
       credentials.password.length >= 8 &&
       credentials.password
     ) {
-      thunkDispatch(AuthLogin(credentials))
-        .unwrap()
-        .then((res) => {
-          if (res.status === "error") {
-            setIsLoginFailed(true);
-            if (res.error.response) {
-              setErrorMessage(res.error.response.data.message);
-            } else {
-              toast.error(res.error.message);
-            }
-            setLoading(false);
-          } else {
-            return setTimeout(() => {
-              setLoading(false);
-              setIsLoginFailed(false);
-            }, 500);
-          }
-        })
-        .then(() => {
-          return delay(1000);
-        })
-        .then(() => {
-          const decrypted = getDecryptedUser();
-          const auth = JSON.parse(decrypted.Auth);
-          let token = auth.data.access_token;
-          return token;
-        })
-        .then((token) => {
-          return thunkDispatch(GetAccountList(token)).unwrap();
-        })
-        .then((res) => {
-          const data = res.data;
-          if (data.length === 1) {
-            navigate("/choose-account");
-            let payload: any = { id: data[0].id, email: data[0].email };
-            // return thunkDispatch(AuthLoginStep2(payload))
-            //   .unwrap()
-            //   .then(() => {
-            //     setTimeout(() => {
-            //       navigate("/");
-            //     }, 500);
-            //   });
-          } else if (data.length > 1) {
-            navigate("/choose-account");
-          }
-        })
-        .catch((err) => {
-          setLoading(false);
-          console.error(err);
-        });
+      accountCheck();
+      // thunkDispatch(AuthLogin(credentials))
+      //   .unwrap()
+      //   .then((res) => {
+      //     if (res.status === "error") {
+      //       setIsLoginFailed(true);
+      //       if (res.error.response) {
+      //         setErrorMessage(res.error.response.data.message);
+      //       } else {
+      //         toast.error(res.error.message);
+      //       }
+      //       setLoading(false);
+      //     } else {
+      //       return setTimeout(() => {
+      //         setLoading(false);
+      //         setIsLoginFailed(false);
+      //       }, 500);
+      //     }
+      //   });
     }
   };
 

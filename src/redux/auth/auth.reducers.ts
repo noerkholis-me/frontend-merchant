@@ -10,7 +10,7 @@ import { removeAllState } from "src/helper/generalFunction";
 import history from "src/helper/history";
 
 export const initialState: AuthState = {
-  accounts: [],
+  accounts: {} as any,
   data: {} as AuthData,
   status: "loading",
   error: {},
@@ -56,7 +56,7 @@ export const AuthSlice = createSlice({
         });
       })
       .addCase(GetAccountList.fulfilled, (state, action) => {
-        state.accounts = action.payload.data;
+        state.accounts = action.payload.accounts;
       });
   },
 });

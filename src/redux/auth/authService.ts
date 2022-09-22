@@ -107,7 +107,7 @@ export const GetAccountList = createAsyncThunk(
 
       if (response && response.data) {
         return {
-          data: response.data?.data,
+          accounts: response,
         };
       } else {
         return {
