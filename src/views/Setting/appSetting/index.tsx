@@ -78,7 +78,7 @@ const Page = () => {
   const [data, setData] = useState({
     name: "",
     primaryColor: "#ffc535",
-    secondaryColor: "#000000",
+    secondaryColor: "#ffffff",
     appLogo: "",
     favIcon: "",
     threshold: 0,
@@ -95,7 +95,7 @@ const Page = () => {
   const [kioskPayload, setKioskPayload] = useState({
     name: "",
     primaryColor: "#ffc535",
-    secondaryColor: "#ffffff",
+    secondaryColor: "#000000",
     appLogo: "",
     favIcon: "",
     threshold: 0,
