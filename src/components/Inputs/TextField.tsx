@@ -22,6 +22,8 @@ interface Props {
   disabled?: boolean | undefined;
   readonly?: boolean | undefined;
   defaultValue?: any;
+  pattern?: string;
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement> | undefined
   style?: CSSProperties;
 }
 
@@ -43,6 +45,8 @@ const TextField = ({
   minLength,
   isRequired,
   label,
+  pattern,
+  onKeyDown,
   ...params
 }: Props) => {
   return (
@@ -62,6 +66,8 @@ const TextField = ({
           placeholder={placeholder}
           onChange={onChange}
           onInvalid={onInvalid}
+          onKeyDown={onKeyDown}
+          pattern={pattern}
           disabled={disabled}
           maxLength={maxLength}
           variant={variant}
@@ -79,10 +85,10 @@ const TextField = ({
               validationType === "ERROR"
                 ? "#f12147"
                 : validationType === "WARNING"
-                ? "#E7B450"
-                : validationType === "INFO"
-                ? "#DDD8D8"
-                : "white"
+                  ? "#E7B450"
+                  : validationType === "INFO"
+                    ? "#DDD8D8"
+                    : "white"
             }
             fontSize="12px"
             fontStyle="normal"
