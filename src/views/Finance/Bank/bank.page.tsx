@@ -33,6 +33,7 @@ import ConfirmationModal from 'src/components/Modal/confirmation';
 import Dialog from 'src/components/Modal/dialog';
 import { IconX } from '@tabler/icons';
 import checkPermission from 'src/helper/checkPermission';
+import { onlyLettersAndSpaces } from 'src/helper/generalFunction';
 
 const BankPage = () => {
   const { thunkDispatch } = useRedux();
@@ -423,17 +424,22 @@ const BankPage = () => {
             <TextField
               style={{ width: '300px' }}
               label={'Nama Rekening'}
+              pattern="[A-Za-z]"
               validationType={
-                submit && payload.account_name === '' ? 'ERROR' : ''
+                submit && payload.account_name === '' && submit && !onlyLettersAndSpaces(payload.account_name) ? 'ERROR' : ''
               }
-              validationText={'Silahkan isi nama rekening'}
+              validationText={submit && payload.account_name === '' ? 'Silahkan isi nama rekening' : 'Nama rekening harus berisikan huruf'}
               value={payload.account_name}
               onChange={(e) => {
-                setPayload({ ...payload, account_name: e.target.value });
+                if (onlyLettersAndSpaces(e.target.value)) {
+                  setPayload({ ...payload, account_name: e.target.value });
+                }
               }}
             />
             <NormalText fontSize="12px">Nomor Rekening</NormalText>
             <CurrencyFormat
+              minLength={10}
+              maxLength={20}
               style={{ width: '300px' }}
               customInput={TextField}
               value={payload.account_number}
@@ -450,7 +456,16 @@ const BankPage = () => {
                 color={'#f12147'}
                 margin={'-3px 0 0 0'}
               >
-                Silahkan isi nomor rekening
+                Nomor rekening wajib diisi.
+              </NormalText>
+            )}
+            {submit && payload.account_number.length < 10 && (
+              <NormalText
+                fontSize="12px"
+                color={'#f12147'}
+                margin={'-3px 0 0 0'}
+              >
+                Silahkan isi nomor rekening minimal 10 karakter.
               </NormalText>
             )}
             <Stack direction={'row'} spacing={3} alignItems={'center'}>
