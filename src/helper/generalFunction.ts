@@ -115,3 +115,7 @@ export function titleCase(str: string) {
   }
   return splitStr.join(" ");
 }
+
+export function onlyLettersAndSpaces(str: string) {
+  return /^[A-Za-z\s]*$/.test(str);
+}
