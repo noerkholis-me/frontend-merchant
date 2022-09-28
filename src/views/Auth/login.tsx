@@ -8,7 +8,12 @@ import PopUp from "src/components/Modal/modal";
 import styled from "styled-components";
 import { AuthLoginProps } from "src/redux/auth/types";
 import useRedux from "src/redux/useRedux";
-import { AuthLogin, AuthForgotPassword } from "src/redux/auth/authService";
+import {
+  AuthLogin,
+  AuthForgotPassword,
+  GetAccountList,
+  AuthLoginStep2,
+} from "src/redux/auth/authService";
 import TextField from "src/components/Inputs/TextField";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLock, faEnvelope } from "@fortawesome/free-solid-svg-icons";
@@ -16,10 +21,15 @@ import { faLock, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import LoginCover from "../../assets/media/images/newBackgroundImage.png";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { isAuthenticated, validateEmail } from "src/helper/generalFunction";
+import {
+  isAuthenticated,
+  validateEmail,
+  getDecryptedUser,
+} from "src/helper/generalFunction";
 
 const Login = () => {
   const navigate = useNavigate();
+
   const {
     thunkDispatch,
     storeState: { Auth },
@@ -42,6 +52,48 @@ const Login = () => {
     }
   }, [Auth, thunkDispatch]);
 
+  async function accountCheck() {
+    try {
+      const authLogin = await thunkDispatch(AuthLogin(credentials)).unwrap();
+      const authLoginResponse = await authLogin;
+      if (authLoginResponse.status === "error") {
+        setIsLoginFailed(true);
+        if (authLoginResponse.error.response) {
+          setErrorMessage(authLoginResponse.error.response.data.message);
+        } else {
+          toast.error(authLoginResponse.error.message);
+        }
+        setLoading(false);
+      } else {
+        setIsLoginFailed(false);
+        setLoading(false);
+        accountList(authLoginResponse.data.access_token);
+      }
+    } catch (error) {
+      console.log("error");
+      setLoading(false);
+    }
+  }
+
+  async function accountList(token: any) {
+    try {
+      const getAccounts = await thunkDispatch(GetAccountList(token)).unwrap();
+      const getAccountsResponse = await getAccounts;
+      if (getAccountsResponse.accounts.status === 200) {
+        if (getAccountsResponse.accounts.data.data.length) {
+          setTimeout(() => {
+            navigate("/choose-account");
+          }, 1000);
+        }
+      } else {
+        toast.error(getAccountsResponse.accounts.data.message);
+      }
+    } catch (error) {
+      console.log(error);
+      setLoading(false);
+    }
+  }
+
   const handleLogin = (e: any) => {
     e.preventDefault();
     setIsSubmitted(true);
@@ -52,29 +104,25 @@ const Login = () => {
       credentials.password.length >= 8 &&
       credentials.password
     ) {
-      thunkDispatch(AuthLogin(credentials))
-        .unwrap()
-        .then((res) => {
-          if (res.status === "error") {
-            setIsLoginFailed(true);
-            if (res.error.response) {
-              setErrorMessage(res.error.response.data.message);
-            } else {
-              toast.error(res.error.message);
-            }
-            setLoading(false);
-          } else {
-            setTimeout(() => {
-              setLoading(false);
-              setIsLoginFailed(false);
-              navigate("/");
-            }, 1000);
-          }
-        })
-        .catch((err) => {
-          setLoading(false);
-          console.error(err);
-        });
+      accountCheck();
+      // thunkDispatch(AuthLogin(credentials))
+      //   .unwrap()
+      //   .then((res) => {
+      //     if (res.status === "error") {
+      //       setIsLoginFailed(true);
+      //       if (res.error.response) {
+      //         setErrorMessage(res.error.response.data.message);
+      //       } else {
+      //         toast.error(res.error.message);
+      //       }
+      //       setLoading(false);
+      //     } else {
+      //       return setTimeout(() => {
+      //         setLoading(false);
+      //         setIsLoginFailed(false);
+      //       }, 500);
+      //     }
+      //   });
     }
   };
 

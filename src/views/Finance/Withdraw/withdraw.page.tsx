@@ -17,6 +17,7 @@ import { getAllStore, ListStoreData } from "src/redux/storelist";
 import { getWithdrawHistories, WithdrawResponse } from "src/redux/withdraw";
 import { useNavigate } from "react-router-dom";
 import axios, { AxiosRequestConfig } from "axios";
+import { toast } from 'react-toastify'
 import checkPermission from "src/helper/checkPermission";
 
 const WithdrawPage = () => {
@@ -221,9 +222,9 @@ const WithdrawPage = () => {
           <NormalText fontSize="20px" fontWeight="bold">
             Saldo Anda:{" "}
             {status &&
-            status === "success" &&
-            user_type &&
-            user_type === "merchant"
+              status === "success" &&
+              user_type &&
+              user_type === "merchant"
               ? formatCurrency(Number(balances.total_balance ?? 0))
               : formatCurrency(Number(balances.active ?? 0))}
           </NormalText>
@@ -255,9 +256,17 @@ const WithdrawPage = () => {
               <InputDate
                 disableFuture
                 value={filterPayload.end_date}
-                onChange={(v: any) =>
-                  setFilterPayload({ ...filterPayload, end_date: v })
-                }
+                onChange={(v: any) => {
+                  if (filterPayload.start_date) {
+                    if (moment(v).isAfter(filterPayload.start_date)) {
+                      setFilterPayload({ ...filterPayload, end_date: v })
+                    } else {
+                      toast.warning('Tanggal akhir tidak boleh melebihi tanggal awal')
+                    }
+                  } else {
+                    toast.warning('Silahkan pilih tanggal awal terlebih dahulu')
+                  }
+                }}
               />
             </Stack>
           </Grid>

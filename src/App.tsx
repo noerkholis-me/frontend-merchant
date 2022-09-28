@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import "./App.css";
 import LoginPage from "./views/Auth/login";
+import ChooseAccountPage from "./views/Auth/choose.account";
 import ActivatedPage from "./views/Auth/activated";
 import ResetPasswordPage from "./views/Auth/reset.password";
 import DashboardPage from "./views/Dashboard/dashboard";
@@ -111,6 +112,7 @@ const App = () => {
     <Routes>
       <Route path="*" element={<Navigate to="/404" replace />} />
       <Route path="/" element={<DashboardPage />} />
+      <Route path="/choose-account" element={<ChooseAccountPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/activation" element={<ActivatedPage />} />
       <Route path="/password-recovery/:key" element={<ResetPasswordPage />} />

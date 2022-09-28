@@ -52,14 +52,19 @@ const UpdateRolePage = () => {
   const [selectAll, setSelectAll] = React.useState<boolean[]>([]);
 
   const checkFeaturesEmpty = () => {
-    return features.find(
+    if (features.find(
       (x) => x.is_view || x.is_add || x.is_edit || x.is_delete
-    );
+    )) {
+      setFeaturesEmpty(false)
+      return false
+    } else {
+      setFeaturesEmpty(true)
+      return true
+    }
   };
 
   const handleSubmit = () => {
     setSubmitted(true);
-    setFeaturesEmpty(!checkFeaturesEmpty() ? true : false);
     if (complete) {
       var reqPayload: any = {
         ...payload,
@@ -121,7 +126,6 @@ const UpdateRolePage = () => {
                   features: result.features,
                   is_cashier: result.is_cashier ?? false,
                 });
-                console.log(payload);
 
                 let merged: FeaturesProps[] = [];
                 featureResponse.data.data.forEach((master) => {
@@ -198,8 +202,8 @@ const UpdateRolePage = () => {
               payload.name === ""
                 ? "Wajib diisi"
                 : payload.name.length > 50
-                ? "Maks 50 karakter nama role"
-                : ""
+                  ? "Maks 50 karakter nama role"
+                  : ""
             }
             validationType={
               (submitted && !payload.name) || payload.name.length > 50
@@ -217,12 +221,12 @@ const UpdateRolePage = () => {
               payload.description === ""
                 ? "Wajib diisi"
                 : payload.description.length > 100
-                ? "Maks 100 karakter deskripsi singkat "
-                : ""
+                  ? "Maks 100 karakter deskripsi singkat "
+                  : ""
             }
             validationType={
               (submitted && !payload.description) ||
-              payload.description.length > 100
+                payload.description.length > 100
                 ? "ERROR"
                 : ""
             }
@@ -277,13 +281,13 @@ const UpdateRolePage = () => {
                           <Checkbox
                             checked={
                               row.is_add &&
-                              row.is_delete &&
-                              row.is_edit &&
-                              row.is_view
+                                row.is_delete &&
+                                row.is_edit &&
+                                row.is_view
                                 ? true
                                 : selectAll[index]
-                                ? selectAll[index]
-                                : false
+                                  ? selectAll[index]
+                                  : false
                             }
                             onClick={() => {
                               let temp = [...features];
@@ -362,7 +366,17 @@ const UpdateRolePage = () => {
           >
             Kembali
           </Button>
-          <Button variant={"primary"} onClick={() => handleSubmit()}>
+          <Button variant={"primary"} onClick={() => {
+            if (payload.is_cashier) {
+              handleSubmit()
+            } else {
+              if (!checkFeaturesEmpty()) {
+                handleSubmit()
+              } else {
+                toast.warning('Silahkan cek kembali inputan anda')
+              }
+            }
+          }}>
             Save
           </Button>
         </Box>

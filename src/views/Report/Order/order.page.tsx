@@ -13,6 +13,7 @@ import moment from 'moment';
 import FilterStore from 'src/views/Order/storeFilter';
 import axios, { AxiosRequestConfig } from 'axios';
 import { formatCurrency, getToken } from 'src/helper/generalFunction';
+import { toast } from 'react-toastify';
 
 const OrderReportPage = () => {
   const [search, setSearch] = useState('');
@@ -70,10 +71,10 @@ const OrderReportPage = () => {
       selector: (row: any) => {
         return row.order_detail && row.order_detail.length !== 0
           ? row.order_detail.map((item: any, i: number) => (
-              <NormalText textAlign="center" fontSize={'12px'}>
-                - {item.product_name}
-              </NormalText>
-            ))
+            <NormalText textAlign="center" fontSize={'12px'}>
+              - {item.product_name}
+            </NormalText>
+          ))
           : null;
       },
       sortable: true,
@@ -184,11 +185,9 @@ const OrderReportPage = () => {
     let endDate = filterPayload.end_date
       ? moment(filterPayload.end_date).format('YYYY-MM-DD')
       : null;
-    let url = `/merchant/order/reports/data/download?${
-      startDate ? `&start_date=${startDate}` : ''
-    }${endDate ? `&end_date=${endDate}` : ''}${
-      filterPayload.status ? `&status=${filterPayload.status}` : ''
-    }`;
+    let url = `/merchant/order/reports/data/download?${startDate ? `&start_date=${startDate}` : ''
+      }${endDate ? `&end_date=${endDate}` : ''}${filterPayload.status ? `&status=${filterPayload.status}` : ''
+      }`;
     const config: AxiosRequestConfig = {
       method: 'GET',
       url: `${process.env.REACT_APP_API_URL}${url}`,
@@ -245,10 +244,19 @@ const OrderReportPage = () => {
                 />
                 <InputDate
                   disableFuture
+                  minDate={filterPayload.start_date ?? undefined}
                   value={filterPayload.end_date}
-                  onChange={(v: any) =>
-                    setFilterPayload({ ...filterPayload, end_date: v })
-                  }
+                  onChange={(v: any) => {
+                    if (filterPayload.start_date) {
+                      if (moment(v).isAfter(filterPayload.start_date)) {
+                        setFilterPayload({ ...filterPayload, end_date: v })
+                      } else {
+                        toast.warning('Tanggal akhir tidak boleh melebihi tanggal awal')
+                      }
+                    } else {
+                      toast.warning('Silahkan pilih tanggal awal terlebih dahulu')
+                    }
+                  }}
                 />
               </Stack>
             </Grid>
