@@ -88,7 +88,7 @@ const AssignProductAddOn = () => {
   const [product_type_name, setProductTypeName] = React.useState('');
 
   const handleUpdateStatus = (row: any) => {
-
+    console.log('Handle product assign', row);
     thunkDispatch(
       updateProductStore({
         ...row,
@@ -99,6 +99,7 @@ const AssignProductAddOn = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status === 'success') {
+          console.log('RESPONSE', res.data);
           toast.success('Berhasil mengubah status');
           fetchListAssignedAddon(Number(key));
         }
@@ -221,12 +222,9 @@ const AssignProductAddOn = () => {
           toast.success('Berhasil menambah produk add-on');
           fetchListAssignedAddon(payload.product_id);
           setOpen(false);
-        } else if (res && res.status === 'error') {
-          if (res.error.response) {
-            toast.warning(res.error.response.data.message);
-          }
         }
       });
+    console.log('Handle Save', payload);
   };
 
   const fetchProductType = () => {
@@ -252,12 +250,16 @@ const AssignProductAddOn = () => {
               productTypes &&
               productTypes.find((x) => x.product_type === product_type_name)
             ) {
-
+              console.log(
+                'ASA',
+                productTypes.find((x) => x.product_type === product_type_name),
+              );
               setVal(
                 productTypes.find((x) => x.product_type === product_type_name),
               );
             }
           } else {
+            console.log('ddd', res?.error.response);
             toast.warning(res?.error.response.data.message);
           }
         })
@@ -280,6 +282,7 @@ const AssignProductAddOn = () => {
       .unwrap()
       .then((response) => {
         if (response && response.status === 'success') {
+          console.log('AAA', response.data);
           setProductAddons(response.data);
         }
       });
@@ -482,9 +485,9 @@ const AssignProductAddOn = () => {
           paginationRowsPerPageOptions={[5, 10, 25, 50]}
           paginationTotalRows={
             productAddons &&
-              productAddons.meta &&
-              productAddons.meta &&
-              productAddons.meta.total
+            productAddons.meta &&
+            productAddons.meta &&
+            productAddons.meta.total
               ? productAddons.meta.total
               : 0
           }
