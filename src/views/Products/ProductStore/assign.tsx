@@ -67,7 +67,11 @@ const AssignStoreProduct = () => {
         totalDisc = price * (disc / 100);
         afterPrice = price - totalDisc;
       } else {
-        afterPrice = price - disc;
+        if (price > 0) {
+          afterPrice = price - disc;
+        } else {
+          afterPrice = price
+        }
       }
       setPayload({
         ...payload,
@@ -95,7 +99,7 @@ const AssignStoreProduct = () => {
 
   const handleUpdate = () => {
     setSubmit(true);
-    if (payload.store_id && payload.store_price) {
+    if (payload.store_id && payload.store_price && Number(payload.store_price) > 0) {
       let body: CreateProductStoreTypes = {
         discount: Number(payload.discount),
         discount_type: payload.discount_type,
@@ -216,7 +220,7 @@ const AssignStoreProduct = () => {
 
   const handleSave = () => {
     setSubmit(true);
-    if (payload.store_id && payload.store_price) {
+    if (payload.store_id && payload.store_price && Number(payload.store_price) > 0) {
       let form: CreateProductStoreTypes = {
         discount: Number(payload.discount),
         discount_type: payload.discount_type,
@@ -314,27 +318,34 @@ const AssignStoreProduct = () => {
               options={
                 stores
                   ? stores.map((item) => {
-                      return {
-                        label: item.store_name,
-                        value: item.id,
-                      } as OptionProps;
-                    })
+                    return {
+                      label: item.store_name,
+                      value: item.id,
+                    } as OptionProps;
+                  })
                   : []
               }
             />
             <NormalText fontSize={"12px"}>Harga Produk (Rp) *</NormalText>
             <CurrencyFormat
               customInput={TextField}
+              min={0}
               thousandSeparator={true}
               value={payload.store_price}
               onValueChange={(e: any) => {
                 setPayload({ ...payload, store_price: e.value });
               }}
             />
-            {submit && !payload.store_price && (
+            {submit && !payload.store_price ? (
               <NormalText fontSize={"12px"} color={"#f12147"}>
                 Harga produk wajib diisi!
               </NormalText>
+            ) : (
+              submit && Number(payload.store_price) < 0 && (
+                <NormalText fontSize={"12px"} color={"#f12147"}>
+                  Harga produk tidak boleh minus!
+                </NormalText>
+              )
             )}
             <Grid container spacing={1}>
               <Grid item xs={12} sm={6} md={6}>
@@ -353,7 +364,7 @@ const AssignStoreProduct = () => {
                   value={payload.discount}
                   validationType={
                     payload.discount_type === "percent" &&
-                    Number(payload.discount) >= 100
+                      Number(payload.discount) >= 100
                       ? "ERROR"
                       : ""
                   }
