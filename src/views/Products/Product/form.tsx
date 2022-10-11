@@ -196,7 +196,7 @@ const ProductForm = () => {
     ) {
       return true;
     }
-
+    toast.warning('Silahkan isi form dengan lengkap terlebih dahulu, sebelum melanjutkan!')
     return false;
   };
   const canGotoStepThree = () => {
@@ -211,7 +211,7 @@ const ProductForm = () => {
     ) {
       return true;
     }
-
+    toast.warning('Silahkan isi form dengan lengkap terlebih dahulu, sebelum melanjutkan!')
     return false;
   };
 
@@ -227,6 +227,7 @@ const ProductForm = () => {
       return true;
     }
 
+    toast.warning('Silahkan isi form dengan lengkap terlebih dahulu, sebelum menyimpan produk!')
     return false;
   };
 
@@ -267,7 +268,6 @@ const ProductForm = () => {
 
   return (
     <MerchantLayout>
-      <ToastContainer />
       <Card>
         <NormalText fontWeight={'bold'} fontSize={'20px'} margin={'0 0 20px 0'}>
           Tambah Produk

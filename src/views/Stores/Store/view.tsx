@@ -34,9 +34,8 @@ const DetailStorePage = () => {
       .replace("image/png", "image/octet-stream");
     let downloadLink = document.createElement("a");
     downloadLink.href = pngUrl;
-    downloadLink.download = `QR-${
-      detail && detail.store_name ? detail.store_name : "Code"
-    }.png`;
+    downloadLink.download = `QR-${detail && detail.store_name ? detail.store_name : "Code"
+      }.png`;
     document.body.appendChild(downloadLink);
     downloadLink.click();
     document.body.removeChild(downloadLink);
@@ -45,9 +44,16 @@ const DetailStorePage = () => {
   return (
     <MerchantLayout>
       <Card>
-        <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
-          Detail Toko
-        </NormalText>
+        <Stack direction={'row'} justifyContent="space-between" alignItems="center">
+          <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
+            Detail Toko
+          </NormalText>
+          <a href={detail && detail.store_queue_url ? detail.store_queue_url : ''} target="_blank">
+            <Button width="180px" variant={"primary"}>
+              Buka Queue
+            </Button>
+          </a>
+        </Stack>
         <TextField
           label={"Nama Toko"}
           isRequired
