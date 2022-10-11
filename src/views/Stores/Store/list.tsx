@@ -13,6 +13,7 @@ import {
   StoreResponseProps,
 } from "src/redux/storelist";
 import checkPermission from "src/helper/checkPermission";
+import { toast } from "react-toastify";
 
 const StoreList = () => {
   const navigate = useNavigate();
@@ -114,7 +115,11 @@ const StoreList = () => {
     thunkDispatch(removeStore(deleteId))
       .unwrap()
       .then((res) => {
-        console.log(res);
+        if (res && res.status === 'error') {
+          toast.warning(res.error.response.data.message);
+        } else {
+          toast.success('Berhasil menghapus toko')
+        }
         setOpen(false);
         fetchStores();
       });

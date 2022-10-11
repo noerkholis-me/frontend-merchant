@@ -45,7 +45,11 @@ const ListRoles = () => {
     )
       .unwrap()
       .then((res) => {
-        toast.success('Berhasil menghapus role');
+        if (res && res.status === 'success') {
+          toast.success('Berhasil menghapus role');
+        } else if (res && res.status === 'error') {
+          toast.warning(res?.error?.response?.data?.message ?? 'Something went wrong!');
+        }
         setLoading(!loading);
         getAll();
         setDeleteModal(!deleteModal);

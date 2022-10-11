@@ -140,6 +140,7 @@ const ProductUpdate = () => {
       payload.product_detail.product_price &&
       payload.product_detail.discount_type
     ) {
+      console.log('GETTTL', payload.product_detail.discount_type, payload.product_detail.discount)
       let type = payload.product_detail.discount_type;
       let price = Number(payload.product_detail.product_price);
       let disc = Number(payload.product_detail.discount);
@@ -149,9 +150,9 @@ const ProductUpdate = () => {
         totalDisc = price * (disc / 100);
         afterPrice = price - totalDisc;
       } else {
-        afterPrice = price - disc;
+        totalDisc = disc
+        afterPrice = price - totalDisc;
       }
-      console.log(afterPrice);
       setPayload({
         ...payload,
         product_detail: {
@@ -212,8 +213,6 @@ const ProductUpdate = () => {
                     subs = sub.find(x => x.id === temp.sub_category_id)
                       ?.subsCategory!;
                   }
-                  console.log('SUB', sub);
-                  console.log('SUBS', subs);
                   setSubCategories(sub);
                   setSubsCategories(subs);
                 }
@@ -234,11 +233,11 @@ const ProductUpdate = () => {
   interface UploadProps {
     file: any;
     key:
-      | 'product_image_main'
-      | 'product_image_1'
-      | 'product_image_2'
-      | 'product_image_3'
-      | 'product_image_4';
+    | 'product_image_main'
+    | 'product_image_1'
+    | 'product_image_2'
+    | 'product_image_3'
+    | 'product_image_4';
     index: number;
   }
 
@@ -352,7 +351,7 @@ const ProductUpdate = () => {
                 isRequired
                 validationType={
                   (firstStep && !payload.no_sku) ||
-                  (firstStep && payload.no_sku.length > 50)
+                    (firstStep && payload.no_sku.length > 50)
                     ? 'ERROR'
                     : ''
                 }
@@ -360,8 +359,8 @@ const ProductUpdate = () => {
                   !payload.no_sku
                     ? 'Nomor SKU harus diisi'
                     : payload.no_sku.length > 50
-                    ? 'Maksimum karakter untuk Nomor SKU adalah 50 karakter'
-                    : ''
+                      ? 'Maksimum karakter untuk Nomor SKU adalah 50 karakter'
+                      : ''
                 }
                 value={payload.no_sku}
                 onChange={e =>
@@ -372,7 +371,7 @@ const ProductUpdate = () => {
                 isRequired
                 validationType={
                   (firstStep && !payload.product_name) ||
-                  (firstStep && payload.product_name.length > 50)
+                    (firstStep && payload.product_name.length > 50)
                     ? 'ERROR'
                     : ''
                 }
@@ -380,8 +379,8 @@ const ProductUpdate = () => {
                   !payload.product_name
                     ? 'Nama produk harus diisi'
                     : payload.product_name.length > 50
-                    ? 'Maksimum karakter untuk nama produk adalah 50 karakter'
-                    : ''
+                      ? 'Maksimum karakter untuk nama produk adalah 50 karakter'
+                      : ''
                 }
                 value={payload.product_name}
                 onChange={e =>
@@ -397,11 +396,11 @@ const ProductUpdate = () => {
                 options={
                   categories
                     ? categories.map(item => {
-                        return {
-                          label: item.category_name,
-                          value: item.id,
-                        } as OptionProps;
-                      })
+                      return {
+                        label: item.category_name,
+                        value: item.id,
+                      } as OptionProps;
+                    })
                     : []
                 }
                 value={payload.category_id}
@@ -423,11 +422,11 @@ const ProductUpdate = () => {
                 options={
                   subCategories
                     ? subCategories.map(x => {
-                        return {
-                          label: x.subcategory_name,
-                          value: x.id,
-                        } as OptionProps;
-                      })
+                      return {
+                        label: x.subcategory_name,
+                        value: x.id,
+                      } as OptionProps;
+                    })
                     : []
                 }
                 value={payload.sub_category_id}
@@ -449,11 +448,11 @@ const ProductUpdate = () => {
                 options={
                   subsCategories
                     ? subsCategories.map(x => {
-                        return {
-                          label: x.subscategory_name,
-                          value: x.id,
-                        } as OptionProps;
-                      })
+                      return {
+                        label: x.subscategory_name,
+                        value: x.id,
+                      } as OptionProps;
+                    })
                     : []
                 }
                 value={payload.subs_category_id}
@@ -469,11 +468,11 @@ const ProductUpdate = () => {
                 options={
                   brands
                     ? brands.map(x => {
-                        return {
-                          label: x.brand_name,
-                          value: x.id,
-                        } as OptionProps;
-                      })
+                      return {
+                        label: x.brand_name,
+                        value: x.id,
+                      } as OptionProps;
+                    })
                     : []
                 }
                 value={payload.brand_id}
@@ -584,6 +583,7 @@ const ProductUpdate = () => {
                         value={payload.product_detail.discount}
                         onChange={(e: any) => {
                           let val = Number(e.target.value);
+                          console.log(payload.product_detail.discount_type, payload.product_detail.discount, val)
                           if (
                             payload.product_detail.discount_type === 'percent'
                           ) {
@@ -621,7 +621,7 @@ const ProductUpdate = () => {
                     disabled
                     placeholder={
                       !payload.product_detail.product_price ||
-                      !payload.product_detail.discount
+                        !payload.product_detail.discount
                         ? 'Silhkan atur diskon produk'
                         : ''
                     }
@@ -737,15 +737,15 @@ const ProductUpdate = () => {
                     ? 'Deskripsi singkat wajib diisi'
                     : lastStep &&
                       payload.product_description.short_description.length > 150
-                    ? 'Maksimum karakter untuk deskripsi singkat adalah 150 karakter'
-                    : ''
+                      ? 'Maksimum karakter untuk deskripsi singkat adalah 150 karakter'
+                      : ''
                 }
                 validationType={
                   (lastStep &&
                     !payload.product_description.short_description) ||
-                  (lastStep &&
-                    lastStep &&
-                    payload.product_description.short_description.length > 50)
+                    (lastStep &&
+                      lastStep &&
+                      payload.product_description.short_description.length > 50)
                     ? 'ERROR'
                     : ''
                 }
