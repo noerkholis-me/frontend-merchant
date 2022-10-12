@@ -255,7 +255,7 @@ const ProductForm = () => {
   };
 
   React.useEffect(() => {
-    if (Number(payload.product_detail.discount) > 100) {
+    if (Number(payload.product_detail.discount) > 100 && payload.product_detail.discount_type === 'percent') {
       setPayload({
         ...payload,
         product_detail: {
