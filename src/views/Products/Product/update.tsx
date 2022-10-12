@@ -146,11 +146,12 @@ const ProductUpdate = () => {
       let disc = Number(payload.product_detail.discount);
       let totalDisc = 0;
       let afterPrice = price;
-      if (type === 'percent') {
-        totalDisc = price * (disc / 100);
+      if (type === "discount") {
+        totalDisc = disc
         afterPrice = price - totalDisc;
       } else {
-        totalDisc = disc
+        console.log('HEII')
+        totalDisc = price * (disc / 100);
         afterPrice = price - totalDisc;
       }
       setPayload({
@@ -313,7 +314,7 @@ const ProductUpdate = () => {
   };
 
   React.useEffect(() => {
-    if (Number(payload.product_detail.discount) > 100) {
+    if (Number(payload.product_detail.discount) > 100 && payload.product_detail.discount_type === 'percent') {
       setPayload({
         ...payload,
         product_detail: {
@@ -583,7 +584,7 @@ const ProductUpdate = () => {
                         value={payload.product_detail.discount}
                         onChange={(e: any) => {
                           let val = Number(e.target.value);
-                          console.log(payload.product_detail.discount_type, payload.product_detail.discount, val)
+                          console.log('ONCHANGE', payload.product_detail.discount_type, payload.product_detail.discount, val)
                           if (
                             payload.product_detail.discount_type === 'percent'
                           ) {
