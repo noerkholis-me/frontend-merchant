@@ -277,7 +277,9 @@ const ProductUpdate = () => {
       payload.product_name.length <= 50 &&
       payload.category_id &&
       payload.sub_category_id &&
-      payload.brand_id
+      payload.brand_id &&
+      payload.no_sku &&
+      payload.no_sku.length <= 50
     ) {
       return true;
     }
