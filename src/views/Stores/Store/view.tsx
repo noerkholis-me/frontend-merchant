@@ -34,23 +34,27 @@ const DetailStorePage = () => {
   };
 
   React.useEffect(() => {
+    //console.log("naon");
     thunkDispatch(showDetailStore(id ? parseInt(id) : 0))
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") setDetail(res.data.data);
-      });
+      })
+      .catch((error) => console.log(error));
   }, []);
 
   React.useEffect(() => {
     detail?.product_stores?.map((url: any) => {
-      generateQR(url);
+      if (url && url.product_store_qr_code) {
+        generateQR(url);
+      }
     });
   }, [detail]);
 
   const generateQR = (data: any) => {
     if (data) {
       QRcode.toDataURL(
-        data.product_store_qr_code,
+        data?.product_store_qr_code,
         qrCodeOpts,
         function (err: any, url: any) {
           let dataUrl = {
@@ -207,7 +211,7 @@ const DetailStorePage = () => {
                     variant={"primary"}
                     onClick={() => downloadQR()}
                   >
-                    Download QR
+                    Download QR Toko
                   </Button>
                   <Button
                     margin="10px 0px 0px 0px"
