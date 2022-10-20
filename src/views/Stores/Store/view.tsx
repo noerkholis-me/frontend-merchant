@@ -6,23 +6,70 @@ import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
 import TextField from "src/components/Inputs/TextField";
 import { Stack, Box, Grid } from "@mui/material";
-import { ListStoreData, showDetailStore } from "src/redux/storelist";
+import {
+  ListStoreData,
+  showDetailStore,
+  ProductStoresPropsViewPage,
+} from "src/redux/storelist";
 import useRedux from "src/redux/useRedux";
 import QRCode from "qrcode.react";
+import JSZip from "jszip";
+import { saveAs } from "file-saver";
 
 const DetailStorePage = () => {
+  let QRcode = require("qrcode");
   const navigate = useNavigate();
   const { thunkDispatch } = useRedux();
   const { id } = useParams();
   const [detail, setDetail] = React.useState<ListStoreData>();
+  const [dataQR, setDataQR] = React.useState<Array<ProductStoresPropsViewPage>>(
+    []
+  );
+  const qrCodeOpts = {
+    errorCorrectionLevel: "H",
+    type: "image/jpeg",
+    quality: 1,
+    width: 220,
+    margin: 1,
+  };
 
   React.useEffect(() => {
     thunkDispatch(showDetailStore(id ? parseInt(id) : 0))
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") setDetail(res.data.data);
-      });
+      })
+      .catch((error) => console.log(error));
   }, []);
+
+  React.useEffect(() => {
+    detail?.product_stores?.map((url: any) => {
+      if (url && url.product_store_qr_code) {
+        generateQR(url);
+      }
+    });
+  }, [detail]);
+
+  const generateQR = (data: any) => {
+    if (data) {
+      QRcode.toDataURL(
+        data?.product_store_qr_code,
+        qrCodeOpts,
+        function (err: any, url: any) {
+          let dataUrl = {
+            product_name: data.product_name,
+            product_store_qr_code: url.replace(
+              /^data:image\/(png|jpg|jpeg);base64,/,
+              ""
+            ),
+          };
+          setDataQR((prevState: any) => [...prevState, dataUrl]);
+        }
+      );
+    } else {
+      console.log("data tidak ditemukan");
+    }
+  };
 
   const downloadQR = () => {
     var canvas = document.querySelector(
@@ -40,6 +87,21 @@ const DetailStorePage = () => {
     document.body.appendChild(downloadLink);
     downloadLink.click();
     document.body.removeChild(downloadLink);
+  };
+
+  const downloadQRProducts = () => {
+    let zip = new JSZip();
+    let img = zip.folder("QR Products");
+
+    dataQR.forEach((x) => {
+      img?.file(`${x.product_name}.jpg`, x.product_store_qr_code, {
+        base64: true,
+      });
+    });
+
+    zip.generateAsync({ type: "blob" }).then(function (content) {
+      saveAs(content, "QR Products.zip");
+    });
   };
 
   return (
@@ -113,7 +175,7 @@ const DetailStorePage = () => {
               display={"flex"}
             >
               {detail && detail.store_qr_code && (
-                <Stack direction={"column"} alignItems={'center'}>
+                <Stack direction={"column"} alignItems={"center"}>
                   <div id="qrcode">
                     <QRCode
                       value={
@@ -127,8 +189,20 @@ const DetailStorePage = () => {
                       includeMargin={true}
                     />
                   </div>
-                  <Button width="180px" variant={"primary"} onClick={() => downloadQR()}>
-                    Download QR
+                  <Button
+                    width="180px"
+                    variant={"primary"}
+                    onClick={() => downloadQR()}
+                  >
+                    Download QR Toko
+                  </Button>
+                  <Button
+                    margin="10px 0px 0px 0px"
+                    width="180px"
+                    variant={"primary"}
+                    onClick={() => downloadQRProducts()}
+                  >
+                    Download QR Products
                   </Button>
                 </Stack>
               )}
