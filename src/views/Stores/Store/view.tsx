@@ -91,16 +91,25 @@ const DetailStorePage = () => {
 
   const downloadQRProducts = () => {
     let zip = new JSZip();
-    let img = zip.folder("QR Products");
+    let img = zip.folder(
+      `QR Products - ${detail?.store_name ? detail.store_name : ""}`
+    );
 
     dataQR.forEach((x) => {
-      img?.file(`${x.product_name}.jpg`, x.product_store_qr_code, {
-        base64: true,
-      });
+      if (x.product_store_qr_code) {
+        img?.file(`${x.product_name}.jpg`, x.product_store_qr_code, {
+          base64: true,
+        });
+      } else {
+        console.log("data tidak tersedia");
+      }
     });
 
     zip.generateAsync({ type: "blob" }).then(function (content) {
-      saveAs(content, "QR Products.zip");
+      saveAs(
+        content,
+        `QR Products - ${detail?.store_name ? detail.store_name : ""}.zip`
+      );
     });
   };
 
