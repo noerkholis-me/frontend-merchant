@@ -59,7 +59,7 @@ const ProductList = () => {
     },
     {
       name: "Kategori",
-      selector: (row: any) => row.category.category_name,
+      selector: (row: any) => row && row.category && row.category.category_name ? row.category.category_name : "-",
       sortable: true,
     },
     {
