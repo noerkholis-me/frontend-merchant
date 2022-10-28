@@ -9,6 +9,10 @@ const styles = {
     display: "flex",
     padding: 5,
   },
+  notes: {
+    margin: 0,
+    fontSize: '10px',
+  },
   details: {
     marginLeft: "5px",
     marginBottom: "10px",
@@ -17,7 +21,7 @@ const styles = {
   movieTitle: {
     fontSize: "13px",
     color: "black",
-    marginRight: "5px",
+    margin: "0 5px 0 0",
   },
   subtitle: {
     display: "flex",
@@ -27,6 +31,7 @@ const styles = {
   },
   vote_text: {
     fontSize: "13px",
+    margin: 0
   },
 };
 
@@ -114,6 +119,7 @@ export function PdfDocument({ data }: PdfProps) {
                       );
                     })
                     : null}
+                  <p style={styles.notes}>Notes: {item.notes}</p>
                 </div>
               );
             })
