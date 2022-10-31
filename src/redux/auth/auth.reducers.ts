@@ -1,16 +1,9 @@
 import { AuthState, AuthData } from "./types";
 import { createSlice } from "@reduxjs/toolkit";
-import {
-  AuthLogin,
-  AuthLogout,
-  GetAccountList,
-  AuthLoginStep2,
-} from "./authService";
+import { AuthLogin, AuthLogout, AuthLoginStep2 } from "./authService";
 import { removeAllState } from "src/helper/generalFunction";
-import history from "src/helper/history";
 
 export const initialState: AuthState = {
-  accounts: {} as any,
   data: {} as AuthData,
   status: "loading",
   error: {},
@@ -36,6 +29,11 @@ export const AuthSlice = createSlice({
         state.status = "error";
         state.error = action.error;
       })
+      .addCase(AuthLogout.fulfilled, (state, action) => {
+        removeAllState().then(() => {
+          window.location.href = "/login";
+        });
+      })
       .addCase(AuthLoginStep2.pending, (state) => {
         state.status = "loading";
       })
@@ -49,14 +47,6 @@ export const AuthSlice = createSlice({
       .addCase(AuthLoginStep2.rejected, (state, action) => {
         state.status = "error";
         state.error = action.error;
-      })
-      .addCase(AuthLogout.fulfilled, (state, action) => {
-        removeAllState().then(() => {
-          window.location.href = "/login";
-        });
-      })
-      .addCase(GetAccountList.fulfilled, (state, action) => {
-        state.accounts = action.payload.accounts;
       });
   },
 });

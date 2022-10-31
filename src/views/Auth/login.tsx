@@ -9,11 +9,10 @@ import styled from "styled-components";
 import { AuthLoginProps } from "src/redux/auth/types";
 import useRedux from "src/redux/useRedux";
 import {
-  AuthLogin,
-  AuthForgotPassword,
+  PreAuthLogin,
+  PreAuthForgotPassword,
   GetAccountList,
-  AuthLoginStep2,
-} from "src/redux/auth/authService";
+} from "src/redux/preAuth/preAuth.services";
 import TextField from "src/components/Inputs/TextField";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLock, faEnvelope } from "@fortawesome/free-solid-svg-icons";
@@ -54,7 +53,7 @@ const Login = () => {
 
   async function accountCheck() {
     try {
-      const authLogin = await thunkDispatch(AuthLogin(credentials)).unwrap();
+      const authLogin = await thunkDispatch(PreAuthLogin(credentials)).unwrap();
       const authLoginResponse = await authLogin;
       if (authLoginResponse.status === "error") {
         setIsLoginFailed(true);
@@ -67,7 +66,10 @@ const Login = () => {
       } else {
         setIsLoginFailed(false);
         setLoading(false);
-        accountList(authLoginResponse.data.access_token);
+        accountList({
+          token: authLoginResponse.data.access_token,
+          user_type: authLoginResponse.data.user_type,
+        });
       }
     } catch (error) {
       console.log("error");
@@ -128,7 +130,7 @@ const Login = () => {
 
   const submitForgotPassword = (e: any) => {
     e.preventDefault();
-    thunkDispatch(AuthForgotPassword(forgotEmail))
+    thunkDispatch(PreAuthForgotPassword(forgotEmail))
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
