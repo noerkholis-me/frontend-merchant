@@ -241,7 +241,6 @@ const UpdateStoreForm = () => {
       payload.suburb_id != 0 &&
       payload.area_id != 0 &&
       payload.store_name.length <= 32 &&
-      payload.store_logo &&
       validPhone() &&
       validMapsUrl(payload.google_maps_url)
     ) {
@@ -466,7 +465,7 @@ const UpdateStoreForm = () => {
         ></TextField>
         <Box>
           <NormalText textAlign="left" margin={"7px 0 5px 0"} fontSize={"12px"}>
-            Logo Toko *
+            Logo Toko
           </NormalText>
           <Grid container spacing={2} alignItems={"center"}>
             <Grid item xs={12} sm={12} md={4} lg={4}>
