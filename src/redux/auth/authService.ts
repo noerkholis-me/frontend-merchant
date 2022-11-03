@@ -7,7 +7,7 @@ export const AuthLogin = createAsyncThunk(
   async (props: AuthLoginProps) => {
     try {
       const response = await axios.post(
-        `${process.env.REACT_APP_API_URL}/merchants/session/login_v2/step_1`,
+        `${process.env.REACT_APP_API_URL}/merchants/session/login`,
         {
           email: props.email,
           password: props.password,
@@ -26,7 +26,7 @@ export const AuthLogin = createAsyncThunk(
         return {
           data: {
             ...response.data?.data,
-            isAuthenticated: false,
+            isAuthenticated: true,
           } as AuthData,
           status: "success",
           error: null,
@@ -91,40 +91,6 @@ export const AuthForgotPassword = createAsyncThunk(
   }
 );
 
-export const GetAccountList = createAsyncThunk(
-  "auth/get-account-list",
-  async (props: any) => {
-    try {
-      const response = await axios.get(
-        `${process.env.REACT_APP_API_URL}/merchants/list`,
-        {
-          headers: {
-            api_key: "Basic 15cb7ebf9-3dcc-h28s-b056-2522c1eed03e",
-            token: props,
-          },
-        }
-      );
-
-      if (response && response.data) {
-        return {
-          accounts: response,
-        };
-      } else {
-        return {
-          status: "error",
-          error: null,
-        } as unknown as AuthState;
-      }
-    } catch (err) {
-      return {
-        data: "Something went wrong!",
-        status: "error",
-        error: err,
-      } as unknown as AuthState;
-    }
-  }
-);
-
 export const AuthLoginStep2 = createAsyncThunk(
   "auth/login_v2/step_2",
   async (props: any) => {
@@ -144,7 +110,6 @@ export const AuthLoginStep2 = createAsyncThunk(
           },
         }
       );
-
       if (response && response.data) {
         return {
           data: {
@@ -161,6 +126,23 @@ export const AuthLoginStep2 = createAsyncThunk(
           error: null,
         } as unknown as AuthState;
       }
+
+      // if (response && response.data) {
+      //   return {
+      //     data: {
+      //       ...response.data?.data,
+      //       isAuthenticated: true,
+      //     } as AuthData,
+      //     status: "success",
+      //     error: null,
+      //   } as AuthState;
+      // } else {
+      //   return {
+      //     data: "Wrong email or password",
+      //     status: "error",
+      //     error: null,
+      //   } as unknown as AuthState;
+      // }
     } catch (err) {
       return {
         data: "Something went wrong!",

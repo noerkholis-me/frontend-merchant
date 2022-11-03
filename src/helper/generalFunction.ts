@@ -16,12 +16,7 @@ export const isAuthenticated = () => {
   const decrypt = getDecryptedUser();
   if (decrypt && decrypt.Auth) {
     const auth = JSON.parse(decrypt.Auth);
-    if (
-      auth &&
-      auth.data &&
-      auth.data.expired_date &&
-      auth.data.isAuthenticated
-    ) {
+    if (auth && auth.data && auth.data.expired_date) {
       let exp: string = auth.data.expired_date;
       let date_string = exp.split(".");
       if (date_string.length === 2) {

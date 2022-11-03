@@ -28,7 +28,7 @@ const ChooseAccount = () => {
   const {
     thunkDispatch,
     storeState: {
-      Auth: { accounts },
+      PreAuth: { accounts },
     },
   } = useRedux();
 

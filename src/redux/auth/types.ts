@@ -1,7 +1,6 @@
 import { ReduxStatus } from "../types";
 
 export interface AuthState {
-  accounts: any;
   status: ReduxStatus;
   error: any;
   data: AuthData;

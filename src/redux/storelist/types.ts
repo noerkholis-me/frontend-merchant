@@ -37,6 +37,7 @@ export interface ListStoreData {
   store_phone: string;
   store_code: string;
   address: string;
+  product_stores: ProductStoresProps[];
   province: ProvinceProps;
   city: CityProps;
   suburb: SubUrbanProps;
@@ -81,4 +82,15 @@ interface AreaProps {
   id: number;
   area_name: string;
   postal_code: number;
+}
+
+export interface ProductStoresProps {
+  product_id: number;
+  product_name: string;
+  product_store_qr_code: string;
+}
+
+export interface ProductStoresPropsViewPage {
+  product_name: string;
+  product_store_qr_code: string;
 }
