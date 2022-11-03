@@ -47,6 +47,7 @@ export interface ListStoreData {
   longitude: number;
   store_qr_code: string;
   store_logo: string;
+  store_queue_url: string;
 }
 
 export interface CreateStoreType {
