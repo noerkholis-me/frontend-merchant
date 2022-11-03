@@ -124,6 +124,7 @@ const AddBrandPage = () => {
   };
 
   const handleImage = (e: any, data: string) => {
+    console.log('ASDASDASD')
     if (e.target.files && e.target.files[0]) {
       let imageName = e.target.files[0];
       let fileSize = imageName.size / (1024 * 1024);
@@ -132,8 +133,9 @@ const AddBrandPage = () => {
       img.onload = function () {
         var width = img.naturalWidth;
         var height = img.naturalHeight;
-        var ValidHeight = data === 'name' ? 1080 : 540;
-        var ValidWidth = data === 'name' ? 1755 : 960;
+        var ValidHeight = data === 'name' ? 1755 : 540;
+        var ValidWidth = data === 'name' ? 1080 : 960;
+        console.log('fileSize', fileSize, height, width, 'valid', ValidHeight, ValidWidth)
         if (width > ValidWidth || height > ValidHeight || fileSize > 5) {
           setErrorValidasi({
             ...errorValidasi,
@@ -281,7 +283,7 @@ const AddBrandPage = () => {
               {dataAdd.name && (
                 <img
                   src={dataAdd.name}
-                  style={{ height: 130, width: 340, marginLeft: '30px' }}
+                  style={{ height: '20%', width: '20%', marginLeft: '30px' }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
@@ -289,7 +291,7 @@ const AddBrandPage = () => {
               )}
             </form>
             <FormHelperText style={{ color: '#1565c0' }}>
-              Resolusi gambar maks. 1080x1755 Pixels {'&'} ukuran maks. 5MB
+              Resolusi gambar maks. 1080x1755 Pixels {'&'} ukuran maks. 5MBdd
             </FormHelperText>
             <FormHelperText style={{ color: '#f12147' }}>
               {errorValidasi.name}
@@ -302,11 +304,11 @@ const AddBrandPage = () => {
               options={
                 dataStore && dataStore.length !== 0
                   ? dataStore.map((item: any) => {
-                      return {
-                        label: item.store_name,
-                        value: item.id,
-                      } as OptionProps;
-                    })
+                    return {
+                      label: item.store_name,
+                      value: item.id,
+                    } as OptionProps;
+                  })
                   : []
               }
               value={dataAdd.store}

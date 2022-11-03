@@ -65,7 +65,7 @@ const AddBrandPage = () => {
             </NormalText>
             <img
               src={dataAdd.name}
-              style={{ height: 100, width: 200 }}
+              style={{ height: '20%', width: '20%', }}
               className="brand-image"
               alt="image name"
               loading="lazy"
