@@ -275,7 +275,7 @@ const AssignStoreProduct = () => {
   }, [payload.store_price, payload.discount, payload.discount_type]);
 
   React.useEffect(() => {
-    if (Number(payload.discount) > 100) {
+    if (Number(payload.discount) > 100 && payload.discount_type === 'percent') {
       setPayload({ ...payload, discount: "99" });
     }
   }, [payload.discount_type]);

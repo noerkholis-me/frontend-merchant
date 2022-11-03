@@ -281,13 +281,13 @@ const UserListPage = () => {
           setUpdate(false);
         }}
         hasCancel={false}
-        title={"Berhasil"}
+        title={statusDel == "success" ? "Berhasil" : 'Gagal'}
         description={
           statusDel == "success"
             ? `Sukses ${update ? "mengubah status" : "menghapus"} brand`
             : Brand?.error?.response?.data?.message
-            ? Brand.error.response.data.message
-            : `Gagal ${update ? "mengubah status" : "menghapus"} brand`
+              ? Brand.error.response.data.message
+              : `Gagal ${update ? "mengubah status" : "menghapus"} brand`
         }
       />
       <Tables
