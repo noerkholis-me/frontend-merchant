@@ -41,6 +41,7 @@ const StoreList = () => {
       name: "Alamat",
       selector: (row: any) => row.address,
       sortable: true,
+      width: "15vw",
     },
     {
       name: "Kota",
@@ -115,10 +116,10 @@ const StoreList = () => {
     thunkDispatch(removeStore(deleteId))
       .unwrap()
       .then((res) => {
-        if (res && res.status === 'error') {
+        if (res && res.status === "error") {
           toast.warning(res.error.response.data.message);
         } else {
-          toast.success('Berhasil menghapus toko')
+          toast.success("Berhasil menghapus toko");
         }
         setOpen(false);
         fetchStores();

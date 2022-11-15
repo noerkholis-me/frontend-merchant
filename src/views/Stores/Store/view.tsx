@@ -106,7 +106,7 @@ const DetailStorePage = () => {
       }
     });
 
-    zip.generateAsync({ type: "blob" }).then(function (content) {
+    zip.generateAsync({ type: "blob" }).then(function (content: any) {
       saveAs(
         content,
         `QR Products - ${detail?.store_name ? detail.store_name : ""}.zip`
