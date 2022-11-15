@@ -31,31 +31,27 @@ const StoreList = () => {
       name: "Nama Toko",
       selector: (row: any) => row.store_name,
       sortable: true,
-      width: "15vw",
     },
     {
       name: "Kode Toko",
       selector: (row: any) => row.store_code,
       sortable: true,
-      width: "12vw",
     },
     {
       name: "Alamat",
       selector: (row: any) => row.address,
       sortable: true,
-      width: "17vw",
+      width: "15vw",
     },
     {
       name: "Kota",
       selector: (row: any) => row.city.city_name,
       sortable: true,
-      width: "15vw",
     },
     {
       name: "No. Telepon",
       selector: (row: any) => row.store_phone,
       sortable: true,
-      width: "13vw",
     },
     {
       name: "Aksi",
@@ -99,7 +95,6 @@ const StoreList = () => {
           </Grid>
         );
       },
-      width: "15vw",
     },
   ];
 
