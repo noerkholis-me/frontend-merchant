@@ -103,8 +103,8 @@ const Header = ({ open }: HeaderProps) => {
                   {Auth &&
                   Auth.data &&
                   Auth.data.profile_data &&
-                  Auth.data.profile_data.name
-                    ? Auth.data.profile_data.name
+                  Auth.data.profile_data.name || Auth.data.profile_data.full_name
+                    ? Auth.data.profile_data.name || Auth.data.profile_data.full_name 
                     : ""}
                 </NormalText>
               </a>
