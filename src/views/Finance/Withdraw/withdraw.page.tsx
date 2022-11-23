@@ -17,7 +17,7 @@ import { getAllStore, ListStoreData } from "src/redux/storelist";
 import { getWithdrawHistories, WithdrawResponse } from "src/redux/withdraw";
 import { useNavigate } from "react-router-dom";
 import axios, { AxiosRequestConfig } from "axios";
-import { toast } from 'react-toastify'
+import { toast } from "react-toastify";
 import checkPermission from "src/helper/checkPermission";
 
 const WithdrawPage = () => {
@@ -222,9 +222,9 @@ const WithdrawPage = () => {
           <NormalText fontSize="20px" fontWeight="bold">
             Saldo Anda:{" "}
             {status &&
-              status === "success" &&
-              user_type &&
-              user_type === "merchant"
+            status === "success" &&
+            user_type &&
+            user_type === "merchant"
               ? formatCurrency(Number(balances.total_balance ?? 0))
               : formatCurrency(Number(balances.active ?? 0))}
           </NormalText>
@@ -259,12 +259,16 @@ const WithdrawPage = () => {
                 onChange={(v: any) => {
                   if (filterPayload.start_date) {
                     if (moment(v).isAfter(filterPayload.start_date)) {
-                      setFilterPayload({ ...filterPayload, end_date: v })
+                      setFilterPayload({ ...filterPayload, end_date: v });
                     } else {
-                      toast.warning('Tanggal akhir tidak boleh melebihi tanggal awal')
+                      toast.warning(
+                        "Tanggal akhir tidak boleh melebihi tanggal awal"
+                      );
                     }
                   } else {
-                    toast.warning('Silahkan pilih tanggal awal terlebih dahulu')
+                    toast.warning(
+                      "Silahkan pilih tanggal awal terlebih dahulu"
+                    );
                   }
                 }}
               />
@@ -321,6 +325,35 @@ const WithdrawPage = () => {
             </Button>
           </Grid>
         </Grid>
+        <Box
+          sx={{
+            background: "rgba(13,202,240,.075)",
+            padding: "1.25rem",
+            marginTop: "20px",
+            borderLeft: "0.25rem solid rgba(13,202,240,.5)",
+          }}
+        >
+          <NormalText
+            fontSize="1rem"
+            fontWeight="400"
+            wordBreak="break-word"
+            color="#212529"
+          >
+            Dana transaksi yang berhasil akan masuk ke saldo Anda, sesuai dari
+            settlement time masing-masing metode pembayaran. Waktu settlement
+            bisa dilihat melalui{" "}
+            <a
+              href="https://help.xendit.co/hc/en-us/articles/360038841432-What-is-the-settlement-time-for-each-payment-method-payment-channels"
+              style={{ color: "#0d6efd", textDecoration: "underline" }}
+            >
+              link ini{" "}
+            </a>
+            . Untuk memindahkan saldo ke rekening, setelah saldo terisi Anda
+            dapat menekan tombol Tarik Dana di kanan atas. Anda bisa menarik
+            saldo langsung ke rekening kapanpun.
+          </NormalText>
+        </Box>
+
         <Tables
           hasContainer={false}
           records={histories && histories.data ? histories.data : []}
