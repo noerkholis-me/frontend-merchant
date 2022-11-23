@@ -341,12 +341,12 @@ const WithdrawPage = () => {
           >
             Dana transaksi yang berhasil akan masuk ke saldo Anda, sesuai dari
             settlement time masing-masing metode pembayaran. Waktu settlement
-            bisa dilihat melalui{" "}
+            bisa dilihat melalui link{" "}
             <a
               href="https://help.xendit.co/hc/en-us/articles/360038841432-What-is-the-settlement-time-for-each-payment-method-payment-channels"
               style={{ color: "#0d6efd", textDecoration: "underline" }}
             >
-              link ini{" "}
+              ini
             </a>
             . Untuk memindahkan saldo ke rekening, setelah saldo terisi Anda
             dapat menekan tombol Tarik Dana di kanan atas. Anda bisa menarik
