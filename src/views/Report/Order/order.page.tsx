@@ -305,7 +305,7 @@ const OrderReportPage = () => {
                 margin="0 0 0 10px"
                 onClick={() => {
                   handleExport().then((res) => {
-                    console.log('BLOG', res);
+                    console.log('ok', res);
                   });
                 }}
               >

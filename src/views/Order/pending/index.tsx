@@ -11,6 +11,7 @@ import { Button as ButtonMUI, Grid } from "@mui/material";
 import { PdfDocument } from "../generatePDf";
 import jsPDF from "jspdf";
 import FilterStore from "../storeFilter";
+import CheckPermission from "src/helper/checkPermission";
 
 const PendingPage = () => {
   const [offset, setOffset] = useState(1);
@@ -86,31 +87,31 @@ const PendingPage = () => {
           <div style={{ paddingTop: 10, paddingBottom: 10, height: "100%" }}>
             {row.order_detail && row.order_detail.length !== 0
               ? row.order_detail.map((item: any, i: number) => {
-                  return (
-                    <div key={i}>
-                      <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
-                        {item.product_name} ({item.product_qty}x)
-                      </NormalText>
-                      <NormalText fontSize={"12px"} margin={"5px 0px 0px 0px"}>
-                        {item.productAddOn && item.productAddOn.length !== 0
-                          ? "Additional:"
-                          : ""}
-                      </NormalText>
+                return (
+                  <div key={i}>
+                    <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
+                      {item.product_name} ({item.product_qty}x)
+                    </NormalText>
+                    <NormalText fontSize={"12px"} margin={"5px 0px 0px 0px"}>
                       {item.productAddOn && item.productAddOn.length !== 0
-                        ? item.productAddOn.map((x: any, y: number) => {
-                            return (
-                              <NormalText
-                                fontSize={"12px"}
-                                margin={"5px 0px 5px 15px"}
-                              >
-                                - {x.product_name} ({x.product_qty}x)
-                              </NormalText>
-                            );
-                          })
-                        : null}
-                    </div>
-                  );
-                })
+                        ? "Additional:"
+                        : ""}
+                    </NormalText>
+                    {item.productAddOn && item.productAddOn.length !== 0
+                      ? item.productAddOn.map((x: any, y: number) => {
+                        return (
+                          <NormalText
+                            fontSize={"12px"}
+                            margin={"5px 0px 5px 15px"}
+                          >
+                            - {x.product_name} ({x.product_qty}x)
+                          </NormalText>
+                        );
+                      })
+                      : null}
+                  </div>
+                );
+              })
               : null}
           </div>
         );
@@ -179,21 +180,25 @@ const PendingPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <ButtonMUI
-              variant="contained"
-              sx={{ width: 80, height: 20, fontSize: 10, marginBottom: "5px" }}
-              onClick={() => handleProses(row.order_number)}
-              color="success"
-            >
-              Proses
-            </ButtonMUI>
-            <ButtonMUI
-              variant="contained"
-              sx={{ width: 80, height: 20, fontSize: 10 }}
-              onClick={() => print(row)}
-            >
-              Cetak
-            </ButtonMUI>
+            {CheckPermission('Order', 'is_edit') && (
+              <ButtonMUI
+                variant="contained"
+                sx={{ width: 80, height: 20, fontSize: 10, marginBottom: '5px' }}
+                onClick={() => handleProses(row.order_number)}
+                color="success"
+              >
+                Proses
+              </ButtonMUI>
+            )}
+            {CheckPermission('Order', 'is_edit') && (
+              <ButtonMUI
+                variant="contained"
+                sx={{ width: 80, height: 20, fontSize: 10 }}
+                onClick={() => print(row)}
+              >
+                Cetak
+              </ButtonMUI>
+            )}
           </Grid>
         );
       },
@@ -316,17 +321,17 @@ const PendingPage = () => {
           changeStatus
             ? "Apa anda yakin?"
             : statusModal === "success"
-            ? "Sukses"
-            : "Gagal"
+              ? "Sukses"
+              : "Gagal"
         }
         description={
           changeStatus
             ? "Apakah anda inging mengubah status pesanan?"
             : statusModal === "success"
-            ? "Berhasil mengubah status"
-            : AppSetting?.error?.response?.data?.message
-            ? AppSetting.error.response.data.message
-            : "Gagal mengubah status"
+              ? "Berhasil mengubah status"
+              : AppSetting?.error?.response?.data?.message
+                ? AppSetting.error.response.data.message
+                : "Gagal mengubah status"
         }
       ></Confirmation>
       <UserGroups tabActive={0}>
