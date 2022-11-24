@@ -61,6 +61,7 @@ const TableList = () => {
       cell: (item: any) => {
         return (
           <Switch
+            disabled={!CheckPermission('Table Merchant', 'is_edit')}
             checked={item.is_available}
             onChange={() => {
               let is_available = item.is_available ? false : true;
@@ -88,6 +89,7 @@ const TableList = () => {
       cell: (item: any) => {
         return (
           <Switch
+            disabled={!CheckPermission('Table Merchant', 'is_edit')}
             checked={item.status}
             onChange={(e: any) => {
               let reqBody: CreateTableProps = {
