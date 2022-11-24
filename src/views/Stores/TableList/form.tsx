@@ -16,6 +16,7 @@ import {
   CreateTableProps,
 } from 'src/redux/tablelist';
 import { getAllTableType, TableTypeData } from 'src/redux/tabletype';
+import CheckPermission from 'src/helper/checkPermission';
 
 const TableForm = () => {
   const navigate = useNavigate();
@@ -158,9 +159,11 @@ const TableForm = () => {
           >
             Batal
           </Button>
-          <Button variant="primary" onClick={() => handleSubmit()}>
-            Simpan
-          </Button>
+          {CheckPermission('Table Merchant', 'is_add') && (
+            <Button variant="primary" onClick={() => handleSubmit()}>
+              Simpan
+            </Button>
+          )}
         </Stack>
       </Card>
     </MerchantLayout>

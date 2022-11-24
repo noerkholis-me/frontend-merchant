@@ -16,6 +16,7 @@ import {
   updateTables,
 } from "src/redux/tablelist";
 import { getAllTableType, TableTypeData } from "src/redux/tabletype";
+import CheckPermission from "src/helper/checkPermission";
 
 const TableForm = () => {
   const navigate = useNavigate();
@@ -110,11 +111,11 @@ const TableForm = () => {
           options={
             stores && stores.length > 0
               ? stores.map((item) => {
-                  return {
-                    label: item.store_name,
-                    value: item.id,
-                  } as OptionProps;
-                })
+                return {
+                  label: item.store_name,
+                  value: item.id,
+                } as OptionProps;
+              })
               : []
           }
           value={payload.store_id}
@@ -130,11 +131,11 @@ const TableForm = () => {
           options={
             tableTypes && tableTypes.length > 0
               ? tableTypes.map((item) => {
-                  return {
-                    label: `${item.name} (${item.total_person})`,
-                    value: item.id,
-                  } as OptionProps;
-                })
+                return {
+                  label: `${item.name} (${item.total_person})`,
+                  value: item.id,
+                } as OptionProps;
+              })
               : []
           }
           value={payload.table_type_id}
@@ -157,9 +158,11 @@ const TableForm = () => {
           >
             Batal
           </Button>
-          <Button variant="primary" onClick={() => handleSubmit()}>
-            Simpan
-          </Button>
+          {CheckPermission('Table Merchant', 'is_edit') && (
+            <Button variant="primary" onClick={() => handleSubmit()}>
+              Simpan
+            </Button>
+          )}
         </Stack>
       </Card>
     </MerchantLayout>
