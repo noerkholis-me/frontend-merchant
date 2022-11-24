@@ -98,6 +98,7 @@ import HelpPage from "./views/Help/index";
 
 //Kasir
 import SesiKasirPage from "./views/Kasir/SesiKasir";
+import DetailOrder from "./views/Order/detail";
 
 // const RouteGuard = (element, path) => {
 //   if (checkPermision()) {
@@ -247,6 +248,7 @@ const App = () => {
       <Route path="/orders/send" element={<SendOrders />} />
       <Route path="/orders/complete" element={<CompleteOrders />} />
       <Route path="/orders/cancel" element={<CancelOrders />} />
+      <Route path="/orders/:code/detail" element={<DetailOrder />} />
       {/* Finances Route */}
       <Route path="/finance/bank" element={<BankPage />} />
       <Route path="/finance/withdraw" element={<WithdrawPage />} />
