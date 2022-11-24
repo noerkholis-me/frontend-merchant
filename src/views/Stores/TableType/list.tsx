@@ -124,18 +124,18 @@ const TableTypeList = () => {
             <NormalText textAlign="start" fontWeight={"bold"} fontSize={"18px"}>
               Daftar Tipe Meja
             </NormalText>
-            <Badge>Anda dapat menambahkan 3 tipe meja</Badge>
+            {/* <Badge>Anda dapat menambahkan 3 tipe meja</Badge> */}
           </>
         }
         isSearch={true}
         addButton={CheckPermission('Table Type', 'is_add')}
         titleAdd="Tambah Tipe"
         handleAddButton={() => {
-          if (tableTypes && tableTypes.data && tableTypes.data.length < 3) {
-            navigate("/stores/tabletype/form");
-          } else {
-            toast.warning("Anda telah menambahkan 3 meja.");
-          }
+          navigate("/stores/tabletype/form");
+          // if (tableTypes && tableTypes.data && tableTypes.data.length < 3) {
+          // } else {
+          //   toast.warning("Anda telah menambahkan 3 meja.");
+          // }
         }}
         onChangeSearch={(e) => setFilter(e.target.value)}
         valueSearch={filter}
