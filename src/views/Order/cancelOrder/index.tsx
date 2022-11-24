@@ -13,8 +13,10 @@ import jsPDF from "jspdf";
 import { renderToString } from "react-dom/server";
 import FilterStore from "../storeFilter";
 import CheckPermission from "src/helper/checkPermission";
+import { useNavigate } from "react-router-dom";
 
 const Page = () => {
+  const navigate = useNavigate()
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
@@ -179,6 +181,14 @@ const Page = () => {
             justifyContent="center"
             alignItems="center"
           >
+            <ButtonMUI
+              variant="contained"
+              color="primary"
+              onClick={() => navigate(`/orders/${row.order_number}/detail`)}
+              sx={{ width: 80, height: 20, fontSize: 10 }}
+            >
+              Lihat Detail
+            </ButtonMUI>
             {CheckPermission('Order', 'is_edit') && (
               <ButtonMUI
                 variant="contained"

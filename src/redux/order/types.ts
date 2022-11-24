@@ -6,9 +6,21 @@ export interface OrderState {
   data: OrderResponseProps;
 }
 
+export interface OrderDetailState {
+  status: ReduxStatus;
+  error: any;
+  data: OrderDetailResponse;
+}
+
 export interface OrderResponseProps {
   meta: metaOrderProps;
   data: OrderProps[];
+  message: string;
+}
+
+export interface OrderDetailResponse {
+  meta: metaOrderProps;
+  data: OrderDetailProps;
   message: string;
 }
 
@@ -16,6 +28,43 @@ export interface metaOrderProps {
   offset: number;
   limit: number;
   total: number;
+}
+
+export interface OrderDetailProps {
+  image_store_url?: string;
+  store_name: string;
+  store_address: string;
+  store_phone_number: string;
+  invoice_number: string;
+  order_number: string;
+  order_type: string;
+  order_date: string;
+  order_time: string;
+  order_detail: [
+    {
+      product_name: string;
+      qty: number;
+      total: string;
+      no_sku: string;
+      order_detail_add_on?: [{ no_sku?: string; product_name: string }];
+    }
+  ];
+  sub_total: string;
+  tax: string;
+  tax_percentage: number;
+  service_percentage: number;
+  service_fee: string;
+  payment_fee_type: string;
+  payment_fee_owner: string;
+  payment_fee_customer: string;
+  total: string;
+  order_queue: 1;
+  payment_status: string;
+  reference_number: string;
+  customer_name: string;
+  cashier_name: string;
+  order_qr_code: string;
+  shipper_order_id?: string;
 }
 
 export interface OrderProps {
