@@ -24,6 +24,7 @@ import {
   changeAvailablity,
 } from "src/redux/tablelist";
 import { getAllStore, ListStoreData } from "src/redux/storelist";
+import CheckPermission from "src/helper/checkPermission";
 
 const TableList = () => {
   const navigate = useNavigate();
@@ -60,6 +61,7 @@ const TableList = () => {
       cell: (item: any) => {
         return (
           <Switch
+            disabled={!CheckPermission('Table Merchant', 'is_edit')}
             checked={item.is_available}
             onChange={() => {
               let is_available = item.is_available ? false : true;
@@ -87,6 +89,7 @@ const TableList = () => {
       cell: (item: any) => {
         return (
           <Switch
+            disabled={!CheckPermission('Table Merchant', 'is_edit')}
             checked={item.status}
             onChange={(e: any) => {
               let reqBody: CreateTableProps = {
@@ -115,23 +118,27 @@ const TableList = () => {
       cell: (item: any) => {
         return (
           <Stack direction="row" justifyContent="center" alignItems="center">
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => navigate(`/stores/table/${item.id}/update`)}
-            >
-              <Edit />
-            </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => {
-                setDeleteId(item.id);
-                setOpen(!open);
-              }}
-            >
-              <Delete />
-            </IconButton>
+            {CheckPermission('Table Merchant', 'is_edit') && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => navigate(`/stores/table/${item.id}/update`)}
+              >
+                <Edit />
+              </IconButton>
+            )}
+            {CheckPermission('Table Merchant', 'is_delete') && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => {
+                  setDeleteId(item.id);
+                  setOpen(!open);
+                }}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Stack>
         );
       },
@@ -199,7 +206,7 @@ const TableList = () => {
         columns={columns}
         title={"Daftar Meja"}
         isSearch={true}
-        addButton={true}
+        addButton={CheckPermission('Table Merchant', 'is_add')}
         filter={
           <Stack direction={"row"} alignItems={"center"}>
             <NormalText
@@ -219,10 +226,10 @@ const TableList = () => {
               >
                 {stores && stores.length > 0
                   ? stores.map((item, x) => (
-                      <MenuItem key={"storefilter-" + x} value={item.id}>
-                        {item.store_name}
-                      </MenuItem>
-                    ))
+                    <MenuItem key={"storefilter-" + x} value={item.id}>
+                      {item.store_name}
+                    </MenuItem>
+                  ))
                   : []}
               </Select>
             </FormControl>

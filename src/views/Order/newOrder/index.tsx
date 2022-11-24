@@ -8,13 +8,15 @@ import { getList, OrderProps, updateStatus } from 'src/redux/order';
 import { NormalText } from 'src/components/styled/text.styled';
 import Confirmation from 'src/components/Modal/confirmation';
 import Tables from 'src/components/Table/tableData';
-import { Button as ButtonMUI, Grid } from '@mui/material';
+import { Button as ButtonMUI, Stack } from '@mui/material';
 import { PdfDocument } from '../generatePDf';
 import jsPDF from 'jspdf';
 import FilterStore from '../storeFilter';
 import { titleCase } from 'src/helper/generalFunction';
+import CheckPermission from 'src/helper/checkPermission';
 
 const Page = () => {
+  const navigate = useNavigate()
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState('');
@@ -178,28 +180,45 @@ const Page = () => {
       style: { textAlign: 'left', paddingLeft: '5px', paddingRight: '5px' },
       cell: (row: any) => {
         return (
-          <Grid
-            container
+          <Stack
+            sx={{ padding: '5px 0' }}
             direction="column"
+            spacing={1}
             justifyContent="center"
             alignItems="center"
           >
+            {CheckPermission('Order', 'is_edit') && (
+              <ButtonMUI
+                size="small"
+                sx={{ height: 20, width: '100%' }}
+                variant="contained"
+                onClick={() => handleProses(row.order_number)}
+                color="success"
+              >
+                Proses
+              </ButtonMUI>
+            )}
+            {CheckPermission('Order', 'is_edit') && (
+              <ButtonMUI
+                size="small"
+                sx={{ height: 20, width: '100%' }}
+                variant="contained"
+                color="warning"
+                onClick={() => print(row)}
+              >
+                Cetak
+              </ButtonMUI>
+            )}
             <ButtonMUI
+              size="small"
+              sx={{ height: 20, width: '100%' }}
               variant="contained"
-              sx={{ width: 80, height: 20, fontSize: 10, marginBottom: '5px' }}
-              onClick={() => handleProses(row.order_number)}
-              color="success"
+              color="primary"
+              onClick={() => navigate(`/orders/${row.order_number}/detail`)}
             >
-              Proses
+              Detail
             </ButtonMUI>
-            <ButtonMUI
-              variant="contained"
-              sx={{ width: 80, height: 20, fontSize: 10 }}
-              onClick={() => print(row)}
-            >
-              Cetak
-            </ButtonMUI>
-          </Grid>
+          </Stack>
         );
       },
     },

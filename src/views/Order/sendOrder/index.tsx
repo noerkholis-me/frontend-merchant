@@ -7,13 +7,16 @@ import { getList, OrderProps, updateStatus } from "src/redux/order";
 import { NormalText } from "src/components/styled/text.styled";
 import Confirmation from "src/components/Modal/confirmation";
 import Tables from "src/components/Table/tableData";
-import { Button as ButtonMUI, Grid } from "@mui/material";
+import { Button as ButtonMUI, Stack } from "@mui/material";
 import { PdfDocument } from "../generatePDf";
 import jsPDF from "jspdf";
 import { renderToString } from "react-dom/server";
 import FilterStore from "../storeFilter";
+import CheckPermission from "src/helper/checkPermission";
+import { useNavigate } from "react-router-dom";
 
 const Page = () => {
+  const navigate = useNavigate()
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
@@ -87,31 +90,31 @@ const Page = () => {
           <div style={{ paddingTop: 10, paddingBottom: 10, height: "100%" }}>
             {row.order_detail && row.order_detail.length !== 0
               ? row.order_detail.map((item: any, i: number) => {
-                  return (
-                    <div key={i}>
-                      <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
-                        {item.product_name} ({item.product_qty}x)
-                      </NormalText>
-                      <NormalText fontSize={"12px"} margin={"5px 0px 0px 0px"}>
-                        {item.productAddOn && item.productAddOn.length !== 0
-                          ? "Additional:"
-                          : ""}
-                      </NormalText>
+                return (
+                  <div key={i}>
+                    <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
+                      {item.product_name} ({item.product_qty}x)
+                    </NormalText>
+                    <NormalText fontSize={"12px"} margin={"5px 0px 0px 0px"}>
                       {item.productAddOn && item.productAddOn.length !== 0
-                        ? item.productAddOn.map((x: any, y: number) => {
-                            return (
-                              <NormalText
-                                fontSize={"12px"}
-                                margin={"5px 0px 5px 15px"}
-                              >
-                                - {x.product_name} ({x.product_qty}x)
-                              </NormalText>
-                            );
-                          })
-                        : null}
-                    </div>
-                  );
-                })
+                        ? "Additional:"
+                        : ""}
+                    </NormalText>
+                    {item.productAddOn && item.productAddOn.length !== 0
+                      ? item.productAddOn.map((x: any, y: number) => {
+                        return (
+                          <NormalText
+                            fontSize={"12px"}
+                            margin={"5px 0px 5px 15px"}
+                          >
+                            - {x.product_name} ({x.product_qty}x)
+                          </NormalText>
+                        );
+                      })
+                      : null}
+                  </div>
+                );
+              })
               : null}
           </div>
         );
@@ -174,37 +177,48 @@ const Page = () => {
       style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
       cell: (row: any) => {
         return (
-          <Grid
-            container
+          <Stack
+            sx={{ padding: '5px 0' }}
             direction="column"
+            spacing={1}
             justifyContent="center"
             alignItems="center"
           >
+            {CheckPermission('Order', 'is_edit') && (
+              <ButtonMUI
+                size="small"
+                sx={{ height: 20, width: '100%' }}
+                variant="contained"
+                onClick={() => {
+                  setOrderNo(row.order_number);
+                  setChangeStatus(true);
+                }}
+                color="success"
+              >
+                Selesai
+              </ButtonMUI>
+            )}
+            {CheckPermission('Order', 'is_edit') && (
+              <ButtonMUI
+                size="small"
+                sx={{ height: 20, width: '100%' }}
+                variant="contained"
+                color="warning"
+                onClick={() => print(row)}
+              >
+                Cetak
+              </ButtonMUI>
+            )}
             <ButtonMUI
+              size="small"
+              sx={{ height: 20, width: '100%' }}
               variant="contained"
-              sx={{
-                width: 80,
-                height: 20,
-                fontSize: 10,
-                marginBottom: "5px",
-                marginTop: "5px",
-              }}
-              onClick={() => {
-                setOrderNo(row.order_number);
-                setChangeStatus(true);
-              }}
-              color="success"
+              color="primary"
+              onClick={() => navigate(`/orders/${row.order_number}/detail`)}
             >
-              Selesai
+              Detail
             </ButtonMUI>
-            <ButtonMUI
-              variant="contained"
-              onClick={() => print(row)}
-              sx={{ width: 80, height: 20, fontSize: 10 }}
-            >
-              Cetak
-            </ButtonMUI>
-          </Grid>
+          </Stack>
         );
       },
     },
@@ -321,17 +335,17 @@ const Page = () => {
           changeStatus
             ? "Apa anda yakin?"
             : statusModal === "success"
-            ? "Sukses"
-            : "Gagal"
+              ? "Sukses"
+              : "Gagal"
         }
         description={
           changeStatus
             ? "Apakah kamu ingin ubah status jadi selesai?"
             : statusModal === "success"
-            ? "Berhasil mengubah status"
-            : AppSetting?.error?.response?.data?.message
-            ? AppSetting.error.response.data.message
-            : "Gagal mengubah status"
+              ? "Berhasil mengubah status"
+              : AppSetting?.error?.response?.data?.message
+                ? AppSetting.error.response.data.message
+                : "Gagal mengubah status"
         }
       ></Confirmation>
       <UserGroups tabActive={4}>
