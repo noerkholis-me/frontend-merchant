@@ -13,6 +13,7 @@ import { PdfDocument } from '../generatePDf';
 import jsPDF from 'jspdf';
 import FilterStore from '../storeFilter';
 import { titleCase } from 'src/helper/generalFunction';
+import CheckPermission from 'src/helper/checkPermission';
 
 const Page = () => {
   const [offset, setOffset] = useState(1);
@@ -184,21 +185,25 @@ const Page = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <ButtonMUI
-              variant="contained"
-              sx={{ width: 80, height: 20, fontSize: 10, marginBottom: '5px' }}
-              onClick={() => handleProses(row.order_number)}
-              color="success"
-            >
-              Proses
-            </ButtonMUI>
-            <ButtonMUI
-              variant="contained"
-              sx={{ width: 80, height: 20, fontSize: 10 }}
-              onClick={() => print(row)}
-            >
-              Cetak
-            </ButtonMUI>
+            {CheckPermission('Order', 'is_edit') && (
+              <ButtonMUI
+                variant="contained"
+                sx={{ width: 80, height: 20, fontSize: 10, marginBottom: '5px' }}
+                onClick={() => handleProses(row.order_number)}
+                color="success"
+              >
+                Proses
+              </ButtonMUI>
+            )}
+            {CheckPermission('Order', 'is_edit') && (
+              <ButtonMUI
+                variant="contained"
+                sx={{ width: 80, height: 20, fontSize: 10 }}
+                onClick={() => print(row)}
+              >
+                Cetak
+              </ButtonMUI>
+            )}
           </Grid>
         );
       },
