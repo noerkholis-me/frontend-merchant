@@ -14,6 +14,7 @@ import {
   CreateTableTypeProps,
 } from "src/redux/tabletype";
 import useRedux from "src/redux/useRedux";
+import CheckPermission from "src/helper/checkPermission";
 
 const TableTypeForm = () => {
   const navigate = useNavigate();
@@ -146,9 +147,11 @@ const TableTypeForm = () => {
           >
             Batal
           </Button>
-          <Button variant="primary" onClick={() => handleSubmit()}>
-            Simpan
-          </Button>
+          {CheckPermission('Table Type', 'is_edit') && (
+            <Button variant="primary" onClick={() => handleSubmit()}>
+              Simpan
+            </Button>
+          )}
         </Stack>
       </Card>
     </MerchantLayout>
