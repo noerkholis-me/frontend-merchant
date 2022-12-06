@@ -75,6 +75,14 @@ const DetailOrder = () => {
                 {detail?.order_queue}
               </NormalText>
             </div>
+            <div>
+              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+                Tipe Order
+              </NormalText>
+              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+                {detail?.order_type}
+              </NormalText>
+            </div>
           </Grid>
           <Grid item xs={12} sm={12} md={4}>
             <div>
