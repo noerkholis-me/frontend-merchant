@@ -32,7 +32,7 @@ import {
   getPaymentMethodList,
   IPaymentMethod,
 } from "src/redux/paymentmethod/paymentmethod.services";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 
 const UploadLabel = styled.label`
   width: 9%;
@@ -397,7 +397,6 @@ const Page = () => {
   };
 
   const handleValidate = async () => {
-    console.log("Triggered");
     if (
       !data.name ||
       !data.primaryColor ||
@@ -408,7 +407,6 @@ const Page = () => {
       !kioskPayload.secondaryColor ||
       !kioskPayload.appLogo
     ) {
-      console.log("Conditional Passed");
       setErrorValidasi({
         ...errorValidasi,
         name: !data.name ? "Nama Merchant Wajib Diisi" : "",
@@ -433,7 +431,9 @@ const Page = () => {
         favIcon: "",
         threshold: !kioskPayload.threshold ? "threshold Wajib Diisi" : "",
       });
+      toast.warning('Silahkan cek kembali inputan anda')
     } else if (data.name.length > 32 || kioskPayload.name.length > 32) {
+      toast.warning('Silahkan cek kembali inputan anda')
       setErrorValidasi({
         ...errorValidasi,
         name: data.name.length > 32 ? "Maks 32 karakter nama merchant" : "",
@@ -495,8 +495,8 @@ const Page = () => {
           statusModal === "success"
             ? "Berhasil menyimpan data app setting"
             : AppSetting?.error?.response?.data?.message
-            ? AppSetting.error.response.data.message
-            : "Gagal menyimpan data, silahkan periksa kembali data anda"
+              ? AppSetting.error.response.data.message
+              : "Gagal menyimpan data, silahkan periksa kembali data anda"
         }
       ></Confirmation>
       <UserGroups tabActive={0}>
@@ -837,10 +837,10 @@ const Page = () => {
                   item.type_payment === "PAYMENT_GATEWAY"
                     ? "Payment Gateway"
                     : item.type_payment === "PENDING_PAYMENT"
-                    ? "Pending Payment"
-                    : item.type_payment === "DIRECT_PAYMENT"
-                    ? "Direct Payment"
-                    : item.type_payment
+                      ? "Pending Payment"
+                      : item.type_payment === "DIRECT_PAYMENT"
+                        ? "Direct Payment"
+                        : item.type_payment
                 }
               />
               <ButtonMUI
@@ -1189,14 +1189,14 @@ const Page = () => {
         <hr />
         {((!dataFirst && checkPermission("App Setting", "is_add")) ||
           (dataFirst && checkPermission("App Setting", "is_edit"))) && (
-          <ButtonMUI
-            variant="contained"
-            onClick={async () => await handleValidate()}
-            sx={{ width: 100, height: 40 }}
-          >
-            Simpan
-          </ButtonMUI>
-        )}
+            <ButtonMUI
+              variant="contained"
+              onClick={async () => await handleValidate()}
+              sx={{ width: 100, height: 40 }}
+            >
+              Simpan
+            </ButtonMUI>
+          )}
       </UserGroups>
     </MerchantLayout>
   );

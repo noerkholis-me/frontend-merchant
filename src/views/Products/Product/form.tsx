@@ -231,27 +231,41 @@ const ProductForm = () => {
     return false;
   };
 
-  const handleUploadFile = async (file: any, index: number) => {
-    let formdata = new FormData();
-    let loadingUpload = [...loadingImg];
-    loadingUpload[index] = true;
-    setLoadingImg(loadingUpload);
-    formdata.append('image_count', '1');
-    formdata.append('image-1', file);
-    await uploadImage(formdata, 'brand')
-      .then((res) => {
-        if (res.status === 200) {
-          setLoadingImg([false, false, false, false, false]);
-          var temp = [...images];
-          temp[index].file = res.data.data['image-1'];
-          setImages(temp);
-        }
-        setLoadingImg([false, false, false, false, false]);
-      })
-      .catch((err) => {
-        setLoadingImg([false, false, false, false, false]);
-        toast.warning('Gagal mengupload image');
-      });
+  const handleUploadFile = async (file: File, index: number) => {
+    var img = new Image();
+    img.src = window.URL.createObjectURL(file);
+
+    img.onload = async function () {
+      let naturalImage = {
+        width: img.naturalWidth,
+        height: img.naturalHeight
+      }
+
+      if (naturalImage.width <= 1000 && naturalImage.height <= 1000) {
+        let formdata = new FormData();
+        let loadingUpload = [...loadingImg];
+        loadingUpload[index] = true;
+        setLoadingImg(loadingUpload);
+        formdata.append('image_count', '1');
+        formdata.append('image-1', file);
+        await uploadImage(formdata, 'brand')
+          .then((res) => {
+            if (res.status === 200) {
+              setLoadingImg([false, false, false, false, false]);
+              var temp = [...images];
+              temp[index].file = res.data.data['image-1'];
+              setImages(temp);
+            }
+            setLoadingImg([false, false, false, false, false]);
+          })
+          .catch((err) => {
+            setLoadingImg([false, false, false, false, false]);
+            toast.warning('Gagal mengupload image');
+          });
+      } else {
+        toast.warning('Maksimum dimensi foto produk 1000x1000 pixel')
+      }
+    };
   };
 
   React.useEffect(() => {
@@ -293,7 +307,7 @@ const ProductForm = () => {
                 isRequired
                 validationType={
                   (firstStep && !payload.no_sku) ||
-                  (firstStep && payload.no_sku.length > 50)
+                    (firstStep && payload.no_sku.length > 50)
                     ? 'ERROR'
                     : ''
                 }
@@ -301,8 +315,8 @@ const ProductForm = () => {
                   !payload.no_sku
                     ? 'Nomor SKU harus diisi'
                     : payload.no_sku.length > 50
-                    ? 'Maksimum karakter untuk Nomor SKU adalah 50 karakter'
-                    : ''
+                      ? 'Maksimum karakter untuk Nomor SKU adalah 50 karakter'
+                      : ''
                 }
                 value={payload.no_sku}
                 onChange={(e) =>
@@ -314,7 +328,7 @@ const ProductForm = () => {
                 isRequired
                 validationType={
                   (firstStep && !payload.product_name) ||
-                  (firstStep && payload.product_name.length > 50)
+                    (firstStep && payload.product_name.length > 50)
                     ? 'ERROR'
                     : ''
                 }
@@ -322,8 +336,8 @@ const ProductForm = () => {
                   !payload.product_name
                     ? 'Nama produk harus diisi'
                     : payload.product_name.length > 50
-                    ? 'Maksimum karakter untuk nama produk adalah 50 karakter'
-                    : ''
+                      ? 'Maksimum karakter untuk nama produk adalah 50 karakter'
+                      : ''
                 }
                 value={payload.product_name}
                 onChange={(e) =>
@@ -340,11 +354,11 @@ const ProductForm = () => {
                 options={
                   categories
                     ? categories.map((item) => {
-                        return {
-                          label: item.category_name,
-                          value: item.id,
-                        } as OptionProps;
-                      })
+                      return {
+                        label: item.category_name,
+                        value: item.id,
+                      } as OptionProps;
+                    })
                     : []
                 }
                 value={payload.category_id}
@@ -366,11 +380,11 @@ const ProductForm = () => {
                 options={
                   subCategories
                     ? subCategories.map((x) => {
-                        return {
-                          label: x.subcategory_name,
-                          value: x.id,
-                        } as OptionProps;
-                      })
+                      return {
+                        label: x.subcategory_name,
+                        value: x.id,
+                      } as OptionProps;
+                    })
                     : []
                 }
                 value={payload.sub_category_id}
@@ -392,11 +406,11 @@ const ProductForm = () => {
                 options={
                   subsCategories
                     ? subsCategories.map((x) => {
-                        return {
-                          label: x.subscategory_name,
-                          value: x.id,
-                        } as OptionProps;
-                      })
+                      return {
+                        label: x.subscategory_name,
+                        value: x.id,
+                      } as OptionProps;
+                    })
                     : []
                 }
                 value={payload.subs_category_id}
@@ -412,11 +426,11 @@ const ProductForm = () => {
                 options={
                   brands
                     ? brands.map((x) => {
-                        return {
-                          label: x.brand_name,
-                          value: x.id,
-                        } as OptionProps;
-                      })
+                      return {
+                        label: x.brand_name,
+                        value: x.id,
+                      } as OptionProps;
+                    })
                     : []
                 }
                 value={payload.brand_id}
@@ -561,15 +575,15 @@ const ProductForm = () => {
                             },
                           });
                         }}
-                        // onChange={(e) =>
-                        //   setPayload({
-                        //     ...payload,
-                        //     product_detail: {
-                        //       ...payload.product_detail,
-                        //       discount: Number(e.target.value),
-                        //     },
-                        //   })
-                        // }
+                      // onChange={(e) =>
+                      //   setPayload({
+                      //     ...payload,
+                      //     product_detail: {
+                      //       ...payload.product_detail,
+                      //       discount: Number(e.target.value),
+                      //     },
+                      //   })
+                      // }
                       ></TextField>
                     </Grid>
                   </Grid>
@@ -578,7 +592,7 @@ const ProductForm = () => {
                     readonly
                     placeholder={
                       !payload.product_detail.product_price ||
-                      !payload.product_detail.discount
+                        !payload.product_detail.discount
                         ? 'Silhkan atur diskon produk'
                         : ''
                     }
@@ -592,7 +606,7 @@ const ProductForm = () => {
                     Foto Produk *
                   </NormalText>
                   <NormalText fontSize={'12px'}>
-                    Masukan foto produk dengan ukuran maksimal 512 KB{' '}
+                    Masukan foto produk dengan dimensi maks. 1000x1000 pixel & ukuran file maksimal 512KB
                   </NormalText>
                   {secondStep && images[0].file === '' && (
                     <NormalText fontSize={'12px'} color={'#f12147'}>
@@ -611,14 +625,12 @@ const ProductForm = () => {
                             onChange={(e: any) => {
                               let file = e.target.files[0];
                               if (file.size / 1024 <= 512) {
-                                handleUploadFile(e.target.files[0], index).then(
-                                  (res: any) => {
-                                    console.log('IMAGE UP OK');
-                                  },
+                                handleUploadFile(file, index).then(
+                                  () => null,
                                 );
                               } else {
                                 toast.warning(
-                                  'Ukuran file yang anda unggah melebihi batas maksimum',
+                                  'Ukuran file yang anda unggah melebihi batas maksimum 512KB',
                                 );
                               }
                             }}
@@ -656,15 +668,15 @@ const ProductForm = () => {
                     ? 'Deskripsi singkat wajib diisi'
                     : lastStep &&
                       payload.product_description.short_description.length > 150
-                    ? 'Maksimum karakter untuk deskripsi singkat adalah 150 karakter'
-                    : ''
+                      ? 'Maksimum karakter untuk deskripsi singkat adalah 150 karakter'
+                      : ''
                 }
                 validationType={
                   (lastStep &&
                     !payload.product_description.short_description) ||
-                  (lastStep &&
-                    lastStep &&
-                    payload.product_description.short_description.length > 150)
+                    (lastStep &&
+                      lastStep &&
+                      payload.product_description.short_description.length > 150)
                     ? 'ERROR'
                     : ''
                 }
