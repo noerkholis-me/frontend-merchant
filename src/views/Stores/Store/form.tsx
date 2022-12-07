@@ -112,7 +112,7 @@ const StoreForm = () => {
     if (
       payload.store_phone &&
       String(payload.store_phone)[0] === "0" &&
-      payload.store_phone.length >= 11
+      payload.store_phone.length >= 7
     ) {
       return true;
     } else {
@@ -397,16 +397,16 @@ const StoreForm = () => {
                 ? "Nomor telepon wajib diisi"
                 : (isSubmit &&
                     payload.store_phone &&
-                    payload.store_phone.length < 11) ||
+                    payload.store_phone.length < 7) ||
                   (isSubmit &&
                     payload.store_phone &&
                     String(payload.store_phone)[0] !== "0")
-                ? "Panjang nomor telepon min. 11 digit dan diawali dengan angka nol"
+                ? "Panjang nomor telepon min. 7 digit dan diawali dengan angka nol"
                 : ""
             }
             validationType={
               (isSubmit && !payload.store_phone) ||
-              (isSubmit && payload.store_phone.length < 11) ||
+              (isSubmit && payload.store_phone.length < 7) ||
               (isSubmit && String(payload.store_phone)[0] !== "0")
                 ? "ERROR"
                 : ""
