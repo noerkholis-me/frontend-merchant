@@ -144,7 +144,7 @@ const CustomerListPage = () => {
         handleClose={() => setUpdateModal(false)}
         handleConfirm={() => handleUpdateStatus()}
         title={"Konfirmasi"}
-        description={"Apakah anda yakin ingin menon-aktifkan customer?"}
+        description={`Apakah anda yakin ingin ${statusUpdate ? 'mengaktifkan' : 'menon-aktifkan'} customer?`}
       />
       <Tables
         records={customers && customers.data ? customers.data : []}
