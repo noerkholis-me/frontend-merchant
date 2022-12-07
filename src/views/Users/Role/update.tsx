@@ -364,7 +364,7 @@ const UpdateRolePage = () => {
             margin="0 10px 0 0"
             onClick={() => navigate("/users/roles")}
           >
-            Kembali
+            Batal
           </Button>
           <Button variant={"primary"} onClick={() => {
             if (payload.is_cashier) {
@@ -377,7 +377,7 @@ const UpdateRolePage = () => {
               }
             }
           }}>
-            Save
+            Simpan
           </Button>
         </Box>
       </UserGroups>
