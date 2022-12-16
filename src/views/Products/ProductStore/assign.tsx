@@ -279,6 +279,12 @@ const AssignStoreProduct = () => {
       setPayload({ ...payload, discount: "99" });
     }
   }, [payload.discount_type]);
+  
+  React.useEffect(() => {
+    if (!payload.discount_type) {
+      setPayload({ ...payload, final_price: Number(payload.store_price)});
+    }
+  }, [payload.store_price]);
 
   return (
     <MerchantLayout>
