@@ -362,6 +362,7 @@ const AssignStoreProduct = () => {
                 <TextField
                   type={"number"}
                   value={payload.discount}
+                  disabled={!payload.discount_type}
                   validationType={
                     payload.discount_type === "percent" &&
                       Number(payload.discount) >= 100
