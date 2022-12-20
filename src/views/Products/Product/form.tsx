@@ -206,8 +206,7 @@ const ProductForm = () => {
     if (
       payload.product_detail.product_type &&
       payload.product_detail.product_price &&
-      String(payload.product_detail.product_price).length <= 15 &&
-      images[0].file !== ''
+      String(payload.product_detail.product_price).length <= 15
     ) {
       return true;
     }
