@@ -197,7 +197,7 @@ const TableList = () => {
         if (res && res.status === "success") {
           setStores(res.data.data);
           if (res.data.data.length > 0) {
-            // setStoreId(res.data.data[0].id);
+            setStoreId(res.data.data[0].id);
           }
         }
       });

@@ -80,13 +80,13 @@ const Header = ({ open }: HeaderProps) => {
             </NormalText>
           </a>
         </List>
-        <List className="nav-item">
+        {/* <List className="nav-item">
           <a className="nav-link">
             <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
               Kontak CS
             </NormalText>
           </a>
-        </List>
+        </List> */}
         <List className="nav-item">
           <a className="nav-link" onClick={() => navigate("/help")}>
             <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
@@ -103,7 +103,7 @@ const Header = ({ open }: HeaderProps) => {
                   {Auth &&
                   Auth.data &&
                   Auth.data.profile_data &&
-                  Auth.data.profile_data.name || Auth.data.profile_data.full_name
+                  Auth.data.profile_data?.name || Auth.data.profile_data?.full_name
                     ? Auth.data.profile_data.name || Auth.data.profile_data.full_name 
                     : ""}
                 </NormalText>
