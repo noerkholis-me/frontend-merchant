@@ -81,7 +81,7 @@ const Page = () => {
     secondaryColor: "#ffffff",
     appLogo: "",
     favIcon: "",
-    threshold: 0,
+    threshold: 100,
   });
   const [errorValidasi, setErrorValidasi] = useState({
     name: "",
@@ -135,7 +135,7 @@ const Page = () => {
             secondaryColor: res.data.data.secondary_color ?? "",
             appLogo: res.data.data.app_logo ?? "",
             favIcon: res.data.data.favicon ?? "",
-            threshold: res.data.data.threshold ?? "",
+            threshold: 100,
           });
           setDataFirst(res.data.data);
           thunkDispatch(getAppSetting("KIOSK"))
@@ -150,7 +150,7 @@ const Page = () => {
                     secondaryColor: res.data.data.secondary_color ?? "",
                     appLogo: res.data.data.app_logo ?? "",
                     favIcon: res.data.data.favicon ?? "",
-                    threshold: res.data.data.threshold ?? "",
+                    threshold: 100,
                   });
                 setKioskDataFirst(res.data.data);
               }
@@ -416,7 +416,7 @@ const Page = () => {
           : "",
         appLogo: !data.appLogo ? "App Logo Wajib Diisi" : "",
         favIcon: "",
-        threshold: !data.threshold ? "threshold Wajib Diisi" : "",
+        // threshold: !data.threshold ? "threshold Wajib Diisi" : "",
       });
       setKioskValidasi({
         ...kioskValidasi,
@@ -429,7 +429,7 @@ const Page = () => {
           : "",
         appLogo: !kioskPayload.appLogo ? "App Logo Wajib Diisi" : "",
         favIcon: "",
-        threshold: !kioskPayload.threshold ? "threshold Wajib Diisi" : "",
+        // threshold: !kioskPayload.threshold ? "threshold Wajib Diisi" : "",
       });
       toast.warning('Silahkan cek kembali inputan anda')
     } else if (data.name.length > 32 || kioskPayload.name.length > 32) {
@@ -1146,7 +1146,7 @@ const Page = () => {
               <FormHelperText style={{ color: "#f12147" }}>
                 {errorValidasi.favIcon}
               </FormHelperText>
-              <NormalText
+              {/* <NormalText
                 textAlign="start"
                 fontWeight={"bold"}
                 fontSize={"18px"}
@@ -1168,7 +1168,7 @@ const Page = () => {
                 validationType={errorValidasi.threshold ? "ERROR" : ""}
                 validationText={errorValidasi.threshold}
                 placeholder="Masukkan thesrhold anda"
-              />
+              /> */}
             </Box>
           </Grid>
           <Grid item xs={12} sm={12} md={6} lg={6} textAlign={"center"}>
