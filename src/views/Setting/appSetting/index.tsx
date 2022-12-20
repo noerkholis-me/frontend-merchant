@@ -197,8 +197,8 @@ const Page = () => {
       img.onload = function () {
         var width = img.naturalWidth;
         var height = img.naturalHeight;
-        var ValidHeight = data === "applogo" ? 300 : 64;
-        var ValidWidth = data === "applogo" ? 300 : 64;
+        var ValidHeight = data === "applogo" ? 300 : 300;
+        var ValidWidth = data === "applogo" ? 300 : 300;
         if (
           data === "applogo" &&
           (width > ValidWidth || height > ValidHeight || fileSize > 2)
