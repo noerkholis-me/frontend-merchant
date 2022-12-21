@@ -531,7 +531,7 @@ const ProductUpdate = () => {
                       })
                     }
                   />
-                  <NormalText fontSize="12px">Customizable *</NormalText>
+                  <NormalText fontSize="12px">Customizable</NormalText>
                   <Switch
                     value={payload.product_detail.is_customizable}
                     checked={payload.product_detail.is_customizable}
@@ -648,7 +648,7 @@ const ProductUpdate = () => {
                 </Grid>
                 <Grid item xs={12} sm={12} md={12}>
                   <NormalText fontSize={'15px'} fontWeight={'bold'}>
-                    Foto Produk *
+                    Foto Produk
                   </NormalText>
                   <NormalText fontSize={'12px'}>
                     Masukan foto produk dengan dimensi maks. 1000x1000 pixel & ukuran file maksimal 512KB

@@ -472,7 +472,7 @@ const ProductForm = () => {
                       })
                     }
                   />
-                  <NormalText fontSize="12px">Customizable *</NormalText>
+                  <NormalText fontSize="12px">Customizable</NormalText>
                   <Switch
                     value={payload.product_detail.is_customizable}
                     checked={payload.product_detail.is_customizable}
@@ -602,17 +602,17 @@ const ProductForm = () => {
                 </Grid>
                 <Grid item xs={12} sm={12} md={12}>
                   <NormalText fontSize={'15px'} fontWeight={'bold'}>
-                    Foto Produk *
+                    Foto Produk
                   </NormalText>
                   <NormalText fontSize={'12px'}>
                     Masukan foto produk dengan dimensi maks. 1000x1000 pixel & ukuran file maksimal 512KB
                   </NormalText>
-                  {secondStep && images[0].file === '' && (
+                  {/* {secondStep && images[0].file === '' && (
                     <NormalText fontSize={'12px'} color={'#f12147'}>
                       Silahkan unggah foto produk, minimal gambar utama harus
                       terisi
                     </NormalText>
-                  )}
+                  )} */}
                   <Grid container>
                     {images &&
                       images.map((item, index) => (
