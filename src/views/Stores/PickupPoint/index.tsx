@@ -132,7 +132,6 @@ const UserListPage = () => {
               aria-label="search"
               color="warning"
               onClick={() => {
-                console.log("VIEW ROW", row);
                 navigate("/stores/pickup-point-list/view-pickup-point", {
                   state: { data: row, status: "view", dataStore: listStore },
                 });
@@ -164,8 +163,8 @@ const UserListPage = () => {
     setLoading(true);
     let storeIdParam = Number(storeId ?? "");
     if (
-      status &&
-      status === "success" &&
+      Auth && Auth.status &&
+      Auth.status === "success" &&
       user_type &&
       user_type !== "merchant"
     ) {
@@ -365,33 +364,35 @@ const UserListPage = () => {
         }
         filter={
           <Grid container spacing={2}>
-            <Grid item>
-              <Stack direction={'row'} alignItems="center" spacing={2}>
-                <NormalText textAlign="start" fontSize={"16px"}>
-                  Toko
-                </NormalText>
-                <FormControl sx={{ minWidth: 250 }}>
-                  <Select
-                    value={storeId}
-                    onChange={(e) => setStoreId(Number(e.target.value))}
-                    displayEmpty
-                    inputProps={{ "aria-label": "Without label" }}
-                    sx={{ height: 40 }}
-                  >
-                    <MenuItem value="">
-                      <em>Pilih Toko</em>
-                    </MenuItem>
-                    {listStore &&
-                      listStore.length !== 0 &&
-                      listStore.map((value, index) => {
-                        return (
-                          <MenuItem value={value.id}>{value.store_name}</MenuItem>
-                        );
-                      })}
-                  </Select>
-                </FormControl>
-              </Stack>
-            </Grid>
+            {user_type && user_type === "merchant" && (
+              <Grid item>
+                <Stack direction={'row'} alignItems="center" spacing={2}>
+                  <NormalText textAlign="start" fontSize={"16px"}>
+                    Toko
+                  </NormalText>
+                  <FormControl sx={{ minWidth: 250 }}>
+                    <Select
+                      value={storeId}
+                      onChange={(e) => setStoreId(Number(e.target.value))}
+                      displayEmpty
+                      inputProps={{ "aria-label": "Without label" }}
+                      sx={{ height: 40 }}
+                    >
+                      <MenuItem value="">
+                        <em>Pilih Toko</em>
+                      </MenuItem>
+                      {listStore &&
+                        listStore.length !== 0 &&
+                        listStore.map((value, index) => {
+                          return (
+                            <MenuItem value={value.id}>{value.store_name}</MenuItem>
+                          );
+                        })}
+                    </Select>
+                  </FormControl>
+                </Stack>
+              </Grid>
+            )}
             <Grid item>
               <Stack direction={'row'} alignItems="center" spacing={2}>
                 <NormalText

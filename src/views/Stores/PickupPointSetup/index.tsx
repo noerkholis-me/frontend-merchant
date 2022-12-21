@@ -223,12 +223,11 @@ const UserListPage = () => {
 
   useEffect(() => {
     getAllStore();
-    getAll();
   }, []);
 
   useEffect(() => {
     getAll();
-  }, [filter, limit, offset]);
+  }, [storeId, filter, limit, offset]);
 
   const Filter = (val: any) => {
     let res =
