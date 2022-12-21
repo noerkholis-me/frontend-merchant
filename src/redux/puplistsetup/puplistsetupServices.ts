@@ -27,7 +27,7 @@ export const getPuplistSetup = createAsyncThunk(
           props.limit ?? 0
         }&offset=${props.offset ?? 0}${
           props.filter ? "&filter=" + props.filter : ""
-        }${props.storeId ? "&storeId=" + props.storeId : "" }`,
+        }${props.storeId ? "&store_id=" + props.storeId : "" }`,
         config
       );
       if (response && response.data) {
