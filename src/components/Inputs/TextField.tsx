@@ -1,7 +1,9 @@
-import React, { CSSProperties, ReactNode } from "react";
+import React, { CSSProperties, ReactNode, useState } from "react";
 import styled, { css } from "styled-components";
 import { Stack, Box } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
+import { IconStyled } from "./styles";
+import { IconEye, IconEyeOff } from "@tabler/icons";
 
 interface Props {
   id?: string;
@@ -49,8 +51,12 @@ const TextField = ({
   onKeyDown,
   ...params
 }: Props) => {
+  const [passwordShown, setPasswordShown] = useState(false);
+  const togglePasswordVisiblity = () => {
+    setPasswordShown(passwordShown ? false : true);
+  };
   return (
-    <Box flexDirection={"column"} margin={"0 0 5px 0"}>
+    <Box flexDirection={"column"} margin={"0 0 5px 0"} sx={{ position: 'relative' }}>
       {label && (
         <NormalText fontSize={"12px"} margin="0 0 5px 0">
           {label} {isRequired ? "*" : ""}
@@ -62,7 +68,7 @@ const TextField = ({
           readOnly={readonly}
           required={isRequired}
           value={value}
-          type={type && type === "tel" ? "number" : type}
+          type={type && type === "tel" ? "number" : type === "password" ? passwordShown ? "text" : "password" : type}
           placeholder={placeholder}
           onChange={onChange}
           onInvalid={onInvalid}
@@ -76,6 +82,15 @@ const TextField = ({
           IconComponent={IconComponent}
           {...params}
         />
+        {type === "password" && (
+          <IconStyled style={{ right: '11%' }} onClick={togglePasswordVisiblity}>
+            {passwordShown ? (
+              <IconEye color={"black"} />
+            ) : (
+              <IconEyeOff color={"black"} />
+            )}
+          </IconStyled>
+        )}
         {IconComponent && <BoxIcon>{IconComponent}</BoxIcon>}
       </Stack>
       {validationType && (
@@ -115,6 +130,7 @@ const BoxIcon = styled.div<Props>`
 `;
 
 const Input = styled.input<Props>`
+  position: relative;
   background: transparent;
   border: 1px solid #ced4da;
   border-radius: ${({ IconComponent }) =>
