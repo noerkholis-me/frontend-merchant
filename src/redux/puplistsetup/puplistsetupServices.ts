@@ -8,6 +8,7 @@ export interface ListProps {
   offset?: number;
   limit?: number;
   filter?: string;
+  storeId?: number | string
 }
 
 export const getPuplistSetup = createAsyncThunk(
@@ -26,7 +27,7 @@ export const getPuplistSetup = createAsyncThunk(
           props.limit ?? 0
         }&offset=${props.offset ?? 0}${
           props.filter ? "&filter=" + props.filter : ""
-        }`,
+        }${props.storeId ? "&store_id=" + props.storeId : "" }`,
         config
       );
       if (response && response.data) {

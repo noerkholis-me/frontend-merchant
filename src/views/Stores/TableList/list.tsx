@@ -24,12 +24,16 @@ import {
   changeAvailablity,
 } from "src/redux/tablelist";
 import { getAllStore, ListStoreData } from "src/redux/storelist";
+import CheckPermission from "src/helper/checkPermission";
 
 const TableList = () => {
   const navigate = useNavigate();
   const [page, setPage] = React.useState(0);
   const [storeId, setStoreId] = React.useState(1);
-  const { thunkDispatch } = useRedux();
+  const { thunkDispatch, storeState: { Auth: {
+    status,
+    data: { user_type },
+  }, AppOption: { selected_store }, } } = useRedux();
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [filter, setFilter] = React.useState("");
   const [stores, setStores] = React.useState<ListStoreData[]>();
@@ -60,6 +64,7 @@ const TableList = () => {
       cell: (item: any) => {
         return (
           <Switch
+            disabled={!CheckPermission('Table Merchant', 'is_edit')}
             checked={item.is_available}
             onChange={() => {
               let is_available = item.is_available ? false : true;
@@ -87,6 +92,7 @@ const TableList = () => {
       cell: (item: any) => {
         return (
           <Switch
+            disabled={!CheckPermission('Table Merchant', 'is_edit')}
             checked={item.status}
             onChange={(e: any) => {
               let reqBody: CreateTableProps = {
@@ -115,23 +121,27 @@ const TableList = () => {
       cell: (item: any) => {
         return (
           <Stack direction="row" justifyContent="center" alignItems="center">
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => navigate(`/stores/table/${item.id}/update`)}
-            >
-              <Edit />
-            </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => {
-                setDeleteId(item.id);
-                setOpen(!open);
-              }}
-            >
-              <Delete />
-            </IconButton>
+            {CheckPermission('Table Merchant', 'is_edit') && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => navigate(`/stores/table/${item.id}/update`)}
+              >
+                <Edit />
+              </IconButton>
+            )}
+            {CheckPermission('Table Merchant', 'is_delete') && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => {
+                  setDeleteId(item.id);
+                  setOpen(!open);
+                }}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Stack>
         );
       },
@@ -140,12 +150,23 @@ const TableList = () => {
 
   const fetchTables = () => {
     setLoading(true);
+    let storeIdParam = Number(storeId ?? "");
+    if (
+      status &&
+      status === "success" &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      storeIdParam = Number(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    }
     thunkDispatch(
       getAllTables({
         filter,
         offset: page,
         limit: rowsPerPage,
-        storeId: storeId,
+        storeId: storeIdParam,
       })
     )
       .unwrap()
@@ -199,34 +220,36 @@ const TableList = () => {
         columns={columns}
         title={"Daftar Meja"}
         isSearch={true}
-        addButton={true}
+        addButton={CheckPermission('Table Merchant', 'is_add')}
         filter={
-          <Stack direction={"row"} alignItems={"center"}>
-            <NormalText
-              fontSize={"16px"}
-              wordBreak={"break-word"}
-              margin={"0 10px 0 0"}
-            >
-              Filter Toko
-            </NormalText>
-            <FormControl sx={{ minWidth: 250 }}>
-              <Select
-                value={storeId}
-                onChange={(e) => setStoreId(Number(e.target.value))}
-                displayEmpty
-                inputProps={{ "aria-label": "Without label" }}
-                sx={{ height: 40 }}
+          user_type && user_type === "merchant" ? (
+            <Stack direction={"row"} alignItems={"center"}>
+              <NormalText
+                fontSize={"16px"}
+                wordBreak={"break-word"}
+                margin={"0 10px 0 0"}
               >
-                {stores && stores.length > 0
-                  ? stores.map((item, x) => (
+                Filter Toko
+              </NormalText>
+              <FormControl sx={{ minWidth: 250 }}>
+                <Select
+                  value={storeId}
+                  onChange={(e) => setStoreId(Number(e.target.value))}
+                  displayEmpty
+                  inputProps={{ "aria-label": "Without label" }}
+                  sx={{ height: 40 }}
+                >
+                  {stores && stores.length > 0
+                    ? stores.map((item, x) => (
                       <MenuItem key={"storefilter-" + x} value={item.id}>
                         {item.store_name}
                       </MenuItem>
                     ))
-                  : []}
-              </Select>
-            </FormControl>
-          </Stack>
+                    : []}
+                </Select>
+              </FormControl>
+            </Stack>
+          ) : null
         }
         titleAdd="Tambah Meja"
         handleAddButton={() => navigate("/stores/table/form")}

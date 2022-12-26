@@ -14,6 +14,7 @@ import {
 } from "src/redux/tabletype";
 import { toast, ToastContainer } from "react-toastify";
 import useRedux from "src/redux/useRedux";
+import CheckPermission from "src/helper/checkPermission";
 
 const TableTypeList = () => {
   const navigate = useNavigate();
@@ -48,23 +49,27 @@ const TableTypeList = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => navigate(`/stores/tabletype/${item.id}/update`)}
-            >
-              <Edit />
-            </IconButton>
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => {
-                setDeleteId(item.id);
-                setOpen(!open);
-              }}
-            >
-              <Delete />
-            </IconButton>
+            {CheckPermission('Table Type', 'is_edit') && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => navigate(`/stores/tabletype/${item.id}/update`)}
+              >
+                <Edit />
+              </IconButton>
+            )}
+            {CheckPermission('Table Type', 'is_delete') && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => {
+                  setDeleteId(item.id);
+                  setOpen(!open);
+                }}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Grid>
         );
       },
@@ -119,18 +124,18 @@ const TableTypeList = () => {
             <NormalText textAlign="start" fontWeight={"bold"} fontSize={"18px"}>
               Daftar Tipe Meja
             </NormalText>
-            <Badge>Anda dapat menambahkan 3 tipe meja</Badge>
+            {/* <Badge>Anda dapat menambahkan 3 tipe meja</Badge> */}
           </>
         }
         isSearch={true}
-        addButton={true}
+        addButton={CheckPermission('Table Type', 'is_add')}
         titleAdd="Tambah Tipe"
         handleAddButton={() => {
-          if (tableTypes && tableTypes.data && tableTypes.data.length < 3) {
-            navigate("/stores/tabletype/form");
-          } else {
-            toast.warning("Anda telah menambahkan 3 meja.");
-          }
+          navigate("/stores/tabletype/form");
+          // if (tableTypes && tableTypes.data && tableTypes.data.length < 3) {
+          // } else {
+          //   toast.warning("Anda telah menambahkan 3 meja.");
+          // }
         }}
         onChangeSearch={(e) => setFilter(e.target.value)}
         valueSearch={filter}

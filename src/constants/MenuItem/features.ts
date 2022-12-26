@@ -90,7 +90,7 @@ const features: MenuTypes[] = [
     text: "Produk",
     path: "#",
     type: "collapse",
-    permission: ["Product@is_view", "Brand@is_view", "Category@is_view", "Product Store@is_view"],
+    permission: ["Product@is_view", "Brand@is_view", "Category@is_view", "Product Store@is_view", "Product Add On@is_view"],
     icon: IcProduct,
     children: [
       {
@@ -126,7 +126,7 @@ const features: MenuTypes[] = [
         text: "Produk Add-On",
         path: "/products/product-addon",
         type: "item",
-        permission: ["Product Store@is_view"],
+        permission: ["Product Add On@is_view"],
       },
     ],
   },

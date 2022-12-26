@@ -23,6 +23,7 @@ import { toast, ToastContainer } from "react-toastify";
 import { isAuthenticated, removeAllState } from "src/helper/generalFunction";
 import { useNavigate } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
+import './merchant.layout.css';
 
 interface Props {
   title?: String;

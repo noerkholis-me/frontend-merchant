@@ -32,7 +32,7 @@ import {
   getPaymentMethodList,
   IPaymentMethod,
 } from "src/redux/paymentmethod/paymentmethod.services";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 
 const UploadLabel = styled.label`
   width: 9%;
@@ -81,7 +81,7 @@ const Page = () => {
     secondaryColor: "#ffffff",
     appLogo: "",
     favIcon: "",
-    threshold: 0,
+    threshold: 100,
   });
   const [errorValidasi, setErrorValidasi] = useState({
     name: "",
@@ -135,7 +135,7 @@ const Page = () => {
             secondaryColor: res.data.data.secondary_color ?? "",
             appLogo: res.data.data.app_logo ?? "",
             favIcon: res.data.data.favicon ?? "",
-            threshold: res.data.data.threshold ?? "",
+            threshold: 100,
           });
           setDataFirst(res.data.data);
           thunkDispatch(getAppSetting("KIOSK"))
@@ -150,7 +150,7 @@ const Page = () => {
                     secondaryColor: res.data.data.secondary_color ?? "",
                     appLogo: res.data.data.app_logo ?? "",
                     favIcon: res.data.data.favicon ?? "",
-                    threshold: res.data.data.threshold ?? "",
+                    threshold: 100,
                   });
                 setKioskDataFirst(res.data.data);
               }
@@ -191,14 +191,14 @@ const Page = () => {
       let fileSize =
         data === "applogo"
           ? imageName.size / (1024 * 1024)
-          : imageName.size / 1024;
+          : imageName.size / (1024 * 1024);
       var img = new Image();
       img.src = window.URL.createObjectURL(imageName);
       img.onload = function () {
         var width = img.naturalWidth;
         var height = img.naturalHeight;
-        var ValidHeight = data === "applogo" ? 300 : 64;
-        var ValidWidth = data === "applogo" ? 300 : 64;
+        var ValidHeight = data === "applogo" ? 300 : 300;
+        var ValidWidth = data === "applogo" ? 300 : 300;
         if (
           data === "applogo" &&
           (width > ValidWidth || height > ValidHeight || fileSize > 2)
@@ -221,12 +221,12 @@ const Page = () => {
           if (device === "KIOSK") {
             setKioskValidasi({
               ...kioskValidasi,
-              favIcon: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 100kb`,
+              favIcon: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 2MB`,
             });
           } else {
             setErrorValidasi({
               ...errorValidasi,
-              favIcon: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 100kb`,
+              favIcon: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 2MB`,
             });
           }
         } else {
@@ -397,7 +397,6 @@ const Page = () => {
   };
 
   const handleValidate = async () => {
-    console.log("Triggered");
     if (
       !data.name ||
       !data.primaryColor ||
@@ -408,7 +407,6 @@ const Page = () => {
       !kioskPayload.secondaryColor ||
       !kioskPayload.appLogo
     ) {
-      console.log("Conditional Passed");
       setErrorValidasi({
         ...errorValidasi,
         name: !data.name ? "Nama Merchant Wajib Diisi" : "",
@@ -418,7 +416,7 @@ const Page = () => {
           : "",
         appLogo: !data.appLogo ? "App Logo Wajib Diisi" : "",
         favIcon: "",
-        threshold: !data.threshold ? "threshold Wajib Diisi" : "",
+        // threshold: !data.threshold ? "threshold Wajib Diisi" : "",
       });
       setKioskValidasi({
         ...kioskValidasi,
@@ -431,9 +429,11 @@ const Page = () => {
           : "",
         appLogo: !kioskPayload.appLogo ? "App Logo Wajib Diisi" : "",
         favIcon: "",
-        threshold: !kioskPayload.threshold ? "threshold Wajib Diisi" : "",
+        // threshold: !kioskPayload.threshold ? "threshold Wajib Diisi" : "",
       });
+      toast.warning('Silahkan cek kembali inputan anda')
     } else if (data.name.length > 32 || kioskPayload.name.length > 32) {
+      toast.warning('Silahkan cek kembali inputan anda')
       setErrorValidasi({
         ...errorValidasi,
         name: data.name.length > 32 ? "Maks 32 karakter nama merchant" : "",
@@ -495,8 +495,8 @@ const Page = () => {
           statusModal === "success"
             ? "Berhasil menyimpan data app setting"
             : AppSetting?.error?.response?.data?.message
-            ? AppSetting.error.response.data.message
-            : "Gagal menyimpan data, silahkan periksa kembali data anda"
+              ? AppSetting.error.response.data.message
+              : "Gagal menyimpan data, silahkan periksa kembali data anda"
         }
       ></Confirmation>
       <UserGroups tabActive={0}>
@@ -837,10 +837,10 @@ const Page = () => {
                   item.type_payment === "PAYMENT_GATEWAY"
                     ? "Payment Gateway"
                     : item.type_payment === "PENDING_PAYMENT"
-                    ? "Pending Payment"
-                    : item.type_payment === "DIRECT_PAYMENT"
-                    ? "Direct Payment"
-                    : item.type_payment
+                      ? "Pending Payment"
+                      : item.type_payment === "DIRECT_PAYMENT"
+                        ? "Direct Payment"
+                        : item.type_payment
                 }
               />
               <ButtonMUI
@@ -1146,7 +1146,7 @@ const Page = () => {
               <FormHelperText style={{ color: "#f12147" }}>
                 {errorValidasi.favIcon}
               </FormHelperText>
-              <NormalText
+              {/* <NormalText
                 textAlign="start"
                 fontWeight={"bold"}
                 fontSize={"18px"}
@@ -1168,7 +1168,7 @@ const Page = () => {
                 validationType={errorValidasi.threshold ? "ERROR" : ""}
                 validationText={errorValidasi.threshold}
                 placeholder="Masukkan thesrhold anda"
-              />
+              /> */}
             </Box>
           </Grid>
           <Grid item xs={12} sm={12} md={6} lg={6} textAlign={"center"}>
@@ -1189,14 +1189,14 @@ const Page = () => {
         <hr />
         {((!dataFirst && checkPermission("App Setting", "is_add")) ||
           (dataFirst && checkPermission("App Setting", "is_edit"))) && (
-          <ButtonMUI
-            variant="contained"
-            onClick={async () => await handleValidate()}
-            sx={{ width: 100, height: 40 }}
-          >
-            Simpan
-          </ButtonMUI>
-        )}
+            <ButtonMUI
+              variant="contained"
+              onClick={async () => await handleValidate()}
+              sx={{ width: 100, height: 40 }}
+            >
+              Simpan
+            </ButtonMUI>
+          )}
       </UserGroups>
     </MerchantLayout>
   );

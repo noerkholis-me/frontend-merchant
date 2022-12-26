@@ -279,6 +279,12 @@ const AssignStoreProduct = () => {
       setPayload({ ...payload, discount: "99" });
     }
   }, [payload.discount_type]);
+  
+  React.useEffect(() => {
+    if (!payload.discount_type) {
+      setPayload({ ...payload, final_price: Number(payload.store_price)});
+    }
+  }, [payload.store_price]);
 
   return (
     <MerchantLayout>
@@ -362,6 +368,7 @@ const AssignStoreProduct = () => {
                 <TextField
                   type={"number"}
                   value={payload.discount}
+                  disabled={!payload.discount_type}
                   validationType={
                     payload.discount_type === "percent" &&
                       Number(payload.discount) >= 100

@@ -11,6 +11,7 @@ import {
   FormControl,
   Select,
   MenuItem,
+  Stack,
 } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import {
@@ -45,6 +46,7 @@ const UserListPage = () => {
   const [data, setData] = useState<PuplistData[]>([]);
   const [dataFirst, setDataFirst] = useState<PuplistData[]>([]);
   const [offset, setOffset] = useState(1);
+  const [storeId, setStoreId] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(true);
@@ -130,7 +132,6 @@ const UserListPage = () => {
               aria-label="search"
               color="warning"
               onClick={() => {
-                console.log("VIEW ROW", row);
                 navigate("/stores/pickup-point-list/view-pickup-point", {
                   state: { data: row, status: "view", dataStore: listStore },
                 });
@@ -155,15 +156,27 @@ const UserListPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Brand },
+    storeState: { Auth, Auth: { data: { user_type } }, Brand, AppOption: { selected_store } },
   } = useRedux();
 
   const getAll = () => {
     setLoading(true);
+    let storeIdParam = Number(storeId ?? "");
+    if (
+      Auth && Auth.status &&
+      Auth.status === "success" &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      storeIdParam = Number(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    }
     let dataObject = {
       offset: offset - 1,
       limit: limit,
       filter: filter,
+      storeId: storeIdParam
     };
     thunkDispatch(getPuplist(dataObject))
       .unwrap()
@@ -218,12 +231,18 @@ const UserListPage = () => {
     await getStore(Auth.data.access_token).then((res: any) => {
       if (res.status === 200) {
         setListStore(res.data.data);
+        if (res.data.data.length > 0) {
+          setStoreId(res.data.data[0].id);
+        }
       }
     });
   };
 
   useEffect(() => {
     getAll();
+  }, [storeId, selected_store]);
+
+  useEffect(() => {
     getAllStore();
   }, []);
 
@@ -344,38 +363,63 @@ const UserListPage = () => {
           setLimit(currentRowsPerPage)
         }
         filter={
-          <div
-            style={{
-              flexDirection: "row",
-              width: "100%",
-              display: "flex",
-              marginBottom: 10,
-            }}
-          >
-            <NormalText
-              textAlign="start"
-              fontSize={"16px"}
-              margin={"0 20px 20px 0"}
-            >
-              Filter Status
-            </NormalText>
-            <FormControl sx={{ minWidth: 250 }}>
-              <Select
-                value={status}
-                onChange={(e) => Filter(e.target.value)}
-                displayEmpty
-                inputProps={{ "aria-label": "Without label" }}
-                sx={{ height: 40 }}
-              >
-                <MenuItem value="">
-                  <em>Pilih Status</em>
-                </MenuItem>
-                {statusFilter.map((value, index) => {
-                  return <MenuItem value={value.id}>{value.label}</MenuItem>;
-                })}
-              </Select>
-            </FormControl>
-          </div>
+          <Grid container spacing={2}>
+            {user_type && user_type === "merchant" && (
+              <Grid item>
+                <Stack direction={'row'} alignItems="center" spacing={2}>
+                  <NormalText textAlign="start" fontSize={"16px"}>
+                    Toko
+                  </NormalText>
+                  <FormControl sx={{ minWidth: 250 }}>
+                    <Select
+                      value={storeId}
+                      onChange={(e) => setStoreId(Number(e.target.value))}
+                      displayEmpty
+                      inputProps={{ "aria-label": "Without label" }}
+                      sx={{ height: 40 }}
+                    >
+                      <MenuItem value="">
+                        <em>Pilih Toko</em>
+                      </MenuItem>
+                      {listStore &&
+                        listStore.length !== 0 &&
+                        listStore.map((value, index) => {
+                          return (
+                            <MenuItem value={value.id}>{value.store_name}</MenuItem>
+                          );
+                        })}
+                    </Select>
+                  </FormControl>
+                </Stack>
+              </Grid>
+            )}
+            <Grid item>
+              <Stack direction={'row'} alignItems="center" spacing={2}>
+                <NormalText
+                  textAlign="start"
+                  fontSize={"16px"}
+                >
+                  Status
+                </NormalText>
+                <FormControl sx={{ minWidth: 250 }}>
+                  <Select
+                    value={status}
+                    onChange={(e) => Filter(e.target.value)}
+                    displayEmpty
+                    inputProps={{ "aria-label": "Without label" }}
+                    sx={{ height: 40 }}
+                  >
+                    <MenuItem value="">
+                      <em>Pilih Status</em>
+                    </MenuItem>
+                    {statusFilter.map((value, index) => {
+                      return <MenuItem value={value.id}>{value.label}</MenuItem>;
+                    })}
+                  </Select>
+                </FormControl>
+              </Stack>
+            </Grid>
+          </Grid>
         }
       />
     </MerchantLayout>

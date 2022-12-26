@@ -32,6 +32,7 @@ const UserListPage = () => {
   const [data, setData] = useState<PuplistSetupData[]>([]);
   const [dataFirst, setDataFirst] = useState<PuplistSetupData[]>([]);
   const [offset, setOffset] = useState(1);
+  const [storeId, setStoreId] = useState(0);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(true);
@@ -137,15 +138,28 @@ const UserListPage = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, Brand },
+    storeState: {
+      Auth,
+      Auth: { data: { user_type } }, Brand, AppOption: { selected_store } },
   } = useRedux();
 
   const getAll = () => {
     setLoading(true);
+    let storeIdParam = Number(storeId ?? "");
+    if (
+      Auth && Auth.status && Auth.status === 'success' &&
+      user_type &&
+      user_type !== "merchant"
+    ) {
+      storeIdParam = Number(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    }
     let dataObject = {
       offset: offset - 1,
       limit: limit,
       filter: filter,
+      storeId: storeIdParam
     };
     thunkDispatch(getPuplistSetup(dataObject))
       .unwrap()
@@ -200,18 +214,20 @@ const UserListPage = () => {
     await getStore(Auth.data.access_token).then((res: any) => {
       if (res.status === 200) {
         setListStore(res.data.data);
+        if (res.data.data.length > 0) {
+          setStoreId(res.data.data[0].id);
+        }
       }
     });
   };
 
   useEffect(() => {
-    getAll();
     getAllStore();
   }, []);
 
   useEffect(() => {
     getAll();
-  }, [filter, limit, offset]);
+  }, [storeId, filter, limit, offset]);
 
   const Filter = (val: any) => {
     let res =
@@ -250,14 +266,12 @@ const UserListPage = () => {
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
           {statusDel == "success" ? (
-            `Sukses ${
-              update ? "mengubah status" : "menghapus"
+            `Sukses ${update ? "mengubah status" : "menghapus"
             } Pickup Point Setup`
           ) : Brand?.error?.response?.data?.message ? (
             <span>{Brand.error.response.data.message}</span>
           ) : (
-            `Gagal ${
-              update ? "mengubah status" : "menghapus"
+            `Gagal ${update ? "mengubah status" : "menghapus"
             } Pickup Point Setup`
           )}
         </NormalText>
@@ -298,31 +312,33 @@ const UserListPage = () => {
           setLimit(currentRowsPerPage)
         }
         filter={
-          <Stack direction={"row"} spacing={1} alignItems={"center"}>
-            <NormalText textAlign="start" fontSize={"16px"}>
-              Filter Toko
-            </NormalText>
-            <FormControl sx={{ minWidth: 250 }}>
-              <Select
-                value={status}
-                onChange={(e) => Filter(e.target.value)}
-                displayEmpty
-                inputProps={{ "aria-label": "Without label" }}
-                sx={{ height: 40 }}
-              >
-                <MenuItem value="">
-                  <em>Pilih Toko</em>
-                </MenuItem>
-                {listStore &&
-                  listStore.length !== 0 &&
-                  listStore.map((value, index) => {
-                    return (
-                      <MenuItem value={value.id}>{value.store_name}</MenuItem>
-                    );
-                  })}
-              </Select>
-            </FormControl>
-          </Stack>
+          user_type && user_type === "merchant" ? (
+            <Stack direction={"row"} spacing={1} alignItems={"center"}>
+              <NormalText textAlign="start" fontSize={"16px"}>
+                Filter Toko
+              </NormalText>
+              <FormControl sx={{ minWidth: 250 }}>
+                <Select
+                  value={storeId}
+                  onChange={(e) => setStoreId(Number(e.target.value))}
+                  displayEmpty
+                  inputProps={{ "aria-label": "Without label" }}
+                  sx={{ height: 40 }}
+                >
+                  <MenuItem value="">
+                    <em>Pilih Toko</em>
+                  </MenuItem>
+                  {listStore &&
+                    listStore.length !== 0 &&
+                    listStore.map((value, index) => {
+                      return (
+                        <MenuItem value={value.id}>{value.store_name}</MenuItem>
+                      );
+                    })}
+                </Select>
+              </FormControl>
+            </Stack>
+          ) : null
         }
       />
     </MerchantLayout>

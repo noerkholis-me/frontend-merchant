@@ -316,7 +316,7 @@ const AddRolePage = () => {
             margin="10px 10px 0 0"
             onClick={() => navigate("/users/roles")}
           >
-            Batalin
+            Batal
           </Button>
           <Button variant={"primary"} onClick={() => {
             if (payload.is_cashier) {
@@ -329,7 +329,7 @@ const AddRolePage = () => {
               }
             }
           }}>
-            Simpanan
+            Simpan
           </Button>
         </Box>
       </UserGroups>

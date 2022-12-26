@@ -244,29 +244,43 @@ const ProductUpdate = () => {
 
   const handleUploadFile = async ({ key, file, index }: UploadProps) => {
     if (file.size / 1024 > 512) {
-      toast.warning('Ukuran file yang anda unggah melebihi batas maksimum');
+      toast.warning('Ukuran file yang anda unggah melebihi batas maksimum 512KB');
     } else {
-      let loadingUpload = [...loadingImg];
-      loadingUpload[index] = true;
-      setLoadingImg(loadingUpload);
-      let formdata = new FormData();
-      formdata.append('image_count', '1');
-      formdata.append('image-1', file);
-      await uploadImage(formdata, 'brand')
-        .then(res => {
-          if (res.status === 200) {
-            setLoadingImg([false, false, false, false, false]);
-            var temp = { ...payload };
-            temp.product_detail[key] = res.data.data['image-1'];
-            setPayload(temp);
-          }
-          setLoadingImg([false, false, false, false, false]);
-        })
-        .catch(err => {
-          setLoadingImg([false, false, false, false, false]);
-          console.error(err);
-          toast.warning('Gagal mengupload image');
-        });
+      var img = new Image();
+      img.src = window.URL.createObjectURL(file);
+
+      img.onload = async function () {
+        let naturalImage = {
+          width: img.naturalWidth,
+          height: img.naturalHeight
+        }
+
+        if (naturalImage.width <= 1000 && naturalImage.height <= 1000) {
+          let loadingUpload = [...loadingImg];
+          loadingUpload[index] = true;
+          setLoadingImg(loadingUpload);
+          let formdata = new FormData();
+          formdata.append('image_count', '1');
+          formdata.append('image-1', file);
+          await uploadImage(formdata, 'brand')
+            .then(res => {
+              if (res.status === 200) {
+                setLoadingImg([false, false, false, false, false]);
+                var temp = { ...payload };
+                temp.product_detail[key] = res.data.data['image-1'];
+                setPayload(temp);
+              }
+              setLoadingImg([false, false, false, false, false]);
+            })
+            .catch(err => {
+              setLoadingImg([false, false, false, false, false]);
+              console.error(err);
+              toast.warning('Gagal mengupload image');
+            });
+        } else {
+          toast.warning('Maksimum dimensi foto produk 1000x1000 pixel')
+        }
+      }
     }
   };
 
@@ -517,7 +531,7 @@ const ProductUpdate = () => {
                       })
                     }
                   />
-                  <NormalText fontSize="12px">Customizable *</NormalText>
+                  <NormalText fontSize="12px">Customizable</NormalText>
                   <Switch
                     value={payload.product_detail.is_customizable}
                     checked={payload.product_detail.is_customizable}
@@ -634,10 +648,10 @@ const ProductUpdate = () => {
                 </Grid>
                 <Grid item xs={12} sm={12} md={12}>
                   <NormalText fontSize={'15px'} fontWeight={'bold'}>
-                    Foto Produk *
+                    Foto Produk
                   </NormalText>
                   <NormalText fontSize={'12px'}>
-                    Masukan foto produk dengan ukuran maksimal 512 KB{' '}
+                    Masukan foto produk dengan dimensi maks. 1000x1000 pixel & ukuran file maksimal 512KB
                   </NormalText>
                   <Grid container>
                     <Grid xs={4} sm={6} md={1.5}>
