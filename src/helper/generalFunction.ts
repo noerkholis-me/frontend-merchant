@@ -114,3 +114,7 @@ export function titleCase(str: string) {
 export function onlyLettersAndSpaces(str: string) {
   return /^[A-Za-z\s]*$/.test(str);
 }
+
+export function onlyAlphaNumeric(str: string) {
+  return /^[A-Za-z0-9_]+$/.test(str);
+}
