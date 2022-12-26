@@ -128,6 +128,10 @@ const ProductForm = () => {
           setTimeout(() => {
             navigate('/products/product/list');
           }, 1000);
+        } else if (res && res.status === 'error') {
+          if (res.error.response.data.message) {
+            toast.warning(res.error.response.data.message)
+          }
         }
       });
   };
