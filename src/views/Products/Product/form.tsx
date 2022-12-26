@@ -192,6 +192,7 @@ const ProductForm = () => {
       payload.no_sku.length <= 50 &&
       payload.category_id &&
       payload.sub_category_id &&
+      payload.subs_category_id &&
       payload.brand_id
     ) {
       return true;
