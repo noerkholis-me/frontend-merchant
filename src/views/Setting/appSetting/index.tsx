@@ -191,7 +191,7 @@ const Page = () => {
       let fileSize =
         data === "applogo"
           ? imageName.size / (1024 * 1024)
-          : imageName.size / 1024;
+          : imageName.size / (1024 * 1024);
       var img = new Image();
       img.src = window.URL.createObjectURL(imageName);
       img.onload = function () {
@@ -221,12 +221,12 @@ const Page = () => {
           if (device === "KIOSK") {
             setKioskValidasi({
               ...kioskValidasi,
-              favIcon: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 100kb`,
+              favIcon: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 2MB`,
             });
           } else {
             setErrorValidasi({
               ...errorValidasi,
-              favIcon: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 100kb`,
+              favIcon: `Resolusi gambar maks. ${ValidHeight}x${ValidWidth} & ukuran maks. 2MB`,
             });
           }
         } else {
