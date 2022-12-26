@@ -21,6 +21,7 @@ import useRedux from 'src/redux/useRedux';
 import { uploadImage } from 'src/helper/uploadFile';
 import { Tab, TabPanel, TabsList } from 'src/components/Tabs';
 import CurrencyFormat from 'react-currency-format';
+import { onlyAlphaNumeric } from 'src/helper/generalFunction';
 
 const ProductForm = () => {
   const navigate = useNavigate();
@@ -193,6 +194,7 @@ const ProductForm = () => {
       payload.product_name &&
       payload.product_name.length <= 50 &&
       payload.no_sku &&
+      onlyAlphaNumeric(payload.no_sku) &&
       payload.no_sku.length <= 50 &&
       payload.category_id &&
       payload.sub_category_id &&
@@ -311,7 +313,7 @@ const ProductForm = () => {
                 isRequired
                 validationType={
                   (firstStep && !payload.no_sku) ||
-                    (firstStep && payload.no_sku.length > 50)
+                    (firstStep && payload.no_sku.length > 50) || (firstStep && !onlyAlphaNumeric(payload.no_sku))
                     ? 'ERROR'
                     : ''
                 }
@@ -320,7 +322,9 @@ const ProductForm = () => {
                     ? 'Nomor SKU harus diisi'
                     : payload.no_sku.length > 50
                       ? 'Maksimum karakter untuk Nomor SKU adalah 50 karakter'
-                      : ''
+                      : !onlyAlphaNumeric(payload.no_sku)
+                        ? 'Nomor SKU hanya dapat berisi alphanumeric'
+                          : ''
                 }
                 value={payload.no_sku}
                 onChange={(e) =>
