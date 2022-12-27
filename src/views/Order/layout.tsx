@@ -18,13 +18,13 @@ const UserGroups = ({ tabActive, children }: Props) => {
   return (
     <TabsUnstyled defaultValue={tabActive}>
       <TabsList>
-        <Tab onClick={() => navigate("/orders/pending")}>Pending</Tab>
         <Tab onClick={() => navigate("/orders/new")}>Baru</Tab>
         <Tab onClick={() => navigate("/orders/process")}>Proses</Tab>
         <Tab onClick={() => navigate("/orders/ready")}>Siap di pickup</Tab>
         <Tab onClick={() => navigate("/orders/send")}>Dikirim</Tab>
         <Tab onClick={() => navigate("/orders/complete")}>Selesai</Tab>
         <Tab onClick={() => navigate("/orders/cancel")}>Batal</Tab>
+        <Tab onClick={() => navigate("/orders/pending")}>Pending</Tab>
       </TabsList>
       <TabPanel value={0}>
         <StyledBox>{tabActive === 0 && children}</StyledBox>
