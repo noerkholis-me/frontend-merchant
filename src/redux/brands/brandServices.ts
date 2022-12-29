@@ -8,6 +8,7 @@ export interface RoleListProps {
   offset?: number;
   limit?: number;
   filter?: string;
+  isActive?: string;
 }
 
 export const getBrand = createAsyncThunk(
@@ -24,7 +25,7 @@ export const getBrand = createAsyncThunk(
           props.limit ?? 0
         }&offset=${props.offset ?? 0}${
           props.filter ? '&filter=' + props.filter : ''
-        }`,
+        }${props.isActive ? '&isActive=' + props.isActive : ''}`,
         config,
       );
       if (response && response.data) {

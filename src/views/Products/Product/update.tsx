@@ -26,6 +26,7 @@ import {
 import { toast, ToastContainer } from 'react-toastify';
 import useRedux from 'src/redux/useRedux';
 import CurrencyFormat from 'react-currency-format';
+import { onlyAlphaNumeric } from 'src/helper/generalFunction';
 
 const ProductUpdate = () => {
   const navigate = useNavigate();
@@ -127,6 +128,10 @@ const ProductUpdate = () => {
           setTimeout(() => {
             navigate('/products/product/list');
           }, 1000);
+        } else if (res && res.status === 'error') {
+          if (res.error.response.data.message) {
+            toast.warning(res.error.response.data.message)
+          }
         }
       })
       .catch(err => {
@@ -293,6 +298,7 @@ const ProductUpdate = () => {
       payload.sub_category_id &&
       payload.brand_id &&
       payload.no_sku &&
+      onlyAlphaNumeric(payload.no_sku) &&
       payload.no_sku.length <= 50
     ) {
       return true;
@@ -388,7 +394,7 @@ const ProductUpdate = () => {
                 isRequired
                 validationType={
                   (firstStep && !payload.product_name) ||
-                    (firstStep && payload.product_name.length > 50)
+                    (firstStep && payload.product_name.length > 50) || (firstStep && !onlyAlphaNumeric(payload.no_sku))
                     ? 'ERROR'
                     : ''
                 }
@@ -397,7 +403,9 @@ const ProductUpdate = () => {
                     ? 'Nama produk harus diisi'
                     : payload.product_name.length > 50
                       ? 'Maksimum karakter untuk nama produk adalah 50 karakter'
-                      : ''
+                      : !onlyAlphaNumeric(payload.no_sku)
+                        ? 'Nomor SKU hanya dapat berisi alphanumeric'
+                          : ''
                 }
                 value={payload.product_name}
                 onChange={e =>

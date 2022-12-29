@@ -27,11 +27,11 @@ import checkPermission from "src/helper/checkPermission";
 
 const statusFilter = [
   {
-    id: 1,
+    id: "true",
     label: "Aktif",
   },
   {
-    id: 0,
+    id: "false",
     label: "Non Aktif",
   },
 ];
@@ -156,6 +156,7 @@ const UserListPage = () => {
       offset: offset - 1,
       limit: limit,
       filter: filter,
+      isActive: status
     };
     thunkDispatch(getBrand(dataObject))
       .unwrap()
@@ -181,7 +182,7 @@ const UserListPage = () => {
 
   React.useEffect(() => {
     getAll();
-  }, [filter, limit, offset]);
+  }, [filter, limit, offset, status]);
 
   const handleDelete = () => {
     let dataDelete = {
@@ -212,10 +213,6 @@ const UserListPage = () => {
       });
     setLoading(false);
   };
-
-  useEffect(() => {
-    getAll();
-  }, []);
 
   const Filter = (val: any) => {
     let tempVal = val !== "" ? (val == 1 ? true : false) : null;
@@ -319,7 +316,7 @@ const UserListPage = () => {
             <FormControl sx={{ minWidth: 250 }}>
               <Select
                 value={status}
-                onChange={(e) => Filter(e.target.value)}
+                onChange={(e) => setStatus(e.target.value)}
                 displayEmpty
                 inputProps={{ "aria-label": "Without label" }}
                 sx={{ height: 40 }}

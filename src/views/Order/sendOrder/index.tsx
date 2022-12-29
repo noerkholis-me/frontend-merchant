@@ -348,7 +348,7 @@ const Page = () => {
                 : "Gagal mengubah status"
         }
       ></Confirmation>
-      <UserGroups tabActive={4}>
+      <UserGroups tabActive={3}>
         <Tables
           records={data}
           columns={columns}
