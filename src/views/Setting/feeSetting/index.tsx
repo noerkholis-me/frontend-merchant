@@ -25,11 +25,14 @@ const FeeSettingPage = () => {
     storeState: {
       Auth: {
         data: {
-          profile_data: { name },
+          profile_data: { name, full_name },
+          user_type
         },
       },
+      AppOption
     },
   } = useRedux();
+  const user = name ? name : full_name ? full_name : ''
   const [search, setSearch] = useState('');
   const permissionUpdate = checkPermission('Fee Setting', 'is_edit');
   const [offset, setOffset] = useState(0);
@@ -52,6 +55,8 @@ const FeeSettingPage = () => {
         filter: search,
         limit: limit,
         offset: offset,
+        store_id: AppOption && AppOption.selected_store ? Number(AppOption.selected_store.id) : 0,
+        user_type: user_type ? user_type : ''
       }),
     )
       .unwrap()
@@ -59,18 +64,22 @@ const FeeSettingPage = () => {
         if (res && res.status === 'success') {
           if (res.data.data.length > 0) {
             if (search === '' && offset === 0) {
-              let current = res.data.data[0];
+              //console.log(full_name)
+              let current = res.data.data.filter((x) => x.updated_by === user);
+              //let current = res.data.data;
+              console.log(current);
               setPayload({
-                payment_fee_type: current.payment_fee_type,
-                platform_fee_type: current.platform_fee_type,
-                tax: String(current.tax),
-                service: String(current.service),
-                updated_by: current.updated_by,
+                payment_fee_type: current[0].payment_fee_type,
+                platform_fee_type: current[0].platform_fee_type,
+                tax: String(current[0].tax),
+                service: String(current[0].service),
+                updated_by: current[0].updated_by,
               });
             }
           }
           setLoading(false);
           setHistories(res.data);
+          console.log(res.data);
         }
       });
   };
@@ -96,7 +105,9 @@ const FeeSettingPage = () => {
       payment_fee_type: payload.payment_fee_type,
       tax: Number(payload.tax),
       service: Number(payload.service),
-      updated_by: name ?? payload.updated_by,
+      updated_by: user ?? '',
+      user_type: user_type ? user_type : '',
+      store_id: AppOption && AppOption.selected_store && AppOption.selected_store.id ? Number(AppOption.selected_store.id) : 0
     };
 
     thunkDispatch(createFeeSetting(form))
@@ -315,13 +326,13 @@ const FeeSettingPage = () => {
                   disabled={!permissionUpdate}
                   control={<Radio />}
                   label="Split"
-                  />
+                />
                 <FormControlLabel
                   value="OWNER"
                   disabled={!permissionUpdate}
                   control={<Radio />}
                   label="Owner"
-                  />
+                />
                 <FormControlLabel
                   value="CUSTOMER"
                   disabled={!permissionUpdate}
@@ -376,7 +387,7 @@ const FeeSettingPage = () => {
         <Tables
           hasContainer={false}
           isSearch={true}
-          records={histories && histories.data ? histories.data : []}
+          records={histories && histories.data ? histories.data.filter((x) => x.updated_by === user) : []}
           columns={columns}
           onChangeSearch={(e) => setSearch(e.target.value)}
           valueSearch={search}
