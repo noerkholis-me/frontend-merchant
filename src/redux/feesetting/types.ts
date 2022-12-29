@@ -27,7 +27,9 @@ export interface CreateFeeSettingTypes {
     service: number,
     platform_fee_type: string,
     payment_fee_type: string,
-    updated_by: string
+    updated_by: string,
+    user_type?: string,
+    store_id?: number
 }
 
 
@@ -47,4 +49,13 @@ export interface PlatformFee {
     platform_fee: string,
     date: string,
     updated_by: string
+}
+
+export interface FeeProps {
+    offset?: number;
+    limit?: number;
+    filter?: string;
+    status?: string;
+    store_id?: number;
+    user_type?: string;
 }
