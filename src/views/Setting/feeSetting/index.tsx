@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import MerchantLayout from 'src/components/Layouts/MerchantLayout';
-import TextField from 'src/components/Inputs/TextField';
-import UserGroups from '../layout';
-import { Stack, RadioGroup, FormControlLabel, Radio } from '@mui/material';
-import { NormalText } from 'src/components/styled/text.styled';
-import { Button } from 'src/components/styled/button.styled';
-import Tables from 'src/components/Table/tableData';
-import useRedux from 'src/redux/useRedux';
+import React, { useState } from "react";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import TextField from "src/components/Inputs/TextField";
+import UserGroups from "../layout";
+import { Stack, RadioGroup, FormControlLabel, Radio, Box } from "@mui/material";
+import { NormalText } from "src/components/styled/text.styled";
+import { Button } from "src/components/styled/button.styled";
+import Tables from "src/components/Table/tableData";
+import useRedux from "src/redux/useRedux";
 import {
   getFeeSetting,
   FeeSettingResponseProps,
@@ -14,10 +14,11 @@ import {
   CreateFeeSettingTypes,
   // getSandboxFeeConfig,
   // PlatformFee,
-} from 'src/redux/feesetting';
-import { toast, ToastContainer } from 'react-toastify';
-import HelpTooltip from './help.component';
-import checkPermission from 'src/helper/checkPermission';
+} from "src/redux/feesetting";
+import { toast, ToastContainer } from "react-toastify";
+import HelpTooltip from "./help.component";
+import checkPermission from "src/helper/checkPermission";
+import SelectStore from "../selectStore";
 
 const FeeSettingPage = () => {
   const {
@@ -25,52 +26,71 @@ const FeeSettingPage = () => {
     storeState: {
       Auth: {
         data: {
-          profile_data: { name },
+          profile_data: { name, full_name },
+          user_type,
         },
       },
+      AppOption,
     },
   } = useRedux();
-  const [search, setSearch] = useState('');
-  const permissionUpdate = checkPermission('Fee Setting', 'is_edit');
+  const user = name ? name : full_name ? full_name : "";
+  const [search, setSearch] = useState("");
+  const permissionUpdate = checkPermission("Fee Setting", "is_edit");
   const [offset, setOffset] = useState(0);
   const [limit, setLimit] = useState(10);
   const [loading, setLoading] = useState(true);
+  const [selectStore, setSelectStore] = useState(0);
   // const [platformFee, setPlatformFee] = useState<PlatformFee>();
+  const [errorSelectStore, setErrorSelectStore] = useState("");
+  const [errorPaymentType, setErrorPaymentType] = useState("");
   const [histories, setHistories] = useState<FeeSettingResponseProps>();
   const [payload, setPayload] = useState({
-    tax: '',
-    service: '',
-    platform_fee_type: '',
-    payment_fee_type: '',
-    updated_by: '',
+    tax: "",
+    service: "",
+    platform_fee_type: "",
+    payment_fee_type: "",
+    updated_by: "",
   });
 
   const fetchFeeSettings = () => {
-    setLoading(true);
+    //setLoading(true);
     thunkDispatch(
       getFeeSetting({
         filter: search,
         limit: limit,
         offset: offset,
-      }),
+        store_id:
+          user_type === "merchant"
+            ? Number(selectStore)
+            : Number(AppOption?.selected_store?.id),
+        user_type:
+          selectStore || AppOption?.selected_store?.id
+            ? "user_merchant"
+            : user_type
+            ? user_type
+            : "",
+      })
     )
       .unwrap()
       .then((res) => {
-        if (res && res.status === 'success') {
+        if (res && res.status === "success") {
           if (res.data.data.length > 0) {
-            if (search === '' && offset === 0) {
+            if (search === "" && offset === 0) {
               let current = res.data.data[0];
-              setPayload({
-                payment_fee_type: current.payment_fee_type,
-                platform_fee_type: current.platform_fee_type,
-                tax: String(current.tax),
-                service: String(current.service),
-                updated_by: current.updated_by,
-              });
+              if (selectStore || AppOption?.selected_store?.id) {
+                setPayload({
+                  payment_fee_type: current.payment_fee_type,
+                  platform_fee_type: current.platform_fee_type,
+                  tax: String(current.tax),
+                  service: String(current.service),
+                  updated_by: current.updated_by,
+                });
+              }
             }
           }
           setLoading(false);
           setHistories(res.data);
+          //console.log(res.data);
         }
       });
   };
@@ -88,50 +108,85 @@ const FeeSettingPage = () => {
 
   React.useEffect(() => {
     fetchFeeSettings();
-  }, [search, limit, offset]);
+  }, [search, limit, offset, selectStore, AppOption?.selected_store?.id]);
 
   const saveSetting = () => {
+    if (user_type === "merchant") {
+      if (
+        !selectStore ||
+        !payload.payment_fee_type ||
+        payload.payment_fee_type.length === 0
+      ) {
+        setErrorSelectStore(!selectStore ? "Toko wajib diisi" : "");
+        setErrorPaymentType(
+          !payload.payment_fee_type || payload.payment_fee_type.length === 0
+            ? "Biaya pembayaran wajib diisi"
+            : ""
+        );
+        return;
+      } else {
+        setErrorSelectStore("");
+        setErrorPaymentType("");
+      }
+    } else {
+      if (!payload.payment_fee_type || payload.payment_fee_type.length === 0) {
+        setErrorPaymentType(
+          !payload.payment_fee_type || payload.payment_fee_type.length === 0
+            ? "Biaya pembayaran wajib diisi"
+            : ""
+        );
+        return;
+      } else {
+        setErrorPaymentType("");
+      }
+    }
+
     let form: CreateFeeSettingTypes = {
-      platform_fee_type: '',
+      platform_fee_type: "",
       payment_fee_type: payload.payment_fee_type,
       tax: Number(payload.tax),
       service: Number(payload.service),
-      updated_by: name ?? payload.updated_by,
+      updated_by: user ?? "",
+      user_type: "user_merchant",
+      store_id:
+        user_type === "merchant"
+          ? Number(selectStore)
+          : Number(AppOption?.selected_store?.id),
     };
 
     thunkDispatch(createFeeSetting(form))
       .unwrap()
       .then((res) => {
-        if (res && res.status === 'success') {
+        if (res && res.status === "success") {
           fetchFeeSettings();
           toast.success(res.data.message);
         }
       })
       .catch((e) => {
         if (e.response) {
-          console.log('ERR RESPO', e);
+          console.log("ERR RESPO", e);
         }
       });
   };
 
   const columns = [
     {
-      name: '#',
+      name: "#",
       selector: (row: any, index: number) => index + 1,
       sortable: true,
     },
     {
-      name: 'Tanggal',
+      name: "Tanggal",
       selector: (row: any) => row.date,
       sortable: true,
     },
     {
-      name: 'Pajak (%)',
+      name: "Pajak (%)",
       selector: (row: any) => row.tax,
       sortable: true,
     },
     {
-      name: 'Biaya Layanan (%)',
+      name: "Biaya Layanan (%)",
       selector: (row: any) => row.service,
       sortable: true,
     },
@@ -141,12 +196,12 @@ const FeeSettingPage = () => {
     //   sortable: true,
     // },
     {
-      name: 'Tipe Biaya Pembayaran',
+      name: "Tipe Biaya Pembayaran",
       selector: (row: any) => row.payment_fee_type,
       sortable: true,
     },
     {
-      name: 'Diupdate Oleh',
+      name: "Diupdate Oleh",
       selector: (row: any) => row.updated_by,
       sortable: true,
     },
@@ -160,24 +215,43 @@ const FeeSettingPage = () => {
           <>
             <NormalText
               textAlign="start"
-              fontWeight={'bold'}
-              fontSize={'18px'}
-              margin={'10px 0 20px 0'}
+              fontWeight={"bold"}
+              fontSize={"18px"}
+              margin={"10px 0 20px 0"}
             >
-              Pajak {'&'} Biaya Layanan
+              Pajak {"&"} Biaya Layanan
             </NormalText>
-            <div style={{ width: '20%' }}>
+            <Box sx={{ width: "20%" }}>
+              {user_type && user_type === "merchant" && (
+                <SelectStore
+                  value={selectStore}
+                  onChange={(val: number) => setSelectStore(val)}
+                />
+              )}
+              {errorSelectStore && errorSelectStore.length > 0 ? (
+                <NormalText
+                  fontSize="10px"
+                  color="#e74c3c"
+                  fontWeight="600"
+                  margin="-5px 0 5px 0"
+                >
+                  {errorSelectStore}
+                </NormalText>
+              ) : null}
+            </Box>
+
+            <div style={{ width: "20%" }}>
               <TextField
                 placeholder="Contoh 11% untuk field pajak"
-                type={'text'}
+                type={"text"}
                 disabled={!permissionUpdate}
                 label={
-                  <Stack direction={'row'} alignItems={'center'} spacing={2}>
-                    Pajak {'(%)'}{' '}
+                  <Stack direction={"row"} alignItems={"center"} spacing={2}>
+                    Pajak {"(%)"}{" "}
                     <HelpTooltip
-                      margin={'0 0 0 8px'}
+                      margin={"0 0 0 8px"}
                       text={
-                        <div style={{ fontSize: '10px', padding: '10px' }}>
+                        <div style={{ fontSize: "10px", padding: "10px" }}>
                           Merupakan persentase pajak yang akan dibebankan kepada
                           konsumen ketika melakukan pembayaran. Isi dengan value
                           0, Jika tidak dibutuhkan.
@@ -195,17 +269,17 @@ const FeeSettingPage = () => {
                 }
               />
             </div>
-            <div style={{ width: '20%' }}>
+            <div style={{ width: "20%" }}>
               <TextField
-                type={'text'}
+                type={"text"}
                 disabled={!permissionUpdate}
                 label={
-                  <Stack direction={'row'} alignItems={'center'} spacing={2}>
-                    Biaya Layanan {'(%)'}{' '}
+                  <Stack direction={"row"} alignItems={"center"} spacing={2}>
+                    Biaya Layanan {"(%)"}{" "}
                     <HelpTooltip
-                      margin={'0 0 0 8px'}
+                      margin={"0 0 0 8px"}
                       text={
-                        <div style={{ fontSize: '10px', padding: '10px' }}>
+                        <div style={{ fontSize: "10px", padding: "10px" }}>
                           Merupakan persentase biaya layanan restoran yang akan
                           dibebankan kepada konsumen ketika melakukan
                           pembayaran. Isi dengan value = 0, jika tidak
@@ -265,22 +339,22 @@ const FeeSettingPage = () => {
         </RadioGroup> */}
             <hr />
             <Stack
-              direction={'row'}
+              direction={"row"}
               spacing={2}
-              alignItems={'center'}
-              margin={'10px 0 20px 0'}
+              alignItems={"center"}
+              margin={"10px 0 20px 0"}
             >
               <NormalText
                 textAlign="start"
-                fontWeight={'bold'}
-                fontSize={'18px'}
+                fontWeight={"bold"}
+                fontSize={"18px"}
               >
                 Biaya Pembayaran
               </NormalText>
               <HelpTooltip
-                margin={'0 0 0 8px'}
+                margin={"0 0 0 8px"}
                 text={
-                  <div style={{ fontSize: '10px', padding: '10px' }}>
+                  <div style={{ fontSize: "10px", padding: "10px" }}>
                     Merupakan biaya layanan pembayaran pihak ketiga (Xendit),
                     yang dibebankan kepada merchant dan/atau konsumen.
                     <br />
@@ -294,8 +368,8 @@ const FeeSettingPage = () => {
                 }
               />
             </Stack>
-            <Stack direction={'column'} spacing={1}>
-              <NormalText textAlign="start" fontSize={'12px'}>
+            <Stack direction={"column"} spacing={1}>
+              <NormalText textAlign="start" fontSize={"12px"}>
                 Biaya Pembayaran
               </NormalText>
               <RadioGroup
@@ -315,13 +389,13 @@ const FeeSettingPage = () => {
                   disabled={!permissionUpdate}
                   control={<Radio />}
                   label="Split"
-                  />
+                />
                 <FormControlLabel
                   value="OWNER"
                   disabled={!permissionUpdate}
                   control={<Radio />}
                   label="Owner"
-                  />
+                />
                 <FormControlLabel
                   value="CUSTOMER"
                   disabled={!permissionUpdate}
@@ -329,6 +403,16 @@ const FeeSettingPage = () => {
                   label="Customer"
                 />
               </RadioGroup>
+              {errorPaymentType && errorPaymentType.length > 0 ? (
+                <NormalText
+                  fontSize="10px"
+                  color="#e74c3c"
+                  fontWeight="600"
+                  margin="-25px 0 5px 0"
+                >
+                  {errorPaymentType}
+                </NormalText>
+              ) : null}
               {/* <NormalText textAlign="start" fontWeight="bold" fontSize={"12px"}>
             Biaya Layanan
           </NormalText>
@@ -340,18 +424,18 @@ const FeeSettingPage = () => {
             )}
           </NormalText> */}
             </Stack>
-            <Stack direction={'row'} spacing={4} margin={'20px 0 0 0'}>
-              <NormalText textAlign="start" fontWeight="bold" fontSize={'12px'}>
+            <Stack direction={"row"} spacing={4} margin={"20px 0 0 0"}>
+              <NormalText textAlign="start" fontWeight="bold" fontSize={"12px"}>
                 Info Biaya Pembayaran
               </NormalText>
               <NormalText
                 textAlign="start"
-                fontWeight={'bold'}
-                fontSize={'12px'}
-                color={'#116ff3'}
+                fontWeight={"bold"}
+                fontSize={"12px"}
+                color={"#116ff3"}
                 isPressable
                 onClick={() => {
-                  window.open('https://www.xendit.co/id/biaya/');
+                  window.open("https://www.xendit.co/id/biaya/");
                 }}
               >
                 Klik link berikut
@@ -368,7 +452,7 @@ const FeeSettingPage = () => {
             )}
           </>
         ) : (
-          <NormalText textAlign={'center'} margin={'50px 0'}>
+          <NormalText textAlign={"center"} margin={"50px 0"}>
             Tunggu Sebentar
           </NormalText>
         )}
