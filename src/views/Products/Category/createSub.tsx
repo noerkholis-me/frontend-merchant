@@ -246,12 +246,12 @@ const AddBrandPage = () => {
   };
 
   const handleValidate = () => {
-    if (!dataAdd.name || !dataAdd.imageMobile || !dataAdd.subName) {
+    if (!dataAdd.name || !dataAdd.subName) {
       setErrorValidasi({
         ...errorValidasi,
         name: !dataAdd.name ? 'Nama Kategori Wajib Diisi' : '',
         imageWeb: '',
-        imageMobile: !dataAdd.imageMobile ? 'Image Mobile Wajib Diisi' : '',
+        imageMobile: '',
         metaTitle: !dataAdd.metaTitle ? 'Judul Meta Wajib Diisi' : '',
         metaKeyword: !dataAdd.metaKeyword ? 'Keyword Meta Wajib Diisi' : '',
         metaDescription: !dataAdd.metaDescription
@@ -523,7 +523,7 @@ const AddBrandPage = () => {
               textAlign="left"
               margin={'20px 0 5px 0'}
               fontSize={'14px'}>
-              Icon *
+              Icon
             </NormalText>
             <form>
               <UploadLabel
