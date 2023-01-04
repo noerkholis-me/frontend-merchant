@@ -11,7 +11,7 @@ import {
   Stack,
 } from "@mui/material";
 import { Delete, Edit, Filter, Search } from "@mui/icons-material";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import {
   getAllProduct,
@@ -107,25 +107,24 @@ const ProductList = () => {
             alignItems="center"
           >
             {checkPermission("Product", "is_edit") && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() =>
-                  navigate(`/products/product/${item.product_id}/update`)
-                }
-              >
-                <Edit />
-              </IconButton>
+              <Link to={`/products/product/${item.product_id}/update`}>
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                >
+                  <Edit />
+                </IconButton>
+              </Link>
             )}
-            <IconButton
-              aria-label="detail"
-              color="warning"
-              onClick={() =>
-                navigate("/products/product/view/" + item.product_id)
-              }
-            >
-              <Search />
-            </IconButton>
+            <Link to={`/products/product/view/${item.product_id}`}>
+              <IconButton
+                aria-label="detail"
+                color="warning"
+              >
+                <Search />
+              </IconButton>
+            </Link>
+
             {checkPermission("Product", "is_delete") && (
               <IconButton
                 aria-label="delete"
