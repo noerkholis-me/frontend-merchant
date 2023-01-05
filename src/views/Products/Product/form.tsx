@@ -118,9 +118,13 @@ const ProductForm = () => {
 
   const [toggleAssign, setToggleAssign] = React.useState(false);
 
+  const [toggleAskAssign, setToggleAskAssign] = React.useState(false);
+
   const [submitAssign, setSubmitAssign] = React.useState(false);
 
   const [stores, setStores] = React.useState<any[]>();
+
+  const [idProduct, setIdProduct] = React.useState("");
 
   const producttype = [
     {
@@ -187,14 +191,16 @@ const ProductForm = () => {
       .then((res) => {
         if (res && res.status === "success") {
           toast.success("Berhasil menambahkan produk baru");
-          setToggleAssign(true);
-          setPayloadAssign({
-            ...payloadAssign,
-            product_id: res?.data?.data.toString(),
-          });
-          // setTimeout(() => {
-          //   navigate('/products/product/list');
-          // }, 1000);
+          if (Auth.data.user_type === "user_merchant") {
+            setToggleAssign(true);
+            setPayloadAssign({
+              ...payloadAssign,
+              product_id: res?.data?.data.toString(),
+            });
+          } else {
+            setToggleAskAssign(true);
+            setIdProduct(res?.data?.data.toString());
+          }
         } else if (res && res.status === "error") {
           if (res.error.response.data.message) {
             toast.warning(res.error.response.data.message);
@@ -346,16 +352,6 @@ const ProductForm = () => {
     };
   };
 
-  const getStores = () => {
-    thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status === "success") {
-          setStores(res.data.data);
-        }
-      });
-  };
-
   const handleSaveAssignStore = () => {
     setSubmitAssign(true);
     if (
@@ -390,6 +386,20 @@ const ProductForm = () => {
     }
   };
 
+  const handleCloseAskPopUp = () => {
+    setToggleAskAssign(false);
+    setTimeout(() => {
+      navigate("/products/product/list");
+    }, 1000);
+  };
+
+  const handleGoToProductStore = (id: any) => {
+    setToggleAskAssign(false);
+    setTimeout(() => {
+      navigate(`/products/store-product/${id}/assign`);
+    }, 1000);
+  };
+
   React.useEffect(() => {
     if (
       Number(payload.product_detail.discount) > 100 &&
@@ -408,8 +418,6 @@ const ProductForm = () => {
   React.useEffect(() => {
     if (Auth.data.user_type === "user_merchant") {
       setStores(Auth?.data?.profile_data?.store_access?.data_store);
-    } else {
-      getStores();
     }
   }, []);
 
@@ -557,6 +565,48 @@ const ProductForm = () => {
               </Button>
             </Stack>
           </Grid>
+        </Box>
+      </Dialog>
+      <Dialog
+        open={toggleAskAssign}
+        handleClose={() => setToggleAskAssign(false)}
+      >
+        <Box
+          sx={{
+            background: "#ffffff",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            height: "200px",
+          }}
+        >
+          <Box paddingX={2} sx={{ width: "100%" }}>
+            Apakah produk akan diset sebagai produk toko?
+          </Box>
+          <Stack
+            direction={"row"}
+            spacing={1}
+            margin={"30px 0 0 0"}
+            justifyContent={"center"}
+          >
+            <Button
+              variant="primary"
+              onClick={() => {
+                handleGoToProductStore(idProduct);
+              }}
+            >
+              Ya
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                handleCloseAskPopUp();
+              }}
+            >
+              Tidak
+            </Button>
+          </Stack>
         </Box>
       </Dialog>
       <Card>
