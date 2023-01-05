@@ -80,23 +80,23 @@ const CustomerListPage = () => {
       sortable: true,
       center: true,
     },
-    {
-      name: "Status",
-      center: true,
-      cell: (row: CustomerProps) => {
-        return (
-          <Switch
-            disabled={!CheckPermission('Customer', 'is_edit')}
-            checked={row.status}
-            onChange={(e: any) => {
-              setStatusUpdate(e.target.checked);
-              setUpdateId(row.id);
-              setUpdateModal(true);
-            }}
-          />
-        );
-      },
-    },
+    // {
+    //   name: "Status",
+    //   center: true,
+    //   cell: (row: CustomerProps) => {
+    //     return (
+    //       <Switch
+    //         disabled={!CheckPermission('Customer', 'is_edit')}
+    //         checked={row.status}
+    //         onChange={(e: any) => {
+    //           setStatusUpdate(e.target.checked);
+    //           setUpdateId(row.id);
+    //           setUpdateModal(true);
+    //         }}
+    //       />
+    //     );
+    //   },
+    // },
   ];
 
   const handleUpdateStatus = () => {
@@ -144,7 +144,9 @@ const CustomerListPage = () => {
         handleClose={() => setUpdateModal(false)}
         handleConfirm={() => handleUpdateStatus()}
         title={"Konfirmasi"}
-        description={`Apakah anda yakin ingin ${statusUpdate ? 'mengaktifkan' : 'menon-aktifkan'} customer?`}
+        description={`Apakah anda yakin ingin ${
+          statusUpdate ? "mengaktifkan" : "menon-aktifkan"
+        } customer?`}
       />
       <Tables
         records={customers && customers.data ? customers.data : []}
