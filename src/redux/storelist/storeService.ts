@@ -1,5 +1,10 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { StoreListState, CreateStoreType, StoreDetailState } from "./types";
+import {
+  StoreListState,
+  CreateStoreType,
+  StoreDetailState,
+  NewStoreState,
+} from "./types";
 import { PaginationProps } from "src/redux/types";
 import ApiService from "src/services/ApiService";
 import { getToken } from "src/helper/generalFunction";
@@ -108,13 +113,13 @@ export const createNewStore = createAsyncThunk(
           data: response.data,
           status: "success",
           error: null,
-        } as unknown as StoreListState;
+        } as unknown as NewStoreState;
       } else {
         return {
           data: response.data?.message,
           status: "empty",
           error: null,
-        } as unknown as StoreListState;
+        } as unknown as NewStoreState;
       }
     } catch (err) {
       if (err)
@@ -122,7 +127,7 @@ export const createNewStore = createAsyncThunk(
           data: "Something went wrong!",
           status: "error",
           error: err,
-        } as unknown as StoreListState;
+        } as unknown as NewStoreState;
     }
   }
 );
