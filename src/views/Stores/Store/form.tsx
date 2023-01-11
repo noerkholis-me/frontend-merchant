@@ -19,6 +19,7 @@ import { ProvincesData, getAllProvinces } from "src/redux/regions/province";
 import { CityData, getAllCity } from "src/redux/regions/city";
 import { getAllSubUrban, SubUrbanData } from "src/redux/regions/suburban";
 import { getAllArea, AreaData } from "src/redux/regions/area";
+import { updateAssign, detailStoreAccess } from "src/redux/storeAccess";
 import { createNewStore } from "src/redux/storelist";
 import { ToastContainer, toast } from "react-toastify";
 import { uploadImage } from "src/helper/uploadFile";
@@ -44,7 +45,10 @@ const UploadLabel = styled.label`
 
 const StoreForm = () => {
   const navigate = useNavigate();
-  const { thunkDispatch } = useRedux();
+  const {
+    thunkDispatch,
+    storeState: { AppOption, Auth },
+  } = useRedux();
   const [provinces, setProvinces] = React.useState<ProvincesData[]>();
   const [cities, setCities] = React.useState<CityData[]>();
   const [listSubUrban, setListSubUrban] = React.useState<SubUrbanData[]>();
@@ -71,6 +75,7 @@ const StoreForm = () => {
     logoToko: "",
   });
   const [loadingImg, setLoadingImg] = React.useState(false);
+  const [subAccountData, setSubAccountData] = React.useState<any>();
 
   const fetchCities = (prov_id: number) => {
     thunkDispatch(getAllCity(prov_id))
@@ -229,10 +234,14 @@ const StoreForm = () => {
         .unwrap()
         .then((res) => {
           if (res && res.status === "success") {
-            toast.success("Berhasil menambahkan toko");
-            setTimeout(() => {
-              navigate("/stores/store/list");
-            }, 1500);
+            if (Auth?.data?.user_type === "user_merchant") {
+              assignStoreToAccount(res?.data?.data?.id);
+            } else {
+              toast.success("Berhasil menambahkan toko");
+              setTimeout(() => {
+                navigate("/stores/store/list");
+              }, 1500);
+            }
           } else {
             toast.error("Terjadi kesalahan, silahkan coba lagi");
           }
@@ -248,6 +257,65 @@ const StoreForm = () => {
     }
   };
 
+  const getDataSubAccount = () => {
+    thunkDispatch(
+      detailStoreAccess(Auth.data.profile_data.store_access?.user_merchant_id)
+    )
+      .unwrap()
+      .then((res: any) => {
+        let subaccountData: any = res?.data?.data;
+        subaccountData?.data_store
+          ?.filter((store: any) => store?.is_active === true)
+          ?.map((item: any) => {
+            item["id"] = item.store_id;
+            delete item.store_id;
+            delete item.store_name;
+            delete item.is_active;
+          });
+
+        setSubAccountData(subaccountData);
+      });
+  };
+
+  const assignStoreToAccount = (store_id: any) => {
+    // setSubAccountData((prevState: any) => ({
+    //   ...prevState,
+    //   data_store: [...prevState?.data_store, { id: 1 }],
+    // }));
+    let payload = subAccountData;
+    payload?.data_store.push({ id: store_id });
+    let dataUpdate = {
+      id_assign: payload?.id,
+      data: {
+        user_merchant_id:
+          Auth?.data?.profile_data?.store_access?.user_merchant_id ?? "",
+        store_id: payload?.data_store,
+      },
+    };
+    thunkDispatch(updateAssign(dataUpdate))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          toast.success("Berhasil menambahkan toko");
+          toast.success("Toko berhasil di assign");
+          setTimeout(() => {
+            navigate("/stores/store/list");
+          }, 1500);
+        } else {
+          toast.error(res?.status);
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+  };
+
+  React.useEffect(() => {
+    if (Auth && Auth.data && Auth.data.user_type === "user_merchant") {
+      getDataSubAccount();
+    }
+  }, []);
+
   return (
     <MerchantLayout>
       <ToastContainer />
@@ -255,6 +323,7 @@ const StoreForm = () => {
         <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
           Tambah Toko Baru
         </NormalText>
+
         <TextField
           label={"Nama Toko"}
           isRequired
