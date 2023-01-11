@@ -235,7 +235,7 @@ const StoreForm = () => {
         .then((res) => {
           if (res && res.status === "success") {
             if (Auth?.data?.user_type === "user_merchant") {
-              assignStoreToAccount("1");
+              assignStoreToAccount(res?.data?.data?.id);
             } else {
               toast.success("Berhasil menambahkan toko");
               setTimeout(() => {
@@ -268,14 +268,11 @@ const StoreForm = () => {
           ?.filter((store: any) => store?.is_active === true)
           ?.map((item: any) => {
             item["id"] = item.store_id;
-            delete item["store_id"];
+            delete item.store_id;
             delete item.store_name;
             delete item.is_active;
           });
-        // subaccountData?.data_store?.map((item: any) =>
-        //   storeId.push({ id: item.id })
-        // );
-        console.log(subaccountData);
+
         setSubAccountData(subaccountData);
       });
   };
@@ -305,12 +302,12 @@ const StoreForm = () => {
             navigate("/stores/store/list");
           }, 1500);
         } else {
+          toast.error(res?.status);
         }
       })
       .catch((err) => {
         console.error(err);
       });
-    //console.log(payload);
   };
 
   React.useEffect(() => {
@@ -318,10 +315,6 @@ const StoreForm = () => {
       getDataSubAccount();
     }
   }, []);
-
-  React.useEffect(() => {
-    console.log(subAccountData);
-  }, [subAccountData]);
 
   return (
     <MerchantLayout>
