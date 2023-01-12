@@ -4,6 +4,7 @@ import { Stack, Box } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 import { IconStyled } from "./styles";
 import { IconEye, IconEyeOff } from "@tabler/icons";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 
 interface Props {
   id?: string;
@@ -25,8 +26,9 @@ interface Props {
   readonly?: boolean | undefined;
   defaultValue?: any;
   pattern?: string;
-  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement> | undefined
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement> | undefined;
   style?: CSSProperties;
+  copyUrl?: any;
 }
 
 const TextField = ({
@@ -49,6 +51,7 @@ const TextField = ({
   label,
   pattern,
   onKeyDown,
+  copyUrl,
   ...params
 }: Props) => {
   const [passwordShown, setPasswordShown] = useState(false);
@@ -56,7 +59,11 @@ const TextField = ({
     setPasswordShown(passwordShown ? false : true);
   };
   return (
-    <Box flexDirection={"column"} margin={"0 0 5px 0"} sx={{ position: 'relative' }}>
+    <Box
+      flexDirection={"column"}
+      margin={"0 0 5px 0"}
+      sx={{ position: "relative" }}
+    >
       {label && (
         <NormalText fontSize={"12px"} margin="0 0 5px 0">
           {label} {isRequired ? "*" : ""}
@@ -68,7 +75,15 @@ const TextField = ({
           readOnly={readonly}
           required={isRequired}
           value={value}
-          type={type && type === "tel" ? "number" : type === "password" ? passwordShown ? "text" : "password" : type}
+          type={
+            type && type === "tel"
+              ? "number"
+              : type === "password"
+              ? passwordShown
+                ? "text"
+                : "password"
+              : type
+          }
           placeholder={placeholder}
           onChange={onChange}
           onInvalid={onInvalid}
@@ -83,13 +98,31 @@ const TextField = ({
           {...params}
         />
         {type === "password" && (
-          <IconStyled style={{ right: '11%' }} onClick={togglePasswordVisiblity}>
+          <IconStyled
+            style={{ right: "11%" }}
+            onClick={togglePasswordVisiblity}
+          >
             {passwordShown ? (
               <IconEye color={"black"} />
             ) : (
               <IconEyeOff color={"black"} />
             )}
           </IconStyled>
+        )}
+        {type === "copyStoreUrl" && (
+          <Box
+            sx={{
+              position: "absolute",
+              bottom: "15%",
+              right: "1%",
+              cursor: "pointer",
+            }}
+            onClick={() => {
+              copyUrl(value);
+            }}
+          >
+            <ContentCopyIcon />
+          </Box>
         )}
         {IconComponent && <BoxIcon>{IconComponent}</BoxIcon>}
       </Stack>
@@ -100,10 +133,10 @@ const TextField = ({
               validationType === "ERROR"
                 ? "#f12147"
                 : validationType === "WARNING"
-                  ? "#E7B450"
-                  : validationType === "INFO"
-                    ? "#DDD8D8"
-                    : "white"
+                ? "#E7B450"
+                : validationType === "INFO"
+                ? "#DDD8D8"
+                : "white"
             }
             fontSize="12px"
             fontStyle="normal"
