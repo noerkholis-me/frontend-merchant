@@ -15,6 +15,7 @@ import useRedux from "src/redux/useRedux";
 import QRCode from "qrcode.react";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
+import { toast } from "react-toastify";
 
 const DetailStorePage = () => {
   let QRcode = require("qrcode");
@@ -34,7 +35,6 @@ const DetailStorePage = () => {
   };
 
   React.useEffect(() => {
-    //console.log("naon");
     thunkDispatch(showDetailStore(id ? parseInt(id) : 0))
       .unwrap()
       .then((res) => {
@@ -114,6 +114,19 @@ const DetailStorePage = () => {
     });
   };
 
+  const copyURL = (url: string) => {
+    if (navigator && navigator.clipboard) {
+      navigator.clipboard
+        .writeText(url ?? "AVSCCCC")
+        .then(() => {
+          toast.success(`Berhasil menyalin URL Toko`);
+        })
+        .catch(() => {
+          toast.error(`Gagal menyalin URL Toko!`);
+        });
+    }
+  };
+
   return (
     <MerchantLayout>
       <Card>
@@ -191,6 +204,12 @@ const DetailStorePage = () => {
               }
               disabled
             ></TextField>
+            <TextField
+              label={"Nomor Telepon"}
+              isRequired
+              readonly
+              value={detail && detail.store_phone ? detail.store_phone : ""}
+            ></TextField>
           </Grid>
           <Grid item xs={12} md={6}>
             <Box
@@ -236,10 +255,12 @@ const DetailStorePage = () => {
           </Grid>
         </Grid>
         <TextField
-          label={"Nomor Telepon"}
+          label={"URL Toko"}
           isRequired
           readonly
-          value={detail && detail.store_phone ? detail.store_phone : ""}
+          type="copyStoreUrl"
+          value={detail && detail.store_qr_code ? detail.store_qr_code : ""}
+          copyUrl={copyURL}
         ></TextField>
         <TextField
           label={"URL Google Maps"}
