@@ -65,6 +65,10 @@ export interface OrderDetailProps {
   cashier_name: string;
   order_qr_code: string;
   shipper_order_id?: string;
+  customer_billing_address?: string;
+  customer_phone?: string;
+  customer_shipping_address?: string;
+  destination_address?: string;
 }
 
 export interface OrderProps {
