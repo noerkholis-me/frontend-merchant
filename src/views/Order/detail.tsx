@@ -4,11 +4,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import Card from "src/components/Cards/card";
 import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
-import TextField from "src/components/Inputs/TextField";
-import { Stack, Box, Grid } from "@mui/material";
-import { ListStoreData, showDetailStore } from "src/redux/storelist";
+import { Stack, Grid } from "@mui/material";
 import useRedux from "src/redux/useRedux";
-import { getDetailOrder, OrderDetailProps, OrderDetailState } from "src/redux/order";
+import { getDetailOrder, OrderDetailProps } from "src/redux/order";
 import { formatCurrency } from "src/helper/generalFunction";
 
 const DetailOrder = () => {
@@ -28,19 +26,45 @@ const DetailOrder = () => {
   return (
     <MerchantLayout>
       <Card>
-        <Stack direction={'row'} justifyContent="space-between" alignItems="center">
+        <Stack
+          direction={"row"}
+          justifyContent="space-between"
+          alignItems="center"
+        >
           <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
             Detail Order
           </NormalText>
         </Stack>
         <Grid container>
-          <Grid item xs={12} sm={12} md={4} >
+          <Grid item xs={12} sm={12} md={4} sx={{ wordBreak: "break-word" }}>
             <div>
               <NormalText fontSize={"11px"} margin="0 0 5px 0">
                 Nama Pelanggan
               </NormalText>
               <NormalText fontSize={"14px"} margin="0 0 5px 0">
                 {detail?.customer_name}
+              </NormalText>
+            </div>
+            <div>
+              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+                Nomer Telepon Pelanggan
+              </NormalText>
+              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+                {detail?.customer_phone}
+              </NormalText>
+            </div>
+            <div>
+              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+                Alamat Pelanggan
+              </NormalText>
+              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+                {detail?.customer_billing_address !== "-"
+                  ? detail?.customer_billing_address
+                  : detail?.customer_shipping_address !== "-"
+                  ? detail?.customer_shipping_address
+                  : detail?.destination_address !== "="
+                  ? detail?.destination_address
+                  : "-"}
               </NormalText>
             </div>
             <div>
@@ -86,25 +110,31 @@ const DetailOrder = () => {
           </Grid>
           <Grid item xs={12} sm={12} md={4}>
             <div>
-              <NormalText fontSize={"16px"} fontWeight="bold" margin="0 0 5px 0">
+              <NormalText
+                fontSize={"16px"}
+                fontWeight="bold"
+                margin="0 0 5px 0"
+              >
                 Produk
               </NormalText>
             </div>
             <div>
-              <ol style={{ marginLeft: '-20px' }}>
-                {detail && detail.order_detail && detail.order_detail.length > 0 && detail.order_detail.map((item) => (
-                  <>
-                    <li>
-                      <NormalText fontSize="14px">
-                        {item.product_name}
-                      </NormalText>
-                      <NormalText fontSize="12px">
-                        Quantity: {item.qty}
-                      </NormalText>
-                    </li>
-                    {item.order_detail_add_on && item.order_detail_add_on.length > 0 ?
-
-                      (
+              <ol style={{ marginLeft: "-20px" }}>
+                {detail &&
+                  detail.order_detail &&
+                  detail.order_detail.length > 0 &&
+                  detail.order_detail.map((item) => (
+                    <>
+                      <li>
+                        <NormalText fontSize="14px">
+                          {item.product_name}
+                        </NormalText>
+                        <NormalText fontSize="12px">
+                          Quantity: {item.qty}
+                        </NormalText>
+                      </li>
+                      {item.order_detail_add_on &&
+                      item.order_detail_add_on.length > 0 ? (
                         <>
                           <NormalText fontSize="12px">Add-On: </NormalText>
                           <ul>
@@ -113,17 +143,19 @@ const DetailOrder = () => {
                             ))}
                           </ul>
                         </>
-                      )
-                      : null
-                    }
-                  </>
-                ))}
+                      ) : null}
+                    </>
+                  ))}
               </ol>
             </div>
           </Grid>
           <Grid item xs={12} sm={12} md={4}>
             <div>
-              <NormalText fontSize={"16px"} fontWeight="bold" margin="0 0 5px 0">
+              <NormalText
+                fontSize={"16px"}
+                fontWeight="bold"
+                margin="0 0 5px 0"
+              >
                 Pembayaran
               </NormalText>
             </div>
@@ -178,10 +210,7 @@ const DetailOrder = () => {
           </Grid>
         </Grid>
         <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
-          <Button
-            variant="primary"
-            onClick={() => navigate(-1)}
-          >
+          <Button variant="primary" onClick={() => navigate(-1)}>
             Kembali
           </Button>
         </Stack>
