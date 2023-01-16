@@ -18,6 +18,17 @@ import { createUser, addUserData } from "src/redux/addUser";
 import { getRole, RoleData } from "src/redux/role";
 import useRedux from "src/redux/useRedux";
 import PopUp from "src/components/Modal/modal";
+import { ListStoreData, getAllStore } from "src/redux/storelist";
+import { createAssign, detailDataAccess } from "src/redux/storeAccess";
+import { create } from "@mui/material/styles/createTransitions";
+
+type ExampleData = {
+  user: {
+    id: any;
+    full_name: any;
+  };
+  store: any[];
+};
 
 const AddUserPage = () => {
   const navigate = useNavigate();
@@ -40,12 +51,34 @@ const AddUserPage = () => {
     lastName: "",
     email: "",
     role: "",
+    store: "",
+  });
+  const [addUserStoreAccess, setAddUserStoreAccess] = useState(false);
+  const [stores, setStores] = React.useState<ListStoreData[]>([]);
+  const [dataAssignStores, setDataAssignStores] = React.useState<ExampleData>({
+    user: {
+      id: 0,
+      full_name: "",
+    },
+    store: [],
   });
 
   const {
     thunkDispatch,
-    storeState: { Auth, Role, AddUser },
+    storeState: { Auth, AddUser },
   } = useRedux();
+
+  const fetchStores = () => {
+    setLoading(true);
+    thunkDispatch(getAllStore({ filter: "", limit: 100, offset: 0 }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setStores(res.data.data);
+        }
+      });
+    setLoading(false);
+  };
 
   useEffect(() => {
     thunkDispatch(getRole({ offset: 0, limit: 0, filter: "" }))
@@ -61,6 +94,10 @@ const AddUserPage = () => {
       });
   }, []);
 
+  useEffect(() => {
+    fetchStores();
+  }, []);
+
   const handleAddUser = () => {
     let dataObject = {
       first_name: dataAdd.firstName,
@@ -74,8 +111,16 @@ const AddUserPage = () => {
       .then((res) => {
         if (res && res.status == "success") {
           setLoading(false);
-          setOpenModal(true);
-          setStatusModal("success");
+          // setOpenModal(true);
+          //console.log(res.data.data.id);
+          setDataAssignStores({
+            ...dataAssignStores,
+            user: {
+              id: Number(res?.data?.data?.id),
+              full_name: res?.data?.data?.full_name.toString(),
+            },
+          });
+          setAddUserStoreAccess(true);
         } else {
           setLoading(false);
           setOpenModal(true);
@@ -116,9 +161,7 @@ const AddUserPage = () => {
       setErrorValidasi({
         ...errorValidasi,
         firstName:
-          dataAdd.firstName.length > 50
-            ? "Maks 50 karakter nama depan"
-            : "",
+          dataAdd.firstName.length > 50 ? "Maks 50 karakter nama depan" : "",
         lastName:
           dataAdd.lastName.length > 50 ? "Maks 50 karakter nama belakang" : "",
         email: "",
@@ -134,6 +177,51 @@ const AddUserPage = () => {
       });
       handleAddUser();
     }
+  };
+
+  const handleSubmitAddStore = () => {
+    if (!dataAssignStores.store || dataAssignStores.store.length === 0) {
+      setErrorValidasi({ ...errorValidasi, store: "Toko wajib diisi" });
+      return;
+    }
+    createAccess();
+  };
+
+  const createAccess = () => {
+    let storeId: detailDataAccess[] = [];
+    dataAssignStores.store && dataAssignStores.store.length !== 0
+      ? dataAssignStores.store.map((item: any, i: number) =>
+          storeId.push({ id: item.id })
+        )
+      : null;
+    let dataCreate = {
+      id_assign: "",
+      data: {
+        user_merchant_id:
+          dataAssignStores.user && dataAssignStores.user.id
+            ? dataAssignStores.user.id
+            : "",
+        store_id: storeId,
+      },
+    };
+    thunkDispatch(createAssign(dataCreate))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status == "success") {
+          setAddUserStoreAccess(false);
+          setOpenModal(true);
+          setStatusModal("success");
+          //navigate("/users/list");
+        } else {
+          setOpenModal(true);
+          setStatusModal("failed");
+        }
+      })
+      .catch((err) => {
+        setOpenModal(true);
+        setStatusModal("failed");
+        console.error(err);
+      });
   };
 
   return (
@@ -152,8 +240,9 @@ const AddUserPage = () => {
             <span>
               Mohon periksa email anda <br /> untuk aktivasi
             </span>
-          ) : AddUser?.error?.response?.data?.message ? <span>{AddUser.error.response.data.message}</span>
-          : (
+          ) : AddUser?.error?.response?.data?.message ? (
+            <span>{AddUser.error.response.data.message}</span>
+          ) : (
             <span>
               Gagal menambah pengguna, <br /> Mohon periksa kembali data anda
             </span>
@@ -172,6 +261,59 @@ const AddUserPage = () => {
           >
             Oke
           </ButtonMUI>
+        </Box>
+      </PopUp>
+      <PopUp open={addUserStoreAccess} handleClose={() => {}}>
+        <Box sx={{ width: "800px" }}>
+          <NormalText style={{ fontWeight: "bold", fontSize: "20px" }}>
+            Tambah Akses Toko
+          </NormalText>
+          <NormalText
+            textAlign="left"
+            margin={"20px 0 5px 0"}
+            fontSize={"14px"}
+          >
+            Pilih Toko *
+          </NormalText>
+          <>
+            <Autocomplete
+              id="combo-box-demo"
+              multiple={true}
+              options={stores}
+              getOptionLabel={(option) => option.store_name || ""}
+              defaultValue={dataAssignStores?.store}
+              onChange={(event: any, value: any) =>
+                setDataAssignStores({
+                  ...dataAssignStores,
+                  store: value,
+                })
+              }
+              sx={{ width: "100%" }}
+              renderInput={(params) => (
+                <TextFieldMUI
+                  {...params}
+                  style={{ fontSize: 14 }}
+                  size="small"
+                  placeholder="Silahkan pilih toko anda"
+                  value={dataAssignStores?.store}
+                />
+              )}
+            />
+            <FormHelperText style={{ color: "#f12147" }}>
+              {errorValidasi.store}
+            </FormHelperText>
+          </>
+          <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+            <ButtonMUI
+              variant="contained"
+              onClick={() => {
+                handleSubmitAddStore();
+              }}
+              sx={{ width: 100, height: 40 }}
+            >
+              Simpan
+            </ButtonMUI>
+          </Box>
         </Box>
       </PopUp>
       <UserGroups tabActive={0}>
