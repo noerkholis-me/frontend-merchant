@@ -42,15 +42,15 @@ const DetailOrder = () => {
                 Nama Pelanggan
               </NormalText>
               <NormalText fontSize={"14px"} margin="0 0 5px 0">
-                {detail?.customer_name}
+                {detail?.customer_name ? detail?.customer_name : "-"}
               </NormalText>
             </div>
             <div>
               <NormalText fontSize={"11px"} margin="0 0 5px 0">
-                Nomer Telepon Pelanggan
+                Nomor Telepon Pelanggan
               </NormalText>
               <NormalText fontSize={"14px"} margin="0 0 5px 0">
-                {detail?.customer_phone}
+                {detail?.customer_phone ? detail?.customer_phone : "-"}
               </NormalText>
             </div>
             <div>
