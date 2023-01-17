@@ -48,3 +48,33 @@ export interface detailDataAccess {
 export interface DeleteAssignProps {
   id_assign: any;
 }
+
+export interface StoreAccessStateV2 {
+  status: ReduxStatus;
+  error: any;
+  data: StoreAccessResponsePropsV2;
+}
+
+export interface StoreAccessResponsePropsV2 {
+  meta: metaStoreAccessProps;
+  data: StoreAccessPropsV2;
+  message: string;
+}
+
+export interface StoreAccessPropsV2 {
+  id: number;
+  user_merchant_id: number;
+  user_name: string;
+  merchant_id: number;
+  is_active: boolean;
+  data_store: StoreAccessDetailProps[];
+}
+
+export interface StoreAccessPropsV3 {
+  id: number;
+  user_merchant_id: number;
+  user_name: string;
+  merchant_id: number;
+  is_active: boolean;
+  data_store: StoreAccessDetailProps[];
+}

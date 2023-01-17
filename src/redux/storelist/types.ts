@@ -94,3 +94,15 @@ export interface ProductStoresPropsViewPage {
   product_name: string;
   product_store_qr_code: string;
 }
+
+export interface NewStoreState {
+  status: ReduxStatus;
+  error: any;
+  data: CreateStoreResponseProps;
+}
+
+export interface CreateStoreResponseProps {
+  meta: StoreListProps;
+  data: any;
+  message: string;
+}
