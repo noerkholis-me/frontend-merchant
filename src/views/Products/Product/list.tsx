@@ -42,6 +42,10 @@ const ProductList = () => {
       name: "Nama Produk",
       selector: (row: any) => row.product_name,
       sortable: true,
+      width: "20vw",
+      height: "20px",
+      wrap: true,
+      style: { padding: "15px" },
     },
     {
       name: "No. SKU",
@@ -56,11 +60,17 @@ const ProductList = () => {
           : "Additional";
       },
       sortable: true,
+      width: "6vw",
     },
     {
       name: "Kategori",
-      selector: (row: any) => row && row.category && row.category.category_name ? row.category.category_name : "-",
+      selector: (row: any) =>
+        row && row.category && row.category.category_name
+          ? row.category.category_name
+          : "-",
       sortable: true,
+      width: "10vw",
+      wrap: true,
     },
     {
       name: "Harga",
@@ -81,6 +91,7 @@ const ProductList = () => {
           />
         );
       },
+      width: "5vw",
     },
     {
       name: "Customizable",
@@ -94,6 +105,7 @@ const ProductList = () => {
           />
         );
       },
+      width: "10vw",
     },
     {
       name: "Action",
@@ -108,19 +120,13 @@ const ProductList = () => {
           >
             {checkPermission("Product", "is_edit") && (
               <Link to={`/products/product/${item.product_id}/update`}>
-                <IconButton
-                  aria-label="edit"
-                  color="primary"
-                >
+                <IconButton aria-label="edit" color="primary">
                   <Edit />
                 </IconButton>
               </Link>
             )}
             <Link to={`/products/product/view/${item.product_id}`}>
-              <IconButton
-                aria-label="detail"
-                color="warning"
-              >
+              <IconButton aria-label="detail" color="warning">
                 <Search />
               </IconButton>
             </Link>
