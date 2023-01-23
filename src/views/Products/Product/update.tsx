@@ -70,28 +70,28 @@ const ProductUpdate = () => {
     false,
     false,
   ]);
-  const [images, setImages] = React.useState([
-    {
-      file: "",
-      main: true,
-    },
-    {
-      file: "",
-      main: false,
-    },
-    {
-      file: "",
-      main: false,
-    },
-    {
-      file: "",
-      main: false,
-    },
-    {
-      file: "",
-      main: false,
-    },
-  ]);
+  // const [images, setImages] = React.useState([
+  //   {
+  //     file: "",
+  //     main: true,
+  //   },
+  //   {
+  //     file: "",
+  //     main: false,
+  //   },
+  //   {
+  //     file: "",
+  //     main: false,
+  //   },
+  //   {
+  //     file: "",
+  //     main: false,
+  //   },
+  //   {
+  //     file: "",
+  //     main: false,
+  //   },
+  // ]);
 
   const [payload, setPayload] = React.useState<CreateProductTypes>({
     product_name: "",
@@ -338,6 +338,10 @@ const ProductUpdate = () => {
 
   const canGoToStepTwo = () => {
     setFirstStep(true);
+    setPayload({
+      ...payload,
+      product_detail: { ...payload.product_detail, product_image_1: "" },
+    });
     if (
       payload.product_name &&
       payload.product_name.length <= 50 &&
@@ -353,6 +357,7 @@ const ProductUpdate = () => {
 
     return false;
   };
+
   const canGotoStepThree = () => {
     if (activeTab === 1) {
       setSecondStep(true);
@@ -367,6 +372,7 @@ const ProductUpdate = () => {
 
     return false;
   };
+
   const canSubmit = () => {
     if (activeTab === 2) {
       setLastStep(true);
@@ -459,6 +465,14 @@ const ProductUpdate = () => {
     setTimeout(() => {
       navigate(`/products/store-product/${id}/assign`);
     }, 1000);
+  };
+
+  const handledeleteImage = (key: any) => {
+    let payloadData: any = { ...payload };
+    if (payloadData && payloadData.product_detail) {
+      payloadData.product_detail[key] = "";
+    }
+    setPayload(payloadData);
   };
 
   React.useEffect(() => {
@@ -995,9 +1009,10 @@ const ProductUpdate = () => {
                     Masukan foto produk dengan dimensi maks. 1000x1000 pixel &
                     ukuran file maksimal 512KB
                   </NormalText>
-                  <Grid container>
+                  <Grid container margin={"10px 0 0 0"}>
                     <Grid xs={4} sm={6} md={1.5}>
                       <ImageUpload
+                        key={Date.now()}
                         loading={loadingImg[0]}
                         main={true}
                         file={payload.product_detail.product_image_main}
@@ -1008,10 +1023,13 @@ const ProductUpdate = () => {
                             index: 0,
                           });
                         }}
+                        handleDeleteImage={handledeleteImage}
+                        keyTarget="product_image_main"
                       />
                     </Grid>
                     <Grid xs={4} sm={6} md={1.5}>
                       <ImageUpload
+                        key={Date.now()}
                         loading={loadingImg[1]}
                         main={false}
                         file={payload.product_detail.product_image_1}
@@ -1022,10 +1040,13 @@ const ProductUpdate = () => {
                             index: 1,
                           });
                         }}
+                        handleDeleteImage={handledeleteImage}
+                        keyTarget="product_image_1"
                       />
                     </Grid>
                     <Grid xs={4} sm={6} md={1.5}>
                       <ImageUpload
+                        key={Date.now()}
                         loading={loadingImg[2]}
                         main={false}
                         file={payload.product_detail.product_image_2}
@@ -1036,10 +1057,13 @@ const ProductUpdate = () => {
                             index: 2,
                           });
                         }}
+                        handleDeleteImage={handledeleteImage}
+                        keyTarget="product_image_2"
                       />
                     </Grid>
                     <Grid xs={4} sm={6} md={1.5}>
                       <ImageUpload
+                        key={Date.now()}
                         loading={loadingImg[3]}
                         main={false}
                         file={payload.product_detail.product_image_3}
@@ -1050,10 +1074,13 @@ const ProductUpdate = () => {
                             index: 3,
                           });
                         }}
+                        handleDeleteImage={handledeleteImage}
+                        keyTarget="product_image_3"
                       />
                     </Grid>
                     <Grid xs={4} sm={6} md={1.5}>
                       <ImageUpload
+                        key={Date.now()}
                         loading={loadingImg[4]}
                         main={false}
                         file={payload.product_detail.product_image_4}
@@ -1064,6 +1091,8 @@ const ProductUpdate = () => {
                             index: 4,
                           });
                         }}
+                        handleDeleteImage={handledeleteImage}
+                        keyTarget="product_image_4"
                       />
                     </Grid>
                   </Grid>
