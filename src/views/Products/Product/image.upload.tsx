@@ -1,37 +1,69 @@
-import styled from 'styled-components';
-import AddImage from 'src/assets/media/icons/ic-add-image.svg';
-import { CircularProgress } from '@mui/material';
+import styled from "styled-components";
+import AddImage from "src/assets/media/icons/ic-add-image.svg";
+import { CircularProgress } from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 interface Props {
   main: boolean;
   file: any;
   onChange: any;
   loading?: boolean;
+  handleDeleteImage?: any;
+  keyTarget?: any;
 }
 
-const ImageUpload = ({ main, file, onChange, loading }: Props) => {
+const ImageUpload = ({
+  main,
+  file,
+  onChange,
+  loading,
+  handleDeleteImage,
+  keyTarget,
+}: Props) => {
   return (
     <Wrapper>
+      {file ? (
+        <a
+          style={{
+            position: "absolute",
+            top: "0",
+            right: "0",
+            display: "block",
+            cursor: "pointer",
+            padding: "5px",
+            background: "#ffffff",
+            borderRadius: "50%",
+            border: "2px dashed #808080",
+            zIndex: "10000",
+          }}
+          onClick={() => {
+            handleDeleteImage(keyTarget);
+          }}
+        >
+          <DeleteIcon />
+        </a>
+      ) : null}
+
       <Button>
         {file ? (
           <img
-            style={{ width: '100px', height: '100px' }}
+            style={{ width: "100px", height: "100px" }}
             src={file}
-            alt={''}
+            alt={""}
           />
         ) : loading ? (
           <CircularProgress size={15} />
         ) : (
           <img
-            alt={''}
-            style={{ width: '30px', height: '30px' }}
+            alt={""}
+            style={{ width: "30px", height: "30px" }}
             src={AddImage}
           />
         )}
         <StyledInput
-          type={'file'}
+          type={"file"}
           onChange={onChange}
-          accept={'image/*'}
+          accept={"image/*"}
         ></StyledInput>
         {main && (
           <TextWrapper>

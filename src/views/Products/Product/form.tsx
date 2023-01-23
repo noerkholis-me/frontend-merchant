@@ -16,7 +16,7 @@ import { SubCategoryData } from "src/redux/subCategory";
 import { SubCategoryData as SubCategoryLv3Data } from "src/redux/subCategoryLevel3";
 import { getBrand, BrandData } from "src/redux/brands";
 import { createNewProducts, CreateProductTypes } from "src/redux/products";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import useRedux from "src/redux/useRedux";
 import { uploadImage } from "src/helper/uploadFile";
 import { Tab, TabPanel, TabsList } from "src/components/Tabs";
@@ -25,7 +25,6 @@ import { onlyAlphaNumeric } from "src/helper/generalFunction";
 import Dialog from "src/components/Modal/dialog";
 import { IconX } from "@tabler/icons";
 import { discounttypes } from "src/constants/general";
-import { getAllStore } from "src/redux/storelist";
 import {
   assignProductStore,
   CreateProductStoreTypes,
@@ -52,7 +51,7 @@ const ProductForm = () => {
   const [firstStep, setFirstStep] = React.useState(false);
   const [secondStep, setSecondStep] = React.useState(false);
   const [lastStep, setLastStep] = React.useState(false);
-  const [uploaded, setUploaded] = React.useState("");
+  //const [uploaded, setUploaded] = React.useState("");
   const [categories, setCategories] = React.useState<CategoryData[]>();
   const [subCategories, setSubCategories] = React.useState<SubCategoryData[]>();
   const [subsCategories, setSubsCategories] =
@@ -65,27 +64,13 @@ const ProductForm = () => {
     false,
     false,
   ]);
+
   const [images, setImages] = React.useState([
-    {
-      file: "",
-      main: true,
-    },
-    {
-      file: "",
-      main: false,
-    },
-    {
-      file: "",
-      main: false,
-    },
-    {
-      file: "",
-      main: false,
-    },
-    {
-      file: "",
-      main: false,
-    },
+    { id: 1, file: "", main: true },
+    { id: 2, file: "", main: false },
+    { id: 3, file: "", main: false },
+    { id: 4, file: "", main: false },
+    { id: 5, file: "", main: false },
   ]);
 
   const [payload, setPayload] = React.useState<CreateProductTypes>({
@@ -177,6 +162,21 @@ const ProductForm = () => {
     setTimeout(() => {
       navigate("/products/product/list");
     }, 1000);
+  };
+
+  const handledeleteImage = (key: any) => {
+    setImages(
+      images.map((image) => {
+        if (image.id === key) {
+          return {
+            ...image,
+            file: "",
+          };
+        } else {
+          return image;
+        }
+      })
+    );
   };
 
   const handleSubmit = () => {
@@ -946,11 +946,12 @@ const ProductForm = () => {
                       terisi
                     </NormalText>
                   )} */}
-                  <Grid container>
+                  <Grid container margin={"10px 0 0 0"}>
                     {images &&
                       images.map((item, index) => (
                         <Grid key={`images-${index}`} xs={4} sm={6} md={1.5}>
                           <ImageUpload
+                            key={Date.now() || ""}
                             loading={loadingImg[index]}
                             main={item.main}
                             file={item.file}
@@ -964,6 +965,8 @@ const ProductForm = () => {
                                 );
                               }
                             }}
+                            handleDeleteImage={handledeleteImage}
+                            keyTarget={item.id}
                           />
                         </Grid>
                       ))}
