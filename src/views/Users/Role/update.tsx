@@ -52,14 +52,14 @@ const UpdateRolePage = () => {
   const [selectAll, setSelectAll] = React.useState<boolean[]>([]);
 
   const checkFeaturesEmpty = () => {
-    if (features.find(
-      (x) => x.is_view || x.is_add || x.is_edit || x.is_delete
-    )) {
-      setFeaturesEmpty(false)
-      return false
+    if (
+      features.find((x) => x.is_view || x.is_add || x.is_edit || x.is_delete)
+    ) {
+      setFeaturesEmpty(false);
+      return false;
     } else {
-      setFeaturesEmpty(true)
-      return true
+      setFeaturesEmpty(true);
+      return true;
     }
   };
 
@@ -202,8 +202,8 @@ const UpdateRolePage = () => {
               payload.name === ""
                 ? "Wajib diisi"
                 : payload.name.length > 50
-                  ? "Maks 50 karakter nama role"
-                  : ""
+                ? "Maks 50 karakter nama role"
+                : ""
             }
             validationType={
               (submitted && !payload.name) || payload.name.length > 50
@@ -221,12 +221,12 @@ const UpdateRolePage = () => {
               payload.description === ""
                 ? "Wajib diisi"
                 : payload.description.length > 100
-                  ? "Maks 100 karakter deskripsi singkat "
-                  : ""
+                ? "Maks 100 karakter deskripsi singkat "
+                : ""
             }
             validationType={
               (submitted && !payload.description) ||
-                payload.description.length > 100
+              payload.description.length > 100
                 ? "ERROR"
                 : ""
             }
@@ -275,19 +275,21 @@ const UpdateRolePage = () => {
                         }}
                       >
                         <TableCell component="th" scope="row">
-                          {row.feature_name}
+                          {row.feature_name === "Transaction"
+                            ? "Balance"
+                            : row.feature_name}
                         </TableCell>
                         <TableCell align="right">
                           <Checkbox
                             checked={
                               row.is_add &&
-                                row.is_delete &&
-                                row.is_edit &&
-                                row.is_view
+                              row.is_delete &&
+                              row.is_edit &&
+                              row.is_view
                                 ? true
                                 : selectAll[index]
-                                  ? selectAll[index]
-                                  : false
+                                ? selectAll[index]
+                                : false
                             }
                             onClick={() => {
                               let temp = [...features];
@@ -366,17 +368,20 @@ const UpdateRolePage = () => {
           >
             Batal
           </Button>
-          <Button variant={"primary"} onClick={() => {
-            if (payload.is_cashier) {
-              handleSubmit()
-            } else {
-              if (!checkFeaturesEmpty()) {
-                handleSubmit()
+          <Button
+            variant={"primary"}
+            onClick={() => {
+              if (payload.is_cashier) {
+                handleSubmit();
               } else {
-                toast.warning('Silahkan cek kembali inputan anda')
+                if (!checkFeaturesEmpty()) {
+                  handleSubmit();
+                } else {
+                  toast.warning("Silahkan cek kembali inputan anda");
+                }
               }
-            }
-          }}>
+            }}
+          >
             Simpan
           </Button>
         </Box>
