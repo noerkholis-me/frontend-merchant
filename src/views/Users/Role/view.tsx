@@ -139,7 +139,9 @@ const ViewRolePage = () => {
                       sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
                     >
                       <TableCell component="th" scope="row">
-                        {row.feature_name}
+                        {row.feature_name === "Transaction"
+                          ? "Balance"
+                          : row.feature_name}
                       </TableCell>
                       <TableCell align="right">
                         <Checkbox
