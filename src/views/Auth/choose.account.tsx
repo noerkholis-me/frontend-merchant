@@ -51,6 +51,12 @@ const ChooseAccount = () => {
           setIsLoginFailed(true);
           if (res.error.response) {
             setErrorMessage(res.error.response.data.message);
+            if (
+              res.error.response.data.message ===
+              "Email dan id yang anda masukkan tidak ditemukan!"
+            ) {
+              toast.error("Akun Anda belum aktif, aktifkan terlebih dahulu");
+            }
           } else {
             toast.error(res.error.message);
           }

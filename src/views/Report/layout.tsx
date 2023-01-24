@@ -1,10 +1,10 @@
-import { ReactNode } from 'react';
-import { styled } from '@mui/system';
-import TabsUnstyled from '@mui/base/TabsUnstyled';
-import { Tab, TabsList, TabPanel } from 'src/components/Tabs';
-import { Box } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
-import checkPermission from 'src/helper/checkPermission';
+import { ReactNode } from "react";
+import { styled } from "@mui/system";
+import TabsUnstyled from "@mui/base/TabsUnstyled";
+import { Tab, TabsList, TabPanel } from "src/components/Tabs";
+import { Box } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import checkPermission from "src/helper/checkPermission";
 
 interface Props {
   onFirstClick?: () => void;
@@ -18,20 +18,20 @@ const OrderGroups = ({ tabActive, children }: Props) => {
   const navigate = useNavigate();
   return (
     <TabsUnstyled defaultValue={tabActive}>
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+      <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
         <TabsList>
-          {checkPermission('Report Order', 'is_view') && (
-            <Tab value={0} onClick={() => navigate('/report/order')}>
+          {checkPermission("Report Order", "is_view") && (
+            <Tab value={0} onClick={() => navigate("/report/order")}>
               Laporan Order
             </Tab>
           )}
-          {checkPermission('Transaction', 'is_view') && (
-            <Tab value={1} onClick={() => navigate('/report/transaction')}>
-              Laporan Transaksi
+          {checkPermission("Transaction", "is_view") && (
+            <Tab value={1} onClick={() => navigate("/report/transaction")}>
+              Laporan Saldo
             </Tab>
           )}
-          {checkPermission('Cashier Closing History', 'is_view') && (
-            <Tab value={2} onClick={() => navigate('/report/closing-kasir')}>
+          {checkPermission("Cashier Closing History", "is_view") && (
+            <Tab value={2} onClick={() => navigate("/report/closing-kasir")}>
               Closing Kasir
             </Tab>
           )}

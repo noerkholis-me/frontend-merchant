@@ -144,8 +144,18 @@ const FeeSettingPage = () => {
     let form: CreateFeeSettingTypes = {
       platform_fee_type: "",
       payment_fee_type: payload.payment_fee_type,
-      tax: Number(payload.tax),
-      service: Number(payload.service),
+      tax:
+        Number(payload.tax) > 100
+          ? 100
+          : Number(payload.tax) < 0
+          ? 0
+          : Number(payload.tax),
+      service:
+        Number(payload.service) > 100
+          ? 100
+          : Number(payload.service) < 0
+          ? 0
+          : Number(payload.service),
       updated_by: user ?? "",
       user_type: "user_merchant",
       store_id:
@@ -243,7 +253,7 @@ const FeeSettingPage = () => {
             <div style={{ width: "20%" }}>
               <TextField
                 placeholder="Contoh 11% untuk field pajak"
-                type={"text"}
+                type={"number"}
                 disabled={!permissionUpdate}
                 label={
                   <Stack direction={"row"} alignItems={"center"} spacing={2}>
@@ -261,17 +271,24 @@ const FeeSettingPage = () => {
                   </Stack>
                 }
                 value={payload.tax}
-                onChange={(event: any) =>
+                onChange={(event: any) => {
+                  let val = Number(event.target.value);
+                  if (Number(val) > 100) {
+                    val = 100;
+                  }
+                  if (Number(val) < 0) {
+                    val = 0;
+                  }
                   setPayload({
                     ...payload,
-                    tax: event.target.value,
-                  })
-                }
+                    tax: val.toString(),
+                  });
+                }}
               />
             </div>
             <div style={{ width: "20%" }}>
               <TextField
-                type={"text"}
+                type={"number"}
                 disabled={!permissionUpdate}
                 label={
                   <Stack direction={"row"} alignItems={"center"} spacing={2}>
@@ -290,12 +307,19 @@ const FeeSettingPage = () => {
                   </Stack>
                 }
                 value={payload.service}
-                onChange={(event: any) =>
+                onChange={(event: any) => {
+                  let val = Number(event.target.value);
+                  if (Number(val) > 100) {
+                    val = 100;
+                  }
+                  if (Number(val) < 0) {
+                    val = 0;
+                  }
                   setPayload({
                     ...payload,
-                    service: event.target.value,
-                  })
-                }
+                    service: val.toString(),
+                  });
+                }}
                 placeholder="Contoh 2% untuk field layanan"
               />
             </div>
