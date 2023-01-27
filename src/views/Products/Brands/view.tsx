@@ -13,6 +13,7 @@ import {
 import { NormalText } from "src/components/styled/text.styled";
 import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
 import TextField from "src/components/Inputs/TextField";
+import NoPhoto from "src/assets/media/images/NoPhotoList.svg";
 
 interface RouteState {
   data: any;
@@ -91,10 +92,10 @@ const AddBrandPage = () => {
                   margin={"0 0 5px 0"}
                   fontSize={"14px"}
                 >
-                  Gambar Web *
+                  Gambar Web
                 </NormalText>
                 <img
-                  src={dataAdd.iconWeb}
+                  src={dataAdd.iconWeb ? dataAdd.iconWeb : IconSandboxSmall}
                   style={{ height: 200, width: 200 }}
                   className="brand-image"
                   alt="image brand"
@@ -107,10 +108,12 @@ const AddBrandPage = () => {
                   margin={"0 0 5px 0"}
                   fontSize={"14px"}
                 >
-                  Gambar Mobile *
+                  Gambar Mobile
                 </NormalText>
                 <img
-                  src={dataAdd.iconMobile}
+                  src={
+                    dataAdd.iconMobile ? dataAdd.iconMobile : IconSandboxSmall
+                  }
                   style={{ height: 150, width: 150 }}
                   className="brand-image"
                   alt="image brand"
@@ -133,10 +136,10 @@ const AddBrandPage = () => {
                   margin={"0 0 5px 0"}
                   fontSize={"14px"}
                 >
-                  Gambar Web *
+                  Gambar Web
                 </NormalText>
                 <img
-                  src={dataAdd.imageWeb}
+                  src={dataAdd.imageWeb ? dataAdd.imageWeb : NoPhoto}
                   style={{ height: 120, width: 220 }}
                   className="brand-image"
                   alt="image brand"
@@ -149,10 +152,10 @@ const AddBrandPage = () => {
                   margin={"0 0 5px 0"}
                   fontSize={"14px"}
                 >
-                  Gambar Mobile *
+                  Gambar Mobile
                 </NormalText>
                 <img
-                  src={dataAdd.imageMobile}
+                  src={dataAdd.imageMobile ? dataAdd.imageMobile : NoPhoto}
                   style={{ height: 100, width: 200 }}
                   className="brand-image"
                   alt="image brand"
