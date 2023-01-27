@@ -1,23 +1,23 @@
-import { useState } from 'react';
-import { Stack } from '../../../components/styled/layout.styled';
-import { useNavigate, useLocation } from 'react-router-dom';
-import MerchantLayout from 'src/components/Layouts/MerchantLayout';
-import styles from './styles';
+import { useState } from "react";
+import { Stack } from "../../../components/styled/layout.styled";
+import { useNavigate, useLocation } from "react-router-dom";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import styles from "./styles";
 import {
   Box,
   Button as ButtonMUI,
   FormHelperText,
   Switch,
   CircularProgress,
-} from '@mui/material';
-import { NormalText } from 'src/components/styled/text.styled';
-import TextField from 'src/components/Inputs/TextField';
-import { createBrand, updateBrand } from 'src/redux/brands';
-import useRedux from 'src/redux/useRedux';
-import { CreateBrandTypes } from 'src/redux/brands';
-import { uploadImage } from 'src/helper/uploadFile';
-import ConfirmationModal from 'src/components/Modal/confirmation';
-import styled from 'styled-components';
+} from "@mui/material";
+import { NormalText } from "src/components/styled/text.styled";
+import TextField from "src/components/Inputs/TextField";
+import { createBrand, updateBrand } from "src/redux/brands";
+import useRedux from "src/redux/useRedux";
+import { CreateBrandTypes } from "src/redux/brands";
+import { uploadImage } from "src/helper/uploadFile";
+import ConfirmationModal from "src/components/Modal/confirmation";
+import styled from "styled-components";
 
 interface RouteState {
   data: any;
@@ -47,12 +47,12 @@ const AddBrandPage = () => {
   const location = useLocation();
   let { data, statusUrl } = location.state as RouteState;
   const [openModal, setOpenModal] = useState(false);
-  const [statusModal, setStatusModal] = useState('');
+  const [statusModal, setStatusModal] = useState("");
   const [imagePayload, setImagePayload] = useState({
-    icon_web: '',
-    icon_mobile: '',
-    imageWeb: '',
-    imageMobile: '',
+    icon_web: "",
+    icon_mobile: "",
+    imageWeb: "",
+    imageMobile: "",
   });
   const [loadingImg, setLoadingImg] = useState({
     icon_web: false,
@@ -61,25 +61,25 @@ const AddBrandPage = () => {
     imageMobile: false,
   });
   const [dataAdd, setDataAdd] = useState({
-    name: statusUrl === 'edit' ? data?.brand_name ?? '' : '',
-    imageWeb: statusUrl === 'edit' ? data?.image_web ?? '' : '',
-    imageMobile: statusUrl === 'edit' ? data?.image_mobile ?? '' : '',
-    icon_mobile: statusUrl === 'edit' ? data?.icon_mobile ?? '' : '',
-    icon_web: statusUrl === 'edit' ? data?.icon_mobile ?? '' : '',
-    status: statusUrl === 'edit' ? data?.is_active : false,
-    brandType: statusUrl === 'edit' ? data?.brand_type : '',
-    brandDescription: statusUrl === 'edit' ? data?.brand_description : '',
+    name: statusUrl === "edit" ? data?.brand_name ?? "" : "",
+    imageWeb: statusUrl === "edit" ? data?.image_web ?? "" : "",
+    imageMobile: statusUrl === "edit" ? data?.image_mobile ?? "" : "",
+    icon_mobile: statusUrl === "edit" ? data?.icon_mobile ?? "" : "",
+    icon_web: statusUrl === "edit" ? data?.icon_mobile ?? "" : "",
+    status: statusUrl === "edit" ? data?.is_active : false,
+    brandType: statusUrl === "edit" ? data?.brand_type : "",
+    brandDescription: statusUrl === "edit" ? data?.brand_description : "",
   });
   const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({
-    name: '',
-    imageWeb: '',
-    imageMobile: '',
-    status: '',
-    brand_type: '',
-    brand_description: '',
-    icon_web: '',
-    icon_mobile: '',
+    name: "",
+    imageWeb: "",
+    imageMobile: "",
+    status: "",
+    brand_type: "",
+    brand_description: "",
+    icon_web: "",
+    icon_mobile: "",
   });
 
   const {
@@ -89,7 +89,7 @@ const AddBrandPage = () => {
 
   const handleEditBrand = () => {
     let dataObject: CreateBrandTypes = {
-      id: data?.id ?? '',
+      id: data?.id ?? "",
       brand_name: dataAdd.name,
       brand_description: dataAdd.brandDescription,
       brand_type: dataAdd.brandType,
@@ -103,19 +103,19 @@ const AddBrandPage = () => {
     thunkDispatch(updateBrand(dataObject))
       .unwrap()
       .then((res) => {
-        if (res && res.status == 'success') {
+        if (res && res.status == "success") {
           setLoading(false);
           setOpenModal(true);
-          setStatusModal('success');
+          setStatusModal("success");
         } else {
           setLoading(false);
           setOpenModal(true);
-          setStatusModal('failed');
+          setStatusModal("failed");
         }
       })
       .catch((err) => {
         setLoading(false);
-        setStatusModal('failed');
+        setStatusModal("failed");
         setOpenModal(true);
         console.error(err);
       });
@@ -125,7 +125,7 @@ const AddBrandPage = () => {
 
   const handleAddNewBrand = () => {
     let dataObject = {
-      id: '',
+      id: "",
       brand_name: dataAdd.name,
       is_active: dataAdd.status,
       brand_type: dataAdd.brandType,
@@ -139,19 +139,19 @@ const AddBrandPage = () => {
     thunkDispatch(createBrand(dataObject))
       .unwrap()
       .then((res) => {
-        if (res && res.status == 'success') {
+        if (res && res.status == "success") {
           setLoading(false);
           setOpenModal(true);
-          setStatusModal('success');
+          setStatusModal("success");
         } else {
           setLoading(false);
           setOpenModal(true);
-          setStatusModal('failed');
+          setStatusModal("failed");
         }
       })
       .catch((err) => {
         setLoading(false);
-        setStatusModal('failed');
+        setStatusModal("failed");
         setOpenModal(true);
         console.error(err);
       });
@@ -165,56 +165,48 @@ const AddBrandPage = () => {
       dataAdd.name.length > 50 ||
       !dataAdd.brandType ||
       dataAdd.brandType.length > 50 ||
-      !dataAdd.brandDescription ||
-      !dataAdd.imageWeb ||
-      !dataAdd.imageMobile ||
-      !dataAdd.icon_web ||
-      !dataAdd.icon_mobile
+      !dataAdd.brandDescription
     ) {
       setErrorValidasi({
         ...errorValidasi,
         name: !dataAdd.name
-          ? 'Nama Brand Wajib Diisi'
+          ? "Nama Brand Wajib Diisi"
           : dataAdd.name.length > 50
-          ? 'Maksimum karakter untuk nama brand adalah 50 karakter'
-          : '',
-        imageWeb: !dataAdd.imageWeb ? 'Banner Web Wajib Diisi' : '',
-        imageMobile: !dataAdd.imageMobile ? 'Banner Mobile Wajib Diisi' : '',
-        icon_web: !dataAdd.icon_web ? 'Ikon Web Wajib Diisi' : '',
-        icon_mobile: !dataAdd.icon_mobile ? 'Ikon Mobile Wajib Diisi' : '',
+          ? "Maksimum karakter untuk nama brand adalah 50 karakter"
+          : "",
         brand_type: !dataAdd.brandType
-          ? 'Tipe Brand Wajib Diisi'
+          ? "Tipe Brand Wajib Diisi"
           : dataAdd.brandType.length > 50
-          ? 'Maksimum karakter untuk tipe brand adalah 50 karakter'
-          : '',
+          ? "Maksimum karakter untuk tipe brand adalah 50 karakter"
+          : "",
         brand_description: !dataAdd.brandDescription
-          ? 'Deskripsi Brand Wajib Diisi'
+          ? "Deskripsi Brand Wajib Diisi"
           : dataAdd.brandDescription.length > 50
-          ? 'Maksimum karakter untuk deskripsi singkat adalah 50 karakter'
-          : '',
+          ? "Maksimum karakter untuk deskripsi singkat adalah 50 karakter"
+          : "",
       });
     } else if (dataAdd.brandDescription.length > 50) {
       setErrorValidasi({
         ...errorValidasi,
-        name: '',
-        imageWeb: '',
+        name: "",
+        imageWeb: "",
         brand_description:
-          'Maksimum karakter untuk deskripsi singkat adalah 50 karakter',
-        imageMobile: '',
-        icon_web: '',
-        icon_mobile: '',
+          "Maksimum karakter untuk deskripsi singkat adalah 50 karakter",
+        imageMobile: "",
+        icon_web: "",
+        icon_mobile: "",
       });
     } else {
       setErrorValidasi({
         ...errorValidasi,
-        name: '',
-        imageWeb: '',
-        imageMobile: '',
-        icon_web: '',
-        icon_mobile: '',
-        status: '',
+        name: "",
+        imageWeb: "",
+        imageMobile: "",
+        icon_web: "",
+        icon_mobile: "",
+        status: "",
       });
-      statusUrl === 'edit' ? handleEditBrand() : handleAddNewBrand();
+      statusUrl === "edit" ? handleEditBrand() : handleAddNewBrand();
     }
   };
 
@@ -224,9 +216,9 @@ const AddBrandPage = () => {
       ...loadingImg,
       [typeName]: true,
     });
-    formdata.append('image_count', '1');
-    formdata.append('image-1', file);
-    await uploadImage(formdata, 'brand')
+    formdata.append("image_count", "1");
+    formdata.append("image-1", file);
+    await uploadImage(formdata, "brand")
       .then((res) => {
         if (res.status === 200) {
           setLoadingImg({
@@ -235,7 +227,7 @@ const AddBrandPage = () => {
           });
           setDataAdd({
             ...dataAdd,
-            [typeName]: res.data.data['image-1'],
+            [typeName]: res.data.data["image-1"],
           });
         }
         setLoadingImg({
@@ -251,7 +243,7 @@ const AddBrandPage = () => {
         console.error(err);
         setErrorValidasi({
           ...errorValidasi,
-          [typeName]: 'Gagal mengupload image',
+          [typeName]: "Gagal mengupload image",
         });
       });
   };
@@ -268,19 +260,19 @@ const AddBrandPage = () => {
         var ValidHeight = 0;
         var ValidWidth = 0;
         switch (data) {
-          case 'imageWeb':
+          case "imageWeb":
             ValidHeight = 1080;
             ValidWidth = 1755;
             break;
-          case 'imageMobile':
+          case "imageMobile":
             ValidHeight = 540;
             ValidWidth = 960;
             break;
-          case 'icon_web':
+          case "icon_web":
             ValidHeight = 1000;
             ValidWidth = 1000;
             break;
-          case 'icon_mobile':
+          case "icon_mobile":
             ValidHeight = 300;
             ValidWidth = 300;
             break;
@@ -293,8 +285,8 @@ const AddBrandPage = () => {
           });
         } else {
           handleUploadFile(imageName, data).then((r) => {
-            console.info('OK', r);
-            console.info('Name', data);
+            console.info("OK", r);
+            console.info("Name", data);
           });
 
           setImagePayload({
@@ -303,7 +295,7 @@ const AddBrandPage = () => {
           });
           setErrorValidasi({
             ...errorValidasi,
-            [data]: '',
+            [data]: "",
           });
         }
       };
@@ -316,21 +308,21 @@ const AddBrandPage = () => {
         open={openModal}
         handleClose={() => setOpenModal(false)}
         handleConfirm={() =>
-          statusModal === 'success'
-            ? navigate('/products/brands')
+          statusModal === "success"
+            ? navigate("/products/brands")
             : setOpenModal(!openModal)
         }
-        title={statusModal === 'success' ? 'Sukses' : 'Gagal'}
+        title={statusModal === "success" ? "Sukses" : "Gagal"}
         description={
-          statusModal === 'success'
-            ? statusUrl === 'edit'
-              ? 'Berhasil mengupdate brand'
-              : 'Berhasil menambahkan brand baru'
+          statusModal === "success"
+            ? statusUrl === "edit"
+              ? "Berhasil mengupdate brand"
+              : "Berhasil menambahkan brand baru"
             : Brand?.error?.response?.data?.message
             ? Brand.error.response.data.message
-            : statusUrl === 'edit'
-            ? 'Gagal mengupate brand, silahkan periksa kembali data anda'
-            : 'Gagal menambah brand, silahkan periksa kembali data anda'
+            : statusUrl === "edit"
+            ? "Gagal mengupate brand, silahkan periksa kembali data anda"
+            : "Gagal menambah brand, silahkan periksa kembali data anda"
         }
         hasCancel={false}
       />
@@ -338,16 +330,16 @@ const AddBrandPage = () => {
         <Box sx={styles.boxStyled}>
           <NormalText
             textAlign="start"
-            fontWeight={'bold'}
-            fontSize={'18px'}
-            margin={'0 0 20px 0'}
+            fontWeight={"bold"}
+            fontSize={"18px"}
+            margin={"0 0 20px 0"}
           >
-            {statusUrl === 'edit' ? 'Edit Brands' : 'Tambah Brands'}
+            {statusUrl === "edit" ? "Edit Brands" : "Tambah Brands"}
           </NormalText>
           <form>
             <TextField
-              type={'text'}
-              label={'Nama Brand'}
+              type={"text"}
+              label={"Nama Brand"}
               isRequired
               value={dataAdd.name}
               onChange={(event: any) =>
@@ -356,13 +348,13 @@ const AddBrandPage = () => {
                   name: event.target.value,
                 })
               }
-              validationType={errorValidasi.name ? 'ERROR' : ''}
+              validationType={errorValidasi.name ? "ERROR" : ""}
               validationText={errorValidasi.name}
               placeholder="Masukkan nama brand anda"
             />
             <TextField
-              type={'text'}
-              label={'Tipe Brand'}
+              type={"text"}
+              label={"Tipe Brand"}
               isRequired
               value={dataAdd.brandType}
               onChange={(event: any) =>
@@ -371,13 +363,13 @@ const AddBrandPage = () => {
                   brandType: event.target.value,
                 })
               }
-              validationType={errorValidasi.brand_type ? 'ERROR' : ''}
+              validationType={errorValidasi.brand_type ? "ERROR" : ""}
               validationText={errorValidasi.brand_type}
               placeholder="Masukan tipe brand anda"
             />
             <TextField
-              type={'text'}
-              label={'Deskripsi Singkat'}
+              type={"text"}
+              label={"Deskripsi Singkat"}
               isRequired
               placeholder="Masukan deskripsi singkat brand anda"
               value={dataAdd.brandDescription}
@@ -387,34 +379,34 @@ const AddBrandPage = () => {
                   brandDescription: event.target.value,
                 })
               }
-              validationType={errorValidasi.brand_description ? 'ERROR' : ''}
+              validationType={errorValidasi.brand_description ? "ERROR" : ""}
               validationText={errorValidasi.brand_description}
             />
             <NormalText
               textAlign="left"
               fontWeight="bold"
-              margin={'20px 0 5px 0'}
-              fontSize={'18px'}
+              margin={"20px 0 5px 0"}
+              fontSize={"18px"}
             >
               Ikon Brand
             </NormalText>
             <NormalText
               textAlign="left"
-              margin={'20px 0 5px 0'}
-              fontSize={'12px'}
+              margin={"20px 0 5px 0"}
+              fontSize={"12px"}
             >
-              Gambar Web *
+              Gambar Web
             </NormalText>
             <form>
               <UploadLabel
                 htmlFor="imageUploadWebBrand"
                 style={{
-                  backgroundColor: loadingImg.icon_web ? '#ccc' : '',
-                  borderColor: loadingImg.icon_web ? '#ccc' : '',
+                  backgroundColor: loadingImg.icon_web ? "#ccc" : "",
+                  borderColor: loadingImg.icon_web ? "#ccc" : "",
                 }}
               >
-                {loadingImg.icon_web ? <CircularProgress size={15} /> : null}{' '}
-                {loadingImg.icon_web ? '' : 'Pilih Gambar'}
+                {loadingImg.icon_web ? <CircularProgress size={15} /> : null}{" "}
+                {loadingImg.icon_web ? "" : "Pilih Gambar"}
               </UploadLabel>
               <input
                 accept="image/*"
@@ -422,170 +414,170 @@ const AddBrandPage = () => {
                 multiple
                 type="file"
                 onChange={(e: any) => {
-                  handleImage(e, 'icon_web').then((r: any) => {
-                    console.log('OK');
+                  handleImage(e, "icon_web").then((r: any) => {
+                    console.log("OK");
                   });
                 }}
-                style={{ display: 'none' }}
+                style={{ display: "none" }}
               />
               {dataAdd.icon_web && (
                 <img
                   src={dataAdd.icon_web}
-                  style={{ height: 200, width: 200, marginLeft: '30px' }}
+                  style={{ height: 200, width: 200, marginLeft: "30px" }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
                 />
               )}
             </form>
-            <FormHelperText style={{ color: '#1565c0' }}>
+            <FormHelperText style={{ color: "#1565c0" }}>
               Resolusi gambar maks. 1000x1000 Pixels dan ukuran file maks. 5MB
             </FormHelperText>
-            <FormHelperText style={{ color: '#f12147' }}>
+            <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.icon_web}
             </FormHelperText>
             <NormalText
               textAlign="left"
-              margin={'20px 0 5px 0'}
-              fontSize={'12px'}
+              margin={"20px 0 5px 0"}
+              fontSize={"12px"}
             >
-              Gambar Mobile *
+              Gambar Mobile
             </NormalText>
             <form>
               <UploadLabel
                 htmlFor="imageUploadMobileBrand"
                 style={{
-                  backgroundColor: loadingImg.icon_mobile ? '#ccc' : '',
-                  borderColor: loadingImg.icon_mobile ? '#ccc' : '',
+                  backgroundColor: loadingImg.icon_mobile ? "#ccc" : "",
+                  borderColor: loadingImg.icon_mobile ? "#ccc" : "",
                 }}
               >
-                {loadingImg.icon_mobile ? <CircularProgress size={15} /> : null}{' '}
-                {loadingImg.icon_mobile ? '' : 'Pilih Gambar'}
+                {loadingImg.icon_mobile ? <CircularProgress size={15} /> : null}{" "}
+                {loadingImg.icon_mobile ? "" : "Pilih Gambar"}
               </UploadLabel>
               <input
                 accept="image/*"
                 id="imageUploadMobileBrand"
                 multiple
                 type="file"
-                style={{ display: 'none' }}
+                style={{ display: "none" }}
                 onChange={(e: any) => {
-                  handleImage(e, 'icon_mobile').then((r: any) => {
-                    console.log('Ok');
+                  handleImage(e, "icon_mobile").then((r: any) => {
+                    console.log("Ok");
                   });
                 }}
               />
               {dataAdd.icon_mobile && (
                 <img
                   src={dataAdd.icon_mobile}
-                  style={{ height: 200, width: 200, marginLeft: '30px' }}
+                  style={{ height: 200, width: 200, marginLeft: "30px" }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
                 />
               )}
             </form>
-            <FormHelperText style={{ color: '#1565c0' }}>
+            <FormHelperText style={{ color: "#1565c0" }}>
               Resolusi gambar maks. 300x300 Pixels dan ukuran file maks. 5MB
             </FormHelperText>
-            <FormHelperText style={{ color: '#f12147' }}>
+            <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.icon_mobile}
             </FormHelperText>
             <NormalText
               textAlign="left"
               fontWeight="bold"
-              margin={'20px 0 5px 0'}
-              fontSize={'18px'}
+              margin={"20px 0 5px 0"}
+              fontSize={"18px"}
             >
               Banner Brand
             </NormalText>
             <NormalText
               textAlign="left"
-              margin={'20px 0 5px 0'}
-              fontSize={'12px'}
+              margin={"20px 0 5px 0"}
+              fontSize={"12px"}
             >
-              Gambar Web *
+              Gambar Web
             </NormalText>
             <form>
               <UploadLabel
                 htmlFor="imageUploadWebBanner"
                 style={{
-                  backgroundColor: loadingImg.imageWeb ? '#ccc' : '',
-                  borderColor: loadingImg.imageWeb ? '#ccc' : '',
+                  backgroundColor: loadingImg.imageWeb ? "#ccc" : "",
+                  borderColor: loadingImg.imageWeb ? "#ccc" : "",
                 }}
               >
-                {loadingImg.imageWeb ? <CircularProgress size={15} /> : null}{' '}
-                {loadingImg.imageWeb ? '' : 'Pilih Gambar'}
+                {loadingImg.imageWeb ? <CircularProgress size={15} /> : null}{" "}
+                {loadingImg.imageWeb ? "" : "Pilih Gambar"}
               </UploadLabel>
               <input
                 accept="image/*"
                 id="imageUploadWebBanner"
                 multiple
                 type="file"
-                onChange={(e: any) => handleImage(e, 'imageWeb')}
-                style={{ display: 'none' }}
+                onChange={(e: any) => handleImage(e, "imageWeb")}
+                style={{ display: "none" }}
               />
               {dataAdd.imageWeb && (
                 <img
                   src={dataAdd.imageWeb}
-                  style={{ height: 130, width: 340, marginLeft: '30px' }}
+                  style={{ height: 130, width: 340, marginLeft: "30px" }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
                 />
               )}
             </form>
-            <FormHelperText style={{ color: '#1565c0' }}>
+            <FormHelperText style={{ color: "#1565c0" }}>
               Resolusi gambar maks. 1755x1080 Pixels dan ukuran file maks. 5MB
             </FormHelperText>
-            <FormHelperText style={{ color: '#f12147' }}>
+            <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imageWeb}
             </FormHelperText>
             <NormalText
               textAlign="left"
-              margin={'20px 0 5px 0'}
-              fontSize={'12px'}
+              margin={"20px 0 5px 0"}
+              fontSize={"12px"}
             >
-              Gambar Mobile *
+              Gambar Mobile
             </NormalText>
             <form>
               <UploadLabel
                 htmlFor="imageUploadMobileBanner"
                 style={{
-                  backgroundColor: loadingImg.imageMobile ? '#ccc' : '',
-                  borderColor: loadingImg.imageMobile ? '#ccc' : '',
+                  backgroundColor: loadingImg.imageMobile ? "#ccc" : "",
+                  borderColor: loadingImg.imageMobile ? "#ccc" : "",
                 }}
               >
-                {loadingImg.imageMobile ? <CircularProgress size={15} /> : null}{' '}
-                {loadingImg.imageMobile ? '' : 'Pilih Gambar'}
+                {loadingImg.imageMobile ? <CircularProgress size={15} /> : null}{" "}
+                {loadingImg.imageMobile ? "" : "Pilih Gambar"}
               </UploadLabel>
               <input
                 accept="image/*"
                 id="imageUploadMobileBanner"
                 multiple
                 type="file"
-                onChange={(e: any) => handleImage(e, 'imageMobile')}
-                style={{ display: 'none' }}
+                onChange={(e: any) => handleImage(e, "imageMobile")}
+                style={{ display: "none" }}
               />
               {dataAdd.imageMobile && (
                 <img
                   src={dataAdd.imageMobile}
-                  style={{ height: 100, width: 200, marginLeft: '30px' }}
+                  style={{ height: 100, width: 200, marginLeft: "30px" }}
                   className="brand-image"
                   alt="image brand"
                   loading="lazy"
                 />
               )}
             </form>
-            <FormHelperText style={{ color: '#1565c0' }}>
+            <FormHelperText style={{ color: "#1565c0" }}>
               Resolusi gambar maks. 960x540 Pixels dan ukuran file maks. 5MB
             </FormHelperText>
-            <FormHelperText style={{ color: '#f12147' }}>
+            <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.imageMobile}
             </FormHelperText>
             <NormalText
               textAlign="left"
-              margin={'20px 0 5px 0'}
-              fontSize={'14px'}
+              margin={"20px 0 5px 0"}
+              fontSize={"14px"}
             >
               Status *
             </NormalText>
@@ -598,13 +590,13 @@ const AddBrandPage = () => {
                 })
               }
             />
-            <FormHelperText style={{ color: '#f12147' }}>
+            <FormHelperText style={{ color: "#f12147" }}>
               {errorValidasi.status}
             </FormHelperText>
-            <Box textAlign={'start'} margin={'20px 0 0 0 '}>
+            <Box textAlign={"start"} margin={"20px 0 0 0 "}>
               <ButtonMUI
                 variant="contained"
-                onClick={() => navigate('/products/brands')}
+                onClick={() => navigate("/products/brands")}
                 sx={{ width: 100, height: 40, marginRight: 3 }}
                 color="error"
               >
