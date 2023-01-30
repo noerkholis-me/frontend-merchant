@@ -24,6 +24,7 @@ import useRedux from "src/redux/useRedux";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import checkPermission from "src/helper/checkPermission";
+import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
 
 const statusFilter = [
   {
@@ -70,7 +71,7 @@ const UserListPage = () => {
         return (
           <img
             style={{ width: "50px", height: "50px" }}
-            src={row.icon_mobile}
+            src={row.icon_mobile ? row.icon_mobile : IconSandboxSmall}
             className="brand-image"
             alt="image brand"
             loading="lazy"
@@ -156,7 +157,7 @@ const UserListPage = () => {
       offset: offset - 1,
       limit: limit,
       filter: filter,
-      isActive: status
+      isActive: status,
     };
     thunkDispatch(getBrand(dataObject))
       .unwrap()
@@ -278,13 +279,13 @@ const UserListPage = () => {
           setUpdate(false);
         }}
         hasCancel={false}
-        title={statusDel == "success" ? "Berhasil" : 'Gagal'}
+        title={statusDel == "success" ? "Berhasil" : "Gagal"}
         description={
           statusDel == "success"
             ? `Sukses ${update ? "mengubah status" : "menghapus"} brand`
             : Brand?.error?.response?.data?.message
-              ? Brand.error.response.data.message
-              : `Gagal ${update ? "mengubah status" : "menghapus"} brand`
+            ? Brand.error.response.data.message
+            : `Gagal ${update ? "mengubah status" : "menghapus"} brand`
         }
       />
       <Tables
