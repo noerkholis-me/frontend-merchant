@@ -840,7 +840,7 @@ const ProductForm = () => {
                       Harga produk wajib diisi
                     </NormalText>
                   ) : secondStep &&
-                    payload.product_detail.product_price <= 0 ? (
+                    Number(payload.product_detail.product_price) <= 0 ? (
                     <NormalText fontSize={"12px"} color={"#f12147"}>
                       Harga produk harus diatas 0
                     </NormalText>
