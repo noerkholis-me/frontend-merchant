@@ -279,9 +279,14 @@ const ProductList = () => {
           setInputByExcel(false);
         }
       })
-      .catch((err) => {
-        console.log(err);
-        toast.error(err);
+      .catch((error) => {
+        //console.error(err.response);
+        if (error) {
+          toast.error(
+            "Proses upload gagal, mohon periksa kembali inputan Anda!"
+          );
+          toast.error(error.response.data.message);
+        }
       });
   };
 
