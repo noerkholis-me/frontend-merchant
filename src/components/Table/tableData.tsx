@@ -108,7 +108,7 @@ const Tables = ({
             thirdButton && secondButton
               ? 8
               : !thirdButton && secondButton
-              ? 7
+              ? 9
               : 9
           }
         >
@@ -131,7 +131,7 @@ const Tables = ({
             thirdButton && secondButton
               ? 4
               : !thirdButton && secondButton
-              ? 5
+              ? 3
               : 3
           }
           container
@@ -140,7 +140,7 @@ const Tables = ({
             thirdButton && secondButton
               ? "space-between"
               : !thirdButton && secondButton
-              ? "space-between"
+              ? "flex-end"
               : "flex-end"
           }
           alignItems="flex-start"
@@ -152,7 +152,13 @@ const Tables = ({
             <Button
               onClick={handleAddButton}
               variant="primary"
-              width={secondButton ? "20%" : "50%"}
+              width={
+                thirdButton && secondButton
+                  ? "20%"
+                  : !thirdButton && secondButton
+                  ? "50%"
+                  : "50%"
+              }
               margin={secondButton ? "0 0px 0 0px" : "0 0 0 0"}
             >
               {titleAdd}
