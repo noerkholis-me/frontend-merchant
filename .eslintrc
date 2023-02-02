@@ -1,5 +1,7 @@
 {
   "rules": {
     "no-unused-expressions": "off"
-  }
+  },
+  "extends": ["@salesforce/eslint-config-lwc/recommended"]
+
 }
