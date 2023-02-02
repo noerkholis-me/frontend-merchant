@@ -51,7 +51,7 @@ const UserListPage = () => {
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [openModal, setOpenModal] = useState(false);
   const [idUser, setIdUser] = useState(0);
@@ -189,31 +189,31 @@ const UserListPage = () => {
     };
     type === "category"
       ? thunkDispatch(
-        updateStatusCategory(dataUpdate as UpdateStatusCategoryProps)
-      )
-        .unwrap()
-        .then((res) => {
-          if (res && res.status == "success") {
-            setUpdate(true);
-            getAll();
-            setStatusDel("success");
-            setLoading(false);
-          } else {
+          updateStatusCategory(dataUpdate as UpdateStatusCategoryProps)
+        )
+          .unwrap()
+          .then((res) => {
+            if (res && res.status == "success") {
+              setUpdate(true);
+              getAll();
+              setStatusDel("success");
+              setLoading(false);
+            } else {
+              setLoading(false);
+              setUpdate(true);
+              getAll();
+              setStatusDel("failed");
+            }
+          })
+          .catch((err) => {
             setLoading(false);
             setUpdate(true);
             getAll();
             setStatusDel("failed");
-          }
-        })
-        .catch((err) => {
-          setLoading(false);
-          setUpdate(true);
-          getAll();
-          setStatusDel("failed");
-          console.error(err);
-        })
+            console.error(err);
+          })
       : type === "subcategory"
-        ? thunkDispatch(
+      ? thunkDispatch(
           updateStatusSubCategory(dataUpdate as UpdateStatusCategoryProps)
         )
           .unwrap()
@@ -237,7 +237,7 @@ const UserListPage = () => {
             setStatusDel("failed");
             console.error(err);
           })
-        : thunkDispatch(
+      : thunkDispatch(
           updateStatusSubSubCategory(dataUpdate as UpdateStatusCategoryProps)
         )
           .unwrap()
@@ -308,8 +308,8 @@ const UserListPage = () => {
           getAll();
           setStatusDel("success");
           setLoading(false);
-        } else if (res && res.status === 'error') {
-          setMessage(res.error.response.data.message)
+        } else if (res && res.status === "error") {
+          setMessage(res.error.response.data.message);
           setOpenModal(true);
           getAll();
           setStatusDel("failed");
@@ -339,8 +339,8 @@ const UserListPage = () => {
           getAll();
           setStatusDel("success");
           setLoading(false);
-        } else if (res && res.status === 'error') {
-          setMessage(res.error.response.data.message)
+        } else if (res && res.status === "error") {
+          setMessage(res.error.response.data.message);
           setOpenModalSub(true);
           getAll();
           setStatusDel("failed");
@@ -369,8 +369,8 @@ const UserListPage = () => {
           getAll();
           setStatusDel("success");
           setLoading(false);
-        } else if (res && res.status === 'error') {
-          setMessage(res.error.response.data.message)
+        } else if (res && res.status === "error") {
+          setMessage(res.error.response.data.message);
           setOpenModalSub(true);
           getAll();
           setStatusDel("failed");
@@ -381,9 +381,8 @@ const UserListPage = () => {
         onClose();
         setLoading(false);
         setStatusDel("failed");
-      }).finally(() =>
-        setLoading(false)
-      );
+      })
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -395,235 +394,235 @@ const UserListPage = () => {
       <div>
         {row.data && row.data.subCategory && row.data.subCategory.length != 0
           ? row.data.subCategory.map((x: any, y: any) => {
-            return (
-              <>
-                <Grid
-                  container
-                  spacing={2}
-                  style={{ margin: 10, marginLeft: 0 }}
-                  key={y}
-                >
+              return (
+                <>
                   <Grid
-                    item
-                    sx={{ width: "5%" }}
                     container
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
+                    spacing={2}
+                    style={{ margin: 10, marginLeft: 0 }}
+                    key={y}
                   >
-                    <IconButton
-                      aria-label="delete"
-                      color="default"
-                      onClick={() => setShowRowExpand(!showRowExpand)}
-                      disabled={
-                        x.subsCategory && x.subsCategory.length != 0
-                          ? false
-                          : true
-                      }
+                    <Grid
+                      item
+                      sx={{ width: "5%" }}
+                      container
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
                     >
-                      {showRowExpand ? (
-                        <KeyboardArrowDown />
-                      ) : (
-                        <ArrowForwardIos sx={{ fontSize: "1rem" }} />
-                      )}
-                    </IconButton>
+                      <IconButton
+                        aria-label="delete"
+                        color="default"
+                        onClick={() => setShowRowExpand(!showRowExpand)}
+                        disabled={
+                          x.subsCategory && x.subsCategory.length != 0
+                            ? false
+                            : true
+                        }
+                      >
+                        {showRowExpand ? (
+                          <KeyboardArrowDown />
+                        ) : (
+                          <ArrowForwardIos sx={{ fontSize: "1rem" }} />
+                        )}
+                      </IconButton>
+                    </Grid>
+                    <Grid
+                      item
+                      sx={{ width: "35%", marginLeft: "-30px" }}
+                      container
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
+                    >
+                      <span style={{ fontSize: "14px" }}>
+                        {x.subcategory_name}
+                      </span>
+                    </Grid>
+                    <Grid
+                      item
+                      sx={{ width: "25%", marginLeft: "5px" }}
+                      container
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
+                    >
+                      <Switch
+                        checked={x.is_active}
+                        onChange={(e: any) =>
+                          handleUpdateCategory(
+                            e.target.checked,
+                            x.id,
+                            "subcategory"
+                          )
+                        }
+                      />
+                    </Grid>
+                    <Grid
+                      item
+                      sx={{ marginLeft: "25px", width: "35%" }}
+                      container
+                      direction="row"
+                      justifyContent="center"
+                      alignItems="center"
+                    >
+                      <IconButton
+                        aria-label="edit"
+                        color="primary"
+                        onClick={() =>
+                          navigate("/products/categories/edit-sub-categories", {
+                            state: {
+                              data: x,
+                              statusUrl: "edit-level-2",
+                              categoryName: row.data.category_name,
+                              subCategoryName: "",
+                              idSub: "",
+                              idCategory: row.data.id,
+                            },
+                          })
+                        }
+                      >
+                        <Edit />
+                      </IconButton>
+                      <IconButton
+                        aria-label="add"
+                        color="success"
+                        onClick={() =>
+                          navigate("/products/categories/view-sub-categories", {
+                            state: {
+                              data: x,
+                              statusUrl: "view-level-2",
+                              categoryName: row.data.category_name,
+                              subCategoryName: "",
+                            },
+                          })
+                        }
+                      >
+                        <Search />
+                      </IconButton>
+                      <IconButton
+                        aria-label="add"
+                        color="warning"
+                        onClick={() =>
+                          navigate("/products/categories/add-sub-categories", {
+                            state: {
+                              data: x,
+                              statusUrl: "add-level-3",
+                              categoryName: row.data.category_name,
+                              subCategoryName: x.subcategory_name,
+                              idSub: x.id,
+                              idCategory: row.data.id,
+                            },
+                          })
+                        }
+                      >
+                        <Add />
+                      </IconButton>
+                      <IconButton
+                        aria-label="delete"
+                        color="error"
+                        onClick={() => handleDeleteSubConf(x.id, "level-2")}
+                      >
+                        <Delete />
+                      </IconButton>
+                    </Grid>
                   </Grid>
-                  <Grid
-                    item
-                    sx={{ width: "35%", marginLeft: "-30px" }}
-                    container
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
-                  >
-                    <span style={{ fontSize: "14px" }}>
-                      {x.subcategory_name}
-                    </span>
-                  </Grid>
-                  <Grid
-                    item
-                    sx={{ width: "25%", marginLeft: "5px" }}
-                    container
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
-                  >
-                    <Switch
-                      checked={x.is_active}
-                      onChange={(e: any) =>
-                        handleUpdateCategory(
-                          e.target.checked,
-                          x.id,
-                          "subcategory"
-                        )
-                      }
-                    />
-                  </Grid>
-                  <Grid
-                    item
-                    sx={{ marginLeft: "25px", width: "35%" }}
-                    container
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
-                  >
-                    <IconButton
-                      aria-label="edit"
-                      color="primary"
-                      onClick={() =>
-                        navigate("/products/categories/edit-sub-categories", {
-                          state: {
-                            data: x,
-                            statusUrl: "edit-level-2",
-                            categoryName: row.data.category_name,
-                            subCategoryName: "",
-                            idSub: "",
-                            idCategory: row.data.id,
-                          },
-                        })
-                      }
-                    >
-                      <Edit />
-                    </IconButton>
-                    <IconButton
-                      aria-label="add"
-                      color="success"
-                      onClick={() =>
-                        navigate("/products/categories/view-sub-categories", {
-                          state: {
-                            data: x,
-                            statusUrl: "view-level-2",
-                            categoryName: row.data.category_name,
-                            subCategoryName: "",
-                          },
-                        })
-                      }
-                    >
-                      <Search />
-                    </IconButton>
-                    <IconButton
-                      aria-label="add"
-                      color="warning"
-                      onClick={() =>
-                        navigate("/products/categories/add-sub-categories", {
-                          state: {
-                            data: x,
-                            statusUrl: "add-level-3",
-                            categoryName: row.data.category_name,
-                            subCategoryName: x.subcategory_name,
-                            idSub: x.id,
-                            idCategory: row.data.id,
-                          },
-                        })
-                      }
-                    >
-                      <Add />
-                    </IconButton>
-                    <IconButton
-                      aria-label="delete"
-                      color="error"
-                      onClick={() => handleDeleteSubConf(x.id, "level-2")}
-                    >
-                      <Delete />
-                    </IconButton>
-                  </Grid>
-                </Grid>
-                {showRowExpand &&
+                  {showRowExpand &&
                   x.subsCategory &&
                   x.subsCategory.length !== 0
-                  ? x.subsCategory.map((dataSub: any, index: number) => {
-                    return (
-                      <Grid container key={index}>
-                        <Grid
-                          item
-                          sx={{ width: "49%", marginLeft: "-40px" }}
-                          container
-                          direction="row"
-                          justifyContent="center"
-                          alignItems="center"
-                        >
-                          <span style={{ fontSize: "14px" }}>
-                            {dataSub.subscategory_name}
-                          </span>
-                        </Grid>
-                        <Grid
-                          item
-                          sx={{ width: "26%", paddingLeft: "45px" }}
-                        >
-                          <Switch
-                            checked={dataSub.is_active}
-                            onChange={(e: any) =>
-                              handleUpdateCategory(
-                                e.target.checked,
-                                dataSub.id,
-                                "subsubcategory"
-                              )
-                            }
-                          />
-                        </Grid>
-                        <Grid
-                          item
-                          sx={{ width: "25%", paddingLeft: "65px" }}
-                        >
-                          <IconButton
-                            aria-label="edit"
-                            color="primary"
-                            onClick={() =>
-                              navigate(
-                                "/products/categories/add-sub-categories",
-                                {
-                                  state: {
-                                    data: dataSub,
-                                    statusUrl: "edit-level-3",
-                                    categoryName: row.data.category_name,
-                                    subCategoryName: x.subcategory_name,
-                                    idSub: x.id,
-                                    idCategory: row.data.id,
-                                  },
+                    ? x.subsCategory.map((dataSub: any, index: number) => {
+                        return (
+                          <Grid container key={index}>
+                            <Grid
+                              item
+                              sx={{ width: "49%", marginLeft: "-40px" }}
+                              container
+                              direction="row"
+                              justifyContent="center"
+                              alignItems="center"
+                            >
+                              <span style={{ fontSize: "14px" }}>
+                                {dataSub.subscategory_name}
+                              </span>
+                            </Grid>
+                            <Grid
+                              item
+                              sx={{ width: "26%", paddingLeft: "45px" }}
+                            >
+                              <Switch
+                                checked={dataSub.is_active}
+                                onChange={(e: any) =>
+                                  handleUpdateCategory(
+                                    e.target.checked,
+                                    dataSub.id,
+                                    "subsubcategory"
+                                  )
                                 }
-                              )
-                            }
-                          >
-                            <Edit />
-                          </IconButton>
-                          <IconButton
-                            aria-label="add"
-                            color="success"
-                            onClick={() =>
-                              navigate(
-                                "/products/categories/view-sub-categories",
-                                {
-                                  state: {
-                                    data: dataSub,
-                                    status: "view-level-3",
-                                    categoryName: row.data.category_name,
-                                    subCategoryName: x.subcategory_name,
-                                    idSub: x.id,
-                                    idCategory: row.data.id,
-                                  },
+                              />
+                            </Grid>
+                            <Grid
+                              item
+                              sx={{ width: "25%", paddingLeft: "65px" }}
+                            >
+                              <IconButton
+                                aria-label="edit"
+                                color="primary"
+                                onClick={() =>
+                                  navigate(
+                                    "/products/categories/add-sub-categories",
+                                    {
+                                      state: {
+                                        data: dataSub,
+                                        statusUrl: "edit-level-3",
+                                        categoryName: row.data.category_name,
+                                        subCategoryName: x.subcategory_name,
+                                        idSub: x.id,
+                                        idCategory: row.data.id,
+                                      },
+                                    }
+                                  )
                                 }
-                              )
-                            }
-                          >
-                            <Search />
-                          </IconButton>
-                          <IconButton
-                            aria-label="delete"
-                            color="error"
-                            onClick={() =>
-                              handleDeleteSubConf(dataSub.id, "level-3")
-                            }
-                          >
-                            <Delete />
-                          </IconButton>
-                        </Grid>
-                      </Grid>
-                    );
-                  })
-                  : null}
-              </>
-            );
-          })
+                              >
+                                <Edit />
+                              </IconButton>
+                              <IconButton
+                                aria-label="add"
+                                color="success"
+                                onClick={() =>
+                                  navigate(
+                                    "/products/categories/view-sub-categories",
+                                    {
+                                      state: {
+                                        data: dataSub,
+                                        status: "view-level-3",
+                                        categoryName: row.data.category_name,
+                                        subCategoryName: x.subcategory_name,
+                                        idSub: x.id,
+                                        idCategory: row.data.id,
+                                      },
+                                    }
+                                  )
+                                }
+                              >
+                                <Search />
+                              </IconButton>
+                              <IconButton
+                                aria-label="delete"
+                                color="error"
+                                onClick={() =>
+                                  handleDeleteSubConf(dataSub.id, "level-3")
+                                }
+                              >
+                                <Delete />
+                              </IconButton>
+                            </Grid>
+                          </Grid>
+                        );
+                      })
+                    : null}
+                </>
+              );
+            })
           : null}
       </div>
     );
@@ -634,15 +633,16 @@ const UserListPage = () => {
       <ConfirmationModal
         title="Konfirmasi"
         titleStyle={{ fontWeight: "bold" }}
-        description={`Apakah anda yakin menghapus ${deleteSub || deleteSubSub ? "sub kategori" : "kategori"
-          } ?`}
+        description={`Apakah anda yakin menghapus ${
+          deleteSub || deleteSubSub ? "sub kategori" : "kategori"
+        } ?`}
         open={deleteCategory || deleteSub || deleteSubSub}
         handleConfirm={() =>
           deleteSub
             ? handleDeleteSub()
             : deleteSubSub
-              ? handleDeleteSubSub()
-              : handleDelete()
+            ? handleDeleteSubSub()
+            : handleDelete()
         }
         handleClose={() => onClose()}
       ></ConfirmationModal>
@@ -658,13 +658,15 @@ const UserListPage = () => {
           fontSize={"20px"}
           margin={"0 0 20px 0"}
         >
-          {`${update || updateSub ? "Update" : "Hapus"} ${openModalSub || updateSub ? "Sub Kategori" : "Kategori"
-            }`}
+          {`${update || updateSub ? "Update" : "Hapus"} ${
+            openModalSub || updateSub ? "Sub Kategori" : "Kategori"
+          }`}
         </NormalText>
         <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
           {statusDel == "success"
-            ? `Sukses ${update || updateSub ? "mengupdate" : "menghapus"} ${openModalSub || updateSub ? "sub kategori" : "kategori"
-            }`
+            ? `Sukses ${update || updateSub ? "mengupdate" : "menghapus"} ${
+                openModalSub || updateSub ? "sub kategori" : "kategori"
+              }`
             : `${message}`}
         </NormalText>
         <Box textAlign={"center"} margin={"20px 0 0 0 "}>
@@ -711,8 +713,8 @@ const UserListPage = () => {
             <Button
               onClick={() => navigate("/products/categories/sequence")}
               variant="primary"
-              width={"100%"}
-              margin={"0 20px 0 0"}
+              width={"40%"}
+              margin={"0 10px 0 0"}
             >
               Sequence
             </Button>
