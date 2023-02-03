@@ -30,8 +30,8 @@ const AllNotifications = () => {
   const [filter, setFilter] = useState('');
   const [selectedButton, setSelectedButton] = useState("semua");
   const [dataOrder, setDataOrder] = useState<OrderProps[]>();
-
   const { thunkDispatch } = useRedux();
+  moment.locale('en')
 
   const lessThanOneDay = (timestamp:any) => {
     let a = moment();
@@ -243,7 +243,7 @@ const AllNotifications = () => {
                             margin={'0 0 8px 0'} 
                             fontStyle={'italic'}
                         >
-                            {getTimeDiff(order.payment_date)} yang lalu 
+                          {getTimeDiff(order.payment_date)} yang lalu 
                         </NormalText>
                         <Box 
                             sx={{
@@ -254,6 +254,15 @@ const AllNotifications = () => {
                                 margin:"8px",
                             }}
                         />
+                        <NormalText 
+                            fontSize="14px"
+                            color={"rgba(0, 0, 0, 0.5)"} 
+                            textAlign={'left'} 
+                            margin={'0 10px 8px 0'} 
+                            fontStyle={'italic'}
+                        >
+                          {moment(order.payment_date).format('LT')}
+                        </NormalText>
                         {lessThanOneDay(order.payment_date)
                             ? <Chip label="Update" color="error" size="small"></Chip>
                             : ""

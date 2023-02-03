@@ -3,7 +3,7 @@ import BasicPopover from "src/components/Popover/basic";
 import styled from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBell } from "@fortawesome/free-regular-svg-icons";
-import { Box, Stack } from "@mui/material";
+import { Box, Stack, Avatar } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
 // import Sound from "src/assets/media/audio/notif.mp3";
 import { setInterval } from "timers/promises";
@@ -27,8 +27,8 @@ const NotificationSection = () => {
   const [limit, setLimit] = useState(20);
   const [filter, setFilter] = useState('');
   const [oldData, setOldData] = useState<OrderProps[]>();
-  const [newData, setNewData] = useState<OrderProps[]>();
   const [countNotif, setCountNotif] = useState(0);
+  moment.locale('en');
 
 
   const {
@@ -44,6 +44,7 @@ const NotificationSection = () => {
       ? true
       : false
   }
+
   const getTimeDiff = (timestamp:any) => {
     let a = moment();
     let b = moment(timestamp);
@@ -93,7 +94,6 @@ const NotificationSection = () => {
         if (res && res.status == 'success') {
           if (res.data.data) {
             setOldData(res.data.data);
-            setNewData(res.data.data);
           }
           setLoading(false);
         } else {
@@ -110,6 +110,7 @@ const NotificationSection = () => {
     getAll();
   }, [])
 
+  
 
   return (
     <>
@@ -200,8 +201,16 @@ const NotificationSection = () => {
                       textAlign={'left'} 
                       margin={'0 0 8px 0'} 
                       fontStyle={'italic'}
-                    >
-                      {getTimeDiff(order.payment_date)} yang lalu 
+                    > 
+                      <Stack direction={"row"}>
+                        {getTimeDiff(order.payment_date)} yang lalu  
+                        <Avatar
+                          sx={{
+                            width: 5,height:5,margin:"7px" 
+                          }}
+                        /> 
+                        {moment(order.payment_date).format('LT')}
+                      </Stack>
                     </NormalText>
                   </Stack>
                 </Stack>
