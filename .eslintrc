@@ -2,6 +2,9 @@
   "rules": {
     "no-unused-expressions": "off"
   },
-  "extends": ["@salesforce/eslint-config-lwc/recommended"]
-
+  // "extends": ["@salesforce/eslint-config-lwc/recommended"]
+  "parserOptions": {
+    "sourceType": "module",
+    "ecmaVersion": 2020
+}
 }

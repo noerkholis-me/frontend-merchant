@@ -1,5 +1,5 @@
-import { initializeApp } from 'firebase/app';
 import { getMessaging, getToken, onMessage } from "firebase/messaging";
+import { initializeApp } from 'firebase/app';
 
 var firebaseConfig = {
   apiKey: "AIzaSyDm0brjRi-8V6fa98XFdNfCGBLXVeBmF_k",
@@ -16,20 +16,22 @@ const messaging = getMessaging(firebaseApp);
 
 
 
-export const fetchToken = (setTokenFound,topic) => {
+export const fetchToken = (topic, condition) => {
   return getToken(messaging, {vapidKey: 'BOE7Ja6_LVICtLRcUs14e4wWA4lHUT0knp-jcFmM7wSlscDEVNw1bxeDrz2_etgkI-biQVNPe3GRZ3uK4acPfFQ'})
   .then((currentToken) => {
     if (currentToken) {
       console.log('current token for client: ', currentToken);
-      setTokenFound(true);
       // Track the token -> client mapping, by sending to backend server
       
-      // set topic
-      subscribeTokenToTopic(currentToken, "store-"+topic)
+      // set topic(subscribe) or unset topic(unsubscribe)
+      if(condition === "SUBSCRIBE"){
+        subscribeTokenToTopic(currentToken, "store"+topic)
+      }else{
+        unsubscribeTokenFromTopic(currentToken, "store"+topic)
+      }
 
     } else {
       console.log('No registration token available. Request permission to generate one.');
-      setTokenFound(false);
       // shows on the UI that permission is required 
     }
   }).catch((err) => {
@@ -57,6 +59,23 @@ export const subscribeTokenToTopic = (token, topic) => {
       throw 'Error subscribing to topic: '+response.status + ' - ' + response.text();
     }
     console.log('Subscribed to "'+topic+'"');
+  }).catch(error => {
+    console.error(error);
+  })
+}
+
+export const unsubscribeTokenFromTopic = (token, topic) => {
+  fetch('https://iid.googleapis.com/iid/v1/'+token+'/rel/topics/'+topic, {
+    method: 'DELETE',
+    headers: new Headers({
+      'Authorization': 'key='+`AAAAghp40fw:APA91bGE-fuXPVinn0QdKLNfawr2CVu542bwV8Z_0VBZuKAF5bFfcOhnK-ccbjoHuog2sIpLfck83LyqW_7MvHarqLex6gJ5SteZk-QrLloOA_DyD8y3g3S6oBKYiCfe1hyQZzzEMDta	
+      `
+    })
+  }).then(response => {
+    if (response.status < 200 || response.status >= 400) {
+      throw 'Error unsubscribing to topic: '+response.status + ' - ' + response.text();
+    }
+    console.log('Unsubscribed from "'+topic+'"');
   }).catch(error => {
     console.error(error);
   })

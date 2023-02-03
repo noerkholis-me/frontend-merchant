@@ -134,98 +134,45 @@ const App = () => {
     storeState: { Auth, AppOption },
   } = useRedux();
   // const [loading, setLoading] = useState(true);
-  // const [storeCode, setStoreCode] = useState("");
-  const [storeDetail, setStoreDetail] = useState<ListStoreData>();
   // const location = useLocation();
-  const getDetailStore = (id: any) => {
-    thunkDispatch(showDetailStore(id ? parseInt(id) : 0))
+  const getDetailStore = async (id: any) => {
+    await thunkDispatch(showDetailStore(id ? Number(id) : 0))
       .unwrap()
       .then((res: any) => {
         if (res && res.status === "success") {
-          setStoreDetail(res.data.data);
+          let dataDetail = res.data.data
+          sessionStorage.setItem("store_code", dataDetail.store_code);
+          fetchToken(dataDetail.store_code,"SUBSCRIBE");
         }
       })
       .catch((error) => console.log(error));
   };
 
-  // console.log(typeof AppOption.selected_store.id !== "undefined");
-  // if (
-  //   location.pathname !== "/login" &&
-  //   location.pathname !== "/choose-account" &&
-  //   typeof AppOption.selected_store.id !== "undefined"
-  // ) {
-  //   // setting value of topic
-  //   let store_id = AppOption.selected_store.id;
+   useEffect(() =>  {
+    //get data from session to unset topic
+    let store_code = sessionStorage.getItem("store_code")
+    //unsubscribe topic when stay at login page
+    if(store_code && location.pathname === "/login"){
+      fetchToken(store_code,"UNSUBSCRIBE");
+      sessionStorage.clear()
+    }
 
-  //   useEffect(() => {
-  //     let isMounted = true;
-
-  //     function fetchStores() {
-  //       setLoading(true);
-  //       thunkDispatch(getAllStore({ filter: "", limit: 0, offset: 0 }))
-  //         .unwrap()
-  //         .then((res) => {
-  //           if (res && res.status === "success") {
-  //             setLoading(false);
-  //             setStores(res.data);
-  //           }
-  //         });
-  //     }
-
-  //     fetchStores();
-  //     return () => {
-  //       isMounted = false;
-  //     };
-  //   }, []);
-
-  //   // useEffect(() => {
-  //   //   fetchStores();
-  //   // }, [])
-
-  //   useEffect(() => {
-  //     //get store code
-  //     if (Object.keys(stores).length > 0) {
-  //       for (let key in stores.data) {
-  //         if (stores.data[key].id === store_id) {
-  //           setStoreCode(stores.data[key].store_code);
-  //         }
-  //       }
-  //     }
-  //   }, [stores, store_id]);
-  // }
-  // console.log(storeCode);
-  // fetchToken(setTokenFound, storeCode);
-
-  // onMessageListener()
-  //   .then((payload) => {
-  //     setNotification({
-  //       title: payload.notification.title,
-  //       body: payload.notification.body,
-  //     });
-  //     setShow(true);
-  //     console.log(payload);
-
-  //     new Audio(Sound).play();
-  //   })
-  //   .catch((err) => console.log("failed: ", err));
-
-  useEffect(() => {
     if (Auth && Auth.data && Auth.data.user_type === "user_merchant") {
       if (
         AppOption &&
         AppOption.selected_store &&
         AppOption.selected_store.id
       ) {
-        getDetailStore(AppOption.selected_store.id);
+
+        if(store_code){
+          fetchToken(store_code,"UNSUBSCRIBE");
+        } 
+        //
+        getDetailStore(AppOption.selected_store.id)
       }
     }
   }, [Auth, AppOption]);
 
-  useEffect(() => {
-    if (storeDetail && storeDetail.store_code) {
-      fetchToken(setTokenFound, storeDetail.store_code);
-    }
-  }, [storeDetail]);
 
   useEffect(() => {
     if (isTokenFound) {
