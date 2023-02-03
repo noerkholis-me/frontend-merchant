@@ -212,11 +212,17 @@ const OrderReportPage = () => {
     let endDate = filterPayload.end_date
       ? moment(filterPayload.end_date).format("YYYY-MM-DD")
       : null;
+    let storeId = String(filterStore) ?? "";
+    if (user_type && user_type !== "merchant") {
+      storeId = String(
+        selected_store && selected_store.id ? selected_store.id : ""
+      );
+    }
     let url = `/merchant/order/reports/data/download?${
       startDate ? `&start_date=${startDate}` : ""
     }${endDate ? `&end_date=${endDate}` : ""}${
       filterPayload.status ? `&status=${filterPayload.status}` : ""
-    }`;
+    }${storeId ? `&store_id=${storeId}` : ""}`;
     const config: AxiosRequestConfig = {
       method: "GET",
       url: `${process.env.REACT_APP_API_URL}${url}`,
