@@ -103,7 +103,6 @@ import DetailOrder from "./views/Order/detail";
 //notifications
 import AllNotifications from "./views/Notifications";
 
-
 // const RouteGuard = (element, path) => {
 //   if (checkPermision()) {
 //     return <Route />;
@@ -112,87 +111,138 @@ import AllNotifications from "./views/Notifications";
 //   }
 // };
 import { useLocation } from "react-router-dom";
-import {useState, useEffect} from 'react';
-import { fetchToken, onMessageListener } from './firebase';
-import useRedux from 'src/redux/useRedux';
+import { useState, useEffect } from "react";
+import { fetchToken, onMessageListener } from "./firebase";
+import useRedux from "src/redux/useRedux";
 import Sound from "src/assets/media/audio/notif.mp3";
 import {
   getAllStore,
   removeStore,
   StoreResponseProps,
+  showDetailStore,
+  ListStoreData,
 } from "src/redux/storelist";
 
 const App = () => {
   //using firebase
   const [show, setShow] = useState(false);
-  const [notification, setNotification] = useState({title: '', body: ''});
+  const [notification, setNotification] = useState({ title: "", body: "" });
   const [isTokenFound, setTokenFound] = useState(false);
-  const [stores, setStores] = useState({} as StoreResponseProps);
-  const { thunkDispatch } = useRedux();
-  const [loading, setLoading] = useState(true);
-  const [storeCode, setStoreCode] = useState("");
-  const location = useLocation();
-
+  // const [stores, setStores] = useState({} as StoreResponseProps);
   const {
-    storeState: { AppOption },
+    thunkDispatch,
+    storeState: { Auth, AppOption },
   } = useRedux();
-   
-  console.log(typeof AppOption.selected_store.id !== 'undefined')
-  if(location.pathname !== '/login' && 
-      location.pathname !== '/choose-account' && 
-      typeof AppOption.selected_store.id !== 'undefined'){
-  // setting value of topic 
-    let store_id = AppOption.selected_store.id
-
-
-  
-    useEffect(() => {
-      let isMounted = true;         
-      
-      function fetchStores(){
-        setLoading(true);
-        thunkDispatch(
-          getAllStore({ filter: "", limit: 0, offset: 0 })
-        )
-          .unwrap()
-          .then((res) => {
-            if (res && res.status === "success") {
-              setLoading(false);
-              setStores(res.data);
-            }
-          });
-      };
-      
-      fetchStores();
-      return () => { isMounted = false }; 
-    }, []);  
-
-    // useEffect(() => {
-    //   fetchStores();
-    // }, [])
-    
-    useEffect(() => {
-      //get store code
-      if(Object.keys(stores).length > 0){
-        for (let key in stores.data){
-          if(stores.data[key].id === store_id){
-            setStoreCode(stores.data[key].store_code)
-          }
+  // const [loading, setLoading] = useState(true);
+  // const [storeCode, setStoreCode] = useState("");
+  const [storeDetail, setStoreDetail] = useState<ListStoreData>();
+  // const location = useLocation();
+  const getDetailStore = (id: any) => {
+    thunkDispatch(showDetailStore(id ? parseInt(id) : 0))
+      .unwrap()
+      .then((res: any) => {
+        if (res && res.status === "success") {
+          setStoreDetail(res.data.data);
         }
+      })
+      .catch((error) => console.log(error));
+  };
+
+  // console.log(typeof AppOption.selected_store.id !== "undefined");
+  // if (
+  //   location.pathname !== "/login" &&
+  //   location.pathname !== "/choose-account" &&
+  //   typeof AppOption.selected_store.id !== "undefined"
+  // ) {
+  //   // setting value of topic
+  //   let store_id = AppOption.selected_store.id;
+
+  //   useEffect(() => {
+  //     let isMounted = true;
+
+  //     function fetchStores() {
+  //       setLoading(true);
+  //       thunkDispatch(getAllStore({ filter: "", limit: 0, offset: 0 }))
+  //         .unwrap()
+  //         .then((res) => {
+  //           if (res && res.status === "success") {
+  //             setLoading(false);
+  //             setStores(res.data);
+  //           }
+  //         });
+  //     }
+
+  //     fetchStores();
+  //     return () => {
+  //       isMounted = false;
+  //     };
+  //   }, []);
+
+  //   // useEffect(() => {
+  //   //   fetchStores();
+  //   // }, [])
+
+  //   useEffect(() => {
+  //     //get store code
+  //     if (Object.keys(stores).length > 0) {
+  //       for (let key in stores.data) {
+  //         if (stores.data[key].id === store_id) {
+  //           setStoreCode(stores.data[key].store_code);
+  //         }
+  //       }
+  //     }
+  //   }, [stores, store_id]);
+  // }
+  // console.log(storeCode);
+  // fetchToken(setTokenFound, storeCode);
+
+  // onMessageListener()
+  //   .then((payload) => {
+  //     setNotification({
+  //       title: payload.notification.title,
+  //       body: payload.notification.body,
+  //     });
+  //     setShow(true);
+  //     console.log(payload);
+
+  //     new Audio(Sound).play();
+  //   })
+  //   .catch((err) => console.log("failed: ", err));
+
+  useEffect(() => {
+    if (Auth && Auth.data && Auth.data.user_type === "user_merchant") {
+      if (
+        AppOption &&
+        AppOption.selected_store &&
+        AppOption.selected_store.id
+      ) {
+        getDetailStore(AppOption.selected_store.id);
       }
-    }, [stores,store_id])
-  }
-  console.log(storeCode)
-  fetchToken(setTokenFound, storeCode);
+    }
+  }, [Auth, AppOption]);
 
-  onMessageListener().then(payload => {
-    setNotification({title: payload.notification.title, body: payload.notification.body})
-    setShow(true);
-    console.log(payload);
-    
-    new Audio(Sound).play();
+  useEffect(() => {
+    if (storeDetail && storeDetail.store_code) {
+      fetchToken(setTokenFound, storeDetail.store_code);
+    }
+  }, [storeDetail]);
 
-  }).catch(err => console.log('failed: ', err));
+  useEffect(() => {
+    if (isTokenFound) {
+      onMessageListener()
+        .then((payload) => {
+          setNotification({
+            title: payload.notification.title,
+            body: payload.notification.body,
+          });
+          setShow(true);
+          console.log(payload);
+
+          new Audio(Sound).play();
+        })
+        .catch((err) => console.log("failed: ", err));
+    }
+  });
 
   return (
     <Routes>
