@@ -26,7 +26,8 @@ export const fetchToken = (topic, condition) => {
       // set topic(subscribe) or unset topic(unsubscribe)
       if(condition === "SUBSCRIBE"){
         subscribeTokenToTopic(currentToken, "store"+topic)
-      }else{
+      }
+      if(condition === "UNSUBSCRIBE"){
         unsubscribeTokenFromTopic(currentToken, "store"+topic)
       }
 

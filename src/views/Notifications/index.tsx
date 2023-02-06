@@ -30,7 +30,10 @@ const AllNotifications = () => {
   const [filter, setFilter] = useState('');
   const [selectedButton, setSelectedButton] = useState("semua");
   const [dataOrder, setDataOrder] = useState<OrderProps[]>();
-  const { thunkDispatch } = useRedux();
+  const { 
+    thunkDispatch,
+    storeState: { Auth, AppOption },
+   } = useRedux();
   moment.locale('en')
 
   const lessThanOneDay = (timestamp:any) => {
@@ -78,7 +81,7 @@ const AllNotifications = () => {
     offset: offset - 1,
     limit: limit,
     filter: filter,
-    store_id: '',
+    store_id: AppOption.selected_store.id ? AppOption.selected_store.id.toString() : '',
     status: 'NEW_ORDER',
   };
 
@@ -104,7 +107,7 @@ const AllNotifications = () => {
 
   useEffect(() => {
     getAll();
-  }, []);
+  }, [AppOption]);
 
   console.log(dataOrder)
 

@@ -33,6 +33,7 @@ const NotificationSection = () => {
 
   const {
     thunkDispatch,
+    storeState: { Auth, AppOption },
   } = useRedux();
   const navigate = useNavigate();
 
@@ -82,7 +83,7 @@ const NotificationSection = () => {
     offset: offset - 1,
     limit: limit,
     filter: filter,
-    store_id: '',
+    store_id: AppOption.selected_store.id ? AppOption.selected_store.id.toString() : '',
     status: 'NEW_ORDER',
   };
 
@@ -108,7 +109,7 @@ const NotificationSection = () => {
 
   useEffect(() => {
     getAll();
-  }, [])
+  }, [AppOption])
 
   
 

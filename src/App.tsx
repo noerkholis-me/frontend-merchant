@@ -113,6 +113,7 @@ import AllNotifications from "./views/Notifications";
 import { useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { fetchToken, onMessageListener } from "./firebase";
+import { toast, ToastContainer } from "react-toastify";
 import useRedux from "src/redux/useRedux";
 import Sound from "src/assets/media/audio/notif.mp3";
 import {
@@ -127,13 +128,10 @@ const App = () => {
   //using firebase
   const [show, setShow] = useState(false);
   const [notification, setNotification] = useState({ title: "", body: "" });
-  const [isTokenFound, setTokenFound] = useState(false);
-  // const [stores, setStores] = useState({} as StoreResponseProps);
   const {
     thunkDispatch,
     storeState: { Auth, AppOption },
   } = useRedux();
-  // const [loading, setLoading] = useState(true);
   // const location = useLocation();
   const getDetailStore = async (id: any) => {
     await thunkDispatch(showDetailStore(id ? Number(id) : 0))
@@ -148,7 +146,7 @@ const App = () => {
       .catch((error) => console.log(error));
   };
 
-   useEffect(() =>  {
+  useEffect(() =>  {
     //get data from session to unset topic
     let store_code = sessionStorage.getItem("store_code")
     //unsubscribe topic when stay at login page
@@ -175,20 +173,21 @@ const App = () => {
 
 
   useEffect(() => {
-    if (isTokenFound) {
-      onMessageListener()
-        .then((payload) => {
-          setNotification({
-            title: payload.notification.title,
-            body: payload.notification.body,
-          });
-          setShow(true);
-          console.log(payload);
-
-          new Audio(Sound).play();
-        })
-        .catch((err) => console.log("failed: ", err));
-    }
+    onMessageListener()
+      .then((payload) => {
+        setNotification({
+          title: payload.notification.title,
+          body: payload.notification.body,
+        });
+        setShow(true);
+        console.log(payload);
+        new Audio(Sound).play();
+        toast.success(
+          `${payload.notification.title}. Untuk lebih detailnya silahkan klik icon lonceng .`
+        );
+      })
+      .catch((err) => console.log("failed: ", err));
+    
   });
 
   return (
