@@ -18,6 +18,7 @@ import {
   FormControl,
 } from "@mui/material";
 import { selectStore } from "src/redux/appOption/appoption.reducer";
+import { updateNotification } from "src/redux/notification/notification.reducer";
 import { Button } from "../styled/button.styled";
 import { toast, ToastContainer } from "react-toastify";
 import { isAuthenticated, removeAllState } from "src/helper/generalFunction";
@@ -63,6 +64,13 @@ const MerchantLayout = ({ children, title }: Props) => {
     toast.success(
       `Akses toko telah dirubah ke ${props.name}. Refresh halaman jika data tidak berubah.`
     );
+
+    //reset notification
+    let prop : {count_notif: number; count_new_order: number} = {
+      count_notif    : 0,
+      count_new_order: 0,
+    }
+    thunkDispatch(updateNotification(prop));
   };
 
   React.useEffect(() => {

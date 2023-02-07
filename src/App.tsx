@@ -123,6 +123,7 @@ import {
   showDetailStore,
   ListStoreData,
 } from "src/redux/storelist";
+import { updateNotification } from "src/redux/notification/notification.reducer"
 
 const App = () => {
   //using firebase
@@ -130,9 +131,8 @@ const App = () => {
   const [notification, setNotification] = useState({ title: "", body: "" });
   const {
     thunkDispatch,
-    storeState: { Auth, AppOption },
+    storeState: { Auth, AppOption, Notification:{notifications} },
   } = useRedux();
-  // const location = useLocation();
   const getDetailStore = async (id: any) => {
     await thunkDispatch(showDetailStore(id ? Number(id) : 0))
       .unwrap()
@@ -177,14 +177,21 @@ const App = () => {
       .then((payload) => {
         setNotification({
           title: payload.notification.title,
-          body: payload.notification.body,
+          body : payload.notification.body,
         });
         setShow(true);
         console.log(payload);
+        //play sound and show toast
         new Audio(Sound).play();
         toast.success(
           `${payload.notification.title}. Untuk lebih detailnya silahkan klik icon lonceng .`
         );
+        //update state notification when get message from firebase
+        let prop : {count_notif: number; count_new_order: number} = {
+          count_notif     : notifications.count_notif ? notifications.count_notif + 1 : 1,
+          count_new_order : notifications.count_new_order ? notifications.count_new_order + 1 : 1,
+        }
+        thunkDispatch(updateNotification(prop) );
       })
       .catch((err) => console.log("failed: ", err));
     
