@@ -1,20 +1,11 @@
 import React, {useEffect, useState} from "react";
-// import Tables from "src/components/Table/tableData";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { Box, Avatar, Stack, Chip} from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { NormalText } from "src/components/styled/text.styled";
-// import ConfirmationModal from "src/components/Modal/confirmation";
 import styled from "styled-components";
-// import {
-//   getAllTableType,
-//   removeTableType,
-//   TableTypesResponse,
-// } from "src/redux/tabletype";
-// import { toast, ToastContainer } from "react-toastify";
 import useRedux from "src/redux/useRedux";
 import { getList, OrderProps } from 'src/redux/order';
-// import CheckPermission from "src/helper/checkPermission";
 import moment from 'moment';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import IconNotif from "src/assets/media/icons/ListNotif.svg";
@@ -32,18 +23,9 @@ const AllNotifications = () => {
   const [dataOrder, setDataOrder] = useState<OrderProps[]>();
   const { 
     thunkDispatch,
-    storeState: { Auth, AppOption },
+    storeState: { Auth, AppOption, Notification:{notifications} },
    } = useRedux();
   moment.locale('en')
-
-  const lessThanOneDay = (timestamp:any) => {
-    let a = moment();
-    let b = moment(timestamp);
-    let diffent = a.diff(b);
-    return diffent < 1000 * 60 * 60 * 24 
-      ? true
-      : false
-  }
 
   const getTimeDiff = (timestamp:any) => {
     let a = moment();
@@ -108,8 +90,6 @@ const AllNotifications = () => {
   useEffect(() => {
     getAll();
   }, [AppOption]);
-
-  console.log(dataOrder)
 
   return (
     <MerchantLayout>
@@ -212,9 +192,23 @@ const AllNotifications = () => {
           }}
         >
         { dataOrder && 
+          dataOrder.length === 0 &&
+            <Box textAlign={"center"}>
+              <NormalText
+                fontSize="20px"
+                fontStyle={'italic'}
+                color={"rgba(0, 0, 0, 0.5)"} 
+                margin={"30px"}
+              >
+                Oops, belum ada data
+              </NormalText>
+            </Box> 
+        }
+
+        { dataOrder && 
           dataOrder.length !== 0 &&
-          dataOrder.filter((order) => selectedButton === "update"
-            ? lessThanOneDay(order.payment_date)
+          dataOrder.filter((order, index) => selectedButton === "update"
+            ? index < notifications.count_new_order
             : true)
           .map((order,index) => 
             <Box
@@ -222,7 +216,7 @@ const AllNotifications = () => {
               sx={{
                 width:"97%",
                 height:"150px",
-                backgroundColor:lessThanOneDay(order.payment_date) ? "#FEF6F0" : "#FFFFFF",
+                backgroundColor: index < notifications.count_new_order ? "#FEF6F0" : "#FFFFFF",
                 marginTop:"2%",
                 marginLeft:"1.5%",
                 boxShadow:"0px 0px 4px rgba(0, 0, 0, 0.04), 0px 4px 8px rgba(0, 0, 0, 0.06)",
@@ -266,7 +260,7 @@ const AllNotifications = () => {
                         >
                           {moment(order.payment_date).format('LT')}
                         </NormalText>
-                        {lessThanOneDay(order.payment_date)
+                        { index < notifications.count_new_order
                             ? <Chip label="Update" color="error" size="small"></Chip>
                             : ""
                         }

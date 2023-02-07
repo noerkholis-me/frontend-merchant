@@ -15,6 +15,7 @@ import { useNavigate } from "react-router-dom";
 import IconNotif from "src/assets/media/icons/ListNotif.svg";
 import IconNewNotif from "src/assets/media/icons/ListNewNotif.svg";
 import CloseIcon from '@mui/icons-material/Close';
+import { updateNotification } from "src/redux/notification/notification.reducer"
 
 
 
@@ -22,7 +23,6 @@ const NotificationSection = () => {
   const [open, setOpen] = React.useState(false);
   const [anchor, setAnchor] = React.useState<HTMLButtonElement | null>(null);
   const [loading, setLoading] = useState(true);
-  const [loadingNotif, setLoadingNotif] = useState(true);
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(20);
   const [filter, setFilter] = useState('');
@@ -33,18 +33,9 @@ const NotificationSection = () => {
 
   const {
     thunkDispatch,
-    storeState: { Auth, AppOption },
+    storeState: { AppOption, Notification:{notifications} },
   } = useRedux();
   const navigate = useNavigate();
-
-  const lessThanOneDay = (timestamp:any) => {
-    let a = moment();
-    let b = moment(timestamp);
-    let diffent = a.diff(b);
-    return diffent < 1000 * 60 * 60 * 24 
-      ? true
-      : false
-  }
 
   const getTimeDiff = (timestamp:any) => {
     let a = moment();
@@ -107,6 +98,14 @@ const NotificationSection = () => {
       });
   };
 
+  const resetNotification = () => {
+    let prop : {count_notif: number; count_new_order: number} = {
+      count_notif    : 0,
+      count_new_order: notifications.count_new_order,
+    }
+    thunkDispatch(updateNotification(prop));
+  }
+
   useEffect(() => {
     getAll();
   }, [AppOption])
@@ -120,15 +119,16 @@ const NotificationSection = () => {
           onClick={(e) => {
             setOpen(!open);
             setAnchor(e.currentTarget);
-            setCountNotif(0)
+            setCountNotif(0);
+            resetNotification();
           }}
         >
           <FontAwesomeIcon
             color={"rgba(0, 0, 0, 0.5)"}
             icon={faBell}
           ></FontAwesomeIcon>
-          {countNotif !== 0
-            ?<span className="badge badge-warning navbar-badge">{countNotif}</span>
+          { notifications.count_notif !== 0
+            ?<span className="badge badge-warning navbar-badge">{notifications.count_notif}</span>
             :''
           }
         </StyledButton>
@@ -168,6 +168,18 @@ const NotificationSection = () => {
             }} 
           >
           { oldData && 
+            oldData.length === 0 && 
+              <Box textAlign={"center"}>
+                <NormalText
+                  fontStyle={'italic'}
+                  color={"rgba(0, 0, 0, 0.5)"} 
+                >
+                  Oops, belum ada data
+                </NormalText>
+              </Box> 
+          }
+
+          { oldData && 
             oldData.length !== 0 &&
             oldData.map((order,index) =>
               <Box key={index} 
@@ -180,7 +192,7 @@ const NotificationSection = () => {
                       width: "45px", 
                       margin:"5px 13px 0 0" 
                     }}
-                    src={lessThanOneDay(order.payment_date) ? IconNewNotif : IconNotif }
+                    src={ index < notifications.count_new_order ? IconNewNotif : IconNotif }
                     alt="User Image"
                   />
                   <Stack direction={"column"}>
