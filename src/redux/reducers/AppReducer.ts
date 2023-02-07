@@ -30,6 +30,8 @@ import { AppOptionReducer } from "../appOption/appoption.reducer";
 import { SesiKasirReducer } from "../sesiKasir";
 import { ClosingReportReducer } from "../closingCashierReport";
 import { PreAuthReducer } from "../preAuth";
+import { NotificationReducer } from "../notification/notification.reducer";
+
 
 const AppReducer = persistCombineReducers<StoreState>(
   {
@@ -76,6 +78,7 @@ const AppReducer = persistCombineReducers<StoreState>(
     SesiKasir: SesiKasirReducer,
     ClosingReport: ClosingReportReducer,
     PreAuth: PreAuthReducer,
+    Notification: NotificationReducer,
   }
 );
 
