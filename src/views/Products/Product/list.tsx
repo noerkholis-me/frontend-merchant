@@ -9,8 +9,9 @@ import {
   MenuItem,
   Select,
   Stack,
+  Box,
 } from "@mui/material";
-import { Delete, Edit, Filter, Search } from "@mui/icons-material";
+import { Delete, Edit, Filter, Search, Close } from "@mui/icons-material";
 import { Link, useNavigate } from "react-router-dom";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import {
@@ -22,8 +23,13 @@ import {
 import useRedux from "src/redux/useRedux";
 import { ToastContainer, toast } from "react-toastify";
 import { NormalText } from "src/components/styled/text.styled";
-import { formatCurrency } from "src/helper/generalFunction";
+import { formatCurrency, getToken } from "src/helper/generalFunction";
 import checkPermission from "src/helper/checkPermission";
+import { Button } from "src/components/styled/button.styled";
+import axios, { AxiosRequestConfig } from "axios";
+import Dialog from "src/components/Modal/dialog";
+import FileUpload from "./file.upload";
+import { uploadFile } from "src/helper/uploadFile";
 
 const ProductList = () => {
   const navigate = useNavigate();
@@ -36,6 +42,9 @@ const ProductList = () => {
   const [open, setOpen] = React.useState(false);
   const [deletedId, setDeletedId] = React.useState(0);
   const [products, setProducts] = React.useState<ProductResponseProps>();
+  const [inputByExcel, setInputByExcel] = React.useState(false);
+  const [fileExcel, setFileExcel] = React.useState<any>();
+  const [fileExcelValidation, setFileExcelValidation] = React.useState("");
 
   const columns = [
     {
@@ -223,6 +232,94 @@ const ProductList = () => {
     }
   };
 
+  // const getTemplate = async () => {
+  //   const headers = {
+  //     "Content-Type": "blob",
+  //     api_key: `${process.env.REACT_APP_API_KEY}`,
+  //     token: getToken(),
+  //   };
+  //   let url = "/merchant/product/import/template";
+  //   const config: AxiosRequestConfig = {
+  //     method: "GET",
+  //     url: `${process.env.REACT_APP_API_URL}${url}`,
+  //     responseType: "arraybuffer",
+  //     headers,
+  //   };
+  //   try {
+  //     const response = await axios(config);
+  //     const outputFilename = `Template Pendaftaran Produk dengan Excel.xlsx`;
+
+  //     // If you want to download file automatically using link attribute.
+  //     const url = URL.createObjectURL(new Blob([response.data]));
+  //     const link = document.createElement("a");
+  //     link.href = url;
+  //     link.setAttribute("download", outputFilename);
+  //     document.body.appendChild(link);
+  //     link.click();
+  //   } catch (error) {
+  //     alert(error);
+  //   }
+  // };
+
+  // const exportProducts = async () => {
+  //   const headers = {
+  //     "Content-Type": "blob",
+  //     api_key: `${process.env.REACT_APP_API_KEY}`,
+  //     token: getToken(),
+  //   };
+
+  //   let url = "/merchant/products/export";
+  //   const config: AxiosRequestConfig = {
+  //     method: "GET",
+  //     url: `${process.env.REACT_APP_API_URL}${url}`,
+  //     responseType: "arraybuffer",
+  //     headers,
+  //   };
+  //   try {
+  //     const response = await axios(config);
+  //     const outputFilename = `Daftar Produk.xlsx`;
+
+  //     // If you want to download file automatically using link attribute.
+  //     const url = URL.createObjectURL(new Blob([response.data]));
+  //     const link = document.createElement("a");
+  //     link.href = url;
+  //     link.setAttribute("download", outputFilename);
+  //     document.body.appendChild(link);
+  //     link.click();
+  //   } catch (error) {
+  //     alert(error);
+  //   }
+  // };
+
+  const handleUploadFile = async () => {
+    if (!fileExcel) {
+      setFileExcelValidation("File Wajib Diisi");
+      return;
+    }
+    let formdata = new FormData();
+    formdata.append("import", fileExcel, fileExcel?.name);
+
+    await uploadFile(formdata)
+      .then((res) => {
+        if (res.status === 200) {
+          toast.success("Product Berhasil didaftarkan");
+          fetchProduct();
+          setFileExcel(null);
+          setFileExcelValidation("");
+          setInputByExcel(false);
+        }
+      })
+      .catch((error) => {
+        //console.error(err.response);
+        if (error) {
+          toast.error(
+            "Proses upload gagal, mohon periksa kembali inputan Anda!"
+          );
+          toast.error(error.response.data.message);
+        }
+      });
+  };
+
   React.useEffect(() => {
     fetchProduct();
   }, [limit, page, filter, status]);
@@ -237,6 +334,54 @@ const ProductList = () => {
         title="Konfirmasi"
         description="Apakah anda yakin ingin menghapus produk ini?"
       ></ConfirmationModal>
+      <Dialog
+        open={inputByExcel}
+        handleClose={() => {
+          setInputByExcel(false);
+          setFileExcel(null);
+        }}
+      >
+        <Box
+          width={"100%"}
+          height={"200px"}
+          display={"flex"}
+          flexDirection={"column"}
+          justifyContent={"space-between"}
+        >
+          <Stack
+            width={"100%"}
+            direction={"row"}
+            alignItems={"center"}
+            justifyContent={"space-between"}
+          >
+            <NormalText fontWeight="800" fontSize="16px">
+              Tambah Produk
+            </NormalText>
+            <IconButton
+              onClick={() => {
+                setInputByExcel(false);
+                setFileExcel(null);
+              }}
+            >
+              <Close />
+            </IconButton>
+          </Stack>
+          <Stack>
+            <FileUpload
+              file={fileExcel}
+              onChange={(e: any) => {
+                setFileExcel(e.target.files[0]);
+              }}
+              validationText={fileExcelValidation}
+            />
+          </Stack>
+          <Stack direction={"row"} justifyContent={"flex-end"}>
+            <Button variant="primary" onClick={handleUploadFile}>
+              Simpan
+            </Button>
+          </Stack>
+        </Box>
+      </Dialog>
       <Tables
         records={products?.data ?? []}
         columns={columns}
@@ -281,6 +426,41 @@ const ProductList = () => {
         onChangeRowsPerPage={(currentRowsPerPage, currentPage) =>
           setLimit(currentRowsPerPage)
         }
+        // secondButton={
+        //   checkPermission("Product", "is_add") ? (
+        //     <Button
+        //       variant="primary"
+        //       width="25%"
+        //       onClick={() => setInputByExcel(true)}
+        //     >
+        //       Tambah Produk by Excel
+        //     </Button>
+        //   ) : null
+        // }
+        // thirdButton={
+        //   checkPermission("Product", "is_add") ? (
+        //     <Button
+        //       variant="primary"
+        //       width="20%"
+        //       onClick={() => getTemplate()}
+        //       background="#21a421 !important"
+        //     >
+        //       Unduh Template
+        //     </Button>
+        //   ) : null
+        // }
+        // fourthButton={
+        //   checkPermission("Product", "is_add") ? (
+        //     <Button
+        //       variant="primary"
+        //       width="25%"
+        //       onClick={() => exportProducts()}
+        //       background="#21a421 !important"
+        //     >
+        //       Unduh Daftar Produk
+        //     </Button>
+        //   ) : null
+        // }
       />
     </MerchantLayout>
   );

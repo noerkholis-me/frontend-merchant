@@ -34,6 +34,8 @@ interface Props {
   expandableRowDisabled?(e: any): any | false;
   expandableRowsComponent?: ExpandableRowsComponent<any> | undefined;
   secondButton?: React.ReactNode | undefined;
+  thirdButton?: React.ReactNode | undefined;
+  fourthButton?: React.ReactNode | undefined;
 }
 
 const Search = styled("div")(({ theme }) => ({
@@ -90,6 +92,8 @@ const Tables = ({
   expandableRowDisabled,
   expandableRowsComponent,
   secondButton,
+  thirdButton,
+  fourthButton,
 }: Props) => {
   return (
     <Box
@@ -99,8 +103,19 @@ const Tables = ({
         hasContainer ? styles.padding20 : {},
       ]}
     >
-      <Grid container spacing={2} style={{ marginBottom: 20 }}>
-        <Grid item xs={secondButton ? 8 : 9}>
+      <Grid container spacing={0} style={{ marginBottom: 20 }}>
+        <Grid
+          item
+          xs={
+            fourthButton && thirdButton && secondButton
+              ? 6
+              : !fourthButton && thirdButton && secondButton
+              ? 8
+              : !fourthButton && !thirdButton && secondButton
+              ? 7
+              : 9
+          }
+        >
           {customTitle ? (
             title
           ) : (
@@ -116,20 +131,43 @@ const Tables = ({
         </Grid>
         <Grid
           item
-          xs={secondButton ? 4 : 3}
+          xs={
+            fourthButton && thirdButton && secondButton
+              ? 6
+              : !fourthButton && thirdButton && secondButton
+              ? 4
+              : !fourthButton && !thirdButton && secondButton
+              ? 5
+              : 3
+          }
           container
           direction="row"
-          justifyContent={"flex-end"}
+          justifyContent={
+            thirdButton && secondButton
+              ? "space-between"
+              : !thirdButton && secondButton
+              ? "flex-end"
+              : "flex-end"
+          }
           alignItems="flex-start"
-          style={{ paddingRight: 15 }}
+          style={{ paddingRight: 0 }}
         >
-          {secondButton && <div>{secondButton}</div>}
+          {" "}
+          {fourthButton && <>{fourthButton}</>}
+          {thirdButton && <>{thirdButton}</>}
+          {secondButton && <>{secondButton}</>}
           {addButton && (
             <Button
               onClick={handleAddButton}
               variant="primary"
-              width={secondButton ? "40%" : "50%"}
-              margin={secondButton ? "0 20px 0 10px" : "0 0 0 0"}
+              width={
+                thirdButton && secondButton
+                  ? "20%"
+                  : !thirdButton && secondButton
+                  ? "50%"
+                  : "50%"
+              }
+              margin={secondButton ? "0 0px 0 0px" : "0 0 0 0"}
             >
               {titleAdd}
             </Button>
