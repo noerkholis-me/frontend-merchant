@@ -35,6 +35,7 @@ interface Props {
   expandableRowsComponent?: ExpandableRowsComponent<any> | undefined;
   secondButton?: React.ReactNode | undefined;
   thirdButton?: React.ReactNode | undefined;
+  fourthButton?: React.ReactNode | undefined;
 }
 
 const Search = styled("div")(({ theme }) => ({
@@ -92,6 +93,7 @@ const Tables = ({
   expandableRowsComponent,
   secondButton,
   thirdButton,
+  fourthButton,
 }: Props) => {
   return (
     <Box
@@ -105,10 +107,12 @@ const Tables = ({
         <Grid
           item
           xs={
-            thirdButton && secondButton
+            fourthButton && thirdButton && secondButton
+              ? 6
+              : !fourthButton && thirdButton && secondButton
               ? 8
-              : !thirdButton && secondButton
-              ? 9
+              : !fourthButton && !thirdButton && secondButton
+              ? 7
               : 9
           }
         >
@@ -128,10 +132,12 @@ const Tables = ({
         <Grid
           item
           xs={
-            thirdButton && secondButton
+            fourthButton && thirdButton && secondButton
+              ? 6
+              : !fourthButton && thirdButton && secondButton
               ? 4
-              : !thirdButton && secondButton
-              ? 3
+              : !fourthButton && !thirdButton && secondButton
+              ? 5
               : 3
           }
           container
@@ -146,6 +152,8 @@ const Tables = ({
           alignItems="flex-start"
           style={{ paddingRight: 0 }}
         >
+          {" "}
+          {fourthButton && <>{fourthButton}</>}
           {thirdButton && <>{thirdButton}</>}
           {secondButton && <>{secondButton}</>}
           {addButton && (
