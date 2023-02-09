@@ -261,6 +261,36 @@ const ProductList = () => {
     }
   };
 
+  const exportProducts = async () => {
+    const headers = {
+      "Content-Type": "blob",
+      api_key: `${process.env.REACT_APP_API_KEY}`,
+      token: getToken(),
+    };
+
+    let url = "/merchant/products/export";
+    const config: AxiosRequestConfig = {
+      method: "GET",
+      url: `${process.env.REACT_APP_API_URL}${url}`,
+      responseType: "arraybuffer",
+      headers,
+    };
+    try {
+      const response = await axios(config);
+      const outputFilename = `Daftar Produk.xlsx`;
+
+      // If you want to download file automatically using link attribute.
+      const url = URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", outputFilename);
+      document.body.appendChild(link);
+      link.click();
+    } catch (error) {
+      alert(error);
+    }
+  };
+
   const handleUploadFile = async () => {
     if (!fileExcel) {
       setFileExcelValidation("File Wajib Diisi");
@@ -400,7 +430,7 @@ const ProductList = () => {
           checkPermission("Product", "is_add") ? (
             <Button
               variant="primary"
-              width="40%"
+              width="25%"
               onClick={() => setInputByExcel(true)}
             >
               Tambah Produk by Excel
@@ -411,11 +441,23 @@ const ProductList = () => {
           checkPermission("Product", "is_add") ? (
             <Button
               variant="primary"
-              width="30%"
+              width="20%"
               onClick={() => getTemplate()}
               background="#21a421 !important"
             >
-              Download Template
+              Unduh Template
+            </Button>
+          ) : null
+        }
+        fourthButton={
+          checkPermission("Product", "is_add") ? (
+            <Button
+              variant="primary"
+              width="25%"
+              onClick={() => exportProducts()}
+              background="#21a421 !important"
+            >
+              Unduh Daftar Produk
             </Button>
           ) : null
         }
