@@ -1,5 +1,9 @@
 {
   "rules": {
     "no-unused-expressions": "off"
+  },
+  "parserOptions": {
+    "sourceType": "module",
+    "ecmaVersion": 2020
   }
 }
