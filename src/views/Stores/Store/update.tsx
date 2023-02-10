@@ -217,7 +217,7 @@ const UpdateStoreForm = () => {
             ...payload,
             store_logo: res.data.data["image-1"],
           });
-          console.log(payload);
+          //console.log(payload);
         }
         setLoadingImg(false);
       })
@@ -265,6 +265,14 @@ const UpdateStoreForm = () => {
     } else {
       toast.warning("Silahkan cek kembali inputan anda!");
     }
+  };
+
+  const handleDeleteLogo = () => {
+    setLoadingImg(true);
+    setPayload({ ...payload, store_logo: "" });
+    setTimeout(() => {
+      setLoadingImg(false);
+    }, 500);
   };
 
   return (
@@ -475,11 +483,28 @@ const UpdateStoreForm = () => {
                   width: "100%",
                   backgroundColor: "#ccc",
                   borderColor: "#ccc",
+                  cursor: "pointer",
                 }}
               >
                 {loadingImg ? <CircularProgress size={15} /> : null}{" "}
                 {loadingImg ? "" : "Pilih Gambar"}
               </UploadLabel>
+              {payload && payload.store_logo ? (
+                <UploadLabel
+                  style={{
+                    width: "100%",
+                    backgroundColor: "#E56C75",
+                    borderColor: "#E56C75",
+                    color: "#ffffff",
+                    cursor: "pointer",
+                  }}
+                  onClick={handleDeleteLogo}
+                >
+                  {loadingImg ? <CircularProgress size={15} /> : null}{" "}
+                  {loadingImg ? "" : "Hapus Gambar"}
+                </UploadLabel>
+              ) : null}
+
               <input
                 accept="image/*"
                 id="logoToko"
