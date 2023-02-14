@@ -24,7 +24,7 @@ const OrderReportPage = () => {
   const [limit, setLimit] = useState(10);
   const [data, setData] = useState<OrderProps[]>();
   const [totalData, setTotalData] = useState(0);
-  const [filterStore, setFilterStore] = useState(0);
+  const [filterStore, setFilterStore] = useState({ id: 0, store_name: "" });
   const [filterPayload, setFilterPayload] = React.useState({
     start_date: null,
     end_date: null,
@@ -146,7 +146,7 @@ const OrderReportPage = () => {
     storeState: {
       Auth: {
         status,
-        data: { user_type },
+        data: { user_type, profile_data },
       },
       AppOption: { selected_store },
     },
@@ -154,7 +154,7 @@ const OrderReportPage = () => {
 
   const getAll = () => {
     setLoading(true);
-    let storeId = String(filterStore) ?? "";
+    let storeId = String(filterStore.id) ?? "";
     if (
       status &&
       status === "success" &&
@@ -212,7 +212,7 @@ const OrderReportPage = () => {
     let endDate = filterPayload.end_date
       ? moment(filterPayload.end_date).format("YYYY-MM-DD")
       : null;
-    let storeId = String(filterStore) ?? "";
+    let storeId = String(filterStore?.id) ?? "";
     if (user_type && user_type !== "merchant") {
       storeId = String(
         selected_store && selected_store.id ? selected_store.id : ""
@@ -232,9 +232,36 @@ const OrderReportPage = () => {
 
     try {
       const response = await axios(config);
-      const outputFilename = `Laporan Order-${moment().format(
-        "DD MMMM YYYY"
-      )}.xlsx`;
+      const outputFilename =
+        user_type !== "merchant"
+          ? `Laporan Order - ${selected_store.name}${
+              filterPayload.start_date
+                ? " - " +
+                  moment(filterPayload.start_date).format("DD MMMM YYYY")
+                : ""
+            }${
+              filterPayload?.end_date
+                ? " - " + moment(filterPayload.end_date).format("DD MMMM YYYY")
+                : ""
+            }.xlsx`
+          : `Laporan Order - ${profile_data.name}${
+              filterStore && filterStore.store_name
+                ? " - " + filterStore.store_name
+                : ""
+            }${
+              filterPayload.start_date
+                ? " - " +
+                  moment(filterPayload.start_date).format("DD MMMM YYYY")
+                : ""
+            }${
+              filterPayload?.end_date
+                ? " - " + moment(filterPayload.end_date).format("DD MMMM YYYY")
+                : ""
+            }${
+              !startDate && !endDate
+                ? " - " + moment().format("DD MMMM YYYY")
+                : ""
+            }.xlsx`;
 
       // If you want to download file automatically using link attribute.
       const url = URL.createObjectURL(new Blob([response.data]));
@@ -328,8 +355,10 @@ const OrderReportPage = () => {
           {user_type && user_type === "merchant" && (
             <FilterStore
               value={filterStore}
-              onChange={(val: number) => setFilterStore(val)}
-              filterType={"form"}
+              onChange={(val: any) => {
+                setFilterStore(val);
+              }}
+              filterType={"report"}
             />
           )}
           <Grid container margin={"20px 0 0 0"}>

@@ -30,7 +30,7 @@ const TransactionReportPage = () => {
     storeState: {
       Auth: {
         status,
-        data: { user_type },
+        data: { user_type, profile_data },
       },
       AppOption: { selected_store },
     },
@@ -38,7 +38,7 @@ const TransactionReportPage = () => {
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [limit, setLimit] = useState(10);
-  const [filterStore, setFilterStore] = useState(0);
+  const [filterStore, setFilterStore] = useState({ id: 0, store_name: "" });
   const [transactions, setTransactions] = useState<TransactionResponse>();
   const [activeBalance, setActiveBalance] = useState<ActiveBalanceResponse>();
   const [filterPayload, setFilterPayload] = React.useState<{
@@ -64,7 +64,7 @@ const TransactionReportPage = () => {
     let endDate = filterPayload.end_date
       ? moment(filterPayload.end_date).format("YYYY-MM-DD")
       : null;
-    let storeId = String(filterStore) ?? "";
+    let storeId = String(filterStore?.id) ?? "";
     if (user_type && user_type !== "merchant") {
       storeId = String(
         selected_store && selected_store.id ? selected_store.id : ""
@@ -84,9 +84,36 @@ const TransactionReportPage = () => {
 
     try {
       const response = await axios(config);
-      const outputFilename = `Laporan Transaksi-${moment().format(
-        "DD MMMM YYYY"
-      )}.xlsx`;
+      const outputFilename =
+        user_type !== "merchant"
+          ? `Laporan Transaksi - ${selected_store.name} - ${
+              filterPayload.start_date
+                ? " - " +
+                  moment(filterPayload.start_date).format("DD MMMM YYYY")
+                : ""
+            }${
+              filterPayload?.end_date
+                ? " - " + moment(filterPayload.end_date).format("DD MMMM YYYY")
+                : ""
+            }.xlsx`
+          : `Laporan Transaksi - ${profile_data.name}${
+              filterStore && filterStore.store_name
+                ? " - " + filterStore.store_name
+                : ""
+            }${
+              filterPayload.start_date
+                ? " - " +
+                  moment(filterPayload.start_date).format("DD MMMM YYYY")
+                : ""
+            }${
+              filterPayload?.end_date
+                ? " - " + moment(filterPayload.end_date).format("DD MMMM YYYY")
+                : ""
+            }${
+              !startDate && !endDate
+                ? " - " + moment().format("DD MMMM YYYY")
+                : ""
+            }.xlsx`;
 
       // If you want to download file automatically using link attribute.
       const url = URL.createObjectURL(new Blob([response.data]));
@@ -102,7 +129,7 @@ const TransactionReportPage = () => {
 
   const fetchTransactions = () => {
     setLoading(true);
-    let storeId = String(filterStore ?? "");
+    let storeId = String(filterStore?.id ?? "");
     if (
       status &&
       status === "success" &&
@@ -293,8 +320,8 @@ const TransactionReportPage = () => {
           {user_type && user_type === "merchant" && (
             <FilterStore
               value={filterStore}
-              onChange={(val: number) => setFilterStore(val)}
-              filterType={"form"}
+              onChange={(val: any) => setFilterStore(val)}
+              filterType={"report"}
             />
           )}
           <Grid container margin={"20px 0 0 0"}>
