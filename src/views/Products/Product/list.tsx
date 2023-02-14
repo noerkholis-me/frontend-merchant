@@ -232,64 +232,64 @@ const ProductList = () => {
     }
   };
 
-  // const getTemplate = async () => {
-  //   const headers = {
-  //     "Content-Type": "blob",
-  //     api_key: `${process.env.REACT_APP_API_KEY}`,
-  //     token: getToken(),
-  //   };
-  //   let url = "/merchant/product/import/template";
-  //   const config: AxiosRequestConfig = {
-  //     method: "GET",
-  //     url: `${process.env.REACT_APP_API_URL}${url}`,
-  //     responseType: "arraybuffer",
-  //     headers,
-  //   };
-  //   try {
-  //     const response = await axios(config);
-  //     const outputFilename = `Template Pendaftaran Produk dengan Excel.xlsx`;
+  const getTemplate = async () => {
+    const headers = {
+      "Content-Type": "blob",
+      api_key: `${process.env.REACT_APP_API_KEY}`,
+      token: getToken(),
+    };
+    let url = "/merchant/product/import/template";
+    const config: AxiosRequestConfig = {
+      method: "GET",
+      url: `${process.env.REACT_APP_API_URL}${url}`,
+      responseType: "arraybuffer",
+      headers,
+    };
+    try {
+      const response = await axios(config);
+      const outputFilename = `Template Pendaftaran Produk dengan Excel.xlsx`;
 
-  //     // If you want to download file automatically using link attribute.
-  //     const url = URL.createObjectURL(new Blob([response.data]));
-  //     const link = document.createElement("a");
-  //     link.href = url;
-  //     link.setAttribute("download", outputFilename);
-  //     document.body.appendChild(link);
-  //     link.click();
-  //   } catch (error) {
-  //     alert(error);
-  //   }
-  // };
+      // If you want to download file automatically using link attribute.
+      const url = URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", outputFilename);
+      document.body.appendChild(link);
+      link.click();
+    } catch (error) {
+      alert(error);
+    }
+  };
 
-  // const exportProducts = async () => {
-  //   const headers = {
-  //     "Content-Type": "blob",
-  //     api_key: `${process.env.REACT_APP_API_KEY}`,
-  //     token: getToken(),
-  //   };
+  const exportProducts = async () => {
+    const headers = {
+      "Content-Type": "blob",
+      api_key: `${process.env.REACT_APP_API_KEY}`,
+      token: getToken(),
+    };
 
-  //   let url = "/merchant/products/export";
-  //   const config: AxiosRequestConfig = {
-  //     method: "GET",
-  //     url: `${process.env.REACT_APP_API_URL}${url}`,
-  //     responseType: "arraybuffer",
-  //     headers,
-  //   };
-  //   try {
-  //     const response = await axios(config);
-  //     const outputFilename = `Daftar Produk.xlsx`;
+    let url = "/merchant/products/export";
+    const config: AxiosRequestConfig = {
+      method: "GET",
+      url: `${process.env.REACT_APP_API_URL}${url}`,
+      responseType: "arraybuffer",
+      headers,
+    };
+    try {
+      const response = await axios(config);
+      const outputFilename = `Daftar Produk.xlsx`;
 
-  //     // If you want to download file automatically using link attribute.
-  //     const url = URL.createObjectURL(new Blob([response.data]));
-  //     const link = document.createElement("a");
-  //     link.href = url;
-  //     link.setAttribute("download", outputFilename);
-  //     document.body.appendChild(link);
-  //     link.click();
-  //   } catch (error) {
-  //     alert(error);
-  //   }
-  // };
+      // If you want to download file automatically using link attribute.
+      const url = URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", outputFilename);
+      document.body.appendChild(link);
+      link.click();
+    } catch (error) {
+      alert(error);
+    }
+  };
 
   const handleUploadFile = async () => {
     if (!fileExcel) {

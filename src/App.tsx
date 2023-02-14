@@ -100,6 +100,9 @@ import HelpPage from "./views/Help/index";
 import SesiKasirPage from "./views/Kasir/SesiKasir";
 import DetailOrder from "./views/Order/detail";
 
+//notifications
+import AllNotifications from "./views/Notifications";
+
 // const RouteGuard = (element, path) => {
 //   if (checkPermision()) {
 //     return <Route />;
@@ -107,8 +110,93 @@ import DetailOrder from "./views/Order/detail";
 //     <Route forbidden route/>
 //   }
 // };
+import { useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { fetchToken, onMessageListener } from "./firebase";
+import { toast, ToastContainer } from "react-toastify";
+import useRedux from "src/redux/useRedux";
+import Sound from "src/assets/media/audio/notif.mp3";
+import {
+  getAllStore,
+  removeStore,
+  StoreResponseProps,
+  showDetailStore,
+  ListStoreData,
+} from "src/redux/storelist";
+import { updateNotification } from "src/redux/notification/notification.reducer"
 
 const App = () => {
+  //using firebase
+  const [show, setShow] = useState(false);
+  const [notification, setNotification] = useState({ title: "", body: "" });
+  const {
+    thunkDispatch,
+    storeState: { Auth, AppOption, Notification:{notifications} },
+  } = useRedux();
+  const getDetailStore = async (id: any) => {
+    await thunkDispatch(showDetailStore(id ? Number(id) : 0))
+      .unwrap()
+      .then((res: any) => {
+        if (res && res.status === "success") {
+          let dataDetail = res.data.data
+          sessionStorage.setItem("store_code", dataDetail.store_code);
+          fetchToken(dataDetail.store_code,"SUBSCRIBE");
+        }
+      })
+      .catch((error) => console.log(error));
+  };
+
+  useEffect(() =>  {
+    //get data from session to unset topic
+    let store_code = sessionStorage.getItem("store_code")
+    //unsubscribe topic when stay at login page
+    if(store_code && location.pathname === "/login"){
+      fetchToken(store_code,"UNSUBSCRIBE");
+      sessionStorage.clear()
+    }
+
+    if (Auth && Auth.data && Auth.data.user_type === "user_merchant") {
+      if (
+        AppOption &&
+        AppOption.selected_store &&
+        AppOption.selected_store.id
+      ) {
+
+        if(store_code){
+          fetchToken(store_code,"UNSUBSCRIBE");
+        } 
+        //
+        getDetailStore(AppOption.selected_store.id)
+      }
+    }
+  }, [Auth, AppOption]);
+
+
+  useEffect(() => {
+    onMessageListener()
+      .then((payload) => {
+        setNotification({
+          title: payload.notification.title,
+          body : payload.notification.body,
+        });
+        setShow(true);
+        console.log(payload);
+        //play sound and show toast
+        new Audio(Sound).play();
+        toast.success(
+          `${payload.notification.title}. Untuk lebih detailnya silahkan klik icon lonceng .`
+        );
+        //update state notification when get message from firebase
+        let prop : {count_notif: number; count_new_order: number} = {
+          count_notif     : notifications.count_notif ? notifications.count_notif + 1 : 1,
+          count_new_order : notifications.count_new_order ? notifications.count_new_order + 1 : 1,
+        }
+        thunkDispatch(updateNotification(prop) );
+      })
+      .catch((err) => console.log("failed: ", err));
+    
+  });
+
   return (
     <Routes>
       <Route path="*" element={<Navigate to="/404" replace />} />
@@ -281,6 +369,8 @@ const App = () => {
         path="/profile/merchant/change-password"
         element={<UbahSandiMerchant />}
       />
+      {/* notification */}
+      <Route path="/notifications" element={<AllNotifications />} />
       {/* Help */}
       <Route path="/help" element={<HelpPage />} />
       {/* 404 Page */}

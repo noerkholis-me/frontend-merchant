@@ -25,6 +25,7 @@ import { ProfileState } from "./profile/types";
 import { SesiKasirState } from "./sesiKasir/types";
 import { ClosingReportState } from "./closingCashierReport/types";
 import { PreAuthState } from "./preAuth";
+import { NotificationState } from "./notification/notification.reducer";
 
 export default interface StoreState {
   Auth: AuthState;
@@ -54,4 +55,5 @@ export default interface StoreState {
   SesiKasir: SesiKasirState;
   ClosingReport: ClosingReportState;
   PreAuth: PreAuthState;
+  Notification: NotificationState;
 }

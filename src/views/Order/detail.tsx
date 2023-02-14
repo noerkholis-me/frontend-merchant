@@ -21,7 +21,7 @@ const DetailOrder = () => {
       .then((res) => {
         if (res && res.status === "success") setDetail(res.data.data);
       });
-  }, []);
+  }, [code]);
 
   return (
     <MerchantLayout>
