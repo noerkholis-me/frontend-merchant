@@ -431,9 +431,9 @@ const Page = () => {
         favIcon: "",
         // threshold: !kioskPayload.threshold ? "threshold Wajib Diisi" : "",
       });
-      toast.warning('Silahkan cek kembali inputan anda')
+      toast.warning("Silahkan cek kembali inputan anda");
     } else if (data.name.length > 32 || kioskPayload.name.length > 32) {
-      toast.warning('Silahkan cek kembali inputan anda')
+      toast.warning("Silahkan cek kembali inputan anda");
       setErrorValidasi({
         ...errorValidasi,
         name: data.name.length > 32 ? "Maks 32 karakter nama merchant" : "",
@@ -476,6 +476,14 @@ const Page = () => {
     }
   };
 
+  const handleDeleteFavicon = (device: any) => {
+    if (device === "KIOSK") {
+      setKioskPayload({ ...kioskPayload, favIcon: "" });
+    } else {
+      setData({ ...data, favIcon: "" });
+    }
+  };
+
   return (
     <MerchantLayout>
       <Confirmation
@@ -495,8 +503,8 @@ const Page = () => {
           statusModal === "success"
             ? "Berhasil menyimpan data app setting"
             : AppSetting?.error?.response?.data?.message
-              ? AppSetting.error.response.data.message
-              : "Gagal menyimpan data, silahkan periksa kembali data anda"
+            ? AppSetting.error.response.data.message
+            : "Gagal menyimpan data, silahkan periksa kembali data anda"
         }
       ></Confirmation>
       <UserGroups tabActive={0}>
@@ -718,6 +726,7 @@ const Page = () => {
                       width: "100%",
                       backgroundColor: loadingImg ? "#ccc" : "",
                       borderColor: loadingImg ? "#ccc" : "",
+                      cursor: "pointer",
                     }}
                   >
                     {loadingImg ? <CircularProgress size={15} /> : null}{" "}
@@ -769,11 +778,26 @@ const Page = () => {
                       width: "100%",
                       backgroundColor: loadingImg ? "#ccc" : "",
                       borderColor: loadingImg ? "#ccc" : "",
+                      cursor: "pointer",
                     }}
                   >
                     {loadingImg ? <CircularProgress size={15} /> : null}{" "}
                     {loadingImg ? "" : "Pilih Gambar"}
                   </UploadLabel>
+                  {kioskPayload && kioskPayload.favIcon ? (
+                    <UploadLabel
+                      style={{
+                        width: "100%",
+                        backgroundColor: "rgb(229, 108, 117)",
+                        borderColor: "rgb(229, 108, 117)",
+                        color: "rgb(255, 255, 255)",
+                        cursor: "pointer",
+                      }}
+                      onClick={() => handleDeleteFavicon("KIOSK")}
+                    >
+                      Hapus Gambar
+                    </UploadLabel>
+                  ) : null}
                   <input
                     accept="image/*"
                     id="favicon"
@@ -837,10 +861,10 @@ const Page = () => {
                   item.type_payment === "PAYMENT_GATEWAY"
                     ? "Payment Gateway"
                     : item.type_payment === "PENDING_PAYMENT"
-                      ? "Pending Payment"
-                      : item.type_payment === "DIRECT_PAYMENT"
-                        ? "Direct Payment"
-                        : item.type_payment
+                    ? "Pending Payment"
+                    : item.type_payment === "DIRECT_PAYMENT"
+                    ? "Direct Payment"
+                    : item.type_payment
                 }
               />
               <ButtonMUI
@@ -1064,6 +1088,7 @@ const Page = () => {
                       width: "100%",
                       backgroundColor: loadingImg ? "#ccc" : "",
                       borderColor: loadingImg ? "#ccc" : "",
+                      cursor: "pointer",
                     }}
                   >
                     {loadingImg ? <CircularProgress size={15} /> : null}{" "}
@@ -1114,11 +1139,26 @@ const Page = () => {
                       width: "100%",
                       backgroundColor: loadingImg ? "#ccc" : "",
                       borderColor: loadingImg ? "#ccc" : "",
+                      cursor: "pointer",
                     }}
                   >
                     {loadingImg ? <CircularProgress size={15} /> : null}{" "}
                     {loadingImg ? "" : "Pilih Gambar"}
                   </UploadLabel>
+                  {data && data.favIcon ? (
+                    <UploadLabel
+                      style={{
+                        width: "100%",
+                        backgroundColor: "rgb(229, 108, 117)",
+                        borderColor: "rgb(229, 108, 117)",
+                        color: "rgb(255, 255, 255)",
+                        cursor: "pointer",
+                      }}
+                      onClick={() => handleDeleteFavicon("MOBILEQR")}
+                    >
+                      Hapus Gambar
+                    </UploadLabel>
+                  ) : null}
                   <input
                     accept="image/*"
                     id="mobileQrFavicon"
@@ -1189,14 +1229,14 @@ const Page = () => {
         <hr />
         {((!dataFirst && checkPermission("App Setting", "is_add")) ||
           (dataFirst && checkPermission("App Setting", "is_edit"))) && (
-            <ButtonMUI
-              variant="contained"
-              onClick={async () => await handleValidate()}
-              sx={{ width: 100, height: 40 }}
-            >
-              Simpan
-            </ButtonMUI>
-          )}
+          <ButtonMUI
+            variant="contained"
+            onClick={async () => await handleValidate()}
+            sx={{ width: 100, height: 40 }}
+          >
+            Simpan
+          </ButtonMUI>
+        )}
       </UserGroups>
     </MerchantLayout>
   );
