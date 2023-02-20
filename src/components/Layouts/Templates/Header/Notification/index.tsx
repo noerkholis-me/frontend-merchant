@@ -69,6 +69,16 @@ const NotificationSection = () => {
     }
   };
 
+  const lessThanSixHours = (timestamp:any) => {
+    let a = moment();
+    let b = moment(timestamp);
+    let diffent = a.diff(b);
+    return diffent < (1000 * 60 * 60 * 6) 
+      ? true
+      : false
+  }
+
+
   
   let dataObject = {
     offset: offset - 1,
@@ -99,9 +109,8 @@ const NotificationSection = () => {
   };
 
   const resetNotification = () => {
-    let prop : {count_notif: number; count_new_order: number} = {
+    let prop : {count_notif: number;} = {
       count_notif    : 0,
-      count_new_order: notifications.count_new_order,
     }
     thunkDispatch(updateNotification(prop));
   }
@@ -128,8 +137,8 @@ const NotificationSection = () => {
             icon={faBell}
           ></FontAwesomeIcon>
           { notifications.count_notif !== 0
-            ?<span className="badge badge-warning navbar-badge">{notifications.count_notif}</span>
-            :''
+            ? <span className="badge badge-danger badge-pill navbar-badge ml-2"><b>{notifications.count_notif}</b></span>
+            : ""
           }
         </StyledButton>
       </a>
@@ -192,7 +201,7 @@ const NotificationSection = () => {
                       width: "45px", 
                       margin:"5px 13px 0 0" 
                     }}
-                    src={ index < notifications.count_new_order ? IconNewNotif : IconNotif }
+                    src={ lessThanSixHours(order.payment_date) ? IconNewNotif : IconNotif }
                     alt="User Image"
                   />
                   <Stack direction={"column"}>

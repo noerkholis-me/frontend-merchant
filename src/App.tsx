@@ -187,9 +187,8 @@ const App = () => {
           `${payload.notification.title}. Untuk lebih detailnya silahkan klik icon lonceng .`
         );
         //update state notification when get message from firebase
-        let prop : {count_notif: number; count_new_order: number} = {
+        let prop : {count_notif: number;} = {
           count_notif     : notifications.count_notif ? notifications.count_notif + 1 : 1,
-          count_new_order : notifications.count_new_order ? notifications.count_new_order + 1 : 1,
         }
         thunkDispatch(updateNotification(prop) );
       })
