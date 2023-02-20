@@ -66,9 +66,8 @@ const MerchantLayout = ({ children, title }: Props) => {
     );
 
     //reset notification
-    let prop : {count_notif: number; count_new_order: number} = {
+    let prop : {count_notif: number;} = {
       count_notif    : 0,
-      count_new_order: 0,
     }
     thunkDispatch(updateNotification(prop));
   };
