@@ -59,6 +59,15 @@ const AllNotifications = () => {
     }
   };
 
+  const lessThanSixHours = (timestamp:any) => {
+    let a = moment();
+    let b = moment(timestamp);
+    let diffent = a.diff(b);
+    return diffent < (1000 * 60 * 60 * 6) 
+      ? true
+      : false
+  }
+
   let dataObject = {
     offset: offset - 1,
     limit: limit,
@@ -208,7 +217,7 @@ const AllNotifications = () => {
         { dataOrder && 
           dataOrder.length !== 0 &&
           dataOrder.filter((order, index) => selectedButton === "update"
-            ? index < notifications.count_new_order
+            ? lessThanSixHours(order.payment_date)
             : true)
           .map((order,index) => 
             <Box
@@ -216,7 +225,7 @@ const AllNotifications = () => {
               sx={{
                 width:"97%",
                 height:"150px",
-                backgroundColor: index < notifications.count_new_order ? "#FEF6F0" : "#FFFFFF",
+                backgroundColor: lessThanSixHours(order.payment_date) ? "#FEF6F0" : "#FFFFFF",
                 marginTop:"2%",
                 marginLeft:"1.5%",
                 boxShadow:"0px 0px 4px rgba(0, 0, 0, 0.04), 0px 4px 8px rgba(0, 0, 0, 0.06)",
@@ -260,7 +269,7 @@ const AllNotifications = () => {
                         >
                           {moment(order.payment_date).format('LT')}
                         </NormalText>
-                        { index < notifications.count_new_order
+                        { lessThanSixHours(order.payment_date)
                             ? <Chip label="Update" color="error" size="small"></Chip>
                             : ""
                         }

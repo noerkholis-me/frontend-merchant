@@ -4,14 +4,12 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 export interface NotificationState {
     notifications: {
         count_notif: number;
-        count_new_order: number;
     }
 }
 
 export const initialState: NotificationState = {
     notifications: {} as {
         count_notif: number
-        count_new_order: number
     }
 }
 
@@ -29,7 +27,6 @@ export const NotificationSlice = createSlice({
             .addCase(updateNotification.rejected, (state, action) => {
                 state.notifications = {
                     count_notif: 0,
-                    count_new_order: 0,
                 }
             })
     }
@@ -37,14 +34,12 @@ export const NotificationSlice = createSlice({
 
 interface NotificationProps {
     count_notif: number;
-    count_new_order: number;
 }
 
-export const updateNotification = createAsyncThunk('notification/update', async ({ count_notif, count_new_order }: NotificationProps) => {
+export const updateNotification = createAsyncThunk('notification/update', async ({ count_notif}: NotificationProps) => {
     return {
         notifications: {
             count_notif: count_notif,
-            count_new_order: count_new_order
         }
     } as NotificationState;
 })
