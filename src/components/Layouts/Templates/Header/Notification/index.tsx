@@ -136,7 +136,7 @@ const NotificationSection = () => {
             color={"rgba(0, 0, 0, 0.5)"}
             icon={faBell}
           ></FontAwesomeIcon>
-          { notifications.count_notif !== 0
+          { notifications.count_notif && notifications.count_notif !== 0
             ? <span className="badge badge-danger badge-pill navbar-badge ml-2"><b>{notifications.count_notif}</b></span>
             : ""
           }
