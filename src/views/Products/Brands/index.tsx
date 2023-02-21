@@ -48,7 +48,7 @@ const UserListPage = () => {
   const [openModal, setOpenModal] = useState(false);
   const [idUser, setIdUser] = useState(0);
   const [statusDel, setStatusDel] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState("true");
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [totalData, setTotalData] = useState(0);
   const [update, setUpdate] = useState(false);

@@ -66,7 +66,7 @@ const AddBrandPage = () => {
     imageMobile: statusUrl === "edit" ? data?.image_mobile ?? "" : "",
     icon_mobile: statusUrl === "edit" ? data?.icon_mobile ?? "" : "",
     icon_web: statusUrl === "edit" ? data?.icon_mobile ?? "" : "",
-    status: statusUrl === "edit" ? data?.is_active : false,
+    status: statusUrl === "edit" ? data?.is_active : true,
     brandType: statusUrl === "edit" ? data?.brand_type : "",
     brandDescription: statusUrl === "edit" ? data?.brand_description : "",
   });
@@ -127,7 +127,7 @@ const AddBrandPage = () => {
     let dataObject = {
       id: "",
       brand_name: dataAdd.name,
-      is_active: dataAdd.status,
+      is_active: true,
       brand_type: dataAdd.brandType,
       brand_description: dataAdd.brandDescription,
       image_web: dataAdd.imageWeb,
