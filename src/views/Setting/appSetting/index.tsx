@@ -354,6 +354,8 @@ const Page = () => {
         .then((res) => {
           if (res && res.status === "success") {
             toast.success("Berhasil menyimpan pengaturan aplikasi");
+          } else {
+            toast.error(res?.data);
           }
         });
     } else if (type === "update") {
@@ -364,6 +366,8 @@ const Page = () => {
         .then((res) => {
           if (res && res.status === "success") {
             toast.success("Berhasil menyimpan pengaturan aplikasi");
+          } else {
+            toast.error(res?.data);
           }
         });
     } else {
@@ -432,11 +436,11 @@ const Page = () => {
         // threshold: !kioskPayload.threshold ? "threshold Wajib Diisi" : "",
       });
       toast.warning("Silahkan cek kembali inputan anda");
-    } else if (data.name.length > 32 || kioskPayload.name.length > 32) {
+    } else if (data.name.length > 50 || kioskPayload.name.length > 50) {
       toast.warning("Silahkan cek kembali inputan anda");
       setErrorValidasi({
         ...errorValidasi,
-        name: data.name.length > 32 ? "Maks 32 karakter nama merchant" : "",
+        name: data.name.length > 50 ? "Maksimal 50 karakter nama merchant" : "",
         primaryColor: "",
         secondaryColor: "",
         appLogo: "",
@@ -446,7 +450,9 @@ const Page = () => {
       setKioskValidasi({
         ...kioskValidasi,
         name:
-          kioskPayload.name.length > 32 ? "Maks 32 karakter nama merchant" : "",
+          kioskPayload.name.length > 50
+            ? "Maksimal 50 karakter nama merchant"
+            : "",
         primaryColor: "",
         secondaryColor: "",
         appLogo: "",
@@ -831,14 +837,23 @@ const Page = () => {
             <NormalText fontWeight={"bold"} textAlign={"center"}>
               Styling Guide
             </NormalText>
-            <img
-              src={KioskGuideImage}
-              style={{
-                width: "80%",
-                userSelect: "none",
-              }}
-              alt={"Kiosk Guide"}
-            />
+            <Stack
+              height={"375px"}
+              width={"100%"}
+              direction={"row"}
+              justifyContent={"center"}
+              alignItems={"center"}
+            >
+              <img
+                src={KioskGuideImage}
+                style={{
+                  height: "100%",
+                  width: "auto",
+                  userSelect: "none",
+                }}
+                alt={"Kiosk Guide"}
+              />
+            </Stack>
           </Grid>
         </Grid>
         <hr />
@@ -1215,15 +1230,23 @@ const Page = () => {
             <NormalText fontWeight={"bold"} textAlign={"center"}>
               Styling Guide
             </NormalText>
-            <img
-              src={MobileGuideImage}
-              style={{
-                width: "40%",
-                height: "60%",
-                userSelect: "none",
-              }}
-              alt={"Mobile QR Guide"}
-            />
+            <Stack
+              height={"375px"}
+              width={"100%"}
+              direction={"row"}
+              justifyContent={"center"}
+              alignItems={"center"}
+            >
+              <img
+                src={MobileGuideImage}
+                style={{
+                  width: "auto",
+                  height: "100%",
+                  userSelect: "none",
+                }}
+                alt={"Mobile QR Guide"}
+              />
+            </Stack>
           </Grid>
         </Grid>
         <hr />
