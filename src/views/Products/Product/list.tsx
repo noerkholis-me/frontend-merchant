@@ -426,41 +426,41 @@ const ProductList = () => {
         onChangeRowsPerPage={(currentRowsPerPage, currentPage) =>
           setLimit(currentRowsPerPage)
         }
-        // secondButton={
-        //   checkPermission("Product", "is_add") ? (
-        //     <Button
-        //       variant="primary"
-        //       width="25%"
-        //       onClick={() => setInputByExcel(true)}
-        //     >
-        //       Tambah Produk by Excel
-        //     </Button>
-        //   ) : null
-        // }
-        // thirdButton={
-        //   checkPermission("Product", "is_add") ? (
-        //     <Button
-        //       variant="primary"
-        //       width="20%"
-        //       onClick={() => getTemplate()}
-        //       background="#21a421 !important"
-        //     >
-        //       Unduh Template
-        //     </Button>
-        //   ) : null
-        // }
-        // fourthButton={
-        //   checkPermission("Product", "is_add") ? (
-        //     <Button
-        //       variant="primary"
-        //       width="25%"
-        //       onClick={() => exportProducts()}
-        //       background="#21a421 !important"
-        //     >
-        //       Unduh Daftar Produk
-        //     </Button>
-        //   ) : null
-        // }
+        secondButton={
+          checkPermission("Product", "is_add") ? (
+            <Button
+              variant="primary"
+              width="25%"
+              onClick={() => setInputByExcel(true)}
+            >
+              Tambah Produk by Excel
+            </Button>
+          ) : null
+        }
+        thirdButton={
+          checkPermission("Product", "is_add") ? (
+            <Button
+              variant="primary"
+              width="20%"
+              onClick={() => getTemplate()}
+              background="#21a421 !important"
+            >
+              Unduh Template
+            </Button>
+          ) : null
+        }
+        fourthButton={
+          checkPermission("Product", "is_add") ? (
+            <Button
+              variant="primary"
+              width="25%"
+              onClick={() => exportProducts()}
+              background="#21a421 !important"
+            >
+              Unduh Daftar Produk
+            </Button>
+          ) : null
+        }
       />
     </MerchantLayout>
   );
