@@ -6,7 +6,13 @@ import { getList, OrderProps } from "src/redux/order";
 import { NormalText } from "src/components/styled/text.styled";
 import Confirmation from "src/components/Modal/confirmation";
 import Tables from "src/components/Table/tableData";
-import { Button as ButtonMUI, Stack } from "@mui/material";
+import {
+  Button as ButtonMUI,
+  Stack,
+  FormControl,
+  Select,
+  MenuItem,
+} from "@mui/material";
 import { PdfDocument } from "../generatePDf";
 import jsPDF from "jspdf";
 import { renderToString } from "react-dom/server";
@@ -15,14 +21,20 @@ import CheckPermission from "src/helper/checkPermission";
 import { useNavigate } from "react-router-dom";
 
 const Page = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [offset, setOffset] = useState(1);
   const [filterStore, setFilterStore] = useState(0);
+  const [filterProductType, setFilterProductType] = useState("all");
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(false);
   const [totalData, setTotalData] = useState(0);
   const [data, setData] = useState<OrderProps[]>();
+  const product_type = [
+    { value: "all", label: "Semua" },
+    { value: "global", label: "Produk Global" },
+    { value: "store", label: "Produk Toko" },
+  ];
 
   const print = (data: any) => {
     const string = renderToString(<PdfDocument data={data} />);
@@ -37,7 +49,7 @@ const Page = () => {
       callback: function (pdf) {
         // pdf.save(`newOrder-${data.order_number}`);
         pdf.autoPrint();
-        pdf.output('dataurlnewwindow');
+        pdf.output("dataurlnewwindow");
       },
     });
   };
@@ -87,31 +99,31 @@ const Page = () => {
           <div style={{ paddingTop: 10, paddingBottom: 10, height: "100%" }}>
             {row.order_detail && row.order_detail.length !== 0
               ? row.order_detail.map((item: any, i: number) => {
-                return (
-                  <div key={i}>
-                    <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
-                      {item.product_name} ({item.product_qty}x)
-                    </NormalText>
-                    <NormalText fontSize={"12px"} margin={"5px 0px 0px 0px"}>
+                  return (
+                    <div key={i}>
+                      <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
+                        {item.product_name} ({item.product_qty}x)
+                      </NormalText>
+                      <NormalText fontSize={"12px"} margin={"5px 0px 0px 0px"}>
+                        {item.productAddOn && item.productAddOn.length !== 0
+                          ? "Additional:"
+                          : ""}
+                      </NormalText>
                       {item.productAddOn && item.productAddOn.length !== 0
-                        ? "Additional:"
-                        : ""}
-                    </NormalText>
-                    {item.productAddOn && item.productAddOn.length !== 0
-                      ? item.productAddOn.map((x: any, y: number) => {
-                        return (
-                          <NormalText
-                            fontSize={"12px"}
-                            margin={"5px 0px 5px 15px"}
-                          >
-                            - {x.product_name}
-                          </NormalText>
-                        );
-                      })
-                      : null}
-                  </div>
-                );
-              })
+                        ? item.productAddOn.map((x: any, y: number) => {
+                            return (
+                              <NormalText
+                                fontSize={"12px"}
+                                margin={"5px 0px 5px 15px"}
+                              >
+                                - {x.product_name}
+                              </NormalText>
+                            );
+                          })
+                        : null}
+                    </div>
+                  );
+                })
               : null}
           </div>
         );
@@ -175,16 +187,16 @@ const Page = () => {
       cell: (row: any) => {
         return (
           <Stack
-            sx={{ padding: '5px 0' }}
+            sx={{ padding: "5px 0" }}
             direction="column"
             spacing={1}
             justifyContent="center"
             alignItems="center"
           >
-            {CheckPermission('Order', 'is_edit') && (
+            {CheckPermission("Order", "is_edit") && (
               <ButtonMUI
                 size="small"
-                sx={{ height: 20, width: '100%' }}
+                sx={{ height: 20, width: "100%" }}
                 variant="contained"
                 color="warning"
                 onClick={() => print(row)}
@@ -194,7 +206,7 @@ const Page = () => {
             )}
             <ButtonMUI
               size="small"
-              sx={{ height: 20, width: '100%' }}
+              sx={{ height: 20, width: "100%" }}
               variant="contained"
               color="primary"
               onClick={() => navigate(`/orders/${row.order_number}/detail`)}
@@ -249,6 +261,7 @@ const Page = () => {
       filter: filter,
       store_id: storeId,
       status: "CLOSED",
+      product_type: filterProductType,
     };
     thunkDispatch(getList(dataObject))
       .unwrap()
@@ -274,7 +287,7 @@ const Page = () => {
 
   React.useEffect(() => {
     getAll();
-  }, [offset, filter, limit, selected_store, filterStore]);
+  }, [offset, filter, limit, selected_store, filterStore, filterProductType]);
 
   return (
     <MerchantLayout>
@@ -295,8 +308,8 @@ const Page = () => {
           statusModal === "success"
             ? "Berhasil menyimpan data app setting"
             : AppSetting?.error?.response?.data?.message
-              ? AppSetting.error.response.data.message
-              : "Gagal menyimpan data, silahkan periksa kembali data anda"
+            ? AppSetting.error.response.data.message
+            : "Gagal menyimpan data, silahkan periksa kembali data anda"
         }
       ></Confirmation>
       <UserGroups tabActive={4}>
@@ -319,6 +332,30 @@ const Page = () => {
                 onChange={(value: number) => setFilterStore(value)}
               />
             ) : null
+          }
+          filterByProduct={
+            <Stack direction={"column"} alignItems={"start"} spacing={1}>
+              <NormalText textAlign="start" fontSize={"14px"}>
+                Filter Berdasarkan Tipe Produk
+              </NormalText>
+              <FormControl sx={{ minWidth: 250 }}>
+                <Select
+                  value={filterProductType}
+                  onChange={(e) => setFilterProductType(e.target.value)}
+                  displayEmpty
+                  inputProps={{ "aria-label": "Without label" }}
+                  sx={{ height: 40 }}
+                >
+                  {product_type.map((item: any, index: any) => {
+                    return (
+                      <MenuItem key={"option" + index} value={item.value}>
+                        {item.label}
+                      </MenuItem>
+                    );
+                  })}
+                </Select>
+              </FormControl>
+            </Stack>
           }
           totalRow={totalData}
           onChangePage={(page) => setOffset(page)}
