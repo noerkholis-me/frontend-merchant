@@ -9,6 +9,7 @@ export interface ListOrderProps {
   filter?: string;
   store_id?: string;
   status?: string;
+  product_type?: string;
 }
 
 export const getList = createAsyncThunk(
@@ -26,7 +27,9 @@ export const getList = createAsyncThunk(
           props.limit
         }&offset=${props.offset}&filter=${props.filter}&status_order=${
           props.status
-        }${props.store_id ? "&store_id=" + props.store_id : ""}`,
+        }${props.store_id ? "&store_id=" + props.store_id : ""}${
+          props.product_type ? "&product_type=" + props.product_type : ""
+        }`,
         config
       );
       if (response && response.data) {
