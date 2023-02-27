@@ -30,6 +30,7 @@ interface Props {
   onChangePage?: PaginationChangePage | undefined;
   totalRow?: number;
   filter?: React.ReactNode | undefined;
+  filterByProduct?: React.ReactNode | undefined;
   expandableRows?: boolean | false;
   expandableRowDisabled?(e: any): any | false;
   expandableRowsComponent?: ExpandableRowsComponent<any> | undefined;
@@ -88,6 +89,7 @@ const Tables = ({
   onChangePage,
   totalRow,
   filter,
+  filterByProduct,
   expandableRows,
   expandableRowDisabled,
   expandableRowsComponent,
@@ -183,12 +185,23 @@ const Tables = ({
           spacing={2}
         >
           {filter && (
-            <Grid item xs={12} sm={12} md={8} alignItems={"center"}>
+            <Grid
+              item
+              xs={12}
+              sm={12}
+              md={filterByProduct ? 4 : 8}
+              alignItems={"center"}
+            >
               {filter}
             </Grid>
           )}
+          {filterByProduct && (
+            <Grid item xs={12} sm={12} md={4} alignItems={"center"}>
+              {filterByProduct}
+            </Grid>
+          )}
           {isSearch && (
-            <Grid xs={12} sm={12} md={2}>
+            <Grid xs={12} sm={12} md={filterByProduct ? 4 : 2}>
               <Search>
                 <StyledInputBase
                   placeholder="Search…"
