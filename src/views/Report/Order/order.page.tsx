@@ -29,6 +29,7 @@ const OrderReportPage = () => {
     start_date: null,
     end_date: null,
     status: "",
+    product_type: "",
   });
 
   const columns = [
@@ -177,6 +178,7 @@ const OrderReportPage = () => {
         ? moment(filterPayload.end_date).format("YYYY-MM-DD")
         : "",
       store_id: storeId,
+      product_type: filterPayload.product_type,
     };
     thunkDispatch(getList(dataObject))
       .unwrap()
@@ -361,6 +363,28 @@ const OrderReportPage = () => {
               filterType={"report"}
             />
           )}
+          <Grid container margin={"30px 0 0 0"}>
+            <Grid item xs={12} sm={12} md={2}>
+              <NormalText fontSize="15px" fontWeight="bold">
+                Pilih Tipe Produk
+              </NormalText>
+            </Grid>
+            <Grid item xs={12} sm={12} md={6}>
+              <Box width={"250px"}>
+                <Dropdown
+                  onChange={(e: any) =>
+                    setFilterPayload({ ...filterPayload, product_type: e })
+                  }
+                  value={filterPayload.product_type}
+                  options={[
+                    { label: "Semua", value: "all" },
+                    { label: "Produk Global", value: "global" },
+                    { label: "Produk Toko", value: "store" },
+                  ]}
+                ></Dropdown>
+              </Box>
+            </Grid>
+          </Grid>
           <Grid container margin={"20px 0 0 0"}>
             <Grid item xs={12} sm={12} md={2}></Grid>
             <Grid item xs={12} sm={12} md={6}>
