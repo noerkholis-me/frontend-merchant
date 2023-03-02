@@ -10,6 +10,7 @@ export interface ListOrderProps {
   start_date?: any;
   end_date?: any;
   store_id?: string;
+  product_type?: string;
 }
 
 export const getList = createAsyncThunk(
@@ -21,7 +22,15 @@ export const getList = createAsyncThunk(
         token: getToken(),
       },
     };
-    let url = `/merchant/order/reports/data?limit=${props.limit}&offset=${props.offset}${props.status_order ? `&status_order=${props.status_order}` : ''}${props.start_date ? `&start_date=${props.start_date}` : ''}${props.end_date ? `&end_date=${props.end_date}` : ''}${props.store_id && props.store_id !== "0" ? `&store_id=${props.store_id}` : ''}`;
+    let url = `/merchant/order/reports/data?limit=${props.limit}&offset=${
+      props.offset
+    }${props.status_order ? `&status_order=${props.status_order}` : ""}${
+      props.start_date ? `&start_date=${props.start_date}` : ""
+    }${props.end_date ? `&end_date=${props.end_date}` : ""}${
+      props.store_id && props.store_id !== "0"
+        ? `&store_id=${props.store_id}`
+        : ""
+    }${props.product_type ? `&product_type=${props.product_type}` : ""}`;
 
     try {
       const response = await axios.get(
@@ -68,7 +77,15 @@ export const downloadReport = createAsyncThunk(
         token: getToken(),
       },
     };
-    let url = `/merchant/order/reports/data/download?${props.status_order ? `&status_order=${props.status_order}` : ''}${props.start_date ? `&start_date=${props.start_date}` : ''}${props.end_date ? `&end_date=${props.end_date}` : ''}${props.store_id && props.store_id !== "0" ? `&store_id=${props.store_id}` : ''}`;
+    let url = `/merchant/order/reports/data/download?${
+      props.status_order ? `&status_order=${props.status_order}` : ""
+    }${props.start_date ? `&start_date=${props.start_date}` : ""}${
+      props.end_date ? `&end_date=${props.end_date}` : ""
+    }${
+      props.store_id && props.store_id !== "0"
+        ? `&store_id=${props.store_id}`
+        : ""
+    }`;
 
     try {
       const response = await axios.get(

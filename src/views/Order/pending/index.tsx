@@ -7,7 +7,14 @@ import { getList, OrderProps, updateStatus } from "src/redux/order";
 import { NormalText } from "src/components/styled/text.styled";
 import Confirmation from "src/components/Modal/confirmation";
 import Tables from "src/components/Table/tableData";
-import { Button as ButtonMUI, Grid, Stack } from "@mui/material";
+import {
+  Button as ButtonMUI,
+  Grid,
+  Stack,
+  FormControl,
+  Select,
+  MenuItem,
+} from "@mui/material";
 import { PdfDocument } from "../generatePDf";
 import jsPDF from "jspdf";
 import FilterStore from "../storeFilter";
@@ -15,15 +22,21 @@ import CheckPermission from "src/helper/checkPermission";
 import { useNavigate } from "react-router-dom";
 
 const PendingPage = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
   const [filterStore, setFilterStore] = useState(0);
+  const [filterProductType, setFilterProductType] = useState("all");
   const [loading, setLoading] = useState(true);
   const [totalData, setTotalData] = useState(0);
   const [data, setData] = useState<OrderProps[]>();
   const [changeStatus, setChangeStatus] = useState(false);
+  const product_type = [
+    { value: "all", label: "Semua" },
+    { value: "global", label: "Produk Global" },
+    { value: "store", label: "Produk Toko" },
+  ];
 
   const print = (data: any) => {
     const string = renderToString(<PdfDocument data={data} />);
@@ -89,31 +102,31 @@ const PendingPage = () => {
           <div style={{ paddingTop: 10, paddingBottom: 10, height: "100%" }}>
             {row.order_detail && row.order_detail.length !== 0
               ? row.order_detail.map((item: any, i: number) => {
-                return (
-                  <div key={i}>
-                    <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
-                      {item.product_name} ({item.product_qty}x)
-                    </NormalText>
-                    <NormalText fontSize={"12px"} margin={"5px 0px 0px 0px"}>
+                  return (
+                    <div key={i}>
+                      <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
+                        {item.product_name} ({item.product_qty}x)
+                      </NormalText>
+                      <NormalText fontSize={"12px"} margin={"5px 0px 0px 0px"}>
+                        {item.productAddOn && item.productAddOn.length !== 0
+                          ? "Additional:"
+                          : ""}
+                      </NormalText>
                       {item.productAddOn && item.productAddOn.length !== 0
-                        ? "Additional:"
-                        : ""}
-                    </NormalText>
-                    {item.productAddOn && item.productAddOn.length !== 0
-                      ? item.productAddOn.map((x: any, y: number) => {
-                        return (
-                          <NormalText
-                            fontSize={"12px"}
-                            margin={"5px 0px 5px 15px"}
-                          >
-                            - {x.product_name} ({x.product_qty}x)
-                          </NormalText>
-                        );
-                      })
-                      : null}
-                  </div>
-                );
-              })
+                        ? item.productAddOn.map((x: any, y: number) => {
+                            return (
+                              <NormalText
+                                fontSize={"12px"}
+                                margin={"5px 0px 5px 15px"}
+                              >
+                                - {x.product_name} ({x.product_qty}x)
+                              </NormalText>
+                            );
+                          })
+                        : null}
+                    </div>
+                  );
+                })
               : null}
           </div>
         );
@@ -177,16 +190,16 @@ const PendingPage = () => {
       cell: (row: any) => {
         return (
           <Stack
-            sx={{ padding: '5px 0' }}
+            sx={{ padding: "5px 0" }}
             direction="column"
             spacing={1}
             justifyContent="center"
             alignItems="center"
           >
-            {CheckPermission('Order', 'is_edit') && (
+            {CheckPermission("Order", "is_edit") && (
               <ButtonMUI
                 size="small"
-                sx={{ height: 20, width: '100%' }}
+                sx={{ height: 20, width: "100%" }}
                 variant="contained"
                 onClick={() => handleProses(row.order_number)}
                 color="success"
@@ -194,10 +207,10 @@ const PendingPage = () => {
                 Proses
               </ButtonMUI>
             )}
-            {CheckPermission('Order', 'is_edit') && (
+            {CheckPermission("Order", "is_edit") && (
               <ButtonMUI
                 size="small"
-                sx={{ height: 20, width: '100%' }}
+                sx={{ height: 20, width: "100%" }}
                 variant="contained"
                 color="warning"
                 onClick={() => print(row)}
@@ -207,7 +220,7 @@ const PendingPage = () => {
             )}
             <ButtonMUI
               size="small"
-              sx={{ height: 20, width: '100%' }}
+              sx={{ height: 20, width: "100%" }}
               variant="contained"
               color="primary"
               onClick={() => navigate(`/orders/${row.order_number}/detail`)}
@@ -259,6 +272,7 @@ const PendingPage = () => {
       filter: filter,
       store_id: storeId,
       status: "PENDING",
+      product_type: filterProductType,
     };
     thunkDispatch(getList(dataObject))
       .unwrap()
@@ -312,7 +326,7 @@ const PendingPage = () => {
 
   React.useEffect(() => {
     getAll();
-  }, [offset, filter, limit, selected_store, filterStore]);
+  }, [offset, filter, limit, selected_store, filterStore, filterProductType]);
 
   return (
     <MerchantLayout>
@@ -336,17 +350,17 @@ const PendingPage = () => {
           changeStatus
             ? "Apa anda yakin?"
             : statusModal === "success"
-              ? "Sukses"
-              : "Gagal"
+            ? "Sukses"
+            : "Gagal"
         }
         description={
           changeStatus
             ? "Apakah anda inging mengubah status pesanan?"
             : statusModal === "success"
-              ? "Berhasil mengubah status"
-              : AppSetting?.error?.response?.data?.message
-                ? AppSetting.error.response.data.message
-                : "Gagal mengubah status"
+            ? "Berhasil mengubah status"
+            : AppSetting?.error?.response?.data?.message
+            ? AppSetting.error.response.data.message
+            : "Gagal mengubah status"
         }
       ></Confirmation>
       <UserGroups tabActive={6}>
@@ -372,6 +386,30 @@ const PendingPage = () => {
                 onChange={(value: number) => setFilterStore(value)}
               />
             ) : null
+          }
+          filterByProduct={
+            <Stack direction={"column"} alignItems={"start"} spacing={1}>
+              <NormalText textAlign="start" fontSize={"14px"}>
+                Filter Berdasarkan Tipe Produk
+              </NormalText>
+              <FormControl sx={{ minWidth: 250 }}>
+                <Select
+                  value={filterProductType}
+                  onChange={(e) => setFilterProductType(e.target.value)}
+                  displayEmpty
+                  inputProps={{ "aria-label": "Without label" }}
+                  sx={{ height: 40 }}
+                >
+                  {product_type.map((item: any, index: any) => {
+                    return (
+                      <MenuItem key={"option" + index} value={item.value}>
+                        {item.label}
+                      </MenuItem>
+                    );
+                  })}
+                </Select>
+              </FormControl>
+            </Stack>
           }
           onChangePage={(page) => setOffset(page)}
           onChangeRowsPerPage={(currentRowsPerPage) =>
