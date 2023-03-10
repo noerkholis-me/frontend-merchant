@@ -54,6 +54,7 @@ export interface ProfileData {
   quick_response: string;
   product_availability: string;
   product_quality: string;
+  product_store_required: boolean;
   count_rating: number;
   is_active: boolean;
   store_access?: StoreAccessProps;
