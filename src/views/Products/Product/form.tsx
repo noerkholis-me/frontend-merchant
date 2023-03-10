@@ -6,7 +6,7 @@ import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
 import TextField from "src/components/Inputs/TextField";
 import Dropdown, { OptionProps } from "src/components/Inputs/Dropdown";
-import { Stack, Grid, Box, Switch } from "@mui/material";
+import { Stack, Grid, Box, Switch, IconButton } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import Card from "src/components/Cards/card";
 import ImageUpload from "./image.upload";
@@ -15,30 +15,35 @@ import { getCategory, CategoryData } from "src/redux/category";
 import { SubCategoryData } from "src/redux/subCategory";
 import { SubCategoryData as SubCategoryLv3Data } from "src/redux/subCategoryLevel3";
 import { getBrand, BrandData } from "src/redux/brands";
-import { createNewProducts, CreateProductTypes } from "src/redux/products";
+import {
+  createNewProducts,
+  CreateProductTypes,
+  AssignProductStoreTypes,
+} from "src/redux/products";
 import { toast } from "react-toastify";
 import useRedux from "src/redux/useRedux";
 import { uploadImage } from "src/helper/uploadFile";
 import { Tab, TabPanel, TabsList } from "src/components/Tabs";
 import CurrencyFormat from "react-currency-format";
-import { onlyAlphaNumeric } from "src/helper/generalFunction";
+import { onlyAlphaNumeric, formatCurrency } from "src/helper/generalFunction";
 import Dialog from "src/components/Modal/dialog";
+import { Delete, Edit } from "@mui/icons-material";
+import DataTable from "react-data-table-component";
 import { IconX } from "@tabler/icons";
 import { discounttypes } from "src/constants/general";
-import {
-  assignProductStore,
-  CreateProductStoreTypes,
-} from "src/redux/productStore";
+import { getAllStore, ListStoreDataShort } from "src/redux/storelist";
 
 const initial = {
-  id: "",
+  id: 0,
+  product_id: "0",
   store_id: "",
-  product_id: "",
-  is_active: true,
+  store_name: "",
   store_price: "",
   discount_type: "",
   discount: "",
   final_price: 0,
+  is_deleted: false,
+  is_active: true,
 };
 
 const ProductForm = () => {
@@ -50,6 +55,7 @@ const ProductForm = () => {
   const [activeTab, setActiveTab] = React.useState(0);
   const [firstStep, setFirstStep] = React.useState(false);
   const [secondStep, setSecondStep] = React.useState(false);
+  const [thirdStep, setThirdStep] = React.useState(false);
   const [lastStep, setLastStep] = React.useState(false);
   //const [uploaded, setUploaded] = React.useState("");
   const [categories, setCategories] = React.useState<CategoryData[]>();
@@ -97,19 +103,212 @@ const ProductForm = () => {
       short_description: "",
       long_description: "",
     },
+    product_store: [],
   });
 
-  const [payloadAssign, setPayloadAssign] = React.useState(initial);
+  // assign produk toko --start
 
-  const [toggleAssign, setToggleAssign] = React.useState(false);
-
-  const [toggleAskAssign, setToggleAskAssign] = React.useState(false);
-
+  const [payloadProductStores, setPayloadProductStores] = React.useState<any[]>(
+    []
+  );
+  const [payloadProductStore, setPayloadProductStore] =
+    React.useState<AssignProductStoreTypes>(initial);
+  const [openRegisterStoreProduct, setOpenRegisterStoreProduct] =
+    React.useState(false);
   const [submitAssign, setSubmitAssign] = React.useState(false);
+  const [stores, setStores] = React.useState<ListStoreDataShort[]>();
+  const [pageProductStoresTable, setPageProductStoresTable] = React.useState(0);
+  const [limitProductStoresTable, setLimitProductStoresTable] =
+    React.useState(5);
+  const [editProductStore, setEditProductStore] = React.useState(false);
 
-  const [stores, setStores] = React.useState<any[]>();
+  const columns = [
+    {
+      name: "Toko",
+      selector: (row: any) => {
+        return row.store_name;
+      },
+      sortable: true,
+    },
+    {
+      name: "Harga (Rp)",
+      cell: (row: any) => {
+        return formatCurrency(row.store_price);
+      },
+      sortable: true,
+    },
+    {
+      name: "Diskon",
+      cell: (row: any) => {
+        return (
+          <NormalText>
+            {row.discount_type === "discount" ? "Rp" : ""}{" "}
+            {row.discount ? row.discount : 0}
+            {row.discount_type === "percent" ? "%" : ""}
+          </NormalText>
+        );
+      },
+    },
+    {
+      name: "Harga Diskon",
+      cell: (row: any) => {
+        return formatCurrency(row.final_price);
+      },
+    },
+    {
+      name: "Opsi",
+      center: true,
+      cell: (row: any) => {
+        return (
+          <>
+            <IconButton
+              aria-label="edit"
+              color="primary"
+              onClick={() => {
+                // setEditAssign(true);
+                // handleEditAssignStore(row);
+                // setToggleAssign(true);
+                setPayloadProductStore(row);
+                setOpenRegisterStoreProduct(true);
+                setEditProductStore(true);
+              }}
+            >
+              <Edit />
+            </IconButton>
 
-  const [idProduct, setIdProduct] = React.useState("");
+            <IconButton
+              aria-label="delete"
+              color="error"
+              onClick={() => {
+                //setDeleteIDProductStore(row.store_id);
+                //setOpenDeleteProductStore(true);
+                handleDeleteAssign(row.id);
+              }}
+            >
+              <Delete />
+            </IconButton>
+          </>
+        );
+      },
+    },
+  ];
+
+  const getTotalDiscAssign = () => {
+    if (payloadProductStore.store_price && payloadProductStore.discount_type) {
+      let type = payloadProductStore.discount_type;
+      let price = Number(payloadProductStore.store_price);
+      let disc = Number(payloadProductStore.discount);
+      let totalDisc = 0;
+      let afterPrice = price;
+      if (type === "percent") {
+        totalDisc = price * (disc / 100);
+        afterPrice = price - totalDisc;
+      } else {
+        if (price > 0) {
+          afterPrice = price - disc;
+        } else {
+          afterPrice = price;
+        }
+      }
+      setPayloadProductStore({
+        ...payloadProductStore,
+        final_price: afterPrice,
+      });
+    }
+  };
+
+  const handleSetStoreName = (id: any) => {
+    let findStoreName = stores?.find((store) => {
+      return store.id === id || store.store_id === id;
+    });
+
+    setPayloadProductStore({
+      ...payloadProductStore,
+      store_name:
+        findStoreName && findStoreName.store_name
+          ? findStoreName.store_name
+          : "",
+      store_id: id,
+    });
+  };
+
+  const handleDeleteAssign = (id: any) => {
+    let dataProductStores = payloadProductStores.filter(
+      (item: any) => item?.id !== id
+    );
+
+    setPayloadProductStores(dataProductStores);
+  };
+
+  const handleSaveAssignStore = () => {
+    setSubmitAssign(true);
+
+    let checkStore = payloadProductStores.find(
+      (store: any) => store?.store_id === payloadProductStore.store_id
+    );
+
+    if (checkStore) {
+      toast.error("Tidak boleh ada toko yang sama");
+      return;
+    }
+
+    let resetData = { ...initial, id: payloadProductStore.id };
+
+    setPayloadProductStores((prevState) => [...prevState, payloadProductStore]);
+    setPayloadProductStore(resetData);
+    setOpenRegisterStoreProduct(false);
+    setSubmitAssign(false);
+  };
+
+  const handleUpdateAssignStore = () => {
+    setSubmitAssign(true);
+    let newValue = payloadProductStores.map((item: any) => {
+      if (item.id === payloadProductStore.id) {
+        return (item = { ...payloadProductStore });
+      } else {
+        return item;
+      }
+    });
+    let resetData = { ...initial, id: payloadProductStore.id };
+
+    setPayloadProductStores(newValue);
+    setPayloadProductStore(resetData);
+    setOpenRegisterStoreProduct(false);
+    setEditProductStore(false);
+  };
+
+  React.useEffect(() => {
+    if (Auth.data.user_type === "user_merchant") {
+      setStores(Auth?.data?.profile_data?.store_access?.data_store);
+    } else {
+      thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            setStores(res.data.data);
+          }
+        });
+    }
+  }, []);
+
+  React.useEffect(() => {
+    getTotalDiscAssign();
+  }, [
+    payloadProductStore.store_price,
+    payloadProductStore.discount,
+    payloadProductStore.discount_type,
+  ]);
+
+  React.useEffect(() => {
+    if (
+      Number(payloadProductStore.discount) > 100 &&
+      payloadProductStore.discount_type === "percent"
+    ) {
+      setPayloadProductStore({ ...payloadProductStore, discount: "99" });
+    }
+  }, [payloadProductStore.discount_type]);
+
+  // assign produk toko --end
 
   const producttype = [
     {
@@ -133,37 +332,6 @@ const ProductForm = () => {
     },
   ];
 
-  const getTotalDiscAssign = () => {
-    if (payloadAssign.store_price && payloadAssign.discount_type) {
-      let type = payloadAssign.discount_type;
-      let price = Number(payloadAssign.store_price);
-      let disc = Number(payloadAssign.discount);
-      let totalDisc = 0;
-      let afterPrice = price;
-      if (type === "percent") {
-        totalDisc = price * (disc / 100);
-        afterPrice = price - totalDisc;
-      } else {
-        if (price > 0) {
-          afterPrice = price - disc;
-        } else {
-          afterPrice = price;
-        }
-      }
-      setPayloadAssign({
-        ...payloadAssign,
-        final_price: afterPrice,
-      });
-    }
-  };
-
-  const handleClosePopUp = () => {
-    setToggleAssign(false);
-    setTimeout(() => {
-      navigate("/products/product/list");
-    }, 1000);
-  };
-
   const handledeleteImage = (key: any) => {
     setImages(
       images.map((image) => {
@@ -180,33 +348,83 @@ const ProductForm = () => {
   };
 
   const handleSubmit = () => {
-    let body = { ...payload };
-    body.product_detail.product_image_main = images[0].file;
-    body.product_detail.product_image_1 = images[1].file;
-    body.product_detail.product_image_2 = images[2].file;
-    body.product_detail.product_image_3 = images[3].file;
-    body.product_detail.product_image_4 = images[4].file;
-    thunkDispatch(createNewProducts(body))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status === "success") {
-          toast.success("Berhasil menambahkan produk baru");
-          if (Auth.data.user_type === "user_merchant") {
-            setToggleAssign(true);
-            setPayloadAssign({
-              ...payloadAssign,
-              product_id: res?.data?.data.toString(),
-            });
-          } else {
-            setToggleAskAssign(true);
-            setIdProduct(res?.data?.data.toString());
+    let clonePayloadProductStores = payloadProductStores;
+    let productStoresData = clonePayloadProductStores.map((x: any) => {
+      delete x?.id;
+      delete x?.store_name;
+      delete x?.is_deleted;
+      delete x?.is_active;
+      x.store_price = Number(x?.store_price);
+      x.discount = Number(x?.discount);
+      x.store_id = x?.store_id.toString();
+      return x;
+    });
+
+    if (productStoresData) {
+      let body = { ...payload };
+      body.product_detail.product_image_main = images[0].file;
+      body.product_detail.product_image_1 = images[1].file;
+      body.product_detail.product_image_2 = images[2].file;
+      body.product_detail.product_image_3 = images[3].file;
+      body.product_detail.product_image_4 = images[4].file;
+      body.product_store = productStoresData;
+      thunkDispatch(createNewProducts(body))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            toast.success("Berhasil menambahkan produk baru");
+            setTimeout(() => {
+              navigate("/products/product/list");
+            }, 1000);
+            // if (Auth.data.user_type === "user_merchant") {
+            //   setToggleAssign(true);
+            //   setPayloadAssign({
+            //     ...payloadAssign,
+            //     product_id: res?.data?.data.toString(),
+            //   });
+            //} else {
+            // setToggleAskAssign(true);
+            // setIdProduct(res?.data?.data.toString());
+            //}
           }
-        } else if (res && res.status === "error") {
-          if (res.error.response.data.message) {
-            toast.warning(res.error.response.data.message);
-          }
-        }
-      });
+          // else if (res && res.status === "error") {
+          //   if (res.error.response.data.message) {
+          //     toast.warning(res.error.response.data.message);
+          //   }
+          // }
+        });
+    }
+    // let body = { ...payload };
+    // body.product_detail.product_image_main = images[0].file;
+    // body.product_detail.product_image_1 = images[1].file;
+    // body.product_detail.product_image_2 = images[2].file;
+    // body.product_detail.product_image_3 = images[3].file;
+    // body.product_detail.product_image_4 = images[4].file;
+    // thunkDispatch(createNewProducts(body))
+    //   .unwrap()
+    //   .then((res) => {
+    //     if (res && res.status === "success") {
+    //       toast.success("Berhasil menambahkan produk baru");
+    //       setTimeout(() => {
+    //         navigate("/products/product/list");
+    //       }, 1000);
+    //       // if (Auth.data.user_type === "user_merchant") {
+    //       //   setToggleAssign(true);
+    //       //   setPayloadAssign({
+    //       //     ...payloadAssign,
+    //       //     product_id: res?.data?.data.toString(),
+    //       //   });
+    //       //} else {
+    //       // setToggleAskAssign(true);
+    //       // setIdProduct(res?.data?.data.toString());
+    //       //}
+    //     }
+    //     // else if (res && res.status === "error") {
+    //     //   if (res.error.response.data.message) {
+    //     //     toast.warning(res.error.response.data.message);
+    //     //   }
+    //     // }
+    //   });
   };
 
   const getTotalDisc = () => {
@@ -280,6 +498,7 @@ const ProductForm = () => {
     );
     return false;
   };
+
   const canGotoStepThree = () => {
     if (activeTab === 1) {
       setSecondStep(true);
@@ -297,9 +516,9 @@ const ProductForm = () => {
     return false;
   };
 
-  const canSubmit = () => {
+  const canGotoStepFour = () => {
     if (activeTab === 2) {
-      setLastStep(true);
+      setThirdStep(true);
     }
     if (
       payload.product_description.short_description &&
@@ -313,6 +532,27 @@ const ProductForm = () => {
       "Silahkan isi form dengan lengkap terlebih dahulu, sebelum menyimpan produk!"
     );
     return false;
+  };
+
+  const canSubmit = () => {
+    if (activeTab === 3) {
+      setLastStep(true);
+    }
+
+    if (
+      Auth?.data?.profile_data &&
+      Auth?.data?.profile_data?.product_store_required &&
+      Auth?.data?.profile_data?.product_store_required === true
+    ) {
+      if (payload.product_store && payload.product_store.length > 0) {
+        return true;
+      } else {
+        toast.warning("Produk toko wajib diisi!");
+        return false;
+      }
+    }
+
+    return true;
   };
 
   const handleUploadFile = async (file: File, index: number) => {
@@ -352,54 +592,6 @@ const ProductForm = () => {
     };
   };
 
-  const handleSaveAssignStore = () => {
-    setSubmitAssign(true);
-    if (
-      payloadAssign.store_id &&
-      payloadAssign.store_price &&
-      Number(payloadAssign.store_price) > 0
-    ) {
-      let form: CreateProductStoreTypes = {
-        discount: Number(payloadAssign.discount),
-        discount_type: payloadAssign.discount_type,
-        is_active: true,
-        final_price: Number(payloadAssign.final_price),
-        product_id: Number(payloadAssign.product_id),
-        store_id: Number(payloadAssign.store_id),
-        store_price: Number(payloadAssign.store_price),
-      };
-
-      thunkDispatch(assignProductStore(form))
-        .unwrap()
-        .then((res) => {
-          if (res && res.status === "success") {
-            toast.success("Produk toko berhasil di assign!");
-            setToggleAssign(false);
-            setPayloadAssign(initial);
-            setTimeout(() => {
-              navigate("/products/product/list");
-            }, 1000);
-          } else if (res && res.status === "error") {
-            toast.warning(res.error.response.data.message);
-          }
-        });
-    }
-  };
-
-  const handleCloseAskPopUp = () => {
-    setToggleAskAssign(false);
-    setTimeout(() => {
-      navigate("/products/product/list");
-    }, 1000);
-  };
-
-  const handleGoToProductStore = (id: any) => {
-    setToggleAskAssign(false);
-    setTimeout(() => {
-      navigate(`/products/store-product/${id}/assign`);
-    }, 1000);
-  };
-
   React.useEffect(() => {
     if (
       Number(payload.product_detail.discount) > 100 &&
@@ -415,32 +607,12 @@ const ProductForm = () => {
     }
   }, [payload.product_detail.discount_type]);
 
-  React.useEffect(() => {
-    if (Auth.data.user_type === "user_merchant") {
-      setStores(Auth?.data?.profile_data?.store_access?.data_store);
-    }
-  }, []);
-
-  React.useEffect(() => {
-    getTotalDiscAssign();
-  }, [
-    payloadAssign.store_price,
-    payloadAssign.discount,
-    payloadAssign.discount_type,
-  ]);
-
-  React.useEffect(() => {
-    if (
-      Number(payloadAssign.discount) > 100 &&
-      payloadAssign.discount_type === "percent"
-    ) {
-      setPayloadAssign({ ...payloadAssign, discount: "99" });
-    }
-  }, [payloadAssign.discount_type]);
-
   return (
     <MerchantLayout>
-      <Dialog open={toggleAssign} handleClose={() => setToggleAssign(false)}>
+      <Dialog
+        open={openRegisterStoreProduct}
+        handleClose={() => setOpenRegisterStoreProduct(false)}
+      >
         <Box sx={{ background: "white" }}>
           <Stack
             margin={"0 0 10px 0"}
@@ -453,20 +625,21 @@ const ProductForm = () => {
             </NormalText>
             <IconX
               style={{ cursor: "pointer" }}
-              onClick={() => setToggleAssign(false)}
+              onClick={() => setOpenRegisterStoreProduct(false)}
             />
           </Stack>
           <Grid item xs={12} sm={12} md={12}>
             <Dropdown
-              value={payloadAssign.store_id}
+              value={payloadProductStore.store_id}
               onChange={(e: any) => {
-                setPayloadAssign({ ...payloadAssign, store_id: e });
+                //setPayloadProductStore({ ...payloadProductStore, store_id: e });
+                handleSetStoreName(e);
               }}
               label="Pilih Toko"
               isRequired
               validationText="Toko wajib diisi"
               validationType={
-                submitAssign && !payloadAssign.store_id ? "ERROR" : ""
+                submitAssign && !payloadProductStore.store_id ? "ERROR" : ""
               }
               options={
                 stores
@@ -487,18 +660,21 @@ const ProductForm = () => {
               customInput={TextField}
               min={0}
               thousandSeparator={true}
-              value={payloadAssign.store_price}
+              value={payloadProductStore.store_price}
               onValueChange={(e: any) => {
-                setPayloadAssign({ ...payloadAssign, store_price: e.value });
+                setPayloadProductStore({
+                  ...payloadProductStore,
+                  store_price: e.value,
+                });
               }}
             />
-            {submitAssign && !payloadAssign.store_price ? (
+            {submitAssign && !payloadProductStore.store_price ? (
               <NormalText fontSize={"12px"} color={"#f12147"}>
                 Harga produk wajib diisi!
               </NormalText>
             ) : (
               submitAssign &&
-              Number(payloadAssign.store_price) < 0 && (
+              Number(payloadProductStore.store_price) < 0 && (
                 <NormalText fontSize={"12px"} color={"#f12147"}>
                   Harga produk tidak boleh minus!
                 </NormalText>
@@ -507,9 +683,12 @@ const ProductForm = () => {
             <Grid container spacing={1}>
               <Grid item xs={12} sm={6} md={6}>
                 <Dropdown
-                  value={payloadAssign.discount_type}
+                  value={payloadProductStore.discount_type}
                   onChange={(e: any) =>
-                    setPayloadAssign({ ...payloadAssign, discount_type: e })
+                    setPayloadProductStore({
+                      ...payloadProductStore,
+                      discount_type: e,
+                    })
                   }
                   label="Tipe Diskon"
                   options={discounttypes}
@@ -518,32 +697,34 @@ const ProductForm = () => {
               <Grid item xs={12} sm={6} md={6}>
                 <TextField
                   type={"number"}
-                  value={payloadAssign.discount}
-                  disabled={!payloadAssign.discount_type}
+                  value={payloadProductStore.discount}
+                  disabled={!payloadProductStore.discount_type}
                   validationType={
-                    payloadAssign.discount_type === "percent" &&
-                    Number(payloadAssign.discount) >= 100
+                    payloadProductStore.discount_type === "percent" &&
+                    Number(payloadProductStore.discount) >= 100
                       ? "ERROR"
                       : ""
                   }
                   validationText={"Presentase diskon tidak boleh melebihi 99"}
                   onChange={(e: any) => {
                     let val = Number(e.target.value);
-                    if (payloadAssign.discount_type === "percent") {
+                    if (payloadProductStore.discount_type === "percent") {
                       if (Number(val) >= 100) {
                         val = 99;
                       }
-                    } else if (payloadAssign.discount_type === "discount") {
-                      if (val > Number(payloadAssign.store_price)) {
-                        val = Number(payloadAssign.store_price);
+                    } else if (
+                      payloadProductStore.discount_type === "discount"
+                    ) {
+                      if (val > Number(payloadProductStore.store_price)) {
+                        val = Number(payloadProductStore.store_price);
                       }
                     }
 
                     if (val < 0) {
                       val = 0;
                     }
-                    setPayloadAssign({
-                      ...payloadAssign,
+                    setPayloadProductStore({
+                      ...payloadProductStore,
                       discount: String(val),
                     });
                   }}
@@ -554,59 +735,31 @@ const ProductForm = () => {
             <TextField
               label={"Harga produk setelah diskon (Rp)"}
               readonly
-              value={payloadAssign.final_price}
+              value={payloadProductStore.final_price}
             ></TextField>
             <Stack direction={"row"} spacing={1} margin={"10px 0 0 0"}>
-              <Button variant="primary" onClick={() => handleSaveAssignStore()}>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  editProductStore
+                    ? handleUpdateAssignStore()
+                    : handleSaveAssignStore();
+                }}
+              >
                 Simpan
               </Button>
-              <Button variant="secondary" onClick={() => handleClosePopUp()}>
+
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setOpenRegisterStoreProduct(false);
+                  setPayloadProductStore(initial);
+                }}
+              >
                 Batal
               </Button>
             </Stack>
           </Grid>
-        </Box>
-      </Dialog>
-      <Dialog
-        open={toggleAskAssign}
-        handleClose={() => setToggleAskAssign(false)}
-      >
-        <Box
-          sx={{
-            background: "#ffffff",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            height: "200px",
-          }}
-        >
-          <Box paddingX={2} sx={{ width: "100%" }}>
-            Apakah produk akan diset sebagai produk toko?
-          </Box>
-          <Stack
-            direction={"row"}
-            spacing={1}
-            margin={"30px 0 0 0"}
-            justifyContent={"center"}
-          >
-            <Button
-              variant="primary"
-              onClick={() => {
-                handleGoToProductStore(idProduct);
-              }}
-            >
-              Ya
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                handleCloseAskPopUp();
-              }}
-            >
-              Tidak
-            </Button>
-          </Stack>
         </Box>
       </Dialog>
       <Card>
@@ -619,6 +772,7 @@ const ProductForm = () => {
             <Tab onChange={() => (canGoToStepTwo() ? setActiveTab(1) : null)}>
               Detail
             </Tab>
+            {/* <Tab onChange={() => setActiveTab(1)}>Detail</Tab> */}
             <Tab
               onChange={() =>
                 canGoToStepTwo() && canGotoStepThree() ? setActiveTab(2) : null
@@ -626,6 +780,17 @@ const ProductForm = () => {
             >
               Deskripsi
             </Tab>
+            {/* <Tab onChange={() => setActiveTab(2)}>Deskripsi</Tab> */}
+            <Tab
+              onChange={() =>
+                canGoToStepTwo() && canGotoStepThree() && canGotoStepFour()
+                  ? setActiveTab(3)
+                  : null
+              }
+            >
+              Produk Toko
+            </Tab>
+            {/* <Tab onChange={() => setActiveTab(3)}>Produk Toko</Tab> */}
           </TabsList>
           <TabPanel value={0}>
             <StyledBox>
@@ -1052,12 +1217,103 @@ const ProductForm = () => {
                   <Button variant="danger" onClick={() => setActiveTab(1)}>
                     Kembali
                   </Button>
+                  {/* <Button
+                    variant="primary"
+                    onClick={() => (canSubmit() ? handleSubmit() : "")}
+                  >
+                    Simpan
+                  </Button> */}
+                  <Button
+                    variant="primary"
+                    onClick={() => (canGotoStepFour() ? setActiveTab(3) : null)}
+                  >
+                    Selanjutnya
+                  </Button>
+                </Stack>
+              </Box>
+            </StyledBox>
+          </TabPanel>
+          <TabPanel value={3}>
+            <StyledBox>
+              <NormalText
+                fontWeight="bold"
+                fontSize="20px"
+                margin="10px 0 20px 0"
+              >
+                Assign Produk Toko
+              </NormalText>
+              <NormalText fontSize="12px">Nama Produk</NormalText>
+              <NormalText fontWeight="bold" fontSize="14px">
+                {payload.product_name}
+              </NormalText>
+              <NormalText fontSize="12px" margin="10px 0 0 0 ">
+                Harga Produk
+              </NormalText>
+              <NormalText fontWeight="bold" fontSize="14px">
+                {formatCurrency(
+                  Number(payload.product_detail.product_price ?? 0)
+                )}
+              </NormalText>
+
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setOpenRegisterStoreProduct(true);
+                  setPayloadProductStore({
+                    ...payloadProductStore,
+                    id: payloadProductStore.id + 1,
+                  });
+                  // setSubmit(false);
+                  // setOpen(true);
+                  // setIsCreate(true);
+                }}
+                margin={"20px 0 20px 0"}
+              >
+                Tambah Toko {"&"} Harga Toko
+              </Button>
+
+              <NormalText
+                fontWeight="bold"
+                fontSize="20px"
+                margin="20px 0 10px 0"
+              >
+                Daftar Produk Toko
+              </NormalText>
+              <DataTable
+                columns={columns}
+                data={payloadProductStores}
+                responsive
+                pagination
+                striped
+                paginationRowsPerPageOptions={[5, 10, 25, 50]}
+                paginationTotalRows={
+                  payloadProductStores && payloadProductStores.length > 0
+                    ? payloadProductStores.length
+                    : 0
+                }
+                paginationPerPage={limitProductStoresTable}
+                onChangeRowsPerPage={(limit) =>
+                  setLimitProductStoresTable(limit)
+                }
+                onChangePage={(page) => setPageProductStoresTable(page)}
+              />
+              {/* <Button onClick={() => navigate("/products/store-product")}>
+                Kembali
+              </Button> */}
+              <Box width={"100%"} margin={"20px 0 0 0"}>
+                <Stack direction={"row"} justifyContent={"space-between"}>
+                  <Button variant="danger" onClick={() => setActiveTab(2)}>
+                    Kembali
+                  </Button>
                   <Button
                     variant="primary"
                     onClick={() => (canSubmit() ? handleSubmit() : "")}
                   >
                     Simpan
                   </Button>
+                  {/* <Button variant="primary" onClick={() => handleSubmit()}>
+                    Simpan
+                  </Button> */}
                 </Stack>
               </Box>
             </StyledBox>
