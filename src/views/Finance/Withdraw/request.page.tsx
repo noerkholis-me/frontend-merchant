@@ -92,6 +92,24 @@ const RequestWithdrawPage = () => {
   };
 
   React.useEffect(() => {
+    thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setStores(res.data.data);
+        }
+      });
+
+    thunkDispatch(getAllBanks({ limit: 0, offset: 0 }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          setBanks(res.data.data);
+        }
+      });
+  }, []);
+
+  React.useEffect(() => {
     let storeId = "";
     if (
       status &&
@@ -104,13 +122,7 @@ const RequestWithdrawPage = () => {
         selected_store && selected_store.id ? selected_store.id : ""
       );
     } else {
-      thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
-        .unwrap()
-        .then((res) => {
-          if (res && res.status === "success") {
-            setStores(res.data.data);
-          }
-        });
+      storeId = payload.store_id;
     }
     thunkDispatch(getActiveBalance(storeId))
       .unwrap()
@@ -122,15 +134,8 @@ const RequestWithdrawPage = () => {
           });
         }
       });
+  }, [payload.store_id, selected_store]);
 
-    thunkDispatch(getAllBanks({ limit: 0, offset: 0 }))
-      .unwrap()
-      .then((res) => {
-        if (res && res.status === "success") {
-          setBanks(res.data.data);
-        }
-      });
-  }, [selected_store]);
   return (
     <MerchantLayout>
       <ToastContainer />
