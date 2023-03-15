@@ -402,9 +402,13 @@ const ProductList = () => {
             }}
           >
             {query === "success" ? (
-              <NormalText fontSize="16px" fontWeight="700">Upload Berhasil!</NormalText>
+              <NormalText fontSize="16px" fontWeight="700">
+                Upload Berhasil!
+              </NormalText>
             ) : query === "failed" ? (
-              <NormalText fontSize="16px" fontWeight="700">Upload Gagal</NormalText>
+              <NormalText fontSize="16px" fontWeight="700">
+                Upload Gagal
+              </NormalText>
             ) : query === "idle" ? (
               <Stack
                 width={"100%"}
@@ -447,20 +451,26 @@ const ProductList = () => {
                 </Stack>
               </Stack>
             ) : query === "error" ? (
-              <NormalText fontSize="16px" fontWeight="700">Upload Error!</NormalText>
+              <NormalText fontSize="16px" fontWeight="700">
+                Upload Error!
+              </NormalText>
             ) : (
-              <Fade
-                in={query === "progress"}
-                style={{
-                  transitionDelay: query === "progress" ? "800ms" : "0ms",
-                }}
-                unmountOnExit
-              >
-                <CircularProgress />
-              </Fade>
+              <>
+                <Fade
+                  in={query === "progress"}
+                  style={{
+                    transitionDelay: query === "progress" ? "800ms" : "0ms",
+                  }}
+                  unmountOnExit
+                >
+                  <CircularProgress />
+                </Fade>
+                <NormalText fontSize="16px" fontWeight="700" className="mt-3">
+                  Loading
+                </NormalText>
+              </>
             )}
           </Box>
-       
         </Box>
       </Dialog>
       <Tables
