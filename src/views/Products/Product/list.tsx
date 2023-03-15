@@ -10,8 +10,10 @@ import {
   Select,
   Stack,
   Box,
+  CircularProgress,
+  Fade,
 } from "@mui/material";
-import { Delete, Edit, Filter, Search, Close } from "@mui/icons-material";
+import { Delete, Edit, Search, Close } from "@mui/icons-material";
 import { Link, useNavigate } from "react-router-dom";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import {
@@ -39,12 +41,21 @@ const ProductList = () => {
   const [filter, setFilter] = React.useState("");
   const [status, setStatus] = React.useState("true");
   const [loading, setLoading] = React.useState(true);
+  const [query, setQuery] = React.useState("idle");
+  const timerRef = React.useRef<number>();
   const [open, setOpen] = React.useState(false);
   const [deletedId, setDeletedId] = React.useState(0);
   const [products, setProducts] = React.useState<ProductResponseProps>();
   const [inputByExcel, setInputByExcel] = React.useState(false);
   const [fileExcel, setFileExcel] = React.useState<any>();
   const [fileExcelValidation, setFileExcelValidation] = React.useState("");
+
+  React.useEffect(
+    () => () => {
+      clearTimeout(timerRef.current);
+    },
+    []
+  );
 
   const columns = [
     {
@@ -294,28 +305,60 @@ const ProductList = () => {
   const handleUploadFile = async () => {
     if (!fileExcel) {
       setFileExcelValidation("File Wajib Diisi");
+      // timerRef.current = window.setTimeout(() => {
+      //   setQuery("error");
+      //   setTimeout(() => {
+      //     setInputByExcel(false);
+      //     setQuery("idle");
+      //   }, 2000);
+      // }, 2000);
       return;
     }
+
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+
+    if (query !== "idle") {
+      setQuery("idle");
+      return;
+    }
+
+    setQuery("progress");
+
     let formdata = new FormData();
     formdata.append("import", fileExcel, fileExcel?.name);
 
     await uploadFile(formdata)
       .then((res) => {
         if (res.status === 200) {
-          toast.success("Product Berhasil didaftarkan");
           fetchProduct();
           setFileExcel(null);
           setFileExcelValidation("");
-          setInputByExcel(false);
+
+          timerRef.current = window.setTimeout(() => {
+            setQuery("success");
+            toast.success("Product Berhasil didaftarkan");
+            setTimeout(() => {
+              setInputByExcel(false);
+              setQuery("idle");
+            }, 2000);
+          }, 2000);
         }
       })
       .catch((error) => {
-        //console.error(err.response);
         if (error) {
-          toast.error(
-            "Proses upload gagal, mohon periksa kembali inputan Anda!"
-          );
-          toast.error(error.response.data.message);
+          timerRef.current = window.setTimeout(() => {
+            setQuery("failed");
+            toast.error(
+              "Proses upload gagal, mohon periksa kembali inputan Anda!"
+            );
+            toast.error(error.response.data.message);
+            setTimeout(() => {
+              setInputByExcel(false);
+              setQuery("idle");
+            }, 2000);
+          }, 2000);
         }
       });
   };
@@ -339,6 +382,7 @@ const ProductList = () => {
         handleClose={() => {
           setInputByExcel(false);
           setFileExcel(null);
+          setFileExcelValidation("");
         }}
       >
         <Box
@@ -348,38 +392,75 @@ const ProductList = () => {
           flexDirection={"column"}
           justifyContent={"space-between"}
         >
-          <Stack
-            width={"100%"}
-            direction={"row"}
-            alignItems={"center"}
-            justifyContent={"space-between"}
+          <Box
+            sx={{
+              height: "200px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
           >
-            <NormalText fontWeight="800" fontSize="16px">
-              Tambah Produk
-            </NormalText>
-            <IconButton
-              onClick={() => {
-                setInputByExcel(false);
-                setFileExcel(null);
-              }}
-            >
-              <Close />
-            </IconButton>
-          </Stack>
-          <Stack>
-            <FileUpload
-              file={fileExcel}
-              onChange={(e: any) => {
-                setFileExcel(e.target.files[0]);
-              }}
-              validationText={fileExcelValidation}
-            />
-          </Stack>
-          <Stack direction={"row"} justifyContent={"flex-end"}>
-            <Button variant="primary" onClick={handleUploadFile}>
-              Simpan
-            </Button>
-          </Stack>
+            {query === "success" ? (
+              <NormalText fontSize="16px" fontWeight="700">Upload Berhasil!</NormalText>
+            ) : query === "failed" ? (
+              <NormalText fontSize="16px" fontWeight="700">Upload Gagal</NormalText>
+            ) : query === "idle" ? (
+              <Stack
+                width={"100%"}
+                height={"100%"}
+                direction={"column"}
+                justifyContent={"space-between"}
+              >
+                <Stack
+                  width={"100%"}
+                  direction={"row"}
+                  alignItems={"center"}
+                  justifyContent={"space-between"}
+                >
+                  <NormalText fontWeight="800" fontSize="16px">
+                    Tambah Produk
+                  </NormalText>
+                  <IconButton
+                    onClick={() => {
+                      setInputByExcel(false);
+                      setFileExcel(null);
+                      setFileExcelValidation("");
+                    }}
+                  >
+                    <Close />
+                  </IconButton>
+                </Stack>
+                <Stack>
+                  <FileUpload
+                    file={fileExcel}
+                    onChange={(e: any) => {
+                      setFileExcel(e.target.files[0]);
+                    }}
+                    validationText={fileExcelValidation}
+                  />
+                </Stack>
+                <Stack direction={"row"} justifyContent={"flex-end"}>
+                  <Button variant="primary" onClick={handleUploadFile}>
+                    Simpan
+                  </Button>
+                </Stack>
+              </Stack>
+            ) : query === "error" ? (
+              <NormalText fontSize="16px" fontWeight="700">Upload Error!</NormalText>
+            ) : (
+              <Fade
+                in={query === "progress"}
+                style={{
+                  transitionDelay: query === "progress" ? "800ms" : "0ms",
+                }}
+                unmountOnExit
+              >
+                <CircularProgress />
+              </Fade>
+            )}
+          </Box>
+       
         </Box>
       </Dialog>
       <Tables
