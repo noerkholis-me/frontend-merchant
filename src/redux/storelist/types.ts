@@ -113,3 +113,80 @@ export interface CreateStoreResponseProps {
   data: any;
   message: string;
 }
+
+export interface CreateGroupType {
+  group_name: string;
+  group_logo: string;
+  address_type: boolean;
+  address: string;
+  phone: string;
+  province_id: number;
+  city_id: number;
+  suburb_id: number;
+  area_id: number;
+  url_gmap: string;
+}
+
+export interface UpdateGroupType {
+  id: number;
+  group_name: string;
+  group_logo: string;
+  address_type: boolean;
+  address: string;
+  phone: string;
+  province_id: number;
+  city_id: number;
+  suburb_id: number;
+  area_id: number;
+  url_gmap: string;
+}
+
+export interface NewGroupState {
+  status: ReduxStatus;
+  error: any;
+  data: CreateStoreResponseProps;
+}
+
+export interface CreateGroupResponseProps {
+  meta: StoreListProps;
+  data: any;
+  message: string;
+}
+
+export interface StoreGroupListState {
+  status: ReduxStatus;
+  error: any;
+  data: StoreGroupResponseProps;
+}
+
+export interface StoreGroupResponseProps {
+  meta: StoreGroupListProps;
+  data: ListStoreGroupData[];
+  message: string;
+}
+
+export interface ListStoreGroupData {
+  group_code: string;
+  group_name: string;
+  id: number;
+  store_count: number;
+}
+
+export interface StoreGroupListProps {
+  offset: number;
+  limit: number;
+  filter: string;
+  total?: number;
+}
+
+export interface StoreGroupDetailState {
+  status: ReduxStatus;
+  error: any;
+  data: StoreGroupDetailResponseProps;
+}
+
+export interface StoreGroupDetailResponseProps {
+  meta: StoreListProps;
+  data: ListStoreData;
+  message: string;
+}
