@@ -19,6 +19,9 @@ import StoreList from "./views/Stores/Store/list";
 import StoreForm from "./views/Stores/Store/form";
 import UpdateStoreForm from "./views/Stores/Store/update";
 import DetailStore from "./views/Stores/Store/view";
+import GroupStoreForm from "./views/Stores/Store/createGroupStore";
+import GroupStoreUpdateForm from "./views/Stores/Store/updateGroupStore";
+import GroupStoreDetail from "./views/Stores/Store/viewGroupStore";
 import TableTypeList from "./views/Stores/TableType/list";
 import TableTypeForm from "./views/Stores/TableType/form";
 import TableTypeUpdate from "./views/Stores/TableType/update";
@@ -123,7 +126,7 @@ import {
   showDetailStore,
   ListStoreData,
 } from "src/redux/storelist";
-import { updateNotification } from "src/redux/notification/notification.reducer"
+import { updateNotification } from "src/redux/notification/notification.reducer";
 
 const App = () => {
   //using firebase
@@ -131,28 +134,32 @@ const App = () => {
   const [notification, setNotification] = useState({ title: "", body: "" });
   const {
     thunkDispatch,
-    storeState: { Auth, AppOption, Notification:{notifications} },
+    storeState: {
+      Auth,
+      AppOption,
+      Notification: { notifications },
+    },
   } = useRedux();
   const getDetailStore = async (id: any) => {
     await thunkDispatch(showDetailStore(id ? Number(id) : 0))
       .unwrap()
       .then((res: any) => {
         if (res && res.status === "success") {
-          let dataDetail = res.data.data
+          let dataDetail = res.data.data;
           sessionStorage.setItem("store_code", dataDetail.store_code);
-          fetchToken(dataDetail.store_code,"SUBSCRIBE");
+          fetchToken(dataDetail.store_code, "SUBSCRIBE");
         }
       })
       .catch((error) => console.log(error));
   };
 
-  useEffect(() =>  {
+  useEffect(() => {
     //get data from session to unset topic
-    let store_code = sessionStorage.getItem("store_code")
+    let store_code = sessionStorage.getItem("store_code");
     //unsubscribe topic when stay at login page
-    if(store_code && location.pathname === "/login"){
-      fetchToken(store_code,"UNSUBSCRIBE");
-      sessionStorage.clear()
+    if (store_code && location.pathname === "/login") {
+      fetchToken(store_code, "UNSUBSCRIBE");
+      sessionStorage.clear();
     }
 
     if (Auth && Auth.data && Auth.data.user_type === "user_merchant") {
@@ -161,23 +168,21 @@ const App = () => {
         AppOption.selected_store &&
         AppOption.selected_store.id
       ) {
-
-        if(store_code){
-          fetchToken(store_code,"UNSUBSCRIBE");
-        } 
+        if (store_code) {
+          fetchToken(store_code, "UNSUBSCRIBE");
+        }
         //
-        getDetailStore(AppOption.selected_store.id)
+        getDetailStore(AppOption.selected_store.id);
       }
     }
   }, [Auth, AppOption]);
-
 
   useEffect(() => {
     onMessageListener()
       .then((payload) => {
         setNotification({
           title: payload.notification.title,
-          body : payload.notification.body,
+          body: payload.notification.body,
         });
         setShow(true);
         console.log(payload);
@@ -187,13 +192,14 @@ const App = () => {
           `${payload.notification.title}. Untuk lebih detailnya silahkan klik icon lonceng .`
         );
         //update state notification when get message from firebase
-        let prop : {count_notif: number;} = {
-          count_notif     : notifications.count_notif ? notifications.count_notif + 1 : 1,
-        }
-        thunkDispatch(updateNotification(prop) );
+        let prop: { count_notif: number } = {
+          count_notif: notifications.count_notif
+            ? notifications.count_notif + 1
+            : 1,
+        };
+        thunkDispatch(updateNotification(prop));
       })
       .catch((err) => console.log("failed: ", err));
-    
   });
 
   return (
@@ -218,6 +224,15 @@ const App = () => {
       <Route path="/stores/store/form" element={<StoreForm />} />
       <Route path="/stores/store/view/:id" element={<DetailStore />} />
       <Route path="/stores/store/:id/update" element={<UpdateStoreForm />} />
+      <Route path="/stores/group-store/create" element={<GroupStoreForm />} />
+      <Route
+        path="/stores/group-store/:id/update"
+        element={<GroupStoreUpdateForm />}
+      />
+      <Route
+        path="/stores/group-store/:id/view"
+        element={<GroupStoreDetail />}
+      />
       <Route path="/stores/tabletype/list" element={<TableTypeList />} />
       <Route path="/stores/tabletype/form" element={<TableTypeForm />} />
       <Route
