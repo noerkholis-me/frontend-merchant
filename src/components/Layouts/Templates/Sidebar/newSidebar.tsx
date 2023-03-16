@@ -87,7 +87,7 @@ const Header = ({
                   className="info text-left mt-2"
                   style={{ marginBottom: 10, marginLeft: 20 }}
                 >
-                  <span className="d-block">
+                  <span className="d-block" style={{maxWidth:'190px'}}>
                     {Auth &&
                     Auth.data &&
                     Auth.data.profile_data &&
