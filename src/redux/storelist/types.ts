@@ -190,3 +190,8 @@ export interface StoreGroupDetailResponseProps {
   data: ListStoreData;
   message: string;
 }
+
+export interface AddMemberGroupType {
+  qr_group_id: string | number;
+  store_id: Array<any>;
+}

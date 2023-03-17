@@ -8,8 +8,9 @@ import {
   CreateGroupType,
   UpdateGroupType,
   NewGroupState,
+  AddMemberGroupType
 } from "./types";
-import { PaginationProps } from "src/redux/types";
+import { PaginationProps,PaginationGroupMemberProps } from "src/redux/types";
 import ApiService from "src/services/ApiService";
 import { getToken } from "src/helper/generalFunction";
 
@@ -276,7 +277,7 @@ export const getAllGroupStore = createAsyncThunk(
 
 export const showDetailGroupStore = createAsyncThunk(
   "qr-group/show",
-  async (group_id: number) => {
+  async (group_id:any) => {
     try {
       const config = {
         headers: {
@@ -311,6 +312,48 @@ export const showDetailGroupStore = createAsyncThunk(
     }
   }
 );
+
+// export const showDetailGroupStore = createAsyncThunk(
+//   "qr-group/show",
+//   async (props: PaginationGroupMemberProps) => {
+//     try {
+//       const config = {
+//         headers: {
+//           token: getToken(),
+//         },
+//       };
+//       const response = await ApiService.get(
+//         `${process.env.REACT_APP_API_URL}/merchant/qr-group/${props.group_id}/detail?limit=${
+//           props.limit ?? 10
+//         }&offset=${props.offset ?? 0}${
+//           props.filter ? "&filter=" + props.filter : ""
+//         }`,
+//         config
+//       );
+
+//       if (response && response.data) {
+//         return {
+//           data: response.data,
+//           status: "success",
+//           error: null,
+//         } as unknown as StoreDetailState;
+//       } else {
+//         return {
+//           data: response.data?.message,
+//           status: "empty",
+//           error: null,
+//         } as unknown as StoreDetailState;
+//       }
+//     } catch (err) {
+//       if (err)
+//         return {
+//           data: "Something went wrong!",
+//           status: "error",
+//           error: err,
+//         } as unknown as StoreDetailState;
+//     }
+//   }
+// );
 
 export const createNewGroupStore = createAsyncThunk(
   "qrgroup/post",
@@ -423,6 +466,81 @@ export const removeGroupStore = createAsyncThunk(
       };
       const response = await ApiService.delete(
         `${process.env.REACT_APP_API_URL}/merchant/qr-group/${group_id}`,
+        config
+      );
+      if (response && response.data) {
+        return {
+          data: response.data,
+          status: "success",
+          error: null,
+        } as unknown as StoreGroupListState;
+      } else {
+        return {
+          data: response.data?.message,
+          status: "empty",
+          error: null,
+        } as unknown as StoreGroupListState;
+      }
+    } catch (err) {
+      if (err)
+        return {
+          data: "Something went wrong!",
+          status: "error",
+          error: err,
+        } as unknown as StoreGroupListState;
+    }
+  }
+);
+
+export const addGroupStoreMember = createAsyncThunk(
+  "qr-group-member/post",
+  async (props: AddMemberGroupType) => {
+    try {
+      const config = {
+        headers: {
+          token: getToken(),
+        },
+      };
+      const response = await ApiService.post(
+        process.env.REACT_APP_API_URL + "/merchant/qr-group-store",
+        props,
+        config
+      );
+      if (response && response.data) {
+        return {
+          data: response.data,
+          status: "success",
+          error: null,
+        } as unknown as NewGroupState;
+      } else {
+        return {
+          data: response.data?.message,
+          status: "empty",
+          error: null,
+        } as unknown as NewGroupState;
+      }
+    } catch (err) {
+      if (err)
+        return {
+          data: "Something went wrong!",
+          status: "error",
+          error: err,
+        } as unknown as NewGroupState;
+    }
+  }
+);
+
+export const removeGroupStoreMember = createAsyncThunk(
+  "qr-group-member/delete",
+  async (store_id: number) => {
+    try {
+      const config = {
+        headers: {
+          token: getToken(),
+        },
+      };
+      const response = await ApiService.delete(
+        `${process.env.REACT_APP_API_URL}/merchant/qr-group-store/${store_id}`,
         config
       );
       if (response && response.data) {
