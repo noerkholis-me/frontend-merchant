@@ -14,13 +14,21 @@ import {
 } from "@mui/material";
 import { styled, alpha } from "@mui/material/styles";
 import { Button } from "src/components/styled/button.styled";
-import { showDetailGroupStore } from "src/redux/storelist";
+import {
+  getAllStore,
+  showDetailGroupStore,
+  addGroupStoreMember,
+  ListStoreDataShort,
+  removeGroupStoreMember,
+} from "src/redux/storelist";
 import ViewMember from "./viewMember";
 import UpdateMember from "./updateMember";
-import { Delete, Edit } from "@mui/icons-material";
+import { Delete } from "@mui/icons-material";
 import QRCode from "qrcode.react";
 import CloseIcon from "@mui/icons-material/Close";
 import DownloadIcon from "@mui/icons-material/Download";
+import Dropdown, { OptionProps } from "src/components/Inputs/Dropdown";
+import ConfirmationModal from "src/components/Modal/confirmation";
 
 const SearchBox = styled("div")(({ theme }) => ({
   position: "relative",
@@ -57,12 +65,16 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 const GroupStoreDetail = () => {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { thunkDispatch } = useRedux();
+  const {
+    thunkDispatch,
+    storeState: { Auth },
+  } = useRedux();
   const [filter, setFilter] = useState("");
-  const [stores, setStores] = useState([]);
+  const [stores, setStores] = useState<ListStoreDataShort[]>();
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(0);
+  const [deleteModal, setDeleteModal] = useState(false);
   const [payload, setPayload] = useState({
     id: Number(id),
     group_code: "",
@@ -78,9 +90,16 @@ const GroupStoreDetail = () => {
     url_gmap: "",
     store: [],
   });
+
+  const [payloadAddMember, setPayloadAddMember] = useState({
+    qr_group_id: Number(id),
+    store_id: 0,
+  });
   const [editMember, setEditMember] = useState(false);
   const [deleteId, setDeleteId] = useState(0);
   const [openQR, setOpenQR] = useState(false);
+  const [openAddMember, setOpenAddMember] = useState(false);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const columns = [
     {
@@ -90,13 +109,13 @@ const GroupStoreDetail = () => {
     },
     {
       name: "Alamat",
-      selector: (row: any) => row.store_address,
+      selector: (row: any) => row.address,
       sortable: true,
       width: "15vw",
     },
     {
       name: "No. Telepon",
-      selector: (row: any) => row.store_phone,
+      selector: (row: any) => row.phone,
       sortable: true,
     },
   ];
@@ -109,13 +128,13 @@ const GroupStoreDetail = () => {
     },
     {
       name: "Alamat",
-      selector: (row: any) => row.store_address,
+      selector: (row: any) => row.address,
       sortable: true,
       width: "15vw",
     },
     {
       name: "No. Telepon",
-      selector: (row: any) => row.store_phone,
+      selector: (row: any) => row.phone,
       sortable: true,
     },
     {
@@ -130,18 +149,11 @@ const GroupStoreDetail = () => {
             alignItems="center"
           >
             <IconButton
-              aria-label="edit"
-              color="warning"
-              onClick={() => navigate(`/stores/store/view/${item.id}`)}
-            >
-              <Edit />
-            </IconButton>
-            <IconButton
               aria-label="delete"
               color="error"
               onClick={() => {
-                // setDeleteId(item.id);
-                // setOpen(!open);
+                setDeleteId(item.id);
+                setDeleteModal(true);
               }}
             >
               <Delete />
@@ -149,24 +161,6 @@ const GroupStoreDetail = () => {
           </Grid>
         );
       },
-    },
-  ];
-
-  const data = [
-    {
-      store_name: "Berkah Jaya",
-      store_address: "Jl. Mangku",
-      store_phone: "0811414222",
-    },
-    {
-      store_name: "Berkah Jaya",
-      store_address: "Jl. Mangku",
-      store_phone: "0811414222",
-    },
-    {
-      store_name: "Berkah Jaya",
-      store_address: "Jl. Mangku",
-      store_phone: "0811414222",
     },
   ];
 
@@ -207,12 +201,58 @@ const GroupStoreDetail = () => {
     document.body.removeChild(downloadLink);
   };
 
+  const saveMember = () => {
+    let bodyData: any = { qr_group_id: Number(id), store_id: [] };
+    bodyData = {
+      ...bodyData,
+      store_id: [payloadAddMember.store_id],
+    };
+
+    thunkDispatch(addGroupStoreMember(bodyData))
+      .unwrap()
+      .then((res) => {
+        console.log(res);
+        setOpenAddMember(false);
+        fetchDetail();
+      });
+  };
+
+  const deleteMember = () => {
+    thunkDispatch(removeGroupStoreMember(deleteId))
+      .unwrap()
+      .then(() => {
+        setDeleteModal(false);
+        fetchDetail();
+      });
+  };
+
   useEffect(() => {
     fetchDetail();
   }, []);
 
+  useEffect(() => {
+    if (Auth.data.user_type === "user_merchant") {
+      setStores(Auth?.data?.profile_data?.store_access?.data_store);
+    } else {
+      thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
+        .unwrap()
+        .then((res) => {
+          if (res && res.status === "success") {
+            setStores(res.data.data);
+          }
+        });
+    }
+  }, []);
+
   return (
     <MerchantLayout>
+      <ConfirmationModal
+        open={deleteModal}
+        handleClose={() => setDeleteModal(false)}
+        handleConfirm={() => deleteMember()}
+        description={"Apakah anda yakin ingin menghapus ini?"}
+      />
+
       <Dialog open={openQR} onClose={() => setOpenQR(false)}>
         <Stack
           height={"100%"}
@@ -281,6 +321,75 @@ const GroupStoreDetail = () => {
         </Stack>
       </Dialog>
 
+      <Dialog open={openAddMember} onClose={() => setOpenAddMember(false)}>
+        <Stack
+          height={"100%"}
+          width={"100%"}
+          direction={"column"}
+          alignItems={"center"}
+          justifyContent={"flex-start"}
+          position={"relative"}
+        >
+          <IconButton
+            aria-label="close"
+            sx={{ color: "#000000", position: "absolute", right: 0 }}
+            onClick={() => setOpenAddMember(false)}
+          >
+            <CloseIcon />
+          </IconButton>
+          <Stack
+            direction={"column"}
+            alignItems={"center"}
+            width={"100%"}
+            padding={3}
+          >
+            <NormalText fontWeight="700" fontSize="14px">
+              Tambah Anggota
+            </NormalText>
+          </Stack>
+
+          <Stack direction={"column"} justifyContent={"center"} width={'100%'} paddingX={2}>
+            <Dropdown
+              value={payloadAddMember.store_id}
+              onChange={(e: any) => {
+                setPayloadAddMember({ ...payloadAddMember, store_id: e });
+              }}
+              label="Pilih Toko"
+              isRequired
+              validationText="Toko wajib diisi"
+              // validationType={
+              //   submitAssign && !payloadProductStore.store_id ? "ERROR" : ""
+              // }
+              options={
+                stores
+                  ? stores.map((item: any) => {
+                      return {
+                        label: item.store_name,
+                        value:
+                          Auth.data.user_type === "user_merchant"
+                            ? item.store_id
+                            : item.id,
+                      } as OptionProps;
+                    })
+                  : []
+              }
+            />
+          </Stack>
+
+          <Stack
+            direction={"row"}
+            paddingX={2}
+            paddingY={2}
+            justifyContent={"flex-end"}
+          >
+            <Button onClick={() => setOpenAddMember(false)}>Batal</Button>
+            <Button variant="primary" className="ml-2" onClick={saveMember}>
+              Simpan
+            </Button>
+          </Stack>
+        </Stack>
+      </Dialog>
+
       <Card sx={{ padding: "2%" }}>
         <Stack
           direction={"row"}
@@ -305,16 +414,19 @@ const GroupStoreDetail = () => {
             >
               QR Group
             </Button>
-            <Button variant="primary" onClick={() => setEditMember(true)}>
-              Atur Anggota
-            </Button>
-            {/* <Button variant="primary" >
-              Tambah Anggota
-            </Button> */}
+            {editMember === false ? (
+              <Button variant="primary" onClick={() => setEditMember(true)}>
+                Atur Anggota
+              </Button>
+            ) : (
+              <Button variant="primary" onClick={() => setOpenAddMember(true)}>
+                Tambah Anggota
+              </Button>
+            )}
           </Stack>
         </Stack>
 
-        <Stack
+        {/* <Stack
           direction={"row"}
           justifyContent={"flex-end"}
           margin={"0 0 2% 0"}
@@ -327,37 +439,51 @@ const GroupStoreDetail = () => {
               onChange={(e: any) => setFilter(e.target.value)}
             />
           </SearchBox>
-        </Stack>
+        </Stack> */}
 
         <Stack>
           {editMember ? (
             <UpdateMember
               records={members}
               columns={columnsUpdate}
+              // totalRow={
+              //   members && members.meta && members.meta.total
+              //     ? members.meta.total
+              //     : 0
+              // }
+              paginationPerPage={rowsPerPage}
               onChangePage={(page) => setPage(page)}
+              onChangeRowsPerPage={(currentRowsPerPage) =>
+                setRowsPerPage(currentRowsPerPage)
+              }
             ></UpdateMember>
           ) : (
             <ViewMember
               records={members}
               columns={columns}
+              // totalRow={
+              //   members && members.meta && members.meta.total
+              //     ? members.meta.total
+              //     : 0
+              // }
+              paginationPerPage={rowsPerPage}
               onChangePage={(page) => setPage(page)}
+              onChangeRowsPerPage={(currentRowsPerPage) =>
+                setRowsPerPage(currentRowsPerPage)
+              }
             ></ViewMember>
           )}
-          {/* <ListStore
-            records={members}
-            columns={columns}
-            totalRow={0}
-            onChangePage={(page) => setPage(page)}
-          /> */}
+     
         </Stack>
-        
+
         <Stack direction={"row"} justifyContent={"flex-start"}>
           {editMember === true ? (
-            <Button onClick={() => setEditMember(false)}>Kembali</Button>
+            <Button variant='primary' onClick={() => setEditMember(false)}>Kembali</Button>
           ) : (
-            <Button onClick={() => navigate('/stores/store/list')}>Kembali</Button>
+            <Button variant='primary' onClick={() => navigate("/stores/store/list")}>
+              Kembali
+            </Button>
           )}
-
         </Stack>
       </Card>
     </MerchantLayout>
