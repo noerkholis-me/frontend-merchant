@@ -64,7 +64,7 @@ const GroupStoreForm = () => {
     group_name: "",
     group_logo: "",
     address: "",
-    address_type: 'false',
+    address_type: "false",
     phone: "",
     province_id: 0,
     city_id: 0,
@@ -223,8 +223,9 @@ const GroupStoreForm = () => {
   const handleSubmit = () => {
     setIsSubmit(true);
     let payloadData: any = { ...payload };
-    payloadData.address_type = payloadData.address_type === "true" ? true : false;
-    
+    payloadData.address_type =
+      payloadData.address_type === "true" ? true : false;
+
     if (payloadData.address_type === true) {
       if (
         payloadData.group_name &&
@@ -275,9 +276,6 @@ const GroupStoreForm = () => {
           })
           .catch((err) => {
             toast.error("Terjadi kesalahan, silahkan coba lagi");
-            if (process.env.NODE_ENV !== "production") {
-              console.log("Got Error", err);
-            }
           });
       } else {
         toast.warning("Silahkan cek kembali inputan anda!");
@@ -313,7 +311,6 @@ const GroupStoreForm = () => {
           Tambah Group Baru
         </NormalText>
 
-        
         <TextField
           label={"Nama Group"}
           isRequired
@@ -351,11 +348,10 @@ const GroupStoreForm = () => {
                 ...payload,
                 address_type: e.target.value,
               });
-          
             }}
           >
             <FormControlLabel
-              value={'true'}
+              value={"true"}
               control={
                 <Radio
                   sx={{
@@ -368,7 +364,7 @@ const GroupStoreForm = () => {
               label={<NormalText fontSize="12px">Satu Alamat</NormalText>}
             />
             <FormControlLabel
-              value={'false'}
+              value={"false"}
               control={
                 <Radio
                   sx={{
@@ -399,7 +395,7 @@ const GroupStoreForm = () => {
           disabled={disabledField}
         ></TextField>
 
-        <Grid container spacing={2} marginBottom={'10px'}>
+        <Grid container spacing={2} marginBottom={"10px"}>
           <Grid item xs={3}>
             <Dropdown
               label={"Provinsi"}
@@ -507,11 +503,11 @@ const GroupStoreForm = () => {
           <Grid item xs={3}>
             <Dropdown
               label={"Kelurahan"}
-              isRequired={payload.address_type === 'true'}
+              isRequired={payload.address_type === "true"}
               validationType={
                 isSubmit &&
                 payload.area_id === 0 &&
-                payload.address_type === 'true'
+                payload.address_type === "true"
                   ? "ERROR"
                   : ""
               }
@@ -572,7 +568,7 @@ const GroupStoreForm = () => {
 
         <TextField
           label={"URL Google Maps"}
-          isRequired={payload.address_type === 'true'}
+          isRequired={payload.address_type === "true"}
           validationText={
             invalidUrl
               ? "Url yang and masukan tidak valid"
@@ -582,7 +578,7 @@ const GroupStoreForm = () => {
           }
           validationType={
             invalidUrl ||
-            (isSubmit && !payload.url_gmap && payload.address_type === 'true')
+            (isSubmit && !payload.url_gmap && payload.address_type === "true")
               ? "ERROR"
               : ""
           }
@@ -598,7 +594,7 @@ const GroupStoreForm = () => {
           <Grid item xs={6}>
             <TextField
               label={"Latitude"}
-              isRequired={payload.address_type === 'true'}
+              isRequired={payload.address_type === "true"}
               readonly
               value={geolocation.lat}
             ></TextField>
@@ -606,7 +602,7 @@ const GroupStoreForm = () => {
           <Grid item xs={6}>
             <TextField
               label={"Longitude"}
-              isRequired={payload.address_type === 'true'}
+              isRequired={payload.address_type === "true"}
               readonly
               value={geolocation.long}
             ></TextField>
