@@ -82,13 +82,12 @@ const GroupStoreUpdateForm = () => {
   const [loadingImg, setLoadingImg] = useState(false);
   const [disabledField, setDisabledField] = useState(true);
 
-
   const fetchCities = (prov_id: number) => {
     thunkDispatch(getAllCity(prov_id))
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
-          console.log("C", res.data.data);
+          //console.log("C", res.data.data);
           setCities(res.data.data.cities);
         }
       });
@@ -228,37 +227,58 @@ const GroupStoreUpdateForm = () => {
     let payloadData: any = { ...payload };
     payloadData.address_type =
       payloadData.address_type === "true" ? true : false;
-    if (
-      payloadData.group_name &&
-      payloadData.address &&
-      payloadData.province_id != 0 &&
-      payloadData.city_id != 0 &&
-      payloadData.suburb_id != 0 &&
-      payloadData.area_id != 0 &&
-      payloadData.group_name.length <= 50 &&
-      validPhone() &&
-      validMapsUrl(payload.url_gmap)
-    ) {
-      thunkDispatch(updateGroupStore(payloadData))
-        .unwrap()
-        .then((res) => {
-          if (res && res.status === "success") {
-            toast.success("Berhasil memperbarui group toko");
-            setTimeout(() => {
-              navigate("/stores/store/list");
-            }, 1500);
-          } else {
+    if (payloadData.address_type === true) {
+      if (
+        payloadData.group_name &&
+        payloadData.address &&
+        payloadData.province_id != 0 &&
+        payloadData.city_id != 0 &&
+        payloadData.suburb_id != 0 &&
+        payloadData.area_id != 0 &&
+        payloadData.group_name.length <= 50 &&
+        validPhone() &&
+        validMapsUrl(payloadData.url_gmap)
+      ) {
+        thunkDispatch(updateGroupStore(payloadData))
+          .unwrap()
+          .then((res) => {
+            if (res && res.status === "success") {
+              toast.success("Berhasil memperbarui group toko");
+              setTimeout(() => {
+                navigate("/stores/store/list");
+              }, 1500);
+            } else {
+              toast.error("Terjadi kesalahan, silahkan coba lagi");
+            }
+          })
+          .catch((err) => {
             toast.error("Terjadi kesalahan, silahkan coba lagi");
-          }
-        })
-        .catch((err) => {
-          toast.error("Terjadi kesalahan, silahkan coba lagi");
-          if (process.env.NODE_ENV !== "production") {
-            console.log("Got Error", err);
-          }
-        });
+          });
+      } else {
+        toast.warning("Silahkan cek kembali inputan anda!");
+        return;
+      }
     } else {
-      toast.warning("Silahkan cek kembali inputan anda!");
+      if (payloadData.group_name && payloadData.group_name.length <= 50) {
+        thunkDispatch(updateGroupStore(payloadData))
+          .unwrap()
+          .then((res) => {
+            if (res && res.status === "success") {
+              toast.success("Berhasil memperbarui group toko");
+              setTimeout(() => {
+                navigate("/stores/store/list");
+              }, 1500);
+            } else {
+              toast.error("Terjadi kesalahan, silahkan coba lagi");
+            }
+          })
+          .catch((err) => {
+            toast.error("Terjadi kesalahan, silahkan coba lagi");
+          });
+      } else {
+        toast.warning("Silahkan cek kembali inputan anda!");
+        return;
+      }
     }
   };
 
@@ -269,21 +289,34 @@ const GroupStoreUpdateForm = () => {
         let detail: any = { ...res?.data.data };
         detail.address_type = detail.address_type === true ? "true" : "false";
         detail.province_id =
-          detail.address_type === "true" ? detail.province.id : 0;
-        detail.city_id = detail.address_type === "true" ? detail.city.id : 0;
+          detail.province && detail.province.id ? detail.province.id : 0;
+        detail.city_id = detail.city && detail.city.id ? detail.city.id : 0;
         detail.suburb_id =
-          detail.address_type === "true" ? detail.suburb.id : 0;
-        detail.area_id = detail.address_type === "true" ? detail.area.id : 0;
-        detail.phone = detail.address_type === "true" ? detail.phone : "";
-        detail.address = detail.address_type === "true" ? detail.address : "";
+          detail.suburb && detail.suburb.id ? detail.suburb.id : 0;
+        detail.area_id = detail.area && detail.area.id ? detail.area.id : 0;
+        detail.phone = detail.phone ? detail.phone : "";
+        detail.address = detail.address ? detail.address : "";
+        detail.url_gmap = detail.url_gmap ? detail.url_gmap : "";
+
         setPayload(detail);
-        setGeolocation({
-          lat: String(detail.latitude),
-          long: String(detail.longitude),
-        });
-        fetchCities(detail.province.id);
-        fetchSuburban(detail.city.id);
-        fetchArea(detail.suburb.id);
+        if (detail.latitude && detail.longitude) {
+          setGeolocation({
+            lat: String(detail.latitude),
+            long: String(detail.longitude),
+          });
+        }
+
+        if (detail.province && detail.province.id && detail.province.id !== 0) {
+          fetchCities(detail.province.id);
+        }
+
+        if (detail.city && detail.city.id && detail.city.id !== 0) {
+          fetchSuburban(detail.city.id);
+        }
+
+        if (detail.suburb && detail.suburb.id && detail.suburb.id !== 0) {
+          fetchArea(detail.suburb.id);
+        }
       });
   };
 

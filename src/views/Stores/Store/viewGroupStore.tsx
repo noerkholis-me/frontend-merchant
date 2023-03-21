@@ -29,6 +29,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import DownloadIcon from "@mui/icons-material/Download";
 import Dropdown, { OptionProps } from "src/components/Inputs/Dropdown";
 import ConfirmationModal from "src/components/Modal/confirmation";
+import { toast } from "react-toastify";
 
 const SearchBox = styled("div")(({ theme }) => ({
   position: "relative",
@@ -211,18 +212,28 @@ const GroupStoreDetail = () => {
     thunkDispatch(addGroupStoreMember(bodyData))
       .unwrap()
       .then((res) => {
-        console.log(res);
-        setOpenAddMember(false);
-        fetchDetail();
+        if (res && res.status === "success") {
+          toast.success("Member berhasil ditambahkan");
+          setOpenAddMember(false);
+          fetchDetail();
+        } else {
+          toast.error("Member gagal ditambahkan, coba lagi!");
+        }
+        //console.log(res);
       });
   };
 
   const deleteMember = () => {
     thunkDispatch(removeGroupStoreMember(deleteId))
       .unwrap()
-      .then(() => {
-        setDeleteModal(false);
-        fetchDetail();
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success("Member berhasil dihapus");
+          setDeleteModal(false);
+          fetchDetail();
+        } else {
+          toast.error("Member gagal dihapus, coba lagi!");
+        }
       });
   };
 
@@ -348,7 +359,12 @@ const GroupStoreDetail = () => {
             </NormalText>
           </Stack>
 
-          <Stack direction={"column"} justifyContent={"center"} width={'100%'} paddingX={2}>
+          <Stack
+            direction={"column"}
+            justifyContent={"center"}
+            width={"100%"}
+            paddingX={2}
+          >
             <Dropdown
               value={payloadAddMember.store_id}
               onChange={(e: any) => {
@@ -473,14 +489,18 @@ const GroupStoreDetail = () => {
               }
             ></ViewMember>
           )}
-     
         </Stack>
 
         <Stack direction={"row"} justifyContent={"flex-start"}>
           {editMember === true ? (
-            <Button variant='primary' onClick={() => setEditMember(false)}>Kembali</Button>
+            <Button variant="primary" onClick={() => setEditMember(false)}>
+              Kembali
+            </Button>
           ) : (
-            <Button variant='primary' onClick={() => navigate("/stores/store/list")}>
+            <Button
+              variant="primary"
+              onClick={() => navigate("/stores/store/list")}
+            >
               Kembali
             </Button>
           )}
