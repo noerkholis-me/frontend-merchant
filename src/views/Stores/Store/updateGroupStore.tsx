@@ -75,12 +75,27 @@ const GroupStoreUpdateForm = () => {
     url_gmap: "",
   });
 
+  const [payloadBackup, setPayloadBackup] = useState({
+    id: Number(id),
+    group_name: "",
+    group_logo: "",
+    address: "",
+    address_type: "false",
+    phone: "",
+    province_id: 0,
+    city_id: 0,
+    suburb_id: 0,
+    area_id: 0,
+    url_gmap: "",
+  });
+
   const [errorValidasi, setErrorValidasi] = useState({
     logoGroupToko: "",
   });
 
   const [loadingImg, setLoadingImg] = useState(false);
   const [disabledField, setDisabledField] = useState(true);
+  const [changeAddressTypeCounter, setChangeAddressTypeCounter] = useState(0);
 
   const fetchCities = (prov_id: number) => {
     thunkDispatch(getAllCity(prov_id))
@@ -139,8 +154,8 @@ const GroupStoreUpdateForm = () => {
 
   const getGolocation = (url: string) => {
     var lat_long_match = validMapsUrl(url);
-    console.log("Maps URL", url);
-    console.log("#1", lat_long_match);
+    //console.log("Maps URL", url);
+    //console.log("#1", lat_long_match);
     v2getLatLong(url);
     if (lat_long_match) {
       var lat = lat_long_match[1];
@@ -299,6 +314,7 @@ const GroupStoreUpdateForm = () => {
         detail.url_gmap = detail.url_gmap ? detail.url_gmap : "";
 
         setPayload(detail);
+        setPayloadBackup(detail);
         if (detail.latitude && detail.longitude) {
           setGeolocation({
             lat: String(detail.latitude),
@@ -343,6 +359,32 @@ const GroupStoreUpdateForm = () => {
   useEffect(() => {
     fetchDetail();
   }, []);
+
+  useEffect(() => {
+    if (payload.address && payload.address.length > 0) {
+      if (payload.address_type === "false") {
+        payload.address = "";
+        payload.area_id = 0;
+        payload.province_id = 0;
+        payload.city_id = 0;
+        payload.suburb_id = 0;
+        payload.phone = "";
+        payload.url_gmap = "";
+        setGeolocation({
+          lat: "",
+          long: "",
+        });
+        return;
+      }
+    } else {
+      if (payload.group_name && payload.group_name.length > 0) {
+        setPayload(payloadBackup);
+        if (payloadBackup.url_gmap && payloadBackup.url_gmap.length > 0) {
+          getGolocation(payloadBackup.url_gmap);
+        }
+      }
+    }
+  }, [changeAddressTypeCounter]);
 
   return (
     <MerchantLayout>
@@ -390,6 +432,7 @@ const GroupStoreUpdateForm = () => {
                 ...payload,
                 address_type: e.target.value,
               });
+              setChangeAddressTypeCounter(changeAddressTypeCounter + 1);
             }}
           >
             <FormControlLabel
