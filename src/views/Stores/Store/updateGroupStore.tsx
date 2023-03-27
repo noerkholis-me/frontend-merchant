@@ -361,26 +361,69 @@ const GroupStoreUpdateForm = () => {
   }, []);
 
   useEffect(() => {
-    if (payload.address && payload.address.length > 0) {
+    if (changeAddressTypeCounter > 0) {
       if (payload.address_type === "false") {
-        payload.address = "";
-        payload.area_id = 0;
-        payload.province_id = 0;
-        payload.city_id = 0;
-        payload.suburb_id = 0;
-        payload.phone = "";
-        payload.url_gmap = "";
-        setGeolocation({
-          lat: "",
-          long: "",
+        setPayload({
+          ...payload,
+          address:
+            payload.address || payload.address.length > 0
+              ? ""
+              : payload.address,
+          url_gmap:
+            payload.url_gmap || payload.url_gmap.length > 0
+              ? ""
+              : payload.url_gmap,
+          province_id:
+            payload.province_id || payload.province_id !== 0
+              ? 0
+              : payload.province_id,
+          city_id:
+            payload.city_id || payload.city_id !== 0 ? 0 : payload.city_id,
+          suburb_id:
+            payload.suburb_id || payload.suburb_id !== 0
+              ? 0
+              : payload.suburb_id,
+          area_id:
+            payload.area_id || payload.area_id !== 0 ? 0 : payload.area_id,
+          phone: payload.phone || payload.phone.length > 0 ? "" : payload.phone,
         });
-        return;
-      }
-    } else {
-      if (payload.group_name && payload.group_name.length > 0) {
-        setPayload(payloadBackup);
-        if (payloadBackup.url_gmap && payloadBackup.url_gmap.length > 0) {
+        setGeolocation({ long: "", lat: "" });
+      } else {
+        setPayload({
+          ...payload,
+          address:
+            payloadBackup.address || payloadBackup.address.length > 0
+              ? payloadBackup.address
+              : payload.address,
+          url_gmap:
+            payloadBackup.url_gmap || payloadBackup.url_gmap.length > 0
+              ? payloadBackup.url_gmap
+              : payload.url_gmap,
+          province_id:
+            payloadBackup.province_id || payloadBackup.province_id !== 0
+              ? payloadBackup.province_id
+              : payload.province_id,
+          city_id:
+            payloadBackup.city_id || payloadBackup.city_id !== 0
+              ? payloadBackup.city_id
+              : payload.city_id,
+          suburb_id:
+            payloadBackup.suburb_id || payloadBackup.suburb_id !== 0
+              ? payloadBackup.suburb_id
+              : payload.suburb_id,
+          area_id:
+            payloadBackup.area_id || payloadBackup.area_id !== 0
+              ? payloadBackup.area_id
+              : payload.area_id,
+          phone:
+            payloadBackup.phone || payloadBackup.phone.length > 0
+              ? payloadBackup.phone
+              : payload.phone,
+        });
+        if (payloadBackup.url_gmap || payloadBackup.url_gmap.length > 0) {
           getGolocation(payloadBackup.url_gmap);
+        } else {
+          setGeolocation({ long: "", lat: "" });
         }
       }
     }
