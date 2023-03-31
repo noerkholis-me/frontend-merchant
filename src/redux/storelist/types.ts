@@ -50,6 +50,13 @@ export interface ListStoreData {
   store_queue_url: string;
 }
 
+export interface ListStoreDataShort {
+  id?: number;
+  store_id?: number;
+  store_name: string;
+  is_active?: boolean;
+}
+
 export interface CreateStoreType {
   store_name: string;
   store_phone: string;
