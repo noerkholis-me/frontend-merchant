@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { useNavigate, useParams } from "react-router-dom";
 import useRedux from "src/redux/useRedux";
@@ -13,6 +13,8 @@ import {
   Grid,
   FormHelperText,
   CircularProgress,
+  Typography,
+  Switch,
 } from "@mui/material";
 import { ProvincesData, getAllProvinces } from "src/redux/regions/province";
 import { CityData, getAllCity } from "src/redux/regions/city";
@@ -71,6 +73,7 @@ const UpdateStoreForm = () => {
     logoToko: "",
   });
   const [loadingImg, setLoadingImg] = React.useState(false);
+  const [storeStatus, setStore] = useState(false);
 
   const fetchCities = (prov_id: number) => {
     thunkDispatch(getAllCity(prov_id))
@@ -533,6 +536,14 @@ const UpdateStoreForm = () => {
             {errorValidasi.logoToko}
           </FormHelperText>
         </Box>
+        
+        <Typography variant="caption" gutterBottom>Status Toko
+          <Stack direction="row" spacing={1} alignItems="center">
+            <Switch onChange={(e) => setStore(prevCheck => !prevCheck)}/>
+            <Typography>{storeStatus ? 'Buka' : 'Tutup'}</Typography>
+          </Stack>
+        </Typography>
+
         <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
           <Button
             variant="danger"
