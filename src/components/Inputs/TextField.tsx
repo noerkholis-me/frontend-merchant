@@ -61,7 +61,7 @@ const TextField = ({
   return (
     <Box
       flexDirection={"column"}
-      margin={"0 0 5px 0"}
+      margin={"0 0 10px 0"}
       sx={{ position: "relative" }}
     >
       {label && (

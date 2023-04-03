@@ -258,7 +258,7 @@ const ProductList = () => {
     };
     try {
       const response = await axios(config);
-      const outputFilename = `Template Pendaftaran Produk dengan Excel.xlsx`;
+      const outputFilename = `Template Pendaftaran Produk dengan Excel.zip`;
 
       // If you want to download file automatically using link attribute.
       const url = URL.createObjectURL(new Blob([response.data]));
