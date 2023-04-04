@@ -40,8 +40,8 @@ const initial = {
   store_id: "",
   store_name: "",
   store_price: "",
-  discount_type: "",
-  discount: "",
+  discount_type: "percent",
+  discount: "0",
   final_price: 0,
   is_deleted: false,
   is_active: true,
@@ -259,6 +259,17 @@ const ProductUpdate = () => {
   const handleSaveAssignStore = () => {
     setSubmitAssign(true);
 
+    if (!payloadProductStore.store_id) {
+      return;
+    }
+
+    if (
+      !payloadProductStore.store_price ||
+      Number(payloadProductStore.store_price) === 0
+    ) {
+      return;
+    }
+
     let checkStore = payloadProductStores.find(
       (store: any) => store?.store_id === payloadProductStore.store_id
     );
@@ -280,6 +291,18 @@ const ProductUpdate = () => {
 
   const handleUpdateAssignStore = () => {
     setSubmitAssign(true);
+
+    if (!payloadProductStore.store_id) {
+      return;
+    }
+
+    if (
+      !payloadProductStore.store_price ||
+      Number(payloadProductStore.store_price) === 0
+    ) {
+      return;
+    }
+
     let newValue = payloadProductStores.map((item: any) => {
       if (item.id === payloadProductStore.id) {
         return (item = { ...payloadProductStore });
@@ -635,7 +658,7 @@ const ProductUpdate = () => {
       Auth?.data?.profile_data?.product_store_required &&
       Auth?.data?.profile_data?.product_store_required === true
     ) {
-      if (payload.product_store && payload.product_store.length === 0) {
+      if (payloadProductStores && payloadProductStores.length === 0) {
         toast.warning("Produk toko wajib diisi!");
         return false;
       } else {
@@ -731,9 +754,11 @@ const ProductUpdate = () => {
                 });
               }}
             />
-            {submitAssign && !payloadProductStore.store_price ? (
+            {submitAssign &&
+            (!payloadProductStore.store_price ||
+              Number(payloadProductStore.store_price) === 0) ? (
               <NormalText fontSize={"12px"} color={"#f12147"}>
-                Harga produk wajib diisi!
+                Harga produk wajib diisi atau tidak boleh nol!
               </NormalText>
             ) : (
               submitAssign &&
