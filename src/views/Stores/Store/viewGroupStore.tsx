@@ -16,6 +16,7 @@ import { styled, alpha } from "@mui/material/styles";
 import { Button } from "src/components/styled/button.styled";
 import {
   getAllStore,
+  getAllStoreMultiMerchant,
   showDetailGroupStore,
   addGroupStoreMember,
   ListStoreDataShort,
@@ -245,13 +246,25 @@ const GroupStoreDetail = () => {
     if (Auth.data.user_type === "user_merchant") {
       setStores(Auth?.data?.profile_data?.store_access?.data_store);
     } else {
-      thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
-        .unwrap()
-        .then((res) => {
-          if (res && res.status === "success") {
-            setStores(res.data.data);
-          }
-        });
+      if (Auth?.data?.profile_data?.global_store_qr_group === true) {
+        thunkDispatch(getAllStoreMultiMerchant({ offset: 0, limit: 0 }))
+          .unwrap()
+          .then((res) => {
+            if (res && res.status === "success") {
+              setStores(res.data.data);
+            }
+          });
+      }
+
+      if (Auth?.data?.profile_data?.global_store_qr_group === false) {
+        thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
+          .unwrap()
+          .then((res) => {
+            if (res && res.status === "success") {
+              setStores(res.data.data);
+            }
+          });
+      }
     }
   }, []);
 
