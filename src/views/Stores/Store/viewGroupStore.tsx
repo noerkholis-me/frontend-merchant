@@ -423,13 +423,13 @@ const GroupStoreDetail = () => {
             {payload.group_name}
           </NormalText>
           <Stack direction={"row"}>
-            <Button
+            {/* <Button
               variant="primary"
               className="mr-3"
               onClick={() => setOpenQR(true)}
             >
               QR Group
-            </Button>
+            </Button> */}
             {editMember === false ? (
               <Button variant="primary" onClick={() => setEditMember(true)}>
                 Atur Anggota
