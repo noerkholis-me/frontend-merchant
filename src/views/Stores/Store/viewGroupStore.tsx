@@ -238,6 +238,8 @@ const GroupStoreDetail = () => {
       });
   };
 
+  const URL_APP = {staging:'https://sandbox.stagingapps.net',production:'https://qr-order.sandbox.co.id'}
+
   useEffect(() => {
     fetchDetail();
   }, []);
@@ -311,7 +313,7 @@ const GroupStoreDetail = () => {
             <div id="qrcode">
               <QRCode
                 value={
-                  process.env.REACT_APP_API_URL +
+                  URL_APP.staging +
                   "/qr-group/" +
                   payload.group_code
                 }
