@@ -24,6 +24,7 @@ import { updateStore, showDetailStore } from "src/redux/storelist";
 import { uploadImage } from "src/helper/uploadFile";
 import { ToastContainer, toast } from "react-toastify";
 import styled from "styled-components";
+import TimePicker from "rc-time-picker";
 
 const UploadLabel = styled.label`
   width: 9%;
@@ -67,6 +68,9 @@ const UpdateStoreForm = () => {
     area_id: 0,
     google_maps_url: "",
     store_logo: "",
+    open_at: "",
+    close_at: "",
+    status_open_store: false,
   });
 
   const [errorValidasi, setErrorValidasi] = React.useState({
@@ -155,6 +159,9 @@ const UpdateStoreForm = () => {
               area_id: response.area.id,
               google_maps_url: response.google_maps_url,
               store_logo: response.store_logo,
+              open_at: response.open_at,
+              close_at: response.close_at,
+              status_open_store: response.status_open_store,
             });
             setGeolocation({
               lat: String(response.latitude),
@@ -535,14 +542,38 @@ const UpdateStoreForm = () => {
           <FormHelperText style={{ color: "#f12147" }}>
             {errorValidasi.logoToko}
           </FormHelperText>
-        </Box>
+          
+          <NormalText>
+              Jam Buka Toko
+          </NormalText>
+          <input
+            type="time"
+            value={payload.open_at}
+            onChange={(e: any) => {
+              setPayload({ ...payload, open_at: e.target.value });
+            }}
+          />
+
+          <NormalText>
+              Jam Tutup Toko
+          </NormalText>
+          <input
+            type="time"
+            value={payload.close_at}
+            onChange={(e: any) => {
+              setPayload({ ...payload, close_at: e.target.value });
+            }}
+          />
         
-        <Typography variant="caption" gutterBottom>Status Toko
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Switch onChange={(e) => setStore(prevCheck => !prevCheck)}/>
-            <Typography>{storeStatus ? 'Buka' : 'Tutup'}</Typography>
-          </Stack>
-        </Typography>
+          <NormalText>Status Toko
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Switch onChange={(e: any) => {
+                setPayload({ ...payload, status_open_store: e.target.value });
+              }}/>
+              <Typography>{storeStatus ? 'Buka' : 'Tutup'}</Typography>
+            </Stack>
+          </NormalText>
+        </Box>
 
         <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
           <Button
