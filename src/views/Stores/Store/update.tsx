@@ -77,7 +77,7 @@ const UpdateStoreForm = () => {
     logoToko: "",
   });
   const [loadingImg, setLoadingImg] = React.useState(false);
-  const [storeStatus, setStore] = useState(false);
+  const [storeStatus, setStore] = React.useState(false);
 
   const fetchCities = (prov_id: number) => {
     thunkDispatch(getAllCity(prov_id))

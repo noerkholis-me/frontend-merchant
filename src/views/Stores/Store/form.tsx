@@ -71,6 +71,9 @@ const StoreForm = () => {
     area_id: 0,
     google_maps_url: "",
     store_logo: "",
+    open_at: "",
+    close_at: "",
+    status_open_store: false,
   });
 
   const [errorValidasi, setErrorValidasi] = React.useState({
