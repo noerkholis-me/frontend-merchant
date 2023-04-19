@@ -58,6 +58,11 @@ import ViewPickupPointPage from "./views/Stores/PickupPoint/view";
 import UpdatePickupPointPage from "./views/Stores/PickupPoint/create";
 import AppSettingPage from "./views/Setting/appSetting";
 import FeeSettingPage from "./views/Setting/feeSetting";
+import VouchersPage from "./views/Products/Voucher";
+import CreateVoucherPage from "./views/Products/Voucher/create";
+import UpdateVoucherPage from "./views/Products/Voucher/edit";
+import DetailVoucherPage from "./views/Products/Voucher/view";
+
 // Finances
 import BankPage from "./views/Finance/Bank/bank.page";
 import WithdrawPage from "./views/Finance/Withdraw/withdraw.page";
@@ -113,19 +118,13 @@ import AllNotifications from "./views/Notifications";
 //     <Route forbidden route/>
 //   }
 // };
-import { useLocation } from "react-router-dom";
+
 import { useState, useEffect } from "react";
 import { fetchToken, onMessageListener } from "./firebase";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import useRedux from "src/redux/useRedux";
 import Sound from "src/assets/media/audio/notif.mp3";
-import {
-  getAllStore,
-  removeStore,
-  StoreResponseProps,
-  showDetailStore,
-  ListStoreData,
-} from "src/redux/storelist";
+import { showDetailStore } from "src/redux/storelist";
 import { updateNotification } from "src/redux/notification/notification.reducer";
 
 const App = () => {
@@ -293,6 +292,16 @@ const App = () => {
       <Route
         path="/products/product-addon/:key/view"
         element={<ViewProductAddOn />}
+      />
+      <Route path="/products/vouchers" element={<VouchersPage />} />
+      <Route path="/products/vouchers/create" element={<CreateVoucherPage />} />
+      <Route
+        path="/products/vouchers/:id/update"
+        element={<UpdateVoucherPage />}
+      />
+      <Route
+        path="/products/vouchers/:id/view"
+        element={<DetailVoucherPage />}
       />
       <Route path="/informasi/banner" element={<BannerPage />} />
       <Route path="/informasi/banner/add-banner" element={<AddBannerPage />} />
