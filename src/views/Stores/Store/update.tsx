@@ -570,7 +570,7 @@ const UpdateStoreForm = () => {
               <Switch onChange={(e: any) => {
                 setPayload({ ...payload, status_open_store: e.target.value });
               }}/>
-              <Typography>{storeStatus ? 'Buka' : 'Tutup'}</Typography>
+              <Typography>{payload.status_open_store ? 'Buka' : 'Tutup'}</Typography>
             </Stack>
           </NormalText>
         </Box>
