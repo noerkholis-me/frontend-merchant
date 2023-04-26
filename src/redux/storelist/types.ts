@@ -48,6 +48,9 @@ export interface ListStoreData {
   store_qr_code: string;
   store_logo: string;
   store_queue_url: string;
+  open_at: string;
+  close_at: string;
+  status_open_store: boolean;
 }
 
 export interface ListStoreDataShort {
@@ -68,6 +71,9 @@ export interface CreateStoreType {
   google_maps_url: string;
   id?: number;
   store_logo: string;
+  open_at: string;
+  close_at: string;
+  status_open_store: boolean;
 }
 
 interface CityProps {
