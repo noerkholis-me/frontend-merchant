@@ -197,6 +197,9 @@ export const updateStore = createAsyncThunk(
         city_id,
         suburb_id,
         store_logo,
+        open_at,
+        close_at,
+        status_open_store,
       } = props;
       const response = await ApiService.put(
         `${process.env.REACT_APP_API_URL}/merchant/store/${props.id}`,
@@ -210,6 +213,9 @@ export const updateStore = createAsyncThunk(
           city_id,
           suburb_id,
           store_logo,
+          open_at,
+          close_at,
+          status_open_store,
         },
         config
       );

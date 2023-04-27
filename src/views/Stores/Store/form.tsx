@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { useNavigate } from "react-router-dom";
 import useRedux from "src/redux/useRedux";
@@ -14,6 +14,8 @@ import {
   Grid,
   Stack,
   CircularProgress,
+  Typography,
+  Switch,
 } from "@mui/material";
 import { ProvincesData, getAllProvinces } from "src/redux/regions/province";
 import { CityData, getAllCity } from "src/redux/regions/city";
@@ -69,6 +71,9 @@ const StoreForm = () => {
     area_id: 0,
     google_maps_url: "",
     store_logo: "",
+    open_at: "",
+    close_at: "",
+    status_open_store: false,
   });
 
   const [errorValidasi, setErrorValidasi] = React.useState({
@@ -76,6 +81,7 @@ const StoreForm = () => {
   });
   const [loadingImg, setLoadingImg] = React.useState(false);
   const [subAccountData, setSubAccountData] = React.useState<any>();
+  const [storeStatus, setStore] = useState(false);
 
   const fetchCities = (prov_id: number) => {
     thunkDispatch(getAllCity(prov_id))
@@ -566,6 +572,13 @@ const StoreForm = () => {
             {errorValidasi.logoToko}
           </FormHelperText>
         </Box>
+
+        <Typography variant="caption" gutterBottom>Status Toko
+          <Stack direction="row" spacing={1} alignItems="center">
+            <Switch onChange={(e) => setStore(prevCheck => !prevCheck)}/>
+            <Typography>{storeStatus ? 'Buka' : 'Tutup'}</Typography>
+          </Stack>
+        </Typography>
 
         <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
           <Button
