@@ -96,6 +96,7 @@ const features: MenuTypes[] = [
       "Category@is_view",
       "Product Store@is_view",
       "Product Add On@is_view",
+      "Voucher@is_view",
     ],
     icon: IcProduct,
     children: [
@@ -133,6 +134,13 @@ const features: MenuTypes[] = [
         path: "/products/product-addon",
         type: "item",
         permission: ["Product Add On@is_view"],
+      },
+      {
+        id: "voucher",
+        text: "Voucher",
+        path: "/products/vouchers",
+        type: "item",
+        permission: ["Voucher@is_view"],
       },
     ],
   },
