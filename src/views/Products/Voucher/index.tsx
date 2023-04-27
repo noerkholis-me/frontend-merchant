@@ -83,7 +83,7 @@ const VouchersPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            {checkPermission("Brand", "is_edit") && (
+            {checkPermission("Voucher", "is_edit") && (
               <IconButton
                 aria-label="edit"
                 color="primary"
@@ -104,7 +104,7 @@ const VouchersPage = () => {
             >
               <Search />
             </IconButton>
-            {checkPermission("Brand", "is_delete") && (
+            {checkPermission("Voucher", "is_delete") && (
               <IconButton
                 aria-label="delete"
                 color="error"
@@ -210,6 +210,7 @@ const VouchersPage = () => {
             onClick={() => {
               navigate("/products/vouchers/create");
             }}
+            disabled={checkPermission("Voucher", "is_add") ? false : true}
           >
             Tambah Voucher
           </Button>
@@ -246,7 +247,6 @@ const VouchersPage = () => {
           }
         />
       </Card>
-      
     </MerchantLayout>
   );
 };
