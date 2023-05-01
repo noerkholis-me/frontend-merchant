@@ -60,6 +60,7 @@ export interface ProfileData {
   store_access?: StoreAccessProps;
   first_name?: string;
   last_name?: string;
+  global_store_qr_group: boolean;
 }
 
 export interface StoreAccessProps {
