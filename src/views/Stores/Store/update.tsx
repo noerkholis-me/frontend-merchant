@@ -69,7 +69,7 @@ const UpdateStoreForm = () => {
     google_maps_url: "",
     store_logo: "",
     open_at: "",
-    close_at: "",
+    closed_at: "",
     status_open_store: false,
   });
 
@@ -160,7 +160,7 @@ const UpdateStoreForm = () => {
               google_maps_url: response.google_maps_url,
               store_logo: response.store_logo,
               open_at: response.open_at,
-              close_at: response.close_at,
+              closed_at: response.closed_at,
               status_open_store: response.status_open_store,
             });
             setGeolocation({
@@ -181,6 +181,12 @@ const UpdateStoreForm = () => {
         }
       });
   }, []);
+
+  const changeStatus = (e: any) => {
+    // console.log('status', e.target.checked);
+    
+    setPayload({ ...payload, status_open_store: e.target.checked });
+  }
 
   const handleImage = (e: any, data: string) => {
     if (e.target.files && e.target.files[0]) {
@@ -559,17 +565,22 @@ const UpdateStoreForm = () => {
           </NormalText>
           <input
             type="time"
-            value={payload.close_at}
+            value={payload.closed_at}
             onChange={(e: any) => {
-              setPayload({ ...payload, close_at: e.target.value });
+              setPayload({ ...payload, closed_at: e.target.value });
             }}
           />
         
           <NormalText>Status Toko
             <Stack direction="row" spacing={1} alignItems="center">
-              <Switch onChange={(e: any) => {
-                setPayload({ ...payload, status_open_store: e.target.value });
-              }}/>
+              <Switch 
+                // onChange={(e: boolean) => {
+                //   setPayload({ ...payload, status_open_store: e.target.value });
+                // }}
+                checked={payload.status_open_store}
+                value={payload.status_open_store}   
+                onChange={changeStatus}
+              />
               <Typography>{payload.status_open_store ? 'Buka' : 'Tutup'}</Typography>
             </Stack>
           </NormalText>

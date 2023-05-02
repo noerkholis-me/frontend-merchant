@@ -72,7 +72,7 @@ const StoreForm = () => {
     google_maps_url: "",
     store_logo: "",
     open_at: "",
-    close_at: "",
+    closed_at: "",
     status_open_store: false,
   });
 

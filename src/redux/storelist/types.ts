@@ -49,7 +49,7 @@ export interface ListStoreData {
   store_logo: string;
   store_queue_url: string;
   open_at: string;
-  close_at: string;
+  closed_at: string;
   status_open_store: boolean;
 }
 
@@ -72,7 +72,7 @@ export interface CreateStoreType {
   id?: number;
   store_logo: string;
   open_at: string;
-  close_at: string;
+  closed_at: string;
   status_open_store: boolean;
 }
 
