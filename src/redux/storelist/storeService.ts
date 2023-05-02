@@ -157,7 +157,7 @@ export const updateStore = createAsyncThunk(
         suburb_id,
         store_logo,
         open_at,
-        close_at,
+        closed_at,
         status_open_store,
       } = props;
       const response = await ApiService.put(
@@ -173,7 +173,7 @@ export const updateStore = createAsyncThunk(
           suburb_id,
           store_logo,
           open_at,
-          close_at,
+          closed_at,
           status_open_store,
         },
         config
