@@ -57,8 +57,21 @@ const OrderReportPage = () => {
       sortable: true,
     },
     {
+      name: "Nama Kasir",
+      wrap: true,
+      selector: (row: any) => {
+        return (
+          <NormalText textAlign="center" fontSize={"12px"}>
+            {row.cashier_name}
+          </NormalText>
+        );
+      },
+      sortable: true,
+    },
+    {
       name: "Nama Customer",
       wrap: true,
+      width: "12%",
       selector: (row: any) => {
         return (
           <NormalText textAlign="center" fontSize={"12px"}>
@@ -84,6 +97,7 @@ const OrderReportPage = () => {
     },
     {
       name: "Tipe Pembayaran",
+      width: "12%",
       selector: (row: any) => {
         return (
           <NormalText textAlign="center" fontSize={"12px"}>
