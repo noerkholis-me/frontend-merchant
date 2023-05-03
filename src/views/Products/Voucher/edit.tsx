@@ -1,11 +1,19 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { Card, Stack, Button, Grid, CircularProgress } from "@mui/material";
+import {
+  Card,
+  Stack,
+  Button,
+  Grid,
+  CircularProgress,
+  Box,
+} from "@mui/material";
 import TextField from "src/components/Inputs/TextField";
 import { NormalText } from "src/components/styled/text.styled";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { valueText, voucherTypes } from "src/constants/general";
+import Editor from "src/components/Editor";
 import Dropdown from "src/components/Inputs/Dropdown";
 import CurrencyFormat from "react-currency-format";
 import { toast } from "react-toastify";
@@ -19,7 +27,6 @@ const UpdateVoucherPage = () => {
   const [loading, setLoading] = useState(false);
   const [isSubmit, setIsSubmit] = useState(false);
   const [payload, setPayload] = useState({
-    id: id ? id : "",
     value: "",
     purchasePrice: "",
     expiryDay: "",
@@ -29,6 +36,7 @@ const UpdateVoucherPage = () => {
     voucherType: "",
     valueText: "",
   });
+  const [text, setText] = useState("");
 
   const loadData = () => {
     setLoading(true);
@@ -45,9 +53,10 @@ const UpdateVoucherPage = () => {
             description,
             voucherType,
             valueText,
+            howToUse,
           } = res?.data?.data;
-          setPayload({
-            ...payload,
+          setText(howToUse.content);
+          let temp = {
             value: String(value),
             purchasePrice: String(purchasePrice),
             expiryDay: String(expiryDay),
@@ -56,7 +65,9 @@ const UpdateVoucherPage = () => {
             description: description,
             voucherType: voucherType,
             valueText: valueText,
-          });
+          };
+
+          setPayload(temp);
           setLoading(false);
         }
       });
@@ -64,6 +75,7 @@ const UpdateVoucherPage = () => {
 
   const handleSubmit = () => {
     setIsSubmit(true);
+    setLoading(true);
     if (
       !payload.value ||
       !payload.purchasePrice ||
@@ -74,12 +86,27 @@ const UpdateVoucherPage = () => {
       payload.code.length > 45 ||
       !payload.description ||
       !payload.voucherType ||
-      !payload.valueText
+      !payload.valueText ||
+      !text
     ) {
+      setLoading(false);
       return;
     }
 
-    thunkDispatch(updateVoucher(payload))
+    let data = {
+      id: id ? id : "",
+      value: payload.value,
+      purchasePrice: payload.purchasePrice,
+      expiryDay: payload.expiryDay,
+      name: payload.name,
+      code: payload.code,
+      description: payload.description,
+      voucherType: payload.voucherType,
+      valueText: payload.valueText,
+      howToUse: text,
+    };
+
+    thunkDispatch(updateVoucher(data))
       .unwrap()
       .then((res) => {
         if (res && res.status === "success") {
@@ -97,7 +124,9 @@ const UpdateVoucherPage = () => {
   };
 
   useEffect(() => {
-    loadData();
+    if (id) {
+      loadData();
+    }
   }, []);
 
   return (
@@ -174,7 +203,11 @@ const UpdateVoucherPage = () => {
           thousandSeparator={true}
           value={payload.purchasePrice}
           onValueChange={(e: any) => {
-            setPayload({ ...payload, purchasePrice: e.value });
+            let value = e.value;
+            if (Number(value) < 0) {
+              value = 0;
+            }
+            setPayload({ ...payload, purchasePrice: value });
           }}
         />
 
@@ -262,12 +295,41 @@ const UpdateVoucherPage = () => {
           </Grid>
         </Grid>
 
+        <Box marginTop={"5px"}>
+          <NormalText fontSize={"12px"} margin="0 0 10px 0">
+            {/* {label} {isRequired ? "*" : ""} */}
+            Cara Penggunaan *
+          </NormalText>
+
+          <Editor
+            value={text}
+            onChange={(value: any) => setText(value)}
+          ></Editor>
+
+          {isSubmit && !text ? (
+            <NormalText
+              color={"#f12147"}
+              fontSize="12px"
+              fontStyle="normal"
+              fontWeight="400"
+              margin={"5px 0 5px 0"}
+            >
+              Cara penggunaan wajib diisi!
+            </NormalText>
+          ) : null}
+        </Box>
+
         <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
           <Button
             sx={{
               textTransform: "none",
               background: "#e56c75",
               color: "#ffffff",
+              "&:hover": {
+                backgroundColor: "#e56c75",
+                borderColor: "#e56c75",
+                boxShadow: "none",
+              },
             }}
             onClick={() => navigate("/products/vouchers")}
             className="px-4"
@@ -279,6 +341,11 @@ const UpdateVoucherPage = () => {
               textTransform: "none",
               background: "#007bff",
               color: "#ffffff",
+              "&:hover": {
+                backgroundColor: "#007bff",
+                borderColor: "#007bff",
+                boxShadow: "none",
+              },
             }}
             className="px-4"
             onClick={() => handleSubmit()}
