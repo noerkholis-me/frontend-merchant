@@ -114,7 +114,7 @@ export default function Editor({
       >
         <EditorToolbar id={id} isSimple={simple} />
         <ReactQuill
-          defaultValue={value ?? undefined}
+          value={value ?? undefined}
           onChange={onChange}
           modules={modules}
           formats={formats}
