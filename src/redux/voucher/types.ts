@@ -83,6 +83,7 @@ export interface VoucherData {
   };
   voucherType: string;
   available: boolean;
+  howToUse: { id: number; content: string };
 }
 
 export interface CreateVoucherProps {
@@ -94,6 +95,7 @@ export interface CreateVoucherProps {
   description: string;
   voucherType: string;
   valueText: string;
+  howToUse: string;
 }
 
 export interface UpdateVoucherProps {
@@ -106,6 +108,7 @@ export interface UpdateVoucherProps {
   description: string;
   voucherType: string;
   valueText: string;
+  howToUse: string;
 }
 
 export interface ListVoucherProps {

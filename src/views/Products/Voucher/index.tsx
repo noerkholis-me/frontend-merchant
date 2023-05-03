@@ -98,7 +98,6 @@ const VouchersPage = () => {
               aria-label="search"
               color="warning"
               onClick={() => {
-                console.log("VIEW ROW", row);
                 navigate(`/products/vouchers/${row.id}/view`);
               }}
             >
@@ -206,6 +205,11 @@ const VouchersPage = () => {
               textTransform: "none",
               background: "#007bff",
               color: "#ffffff",
+              '&:hover': {
+                backgroundColor: '#007bff',
+                borderColor: '#007bff',
+                boxShadow: 'none',
+              },
             }}
             onClick={() => {
               navigate("/products/vouchers/create");
