@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { Card, Stack, Button, Grid } from "@mui/material";
+import { Card, Stack, Button, Grid, Box } from "@mui/material";
 import TextField from "src/components/Inputs/TextField";
 import { NormalText } from "src/components/styled/text.styled";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
@@ -10,6 +10,7 @@ import Dropdown from "src/components/Inputs/Dropdown";
 import CurrencyFormat from "react-currency-format";
 import useRedux from "src/redux/useRedux";
 import { detailVoucher } from "src/redux/voucher";
+import Editor from "src/components/Editor";
 
 const DetailVoucherPage = () => {
   const navigate = useNavigate();
@@ -17,7 +18,6 @@ const DetailVoucherPage = () => {
   const { thunkDispatch } = useRedux();
   const [loading, setLoading] = useState(false);
   const [payload, setPayload] = useState({
-    id: id ? id : "",
     value: "",
     purchasePrice: "",
     expiryDay: "",
@@ -26,6 +26,7 @@ const DetailVoucherPage = () => {
     description: "",
     voucherType: "",
     valueText: "",
+    howToUse: "",
   });
 
   const loadData = () => {
@@ -43,9 +44,9 @@ const DetailVoucherPage = () => {
             description,
             voucherType,
             valueText,
+            howToUse,
           } = res?.data?.data;
           setPayload({
-            ...payload,
             value: String(value),
             purchasePrice: String(purchasePrice),
             expiryDay: String(expiryDay),
@@ -54,6 +55,7 @@ const DetailVoucherPage = () => {
             description: description,
             voucherType: voucherType,
             valueText: valueText,
+            howToUse: howToUse.content,
           });
           setLoading(false);
         }
@@ -61,7 +63,9 @@ const DetailVoucherPage = () => {
   };
 
   useEffect(() => {
-    loadData();
+    if (id) {
+      loadData();
+    }
   }, []);
 
   return (
@@ -139,12 +143,31 @@ const DetailVoucherPage = () => {
           </Grid>
         </Grid>
 
+        <Box marginTop={"5px"}>
+          <NormalText fontSize={"12px"} margin="0 0 10px 0">
+            {/* {label} {isRequired ? "*" : ""} */}
+            Cara Penggunaan *
+          </NormalText>
+
+          <Editor
+            value={payload.howToUse}
+            readOnly={true}
+          ></Editor>
+
+      
+        </Box>
+
         <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
           <Button
             sx={{
               textTransform: "none",
               background: "#e56c75",
               color: "#ffffff",
+              "&:hover": {
+                backgroundColor: "#e56c75",
+                borderColor: "#e56c75",
+                boxShadow: "none",
+              },
             }}
             onClick={() => navigate("/products/vouchers")}
             className="px-4"
