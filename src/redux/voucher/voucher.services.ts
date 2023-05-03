@@ -105,6 +105,7 @@ export const createVoucher = createAsyncThunk(
         description,
         voucherType,
         valueText,
+        howToUse,
       } = props;
 
       const config = {
@@ -124,6 +125,7 @@ export const createVoucher = createAsyncThunk(
         description: description,
         voucherType: voucherType,
         valueText: valueText,
+        howToUse: howToUse,
       };
 
       const response = await ApiService.post(
@@ -169,6 +171,7 @@ export const updateVoucher = createAsyncThunk(
         description,
         voucherType,
         valueText,
+        howToUse,
       } = props;
 
       const config = {
@@ -188,6 +191,7 @@ export const updateVoucher = createAsyncThunk(
         description: description,
         voucherType: voucherType,
         valueText: valueText,
+        howToUse: howToUse,
       };
 
       const response = await ApiService.post(
