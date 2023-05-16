@@ -135,13 +135,13 @@ const features: MenuTypes[] = [
         type: "item",
         permission: ["Product Add On@is_view"],
       },
-      {
-        id: "voucher",
-        text: "Voucher",
-        path: "/products/vouchers",
-        type: "item",
-        permission: ["Voucher@is_view"],
-      },
+      // {
+      //   id: "voucher",
+      //   text: "Voucher",
+      //   path: "/products/vouchers",
+      //   type: "item",
+      //   permission: ["Voucher@is_view"],
+      // },
     ],
   },
   {
