@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { useNavigate, useParams } from "react-router-dom";
 import useRedux from "src/redux/useRedux";
@@ -13,6 +13,8 @@ import {
   Grid,
   FormHelperText,
   CircularProgress,
+  Typography,
+  Switch,
 } from "@mui/material";
 import { ProvincesData, getAllProvinces } from "src/redux/regions/province";
 import { CityData, getAllCity } from "src/redux/regions/city";
@@ -22,6 +24,7 @@ import { updateStore, showDetailStore } from "src/redux/storelist";
 import { uploadImage } from "src/helper/uploadFile";
 import { ToastContainer, toast } from "react-toastify";
 import styled from "styled-components";
+import TimePicker from "rc-time-picker";
 
 const UploadLabel = styled.label`
   width: 9%;
@@ -65,12 +68,16 @@ const UpdateStoreForm = () => {
     area_id: 0,
     google_maps_url: "",
     store_logo: "",
+    open_at: "",
+    closed_at: "",
+    status_open_store: false,
   });
 
   const [errorValidasi, setErrorValidasi] = React.useState({
     logoToko: "",
   });
   const [loadingImg, setLoadingImg] = React.useState(false);
+  const [storeStatus, setStore] = React.useState(false);
 
   const fetchCities = (prov_id: number) => {
     thunkDispatch(getAllCity(prov_id))
@@ -152,6 +159,9 @@ const UpdateStoreForm = () => {
               area_id: response.area.id,
               google_maps_url: response.google_maps_url,
               store_logo: response.store_logo,
+              open_at: response.open_at,
+              closed_at: response.closed_at,
+              status_open_store: response.status_open_store,
             });
             setGeolocation({
               lat: String(response.latitude),
@@ -171,6 +181,12 @@ const UpdateStoreForm = () => {
         }
       });
   }, []);
+
+  const changeStatus = (e: any) => {
+    // console.log('status', e.target.checked);
+    
+    setPayload({ ...payload, status_open_store: e.target.checked });
+  }
 
   const handleImage = (e: any, data: string) => {
     if (e.target.files && e.target.files[0]) {
@@ -532,7 +548,44 @@ const UpdateStoreForm = () => {
           <FormHelperText style={{ color: "#f12147" }}>
             {errorValidasi.logoToko}
           </FormHelperText>
+          
+          <NormalText>
+              Jam Buka Toko
+          </NormalText>
+          <input
+            type="time"
+            value={payload.open_at}
+            onChange={(e: any) => {
+              setPayload({ ...payload, open_at: e.target.value });
+            }}
+          />
+
+          <NormalText>
+              Jam Tutup Toko
+          </NormalText>
+          <input
+            type="time"
+            value={payload.closed_at}
+            onChange={(e: any) => {
+              setPayload({ ...payload, closed_at: e.target.value });
+            }}
+          />
+        
+          <NormalText>Status Toko
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Switch 
+                // onChange={(e: boolean) => {
+                //   setPayload({ ...payload, status_open_store: e.target.value });
+                // }}
+                checked={payload.status_open_store}
+                value={payload.status_open_store}   
+                onChange={changeStatus}
+              />
+              <Typography>{payload.status_open_store ? 'Buka' : 'Tutup'}</Typography>
+            </Stack>
+          </NormalText>
         </Box>
+
         <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
           <Button
             variant="danger"
