@@ -8,21 +8,42 @@ import {
   Card,
   Button,
   InputBase,
+  TextField as TextFieldMUI,
+  Box,
+  Autocomplete,
+  FormHelperText,
 } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import {
   getVouchers,
   ListVoucherResponseProps,
   deleteVoucher,
+  assignVoucherToStore,
+  detailAssignVoucherToStore,
 } from "src/redux/voucher";
 import useRedux from "src/redux/useRedux";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import checkPermission from "src/helper/checkPermission";
+import SettingsIcon from "@mui/icons-material/Settings";
 
 import { styled, alpha } from "@mui/material/styles";
 import ListVoucher from "./listVoucher";
+import { getAllStore } from "src/redux/storelist";
 import { toast } from "react-toastify";
+import Modal from "src/components/Modal/modal";
+import TextField from "src/components/Inputs/TextField";
+
+interface PayloadData {
+  voucher_id: number;
+  voucher_name?: string;
+  store_id: StoreIdType[];
+}
+
+interface StoreIdType {
+  id: number;
+  store_name: string;
+}
 
 const VouchersPage = () => {
   const navigate = useNavigate();
@@ -34,6 +55,17 @@ const VouchersPage = () => {
   const [loading, setLoading] = useState(true);
   const [idVoucher, setIdVoucher] = useState(0);
   const [openConfirmation, setOpenConfirmation] = useState(false);
+  const [payloadAssign, setPayloadAssign] = useState<PayloadData>({
+    voucher_id: 0,
+    voucher_name: "",
+    store_id: [] || null,
+  });
+  const [stores, setStores] = useState<StoreIdType[]>([]);
+  const [openModal, setOpenModal] = useState(false);
+  const [errorValidasi, setErrorValidasi] = useState({
+    store: "",
+  });
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const columns = [
     {
@@ -83,9 +115,26 @@ const VouchersPage = () => {
             justifyContent="center"
             alignItems="center"
           >
+            <IconButton
+              aria-label="pengaturan toko"
+              title="pengaturan toko"
+              color="primary"
+              onClick={() => {
+                setOpenModal(true);
+
+                fetchAssignStores({
+                  voucher_id: row.id,
+                  voucher_name: row.name,
+                });
+              }}
+            >
+              <SettingsIcon />
+            </IconButton>
+
             {checkPermission("Voucher", "is_edit") && (
               <IconButton
                 aria-label="edit"
+                title="edit"
                 color="primary"
                 onClick={() => {
                   navigate(`/products/vouchers/${row.id}/update`);
@@ -96,6 +145,7 @@ const VouchersPage = () => {
             )}
             <IconButton
               aria-label="search"
+              title="detail"
               color="warning"
               onClick={() => {
                 navigate(`/products/vouchers/${row.id}/view`);
@@ -106,6 +156,7 @@ const VouchersPage = () => {
             {checkPermission("Voucher", "is_delete") && (
               <IconButton
                 aria-label="delete"
+                title="hapus"
                 color="error"
                 onClick={() => handleDeleteVoucher(row.id)}
               >
@@ -176,8 +227,89 @@ const VouchersPage = () => {
       });
   };
 
+  const fetchStores = () => {
+    setLoading(true);
+    thunkDispatch(getAllStore({ filter: "", limit: 0, offset: 0 }))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          let data = res.data.data.map((x) => {
+            return {
+              id: x.id,
+              store_name: x.store_name,
+            };
+          });
+
+          setStores(data);
+        }
+      });
+    setLoading(false);
+  };
+
+  const fetchAssignStores = ({ voucher_id, voucher_name }: any) => {
+    thunkDispatch(detailAssignVoucherToStore(voucher_id))
+      .unwrap()
+      .then((res) => {
+        let data: any = res?.data.data;
+
+        if (res && res.status) {
+          setPayloadAssign({
+            ...payloadAssign,
+            voucher_name: voucher_name,
+            voucher_id: data?.voucher_id ? data.voucher_id : 0,
+            store_id: data?.store_id ? data.store_id : [],
+          });
+        }
+      });
+  };
+
+  const handleCloseModal = () => {
+    // setStatusModal("");
+    // setAddUser(false);
+    // setEditUser(false);
+    // setDeleteUser(false);
+    setOpenModal(false);
+    setPayloadAssign({ voucher_id: 0, store_id: [] });
+
+    // setStatusDel("");
+    // setCreateStatus("");
+    // setStatusEdit("");
+    // setViewUser(false);
+  };
+
+  const handleAssignStore = () => {
+    setIsSubmitted(true);
+    if (payloadAssign.store_id && payloadAssign.store_id.length === 0) {
+      setErrorValidasi({ ...errorValidasi, store: "Toko wajib diisi." });
+      setIsSubmitted(false);
+      return;
+    } else {
+      setErrorValidasi({ ...errorValidasi, store: "" });
+    }
+
+    let payload = {
+      voucher_id: payloadAssign.voucher_id,
+      store_id: payloadAssign.store_id.map((x) => {
+        return x.id;
+      }),
+    };
+    thunkDispatch(assignVoucherToStore(payload))
+      .unwrap()
+      .then((res) => {
+        if (res && res.status === "success") {
+          toast.success("Assign voucher berhasil");
+          handleCloseModal();
+          setIsSubmitted(false);
+        } else {
+          toast.error("Assign voucher gagal!");
+          setIsSubmitted(false);
+        }
+      });
+  };
+
   useEffect(() => {
     getAll();
+    fetchStores();
   }, [filter, limit, offset]);
 
   return (
@@ -190,6 +322,81 @@ const VouchersPage = () => {
         handleConfirm={() => handleDelete()}
         handleClose={() => setOpenConfirmation(!openConfirmation)}
       ></ConfirmationModal>
+      <Modal handleClose={() => handleCloseModal()} open={openModal}>
+        <Box sx={{ width: "800px" }}>
+          <NormalText style={{ fontWeight: "bold", fontSize: "20px" }}>
+            Assign Toko
+          </NormalText>
+          <form>
+            <NormalText
+              textAlign="left"
+              margin={"20px 0 5px 0"}
+              fontSize={"14px"}
+            >
+              Nama Voucher
+            </NormalText>
+            <TextField value={payloadAssign.voucher_name} readonly></TextField>
+
+            <NormalText
+              textAlign="left"
+              margin={"20px 0 5px 0"}
+              fontSize={"14px"}
+            >
+              Pilih Toko *
+            </NormalText>
+
+            <>
+              <Autocomplete
+                id="combo-box-demo"
+                multiple={true}
+                options={stores}
+                getOptionLabel={(option) => option.store_name || ""}
+                value={payloadAssign.store_id}
+                onChange={(event: any, value: any) => {
+                  setPayloadAssign({
+                    ...payloadAssign,
+                    store_id: value,
+                  });
+                }}
+                sx={{ width: "100%" }}
+                renderInput={(params) => (
+                  <TextFieldMUI
+                    {...params}
+                    style={{ fontSize: 14 }}
+                    size="small"
+                    placeholder="Silahkan pilih toko anda"
+                  />
+                )}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+              />
+              <FormHelperText style={{ color: "#f12147" }}>
+                {errorValidasi.store}
+              </FormHelperText>
+            </>
+
+            <Box textAlign={"start"} margin={"20px 0 0 0 "}>
+              <Button
+                variant="contained"
+                onClick={() => handleCloseModal()}
+                sx={{ width: 100, height: 40, marginRight: 3 }}
+                color="error"
+              >
+                Batal
+              </Button>
+              <Button
+                variant="contained"
+                onClick={() => {
+                  handleAssignStore();
+                }}
+                sx={{ width: 100, height: 40 }}
+                disabled={isSubmitted}
+              >
+                Simpan
+              </Button>
+            </Box>
+          </form>
+        </Box>
+      </Modal>
       <Card sx={{ padding: "2%" }}>
         <Stack
           direction={"row"}
@@ -205,10 +412,10 @@ const VouchersPage = () => {
               textTransform: "none",
               background: "#007bff",
               color: "#ffffff",
-              '&:hover': {
-                backgroundColor: '#007bff',
-                borderColor: '#007bff',
-                boxShadow: 'none',
+              "&:hover": {
+                backgroundColor: "#007bff",
+                borderColor: "#007bff",
+                boxShadow: "none",
               },
             }}
             onClick={() => {

@@ -1,4 +1,5 @@
 import { ReduxStatus } from "../types";
+import { ListStoreDataShort } from "../storelist";
 
 export interface CreateVoucherState {
   status: ReduxStatus;
@@ -30,6 +31,18 @@ export interface UpdateVoucherState {
   data: UpdateVoucherResponseProps;
 }
 
+export interface AssignVoucherToStoreState {
+  status: ReduxStatus;
+  error: any;
+  data: UpdateVoucherResponseProps;
+}
+
+export interface DetailAssignVoucherToStoreState {
+  status: ReduxStatus;
+  error: any;
+  data: DetailAssignVoucherToStoreProps;
+}
+
 export interface CreateVoucherResponseProps {
   meta: MetaProps;
   data: VoucherData;
@@ -57,6 +70,18 @@ export interface DeleteVoucherResponseProps {
 export interface UpdateVoucherResponseProps {
   meta: MetaProps;
   data: string;
+  message: string;
+}
+
+export interface AssignVoucherToStoreProps {
+  meta: MetaProps;
+  data: any;
+  message: string;
+}
+
+export interface DetailAssignVoucherToStoreProps {
+  meta: MetaProps;
+  data: DetailAssignStoreProps;
   message: string;
 }
 
@@ -115,4 +140,14 @@ export interface ListVoucherProps {
   offset?: number;
   limit?: number;
   filter?: string;
+}
+
+export interface AssignStoreProps {
+  voucher_id: number;
+  store_id: Array<number>;
+}
+
+export interface DetailAssignStoreProps {
+  voucher_id: number;
+  store_id: ListStoreDataShort[];
 }

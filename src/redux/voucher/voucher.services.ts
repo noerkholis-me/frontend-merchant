@@ -8,9 +8,12 @@ import {
   UpdateVoucherState,
   UpdateVoucherProps,
   DeleteVoucherState,
+  DetailAssignVoucherToStoreState,
+  AssignStoreProps,
 } from "./types";
-import ApiService from "src/services/ApiService";
+
 import { getToken } from "src/helper/generalFunction";
+import axios from "axios";
 
 export const getVouchers = createAsyncThunk(
   "vouchers/get",
@@ -18,11 +21,12 @@ export const getVouchers = createAsyncThunk(
     try {
       const config = {
         headers: {
+          api_key: process.env.REACT_APP_API_KEY,
           token: getToken(),
         },
       };
-      const response = await ApiService.get(
-        `${process.env.REACT_APP_API_URL}/merchant/voucher?limit=${
+      const response = await axios.get(
+        `${process.env.REACT_APP_API_URL}/merchants/vouchers?limit=${
           props.limit ?? 0
         }&offset=${props.offset ?? 0}${
           props.filter ? "&filter=" + props.filter : ""
@@ -64,8 +68,8 @@ export const detailVoucher = createAsyncThunk(
           "Content-Type": "application/json",
         },
       };
-      const response = await ApiService.get(
-        `${process.env.REACT_APP_API_URL}/merchant/voucher/${id}`,
+      const response = await axios.get(
+        `${process.env.REACT_APP_API_URL}/merchants/vouchers/${id}`,
         config
       );
       if (response && response.data) {
@@ -128,8 +132,8 @@ export const createVoucher = createAsyncThunk(
         howToUse: howToUse,
       };
 
-      const response = await ApiService.post(
-        process.env.REACT_APP_API_URL + "/merchant/voucher/create",
+      const response = await axios.post(
+        process.env.REACT_APP_API_URL + "/merchants/vouchers/create",
         body,
         config
       );
@@ -194,8 +198,8 @@ export const updateVoucher = createAsyncThunk(
         howToUse: howToUse,
       };
 
-      const response = await ApiService.post(
-        process.env.REACT_APP_API_URL + `/merchant/voucher/edit/${id}`,
+      const response = await axios.post(
+        process.env.REACT_APP_API_URL + `/merchants/vouchers/edit/${id}`,
         body,
         config
       );
@@ -236,8 +240,8 @@ export const deleteVoucher = createAsyncThunk(
         },
       };
 
-      const response = await ApiService.delete(
-        process.env.REACT_APP_API_URL + `/merchant/voucher/delete/${id}`,
+      const response = await axios.delete(
+        process.env.REACT_APP_API_URL + `/merchants/vouchers/delete/${id}`,
         config
       );
       if (response && response.data) {
@@ -260,6 +264,93 @@ export const deleteVoucher = createAsyncThunk(
           status: "error",
           error: err,
         } as unknown as DeleteVoucherState;
+    }
+  }
+);
+
+export const assignVoucherToStore = createAsyncThunk(
+  "voucher/assign-to-store",
+  async (props: AssignStoreProps) => {
+    try {
+      const { voucher_id, store_id } = props;
+
+      const config = {
+        headers: {
+          api_key: process.env.REACT_APP_API_KEY,
+          token: getToken(),
+          "Content-Type": "application/json",
+        },
+      };
+
+      const body = {
+        voucher_id: voucher_id,
+        store_id: store_id,
+      };
+
+      const response = await axios.post(
+        process.env.REACT_APP_API_URL + "/merchants/vouchers/assign-to-store",
+        body,
+        config
+      );
+      if (response && response.data) {
+        return {
+          data: response.data,
+          status: "success",
+          error: null,
+        } as unknown as CreateVoucherState;
+      } else {
+        return {
+          data: response.data?.message,
+          status: "empty",
+          error: null,
+        } as unknown as CreateVoucherState;
+      }
+    } catch (err) {
+      if (err)
+        return {
+          data: "Something went wrong!",
+          status: "error",
+          error: err,
+        } as unknown as CreateVoucherState;
+    }
+  }
+);
+
+export const detailAssignVoucherToStore = createAsyncThunk(
+  "voucher/detail-assign-to-store",
+  async (id: any) => {
+    try {
+      const config = {
+        headers: {
+          api_key: process.env.REACT_APP_API_KEY,
+          token: getToken(),
+          "Content-Type": "application/json",
+        },
+      };
+      const response = await axios.get(
+        `${process.env.REACT_APP_API_URL}/merchants/vouchers/get-available-store/${id}`,
+        config
+      );
+      if (response && response.data) {
+        return {
+          data: response.data,
+          status: "success",
+          error: null,
+        } as unknown as DetailAssignVoucherToStoreState;
+      } else {
+        return {
+          data: response.data?.message,
+          status: "empty",
+          error: null,
+        } as unknown as DetailAssignVoucherToStoreState;
+      }
+    } catch (err) {
+      if (err)
+        return {
+          data: "Something went wrong!",
+          status: "error",
+          error: err,
+        } as unknown as DetailAssignVoucherToStoreState;
     }
   }
 );
