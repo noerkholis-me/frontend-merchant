@@ -145,6 +145,7 @@ export interface ListVoucherProps {
 export interface AssignStoreProps {
   voucher_id: number;
   store_id: Array<number>;
+  is_edit: any;
 }
 
 export interface DetailAssignStoreProps {

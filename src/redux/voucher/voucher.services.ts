@@ -272,7 +272,7 @@ export const assignVoucherToStore = createAsyncThunk(
   "voucher/assign-to-store",
   async (props: AssignStoreProps) => {
     try {
-      const { voucher_id, store_id } = props;
+      const { voucher_id, store_id, is_edit } = props;
 
       const config = {
         headers: {
@@ -285,6 +285,7 @@ export const assignVoucherToStore = createAsyncThunk(
       const body = {
         voucher_id: voucher_id,
         store_id: store_id,
+        is_edit: is_edit.toString(),
       };
 
       const response = await axios.post(
