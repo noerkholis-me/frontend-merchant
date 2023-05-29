@@ -60,6 +60,7 @@ const VouchersPage = () => {
     voucher_name: "",
     store_id: [] || null,
   });
+  const [isEditAssign, setIsEditAssign] = useState(false);
   const [stores, setStores] = useState<StoreIdType[]>([]);
   const [openModal, setOpenModal] = useState(false);
   const [errorValidasi, setErrorValidasi] = useState({
@@ -186,12 +187,6 @@ const VouchersPage = () => {
       .then((res) => {
         if (res && res.status == "success") {
           setVouchers(res.data);
-          // setDataFirst(res.data.data);
-          // setTotalData(
-          //   res.data && res.data.meta && res.data.meta.total
-          //     ? res.data.meta.total
-          //     : 0
-          // );
           setLoading(false);
         } else {
           setLoading(false);
@@ -252,29 +247,25 @@ const VouchersPage = () => {
       .then((res) => {
         let data: any = res?.data.data;
 
-        if (res && res.status) {
+        if (res && res.status === "success") {
           setPayloadAssign({
             ...payloadAssign,
             voucher_name: voucher_name,
             voucher_id: data?.voucher_id ? data.voucher_id : 0,
             store_id: data?.store_id ? data.store_id : [],
           });
+          if (data && data.store_id.length > 0) {
+            setIsEditAssign(true);
+          } else {
+            setIsEditAssign(false);
+          }
         }
       });
   };
 
   const handleCloseModal = () => {
-    // setStatusModal("");
-    // setAddUser(false);
-    // setEditUser(false);
-    // setDeleteUser(false);
     setOpenModal(false);
     setPayloadAssign({ voucher_id: 0, store_id: [] });
-
-    // setStatusDel("");
-    // setCreateStatus("");
-    // setStatusEdit("");
-    // setViewUser(false);
   };
 
   const handleAssignStore = () => {
@@ -292,7 +283,9 @@ const VouchersPage = () => {
       store_id: payloadAssign.store_id.map((x) => {
         return x.id;
       }),
+      is_edit: isEditAssign,
     };
+
     thunkDispatch(assignVoucherToStore(payload))
       .unwrap()
       .then((res) => {
@@ -300,6 +293,7 @@ const VouchersPage = () => {
           toast.success("Assign voucher berhasil");
           handleCloseModal();
           setIsSubmitted(false);
+          setIsEditAssign(false);
         } else {
           toast.error("Assign voucher gagal!");
           setIsSubmitted(false);
