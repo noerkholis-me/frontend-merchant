@@ -130,6 +130,7 @@ const TransactionReportPage = () => {
       }
     } catch (error) {
       alert(error);
+      setDownload(false);
     }
   };
 
