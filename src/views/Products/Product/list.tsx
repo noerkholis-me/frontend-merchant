@@ -49,6 +49,8 @@ const ProductList = () => {
   const [inputByExcel, setInputByExcel] = React.useState(false);
   const [fileExcel, setFileExcel] = React.useState<any>();
   const [fileExcelValidation, setFileExcelValidation] = React.useState("");
+  const [downloadTemplate, setDownloadTemplate] = React.useState(false);
+  const [downloadProduct, setDownloadProduct] = React.useState(false);
 
   React.useEffect(
     () => () => {
@@ -244,6 +246,7 @@ const ProductList = () => {
   };
 
   const getTemplate = async () => {
+    setDownloadTemplate(true);
     const headers = {
       "Content-Type": "blob",
       api_key: `${process.env.REACT_APP_API_KEY}`,
@@ -267,12 +270,15 @@ const ProductList = () => {
       link.setAttribute("download", outputFilename);
       document.body.appendChild(link);
       link.click();
+      setDownloadTemplate(false);
     } catch (error) {
       alert(error);
+      setDownloadTemplate(false);
     }
   };
 
   const exportProducts = async () => {
+    setDownloadProduct(true);
     const headers = {
       "Content-Type": "blob",
       api_key: `${process.env.REACT_APP_API_KEY}`,
@@ -297,8 +303,12 @@ const ProductList = () => {
       link.setAttribute("download", outputFilename);
       document.body.appendChild(link);
       link.click();
+      if (response.status === 200) {
+        setDownloadProduct(false);
+      }
     } catch (error) {
       alert(error);
+      setDownloadProduct(false);
     }
   };
 
@@ -535,8 +545,22 @@ const ProductList = () => {
               width="20%"
               onClick={() => getTemplate()}
               background="#21a421 !important"
+              disabled={downloadTemplate === true}
             >
-              Unduh Template
+              <Stack direction={"row"} alignItems={"center"}>
+                {downloadTemplate ? (
+                  <CircularProgress
+                    sx={{
+                      width: "20px!important",
+                      height: "20px!important",
+                      color: "#ffffff",
+                    }}
+                  />
+                ) : null}
+                <span className={downloadTemplate ? "ml-2" : ""}>
+                  Unduh Template
+                </span>
+              </Stack>
             </Button>
           ) : null
         }
@@ -547,8 +571,23 @@ const ProductList = () => {
               width="25%"
               onClick={() => exportProducts()}
               background="#21a421 !important"
+              disabled={downloadProduct === true}
             >
-              Unduh Daftar Produk
+              <Stack direction={"row"} alignItems={"center"}>
+                {downloadProduct ? (
+                  <CircularProgress
+                    sx={{
+                      width: "20px!important",
+                      height: "20px!important",
+                      color: "#ffffff",
+                    }}
+                  />
+                ) : null}
+
+                <span className={downloadProduct ? "ml-2" : ""}>
+                  Unduh Daftar Produk
+                </span>
+              </Stack>
             </Button>
           ) : null
         }
