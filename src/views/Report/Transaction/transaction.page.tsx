@@ -3,7 +3,7 @@ import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
 import Tables from "src/components/Table/tableData";
-import { Box, Stack, Grid } from "@mui/material";
+import { Box, Stack, Grid, Typography } from "@mui/material";
 import InputDate from "src/components/Inputs/DatePicker";
 import { IconArrowDownCircle, IconArrowUpCircle } from "@tabler/icons";
 import Dropdown from "src/components/Inputs/Dropdown";
@@ -50,8 +50,10 @@ const TransactionReportPage = () => {
     end_date: undefined,
     status: "",
   });
+  const [download, setDownload] = useState(false);
 
   const handleExport = async () => {
+    setDownload(true);
     // Its important to set the 'Content-Type': 'blob' and responseType:'arraybuffer'.
     const headers = {
       "Content-Type": "blob",
@@ -122,6 +124,10 @@ const TransactionReportPage = () => {
       link.setAttribute("download", outputFilename);
       document.body.appendChild(link);
       link.click();
+
+      if (response.status === 200) {
+        setDownload(false);
+      }
     } catch (error) {
       alert(error);
     }
@@ -326,22 +332,42 @@ const TransactionReportPage = () => {
           )}
           <Grid container margin={"20px 0 0 0"}>
             <Grid item xs={12} sm={12} md={2}></Grid>
-            <Grid item xs={12} sm={12} md={6}>
-              <Button variant="primary" onClick={() => fetchTransactions()}>
-                Filter
-              </Button>
-              <Button
-                variant="primary"
-                background="#21a421 !important"
-                margin="0 0 0 10px"
-                onClick={() => {
-                  handleExport().then((res) => {
-                    console.log("BLOG", res);
-                  });
-                }}
-              >
-                Download Excel
-              </Button>
+            <Grid item xs={12} sm={12} md={10}>
+              <Stack direction={"row"}>
+                <Button variant="primary" onClick={() => fetchTransactions()}>
+                  Filter
+                </Button>
+                <Button
+                  variant="primary"
+                  background="#21a421 !important"
+                  margin="0 0 0 10px"
+                  onClick={() => {
+                    handleExport().then((res) => {
+                      console.log("BLOG", res);
+                    });
+                  }}
+                  disabled={download === true}
+                >
+                  Download Excel
+                </Button>
+                {download ? (
+                  <div className="ml-3">
+                    <Typography fontSize={"0.8rem"} className="mb-1">
+                      Mempersiapkan laporan anda ...
+                    </Typography>
+                    <div
+                      className="progress"
+                      role="progressbar"
+                      aria-label="Animated striped example"
+                    >
+                      <div
+                        className="progress-bar progress-bar-striped bg-success progress-bar-animated"
+                        style={{ width: "100%" }}
+                      ></div>
+                    </div>
+                  </div>
+                ) : null}
+              </Stack>
             </Grid>
           </Grid>
           <Tables
