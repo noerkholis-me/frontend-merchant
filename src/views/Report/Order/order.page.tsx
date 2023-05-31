@@ -38,6 +38,7 @@ const OrderReportPage = () => {
     status: "",
     product_type: "",
   });
+  const [downloadProgress, setDownloadProgress] = useState(0);
 
   const columns = [
     {
@@ -252,10 +253,18 @@ const OrderReportPage = () => {
       url: `${process.env.REACT_APP_API_URL}${url}`,
       responseType: "arraybuffer",
       headers,
+      onDownloadProgress: (progressEvent) => {
+        const percentage = Math.round(
+          (progressEvent.loaded * 100) / progressEvent.total
+        );
+
+        setDownloadProgress(percentage);
+      },
     };
 
     try {
       const response = await axios(config);
+
       const outputFilename =
         user_type !== "merchant"
           ? `Laporan Order - ${selected_store.name}${
@@ -294,10 +303,6 @@ const OrderReportPage = () => {
       link.setAttribute("download", outputFilename);
       document.body.appendChild(link);
       link.click();
-
-      if (response.status === 200) {
-        setDownload(false);
-      }
     } catch (error) {
       alert(error);
       setDownload(false);
@@ -308,6 +313,14 @@ const OrderReportPage = () => {
     getAll();
   }, [selected_store, filterStore, limit, offset]);
 
+  React.useEffect(() => {
+    if (downloadProgress === 100) {
+      setTimeout(() => {
+        setDownload(false);
+        setDownloadProgress(0);
+      }, 500);
+    }
+  }, [downloadProgress]);
   return (
     <MerchantLayout>
       <OrderGroups tabActive={0}>
@@ -432,7 +445,7 @@ const OrderReportPage = () => {
                 >
                   Download Excel
                 </Button>
-                {!download ? (
+                {download ? (
                   <div className="ml-3">
                     <Typography fontSize={"0.8rem"} className="mb-1">
                       Mempersiapkan laporan anda ...
@@ -444,7 +457,9 @@ const OrderReportPage = () => {
                     >
                       <div
                         className="progress-bar progress-bar-striped bg-success progress-bar-animated"
-                        style={{ width: "100%" }}
+                        style={{
+                          width: `${downloadProgress ? downloadProgress : 0}%`,
+                        }}
                       ></div>
                     </div>
                   </div>
