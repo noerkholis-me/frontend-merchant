@@ -75,6 +75,7 @@ const TransactionReportPage = () => {
     end_date: undefined,
   });
   const [download, setDownload] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
 
   const handleExport = async () => {
     setDownload(true);
@@ -112,6 +113,13 @@ const TransactionReportPage = () => {
       url: `${process.env.REACT_APP_API_URL}${url}`,
       responseType: "arraybuffer",
       headers,
+      onDownloadProgress: (progressEvent) => {
+        const percentage = Math.round(
+          (progressEvent.loaded * 100) / progressEvent.total
+        );
+
+        setDownloadProgress(percentage);
+      },
     };
 
     try {
@@ -154,10 +162,6 @@ const TransactionReportPage = () => {
       link.setAttribute("download", outputFilename);
       document.body.appendChild(link);
       link.click();
-
-      if (response.status === 200) {
-        setDownload(false);
-      }
     } catch (error) {
       alert(error);
       setDownload(false);
@@ -219,6 +223,15 @@ const TransactionReportPage = () => {
   React.useEffect(() => {
     fetchTransactions();
   }, [limit, offset, selected_store, filterStore, filter]);
+
+  React.useEffect(() => {
+    if (downloadProgress === 100) {
+      setTimeout(() => {
+        setDownload(false);
+        setDownloadProgress(0);
+      }, 500);
+    }
+  }, [downloadProgress]);
 
   const columns = [
     {
@@ -353,7 +366,9 @@ const TransactionReportPage = () => {
                     >
                       <div
                         className="progress-bar progress-bar-striped bg-success progress-bar-animated"
-                        style={{ width: "100%" }}
+                        style={{
+                          width: `${downloadProgress ? downloadProgress : 0}%`,
+                        }}
                       ></div>
                     </div>
                   </div>
