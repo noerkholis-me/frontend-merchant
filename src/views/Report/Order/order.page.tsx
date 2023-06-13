@@ -246,7 +246,7 @@ const OrderReportPage = () => {
     let url = `/merchant/order/reports/data/download?${
       startDate ? `&start_date=${startDate}` : ""
     }${endDate ? `&end_date=${endDate}` : ""}${
-      filterPayload.status ? `&status=${filterPayload.status}` : ""
+      filterPayload.status ? `&status_order=${filterPayload.status}` : ""
     }${storeId ? `&store_id=${storeId}` : ""}`;
     const config: AxiosRequestConfig = {
       method: "GET",
