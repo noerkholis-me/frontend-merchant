@@ -188,30 +188,34 @@ const Page = () => {
       style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
       cell: (row: any) => {
         return (
-          <Grid
-            container
+          <Stack
+            sx={{ padding: "5px 0" }}
             direction="column"
+            spacing={1}
             justifyContent="center"
             alignItems="center"
           >
-            <ButtonMUI
-              variant="contained"
-              color="primary"
-              onClick={() => navigate(`/orders/${row.order_number}/detail`)}
-              sx={{ width: 80, height: 20, fontSize: 10 }}
-            >
-              Lihat Detail
-            </ButtonMUI>
             {CheckPermission("Order", "is_edit") && (
               <ButtonMUI
+                size="small"
                 variant="contained"
+                color="warning"
                 onClick={() => print(row)}
-                sx={{ width: 80, height: 20, fontSize: 10 }}
+                sx={{ width: "100%", height: 20 }}
               >
                 Cetak
               </ButtonMUI>
             )}
-          </Grid>
+            <ButtonMUI
+              size="small"
+              variant="contained"
+              color="primary"
+              onClick={() => navigate(`/orders/${row.order_number}/detail`)}
+              sx={{ width: "100%", height: 20 }}
+            >
+              Detail
+            </ButtonMUI>
+          </Stack>
         );
       },
     },

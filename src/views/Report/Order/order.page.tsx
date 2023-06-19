@@ -3,7 +3,13 @@ import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
 import Tables from "src/components/Table/tableData";
-import { Box, Stack, Grid, Button as ButtonMUI } from "@mui/material";
+import {
+  Box,
+  Stack,
+  Grid,
+  Button as ButtonMUI,
+  Typography,
+} from "@mui/material";
 import InputDate from "src/components/Inputs/DatePicker";
 import Dropdown from "src/components/Inputs/Dropdown";
 import OrderGroups from "../layout";
@@ -18,6 +24,7 @@ import { useNavigate } from "react-router-dom";
 
 const OrderReportPage = () => {
   const navigate = useNavigate();
+  const [download, setDownload] = useState(false);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [offset, setOffset] = useState(1);
@@ -31,6 +38,7 @@ const OrderReportPage = () => {
     status: "",
     product_type: "",
   });
+  const [downloadProgress, setDownloadProgress] = useState(0);
 
   const columns = [
     {
@@ -216,6 +224,7 @@ const OrderReportPage = () => {
   };
 
   const handleExport = async () => {
+    setDownload(true);
     // Its important to set the 'Content-Type': 'blob' and responseType:'arraybuffer'.
     const headers = {
       "Content-Type": "blob",
@@ -237,17 +246,25 @@ const OrderReportPage = () => {
     let url = `/merchant/order/reports/data/download?${
       startDate ? `&start_date=${startDate}` : ""
     }${endDate ? `&end_date=${endDate}` : ""}${
-      filterPayload.status ? `&status=${filterPayload.status}` : ""
+      filterPayload.status ? `&status_order=${filterPayload.status}` : ""
     }${storeId ? `&store_id=${storeId}` : ""}`;
     const config: AxiosRequestConfig = {
       method: "GET",
       url: `${process.env.REACT_APP_API_URL}${url}`,
       responseType: "arraybuffer",
       headers,
+      onDownloadProgress: (progressEvent) => {
+        const percentage = Math.round(
+          (progressEvent.loaded * 100) / progressEvent.total
+        );
+
+        setDownloadProgress(percentage);
+      },
     };
 
     try {
       const response = await axios(config);
+
       const outputFilename =
         user_type !== "merchant"
           ? `Laporan Order - ${selected_store.name}${
@@ -288,6 +305,7 @@ const OrderReportPage = () => {
       link.click();
     } catch (error) {
       alert(error);
+      setDownload(false);
     }
   };
 
@@ -295,6 +313,14 @@ const OrderReportPage = () => {
     getAll();
   }, [selected_store, filterStore, limit, offset]);
 
+  React.useEffect(() => {
+    if (downloadProgress === 100) {
+      setTimeout(() => {
+        setDownload(false);
+        setDownloadProgress(0);
+      }, 500);
+    }
+  }, [downloadProgress]);
   return (
     <MerchantLayout>
       <OrderGroups tabActive={0}>
@@ -401,22 +427,44 @@ const OrderReportPage = () => {
           </Grid>
           <Grid container margin={"20px 0 0 0"}>
             <Grid item xs={12} sm={12} md={2}></Grid>
-            <Grid item xs={12} sm={12} md={6}>
-              <Button variant="primary" onClick={() => getAll()}>
-                Filter
-              </Button>
-              <Button
-                variant="primary"
-                background="#21a421 !important"
-                margin="0 0 0 10px"
-                onClick={() => {
-                  handleExport().then((res) => {
-                    console.log("ok", res);
-                  });
-                }}
-              >
-                Download Excel
-              </Button>
+            <Grid item xs={12} sm={12} md={10}>
+              <Stack direction={"row"}>
+                <Button variant="primary" onClick={() => getAll()}>
+                  Filter
+                </Button>
+                <Button
+                  variant="primary"
+                  background="#21a421 !important"
+                  margin="0 0 0 10px"
+                  onClick={() => {
+                    handleExport().then((res) => {
+                      console.log("ok", res);
+                    });
+                  }}
+                  disabled={download === true}
+                >
+                  Download Excel
+                </Button>
+                {download ? (
+                  <div className="ml-3">
+                    <Typography fontSize={"0.8rem"} className="mb-1">
+                      Mempersiapkan laporan anda ...
+                    </Typography>
+                    <div
+                      className="progress"
+                      role="progressbar"
+                      aria-label="Animated striped example"
+                    >
+                      <div
+                        className="progress-bar progress-bar-striped bg-success progress-bar-animated"
+                        style={{
+                          width: `${downloadProgress ? downloadProgress : 0}%`,
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                ) : null}
+              </Stack>
             </Grid>
           </Grid>
           <Tables

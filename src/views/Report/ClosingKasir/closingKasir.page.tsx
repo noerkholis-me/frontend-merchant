@@ -3,7 +3,7 @@ import MerchantLayout from "src/components/Layouts/MerchantLayout";
 import { NormalText } from "src/components/styled/text.styled";
 import { Button } from "src/components/styled/button.styled";
 import Tables from "src/components/Table/tableData";
-import { Box, Stack, Grid, InputBase } from "@mui/material";
+import { Box, Stack, Grid, InputBase, Typography } from "@mui/material";
 import InputDate from "src/components/Inputs/DatePicker";
 import { IconArrowDownCircle, IconArrowUpCircle } from "@tabler/icons";
 import Dropdown from "src/components/Inputs/Dropdown";
@@ -74,8 +74,11 @@ const TransactionReportPage = () => {
     start_date: undefined,
     end_date: undefined,
   });
+  const [download, setDownload] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
 
   const handleExport = async () => {
+    setDownload(true);
     // Its important to set the 'Content-Type': 'blob' and responseType:'arraybuffer'.
     const headers = {
       "Content-Type": "blob",
@@ -110,6 +113,13 @@ const TransactionReportPage = () => {
       url: `${process.env.REACT_APP_API_URL}${url}`,
       responseType: "arraybuffer",
       headers,
+      onDownloadProgress: (progressEvent) => {
+        const percentage = Math.round(
+          (progressEvent.loaded * 100) / progressEvent.total
+        );
+
+        setDownloadProgress(percentage);
+      },
     };
 
     try {
@@ -154,6 +164,7 @@ const TransactionReportPage = () => {
       link.click();
     } catch (error) {
       alert(error);
+      setDownload(false);
     }
   };
 
@@ -212,6 +223,15 @@ const TransactionReportPage = () => {
   React.useEffect(() => {
     fetchTransactions();
   }, [limit, offset, selected_store, filterStore, filter]);
+
+  React.useEffect(() => {
+    if (downloadProgress === 100) {
+      setTimeout(() => {
+        setDownload(false);
+        setDownloadProgress(0);
+      }, 500);
+    }
+  }, [downloadProgress]);
 
   const columns = [
     {
@@ -316,22 +336,44 @@ const TransactionReportPage = () => {
           </Grid>
           <Grid container margin={"20px 0 0 0"}>
             <Grid item xs={12} sm={12} md={2}></Grid>
-            <Grid item xs={12} sm={12} md={6}>
-              <Button variant="primary" onClick={() => fetchTransactions()}>
-                Filter
-              </Button>
-              <Button
-                variant="primary"
-                background="#21a421 !important"
-                margin="0 0 0 10px"
-                onClick={() => {
-                  handleExport().then((res) => {
-                    console.log("BLOG", res);
-                  });
-                }}
-              >
-                Download Excel
-              </Button>
+            <Grid item xs={12} sm={12} md={10}>
+              <Stack direction={"row"}>
+                <Button variant="primary" onClick={() => fetchTransactions()}>
+                  Filter
+                </Button>
+                <Button
+                  variant="primary"
+                  background="#21a421 !important"
+                  margin="0 0 0 10px"
+                  onClick={() => {
+                    handleExport().then((res) => {
+                      console.log("BLOG", res);
+                    });
+                  }}
+                  disabled={download === true}
+                >
+                  Download Excel
+                </Button>
+                {download ? (
+                  <div className="ml-3">
+                    <Typography fontSize={"0.8rem"} className="mb-1">
+                      Mempersiapkan laporan anda ...
+                    </Typography>
+                    <div
+                      className="progress"
+                      role="progressbar"
+                      aria-label="Animated striped example"
+                    >
+                      <div
+                        className="progress-bar progress-bar-striped bg-success progress-bar-animated"
+                        style={{
+                          width: `${downloadProgress ? downloadProgress : 0}%`,
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                ) : null}
+              </Stack>
             </Grid>
           </Grid>
           <Tables
