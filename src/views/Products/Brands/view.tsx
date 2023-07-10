@@ -11,7 +11,8 @@ import {
   Grid,
 } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
-import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
+//import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
+import NewIconSandboxSmall from "src/assets/media/icons/Logo-Pagii-Sandbox.svg";
 import TextField from "src/components/Inputs/TextField";
 import NoPhoto from "src/assets/media/images/NoPhotoList.svg";
 
@@ -95,7 +96,7 @@ const AddBrandPage = () => {
                   Gambar Web
                 </NormalText>
                 <img
-                  src={dataAdd.iconWeb ? dataAdd.iconWeb : IconSandboxSmall}
+                  src={dataAdd.iconWeb ? dataAdd.iconWeb : NewIconSandboxSmall}
                   style={{ height: 200, width: 200 }}
                   className="brand-image"
                   alt="image brand"
@@ -112,7 +113,9 @@ const AddBrandPage = () => {
                 </NormalText>
                 <img
                   src={
-                    dataAdd.iconMobile ? dataAdd.iconMobile : IconSandboxSmall
+                    dataAdd.iconMobile
+                      ? dataAdd.iconMobile
+                      : NewIconSandboxSmall
                   }
                   style={{ height: 150, width: 150 }}
                   className="brand-image"
