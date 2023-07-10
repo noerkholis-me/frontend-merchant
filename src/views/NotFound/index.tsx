@@ -2,7 +2,8 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { NormalText } from "src/components/styled/text.styled";
 import { Box } from "@mui/material";
-import SandboxLogo from "src/assets/media/images/sandbox.svg";
+//import SandboxLogo from "src/assets/media/images/sandbox.svg";
+import NewSandboxLogo from "src/assets/media/icons/Logo-Pagii-Sandbox.svg";
 
 const NotFound = () => {
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ const NotFound = () => {
       >
         <img
           style={{ width: "100px", height: "100px" }}
-          src={SandboxLogo}
+          src={NewSandboxLogo}
           alt={"Logo Sandbox"}
         />
         <NormalText textAlign={"center"} fontSize={"25px"}>

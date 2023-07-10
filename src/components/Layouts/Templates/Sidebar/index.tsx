@@ -1,6 +1,7 @@
 import React from "react";
 import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
-import SandboxLogo from "src/assets/media/images/sandbox.svg";
+//import SandboxLogo from "src/assets/media/images/sandbox.svg";
+import NewSandboxLogo from "src/assets/media/icons/Logo-Pagii-Sandbox.svg";
 import features from "src/constants/MenuItem/features";
 import NavCollapse from "./NavCollapse";
 import NavItem from "./NavItem";
@@ -39,7 +40,7 @@ const Sidebar = ({ sidebar }: SidebarProps) => {
           <div className="image text-center">
             <img
               style={{ height: "5rem", width: "5rem" }}
-              src={SandboxLogo}
+              src={NewSandboxLogo}
               className="img-circle elevation-2"
               alt="User Image"
             />

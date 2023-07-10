@@ -13,7 +13,8 @@ import styled from "styled-components";
 import "react-pro-sidebar/dist/css/styles.css";
 import "./Header.css";
 import useRedux from "src/redux/useRedux";
-import SandboxLogo from "src/assets/media/images/sandbox.svg";
+//import SandboxLogo from "src/assets/media/images/sandbox.svg";
+import NewSandboxLogo from "src/assets/media/icons/Logo-Pagii-Sandbox.svg";
 import features from "src/constants/MenuItem/features";
 import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
 import { Stack } from "@mui/material";
@@ -79,7 +80,7 @@ const Header = ({
                       borderRadius: 10,
                       marginLeft: 20,
                     }}
-                    src={SandboxLogo}
+                    src={NewSandboxLogo}
                     alt="User Image"
                   />
                 </div>
@@ -87,7 +88,7 @@ const Header = ({
                   className="info text-left mt-2"
                   style={{ marginBottom: 10, marginLeft: 20 }}
                 >
-                  <span className="d-block" style={{maxWidth:'190px'}}>
+                  <span className="d-block" style={{ maxWidth: "190px" }}>
                     {Auth &&
                     Auth.data &&
                     Auth.data.profile_data &&
