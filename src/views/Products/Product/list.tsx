@@ -51,6 +51,7 @@ const ProductList = () => {
   const [fileExcelValidation, setFileExcelValidation] = React.useState("");
   const [downloadTemplate, setDownloadTemplate] = React.useState(false);
   const [downloadProduct, setDownloadProduct] = React.useState(false);
+  const [downloadProgress, setDownloadProgress] = React.useState(0);
 
   React.useEffect(
     () => () => {
@@ -291,6 +292,13 @@ const ProductList = () => {
       url: `${process.env.REACT_APP_API_URL}${url}`,
       responseType: "arraybuffer",
       headers,
+      onDownloadProgress: (progressEvent) => {
+        const percentage = Math.round(
+          (progressEvent.loaded * 100) / progressEvent.total
+        );
+
+        setDownloadProgress(percentage);
+      },
     };
     try {
       const response = await axios(config);
@@ -302,9 +310,12 @@ const ProductList = () => {
       link.href = url;
       link.setAttribute("download", outputFilename);
       document.body.appendChild(link);
-      link.click();
+      // link.click();
       if (response.status === 200) {
-        setDownloadProduct(false);
+        setTimeout(() => {
+          link.click();
+          setDownloadProduct(false);
+        }, 5000);
       }
     } catch (error) {
       alert(error);
@@ -376,6 +387,20 @@ const ProductList = () => {
   React.useEffect(() => {
     fetchProduct();
   }, [limit, page, filter, status]);
+
+  React.useEffect(() => {
+    if (downloadProgress === 100) {
+      setTimeout(() => {
+        setDownloadProgress(0);
+      }, 5000);
+    }
+  }, [downloadProgress]);
+
+  React.useEffect(() => {
+    if (!downloadProduct) {
+      setDownloadProgress(0);
+    }
+  }, [downloadProduct]);
 
   return (
     <MerchantLayout>
@@ -483,6 +508,38 @@ const ProductList = () => {
           </Box>
         </Box>
       </Dialog>
+      <Dialog open={downloadProduct}>
+        <Stack
+          direction={"column"}
+          alignItems="center"
+          justifyContent="center"
+          height={"100px"}
+          marginTop={"2rem"}
+        >
+          <NormalText fontWeight="800" margin="0 0 0.5rem 0">
+            Mengunduh
+          </NormalText>
+          <div
+            className="progress"
+            role="progressbar"
+            style={{
+              position: "relative",
+              width: "100%",
+            }}
+            aria-label="Animated striped example"
+          >
+            <div
+              className="progress-bar progress-bar-striped bg-success progress-bar-animated"
+              style={{
+                width: `${downloadProgress ? downloadProgress : 0}%`,
+                height: "100px",
+              }}
+            ></div>
+          </div>
+          <NormalText margin="0.5rem 0 0 0">{downloadProgress}%</NormalText>
+        </Stack>
+      </Dialog>
+
       <Tables
         records={products?.data ?? []}
         columns={columns}

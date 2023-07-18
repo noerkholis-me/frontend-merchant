@@ -24,7 +24,8 @@ import useRedux from "src/redux/useRedux";
 import { NormalText } from "src/components/styled/text.styled";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import checkPermission from "src/helper/checkPermission";
-import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
+//import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
+import NewIconSandboxSmall from "src/assets/media/icons/Logo-Pagii-Sandbox.svg";
 
 const statusFilter = [
   {
@@ -71,7 +72,7 @@ const UserListPage = () => {
         return (
           <img
             style={{ width: "50px", height: "50px" }}
-            src={row.icon_mobile ? row.icon_mobile : IconSandboxSmall}
+            src={row.icon_mobile ? row.icon_mobile : NewIconSandboxSmall}
             className="brand-image"
             alt="image brand"
             loading="lazy"
