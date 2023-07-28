@@ -23,8 +23,8 @@ import { Button } from "../styled/button.styled";
 import { toast, ToastContainer } from "react-toastify";
 import { isAuthenticated, removeAllState } from "src/helper/generalFunction";
 import { useNavigate } from "react-router-dom";
-import 'react-toastify/dist/ReactToastify.css';
-import './merchant.layout.css';
+import "react-toastify/dist/ReactToastify.css";
+import "./merchant.layout.css";
 
 interface Props {
   title?: String;
@@ -66,9 +66,9 @@ const MerchantLayout = ({ children, title }: Props) => {
     );
 
     //reset notification
-    let prop : {count_notif: number;} = {
-      count_notif    : 0,
-    }
+    let prop: { count_notif: number } = {
+      count_notif: 0,
+    };
     thunkDispatch(updateNotification(prop));
   };
 
@@ -99,63 +99,70 @@ const MerchantLayout = ({ children, title }: Props) => {
     <>
       <ToastContainer />
       <Helmet>
-        <title>{title ?? "Sandbox Merchant"}</title>
+        <title>{title ?? "Pagii Sandbox Merchant"}</title>
       </Helmet>
-      {status && status === "success" && user_type && user_type !== "merchant" && (
-        <Dialog
-          open={selectStoreModal}
-          handleClose={() =>
-            selected_store && !selected_store.id
-              ? null
-              : setSelectStoreModal(false)
-          }
-        >
-          <Box textAlign={"center"}>
-            <NormalText fontSize={"20px"} fontWeight={"bold"} margin={"20px 0"}>
-              Silahkan Pilih Akses Toko
-            </NormalText>
-            <FormControl focused>
-              <RadioGroup
-                row
-                aria-labelledby="demo-controlled-radio-buttons-group"
-                name="controlled-radio-buttons-group"
-                value={optionStore}
-                onChange={(e) => setOptionStore(e.target.value)}
+      {status &&
+        status === "success" &&
+        user_type &&
+        user_type !== "merchant" && (
+          <Dialog
+            open={selectStoreModal}
+            handleClose={() =>
+              selected_store && !selected_store.id
+                ? null
+                : setSelectStoreModal(false)
+            }
+          >
+            <Box textAlign={"center"}>
+              <NormalText
+                fontSize={"20px"}
+                fontWeight={"bold"}
+                margin={"20px 0"}
               >
-                {status === "success" &&
-                  profile_data &&
-                  profile_data.store_access &&
-                  profile_data.store_access.data_store &&
-                  profile_data.store_access.data_store.length > 0 &&
-                  profile_data.store_access.data_store.map((item, index) => (
-                    <FormControlLabel
-                      key={"pickstore-" + index}
-                      value={item.store_id + "@" + item.store_name}
-                      control={<Radio />}
-                      label={item.store_name}
-                    />
-                  ))}
-              </RadioGroup>
-            </FormControl>
-            <Stack
-              direction={"row"}
-              justifyContent={"center"}
-              spacing={1}
-              margin={"20px 0 0 0"}
-            >
-              <Button variant={"primary"} onClick={() => handleChange()}>
-                Masuk
-              </Button>
-              <Button
-                variant="danger"
-                onClick={() => thunkDispatch(AuthLogout())}
+                Silahkan Pilih Akses Toko
+              </NormalText>
+              <FormControl focused>
+                <RadioGroup
+                  row
+                  aria-labelledby="demo-controlled-radio-buttons-group"
+                  name="controlled-radio-buttons-group"
+                  value={optionStore}
+                  onChange={(e) => setOptionStore(e.target.value)}
+                >
+                  {status === "success" &&
+                    profile_data &&
+                    profile_data.store_access &&
+                    profile_data.store_access.data_store &&
+                    profile_data.store_access.data_store.length > 0 &&
+                    profile_data.store_access.data_store.map((item, index) => (
+                      <FormControlLabel
+                        key={"pickstore-" + index}
+                        value={item.store_id + "@" + item.store_name}
+                        control={<Radio />}
+                        label={item.store_name}
+                      />
+                    ))}
+                </RadioGroup>
+              </FormControl>
+              <Stack
+                direction={"row"}
+                justifyContent={"center"}
+                spacing={1}
+                margin={"20px 0 0 0"}
               >
-                Logout
-              </Button>
-            </Stack>
-          </Box>
-        </Dialog>
-      )}
+                <Button variant={"primary"} onClick={() => handleChange()}>
+                  Masuk
+                </Button>
+                <Button
+                  variant="danger"
+                  onClick={() => thunkDispatch(AuthLogout())}
+                >
+                  Logout
+                </Button>
+              </Stack>
+            </Box>
+          </Dialog>
+        )}
       <Header
         onHamburgerClick={() => handleClick()}
         open={Customize.SIDEBAR_OPEN}

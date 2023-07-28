@@ -14,11 +14,13 @@ import "react-pro-sidebar/dist/css/styles.css";
 import "./Header.css";
 import useRedux from "src/redux/useRedux";
 //import SandboxLogo from "src/assets/media/images/sandbox.svg";
-import NewSandboxLogo from "src/assets/media/icons/Logo-Pagii-Sandbox.svg";
+// import NewSandboxLogo from "src/assets/media/icons/Logo-Pagii-Sandbox.svg";
 import features from "src/constants/MenuItem/features";
-import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
+// import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
 import { Stack } from "@mui/material";
 import { NormalText } from "src/components/styled/text.styled";
+import SandboxLong from "src/assets/media/icons/sandboxLong.svg";
+import SandboxShort from "src/assets/media/icons/sandboxShort.svg";
 
 export interface SidebarProps {
   sidebar: boolean;
@@ -63,9 +65,9 @@ const Header = ({
                   style={{ marginTop: 10, marginBottom: 10 }}
                 >
                   <img
-                    src={IconSandboxSmall}
+                    src={SandboxShort}
                     className="brand-image"
-                    style={{ width: 50, height: 100 }}
+                    style={{ width: 40, height: 40 }}
                   />
                 </div>
               </div>
@@ -74,13 +76,13 @@ const Header = ({
                 <div className="image text-left">
                   <img
                     style={{
-                      height: "4rem",
-                      width: "4rem",
+                      height: "50px",
+                      width: "100px",
                       marginTop: 30,
                       borderRadius: 10,
                       marginLeft: 20,
                     }}
-                    src={NewSandboxLogo}
+                    src={SandboxLong}
                     alt="User Image"
                   />
                 </div>
