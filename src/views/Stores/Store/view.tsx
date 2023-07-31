@@ -254,14 +254,50 @@ const DetailStorePage = () => {
             </Box>
           </Grid>
         </Grid>
-        <TextField
-          label={"URL Toko"}
-          isRequired
-          readonly
-          type="copyStoreUrl"
-          value={detail && detail.store_qr_code ? detail.store_qr_code : ""}
-          copyUrl={copyURL}
-        ></TextField>
+        <Grid container spacing={2}>
+          <Grid item xs={12} md={6}>
+            <TextField
+              label={"URL Toko"}
+              isRequired
+              readonly
+              type="copyStoreUrl"
+              value={detail && detail.store_qr_code ? detail.store_qr_code : ""}
+              copyUrl={copyURL}
+            ></TextField>
+          </Grid>
+          <Grid item xs={12} md={6} marginTop={"22px"}>
+            <Box 
+              width={"100%"}
+              height={"100%"}
+              justifyContent={"space-evenly"}
+              alignItems={"center"}
+              display={"flex"}
+            >
+              <a
+                href={ detail && detail.store_qr_code ? detail.store_qr_code : "" }
+                target="_blank"
+              >
+                <Button
+                  width="180px"
+                  variant={"primary"}
+                >
+                  Buka QR Mobile
+                </Button>
+              </a>
+              <a
+                href={"https://sandbox-pos.stagingapps.net/login"}
+                target="_blank"
+              >
+                <Button
+                  width="180px"
+                  variant={"primary"}
+                >
+                  Buka Mini POS
+                </Button>
+              </a>
+            </Box>
+          </Grid>
+        </Grid>
         <TextField
           label={"URL Google Maps"}
           isRequired
