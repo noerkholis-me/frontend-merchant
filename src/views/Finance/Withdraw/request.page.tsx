@@ -238,17 +238,11 @@ const RequestWithdrawPage = () => {
           >
             Catatan:
           </Typography>
-          {payload.bank_name === "BCA" ? (
-            <Typography component={"p"} fontSize={"0.8rem"} fontWeight={"400"}>
-              Dana yang akan Anda terima adalah{" "}
-              {formatCurrency(Number(payload.amount))}
-            </Typography>
-          ) : (
-            <Typography component={"p"} fontSize={"0.8rem"} fontWeight={"400"}>
-              Dana yang akan Anda terima adalah{" "}
-              {formatCurrency(Number(payload.amount) - 6500)}
-            </Typography>
-          )}
+
+          <Typography component={"p"} fontSize={"0.8rem"} fontWeight={"400"}>
+            Dana yang akan Anda terima adalah{" "}
+            {formatCurrency(Number(payload.amount) - 10000)}
+          </Typography>
         </Stack>
       </Dialog>
       <ToastContainer />
@@ -281,9 +275,8 @@ const RequestWithdrawPage = () => {
               Notes:
             </NormalText>
             <ol>
-              <li>Minimal Penarikan dana adalah 10.000</li>
-              <li>Charging fee untuk BCA sebesar Rp. 0</li>
-              <li>Charging fee untuk Bank Lain sebesar Rp. 6.500</li>
+              <li>Minimal penarikan dana adalah Rp. 20.000</li>
+              <li>Biaya penarikan untuk Bank Lain sebesar Rp. 10.000</li>
               <li>Penarikan dana akan diproses maksimal 1x24 jam</li>
             </ol>
             <Box>
