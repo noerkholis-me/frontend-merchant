@@ -20,6 +20,7 @@ export interface MetaProps {
 
 export interface WithdrawData {
   amount: string;
+  amount_received: string;
   date: string;
   request_by: string;
   request_number: string;
@@ -36,13 +37,12 @@ export interface WithdrawTotalState {
 
 export interface WithdrawTotalResponse {
   meta: {
-    total: number,
-    offset: number,
-    limit: number
-  },
-  message: string,
+    total: number;
+    offset: number;
+    limit: number;
+  };
+  message: string;
   data: {
-    total_withdraw: number
-  }
-
+    total_withdraw: number;
+  };
 }
