@@ -210,11 +210,11 @@ const WithdrawPage = () => {
       selector: (row: any) => row.store_name,
       sortable: true,
     },
-    {
-      name: "User",
-      selector: (row: any) => row.request_by,
-      sortable: true,
-    },
+    // {
+    //   name: "User",
+    //   selector: (row: any) => row.request_by,
+    //   sortable: true,
+    // },
   ];
 
   return (
