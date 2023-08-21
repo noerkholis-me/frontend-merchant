@@ -191,8 +191,18 @@ const WithdrawPage = () => {
       sortable: true,
     },
     {
-      name: "Jumlah",
+      name: "Total Penarikan",
       cell: (row: any) => formatCurrency(Number(row.amount)),
+      sortable: false,
+    },
+    {
+      name: "Biaya Penarikan",
+      cell: () => formatCurrency(Number(10000)),
+      sortable: true,
+    },
+    {
+      name: "Total Diterima",
+      cell: (row: any) => formatCurrency(Number(row.amount_received)),
       sortable: false,
     },
     {
@@ -238,6 +248,7 @@ const WithdrawPage = () => {
             </Button>
           )}
         </Stack>
+
         <Grid container>
           <Grid item md={2} xs={12} sm={12}>
             <NormalText fontSize="15px" fontWeight="bold">
@@ -275,6 +286,7 @@ const WithdrawPage = () => {
             </Stack>
           </Grid>
         </Grid>
+
         {user_type && user_type === "merchant" && (
           <Grid container margin={"20px 0 0 0"}>
             <Grid item xs={12} sm={12} md={2}>
@@ -309,6 +321,7 @@ const WithdrawPage = () => {
             </Grid>
           </Grid>
         )}
+
         <Grid container margin={"20px 0 0 0"}>
           <Grid item xs={12} sm={12} md={2}></Grid>
           <Grid item xs={12} sm={12} md={6}>
@@ -325,6 +338,7 @@ const WithdrawPage = () => {
             </Button>
           </Grid>
         </Grid>
+
         <Box
           sx={{
             background: "rgba(13,202,240,.075)",
