@@ -1,28 +1,28 @@
-import React, { useState } from "react";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { NormalText } from "src/components/styled/text.styled";
-import { Button } from "src/components/styled/button.styled";
-import Tables from "src/components/Table/tableData";
-import { Box, Stack, Grid, Typography } from "@mui/material";
-import InputDate from "src/components/Inputs/DatePicker";
-import { IconArrowDownCircle, IconArrowUpCircle } from "@tabler/icons";
-import Dropdown from "src/components/Inputs/Dropdown";
-import OrderGroups from "../layout";
-import { formatCurrency, getToken } from "src/helper/generalFunction";
-import useRedux from "src/redux/useRedux";
+import React, { useState } from 'react';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import { NormalText } from 'src/components/styled/text.styled';
+import { Button } from 'src/components/styled/button.styled';
+import Tables from 'src/components/Table/tableData';
+import { Box, Stack, Grid, Typography } from '@mui/material';
+import InputDate from 'src/components/Inputs/DatePicker';
+import { IconArrowDownCircle, IconArrowUpCircle } from '@tabler/icons';
+import Dropdown from 'src/components/Inputs/Dropdown';
+import OrderGroups from '../layout';
+import { formatCurrency, getToken } from 'src/helper/generalFunction';
+import useRedux from 'src/redux/useRedux';
 import {
   getTransactions,
   TransactionData,
   TransactionResponse,
   getActiveBalance,
   ActiveBalanceResponse,
-} from "src/redux/transaction";
-import moment from "moment";
-import "moment/locale/id";
-import axios, { AxiosRequestConfig } from "axios";
-import FilterStore from "src/views/Order/storeFilter";
-import { toast } from "react-toastify";
-moment.locale("id");
+} from 'src/redux/transaction';
+import moment from 'moment';
+import 'moment/locale/id';
+import axios, { AxiosRequestConfig } from 'axios';
+import FilterStore from 'src/views/Order/storeFilter';
+import { toast } from 'react-toastify';
+moment.locale('id');
 
 const TransactionReportPage = () => {
   const {
@@ -38,17 +38,17 @@ const TransactionReportPage = () => {
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [limit, setLimit] = useState(10);
-  const [filterStore, setFilterStore] = useState({ id: 0, store_name: "" });
+  const [filterStore, setFilterStore] = useState({ id: 0, store_name: '' });
   const [transactions, setTransactions] = useState<TransactionResponse>();
   const [activeBalance, setActiveBalance] = useState<ActiveBalanceResponse>();
   const [filterPayload, setFilterPayload] = React.useState<{
     start_date?: Date;
     end_date?: Date;
-    status?: "IN" | "OUT" | "";
+    status?: 'IN' | 'OUT' | '';
   }>({
     start_date: undefined,
     end_date: undefined,
-    status: "",
+    status: '',
   });
   const [download, setDownload] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
@@ -57,31 +57,31 @@ const TransactionReportPage = () => {
     setDownload(true);
     // Its important to set the 'Content-Type': 'blob' and responseType:'arraybuffer'.
     const headers = {
-      "Content-Type": "blob",
+      'Content-Type': 'blob',
       api_key: `${process.env.REACT_APP_API_KEY}`,
       token: getToken(),
     };
     let startDate = filterPayload.start_date
-      ? moment(filterPayload.start_date).format("YYYY-MM-DD")
+      ? moment(filterPayload.start_date).format('YYYY-MM-DD')
       : null;
     let endDate = filterPayload.end_date
-      ? moment(filterPayload.end_date).format("YYYY-MM-DD")
+      ? moment(filterPayload.end_date).format('YYYY-MM-DD')
       : null;
-    let storeId = String(filterStore?.id) ?? "";
-    if (user_type && user_type !== "merchant") {
+    let storeId = String(filterStore?.id) ?? '';
+    if (user_type && user_type !== 'merchant') {
       storeId = String(
-        selected_store && selected_store.id ? selected_store.id : ""
+        selected_store && selected_store.id ? selected_store.id : ''
       );
     }
     let url = `/merchant/finance/transaction/download?${
-      startDate ? `&start_date=${startDate}` : ""
-    }${endDate ? `&end_date=${endDate}` : ""}${
-      filterPayload.status ? `&status=${filterPayload.status}` : ""
-    }${storeId ? `&store_id=${storeId}` : ""}`;
+      startDate ? `&start_date=${startDate}` : ''
+    }${endDate ? `&end_date=${endDate}` : ''}${
+      filterPayload.status ? `&status=${filterPayload.status}` : ''
+    }${storeId ? `&store_id=${storeId}` : ''}`;
     const config: AxiosRequestConfig = {
-      method: "GET",
+      method: 'GET',
       url: `${process.env.REACT_APP_API_URL}${url}`,
-      responseType: "arraybuffer",
+      responseType: 'arraybuffer',
       headers,
       onDownloadProgress: (progressEvent) => {
         const percentage = Math.round(
@@ -95,41 +95,41 @@ const TransactionReportPage = () => {
     try {
       const response = await axios(config);
       const outputFilename =
-        user_type !== "merchant"
+        user_type !== 'merchant'
           ? `Laporan Transaksi - ${selected_store.name} - ${
               filterPayload.start_date
-                ? " - " +
-                  moment(filterPayload.start_date).format("DD MMMM YYYY")
-                : ""
+                ? ' - ' +
+                  moment(filterPayload.start_date).format('DD MMMM YYYY')
+                : ''
             }${
               filterPayload?.end_date
-                ? " - " + moment(filterPayload.end_date).format("DD MMMM YYYY")
-                : ""
+                ? ' - ' + moment(filterPayload.end_date).format('DD MMMM YYYY')
+                : ''
             }.xlsx`
           : `Laporan Transaksi - ${profile_data.name}${
               filterStore && filterStore.store_name
-                ? " - " + filterStore.store_name
-                : ""
+                ? ' - ' + filterStore.store_name
+                : ''
             }${
               filterPayload.start_date
-                ? " - " +
-                  moment(filterPayload.start_date).format("DD MMMM YYYY")
-                : ""
+                ? ' - ' +
+                  moment(filterPayload.start_date).format('DD MMMM YYYY')
+                : ''
             }${
               filterPayload?.end_date
-                ? " - " + moment(filterPayload.end_date).format("DD MMMM YYYY")
-                : ""
+                ? ' - ' + moment(filterPayload.end_date).format('DD MMMM YYYY')
+                : ''
             }${
               !startDate && !endDate
-                ? " - " + moment().format("DD MMMM YYYY")
-                : ""
+                ? ' - ' + moment().format('DD MMMM YYYY')
+                : ''
             }.xlsx`;
 
       // If you want to download file automatically using link attribute.
       const url = URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement("a");
+      const link = document.createElement('a');
       link.href = url;
-      link.setAttribute("download", outputFilename);
+      link.setAttribute('download', outputFilename);
       document.body.appendChild(link);
       link.click();
     } catch (error) {
@@ -140,26 +140,26 @@ const TransactionReportPage = () => {
 
   const fetchTransactions = () => {
     setLoading(true);
-    let storeId = String(filterStore?.id ?? "");
+    let storeId = String(filterStore?.id ?? '');
     if (
       status &&
-      status === "success" &&
+      status === 'success' &&
       user_type &&
-      user_type !== "merchant"
+      user_type !== 'merchant'
     ) {
       storeId = String(
-        selected_store && selected_store.id ? selected_store.id : ""
+        selected_store && selected_store.id ? selected_store.id : ''
       );
     }
     thunkDispatch(
       getTransactions({
         end_date: filterPayload.end_date
-          ? moment(filterPayload.end_date).format("YYYY-MM-DD")
-          : "",
+          ? moment(filterPayload.end_date).format('YYYY-MM-DD')
+          : '',
         limit: limit,
         offset: offset,
         start_date: filterPayload.start_date
-          ? moment(filterPayload.start_date).format("YYYY-MM-DD")
+          ? moment(filterPayload.start_date).format('YYYY-MM-DD')
           : null,
         status: filterPayload.status,
         store_id: storeId,
@@ -167,7 +167,7 @@ const TransactionReportPage = () => {
     )
       .unwrap()
       .then((res) => {
-        if (res && res.status === "success") {
+        if (res && res.status === 'success') {
           setLoading(false);
           setTransactions(res.data);
         } else {
@@ -176,28 +176,44 @@ const TransactionReportPage = () => {
       });
   };
 
-  React.useEffect(() => {
-    let storeId = "";
+  const getBalance = () => {
+    let data = {
+      store_id: '',
+      start_date: filterPayload.start_date
+        ? moment(filterPayload.start_date).format('YYYY-MM-DD')
+        : '',
+      end_date: filterPayload.end_date
+        ? moment(filterPayload.end_date).format('YYYY-MM-DD')
+        : '',
+      status: filterPayload.status,
+      status_order: 'CLOSED',
+    };
+
     if (
       status &&
-      status === "success" &&
+      status === 'success' &&
       user_type &&
-      user_type !== "merchant"
+      user_type !== 'merchant'
     ) {
-      storeId = String(
-        selected_store && selected_store.id ? selected_store.id : ""
+      data.store_id = String(
+        selected_store && selected_store.id ? selected_store.id : ''
       );
     }
-    thunkDispatch(getActiveBalance(storeId))
+
+    thunkDispatch(getActiveBalance(data))
       .unwrap()
       .then((res) => {
-        if (res && res.status === "success") {
+        if (res && res.status === 'success') {
           setActiveBalance(res.data);
         }
       })
       .catch((err) => {
-        console.log("ERR", err);
+        console.log('ERR', err);
       });
+  };
+
+  React.useEffect(() => {
+    getBalance();
   }, [selected_store]);
 
   React.useEffect(() => {
@@ -206,42 +222,42 @@ const TransactionReportPage = () => {
 
   const columns = [
     {
-      name: "#ID Transaksi",
+      name: '#ID Transaksi',
       selector: (row: TransactionData) => row.reference_number,
       sortable: true,
     },
     {
-      name: "Tanggal",
+      name: 'Tanggal',
       selector: (row: TransactionData) => row.date,
       sortable: true,
     },
     {
-      name: "Tipe",
+      name: 'Tipe',
       cell: (row: TransactionData) => {
-        return row.transaction_type === "TRANSACTION"
-          ? "Transaksi"
-          : "Penarikan Dana";
+        return row.transaction_type === 'TRANSACTION'
+          ? 'Transaksi'
+          : 'Penarikan Dana';
       },
       sortable: true,
     },
     {
-      name: "Status",
+      name: 'Status',
       cell: (row: TransactionData) => {
-        return row.status === "IN" ? (
-          <Stack direction={"row"} alignItems={"center"} spacing={1}>
-            <IconArrowDownCircle color={"green"} />
-            <NormalText color={"green"}>Masuk</NormalText>
+        return row.status === 'IN' ? (
+          <Stack direction={'row'} alignItems={'center'} spacing={1}>
+            <IconArrowDownCircle color={'green'} />
+            <NormalText color={'green'}>Masuk</NormalText>
           </Stack>
         ) : (
-          <Stack direction={"row"} alignItems={"center"} spacing={1}>
-            <IconArrowUpCircle color={"red"} />
-            <NormalText color={"red"}>Keluar</NormalText>
+          <Stack direction={'row'} alignItems={'center'} spacing={1}>
+            <IconArrowUpCircle color={'red'} />
+            <NormalText color={'red'}>Keluar</NormalText>
           </Stack>
         );
       },
     },
     {
-      name: "Total",
+      name: 'Total',
       cell: (row: TransactionData) => formatCurrency(Number(row.amount)),
       sortable: false,
     },
@@ -260,22 +276,27 @@ const TransactionReportPage = () => {
     <MerchantLayout>
       <OrderGroups tabActive={1}>
         <Box
-          sx={{ background: "white", borderRadius: "10px" }}
-          padding={"20px"}
+          sx={{ background: 'white', borderRadius: '10px' }}
+          padding={'20px'}
         >
-          <NormalText fontSize="20px" fontWeight="bold" margin={"0 0 20px 0"}>
-            Saldo anda:{" "}
-            {activeBalance && activeBalance.data && (
+          <NormalText fontSize="20px" fontWeight="bold" margin={'0 0 20px 0'}>
+            Saldo anda:{' '}
+            {/* {activeBalance && activeBalance.data && (
               <>
                 {status &&
-                status === "success" &&
+                status === 'success' &&
                 user_type &&
-                user_type !== "merchant"
-                  ? formatCurrency(Number(activeBalance.data.active_balance))
+                user_type !== 'merchant'
+                  ? formatCurrency(
+                      Number(activeBalance.data.filtered_active_balance)
+                    )
                   : formatCurrency(
                       Number(activeBalance.data.total_active_balance)
                     )}
               </>
+            )} */}
+            {formatCurrency(
+              Number(activeBalance?.data.filtered_active_balance)
             )}
           </NormalText>
           <Grid container>
@@ -285,7 +306,7 @@ const TransactionReportPage = () => {
               </NormalText>
             </Grid>
             <Grid md={6}>
-              <Stack direction={"row"} spacing={2} alignItems={"çenter"}>
+              <Stack direction={'row'} spacing={2} alignItems={'çenter'}>
                 <InputDate
                   value={filterPayload.start_date}
                   disableFuture
@@ -303,12 +324,12 @@ const TransactionReportPage = () => {
                         setFilterPayload({ ...filterPayload, end_date: v });
                       } else {
                         toast.warning(
-                          "Tanggal akhir tidak boleh melebihi tanggal awal"
+                          'Tanggal akhir tidak boleh melebihi tanggal awal'
                         );
                       }
                     } else {
                       toast.warning(
-                        "Silahkan pilih tanggal awal terlebih dahulu"
+                        'Silahkan pilih tanggal awal terlebih dahulu'
                       );
                     }
                   }}
@@ -316,39 +337,45 @@ const TransactionReportPage = () => {
               </Stack>
             </Grid>
           </Grid>
-          <Grid container margin={"20px 0 0 0"}>
+          <Grid container margin={'20px 0 0 0'}>
             <Grid item xs={12} sm={12} md={2}>
               <NormalText fontSize="15px" fontWeight="bold">
                 Pilih Status
               </NormalText>
             </Grid>
             <Grid item xs={12} sm={12} md={6}>
-              <Box width={"250px"}>
+              <Box width={'250px'}>
                 <Dropdown
                   onChange={(e: any) =>
                     setFilterPayload({ ...filterPayload, status: e })
                   }
                   value={filterPayload.status}
                   options={[
-                    { label: "Masuk", value: "IN" },
-                    { label: "Keluar", value: "OUT" },
+                    { label: 'Masuk', value: 'IN' },
+                    { label: 'Keluar', value: 'OUT' },
                   ]}
                 ></Dropdown>
               </Box>
             </Grid>
           </Grid>
-          {user_type && user_type === "merchant" && (
+          {user_type && user_type === 'merchant' && (
             <FilterStore
               value={filterStore}
               onChange={(val: any) => setFilterStore(val)}
-              filterType={"report"}
+              filterType={'report'}
             />
           )}
-          <Grid container margin={"20px 0 0 0"}>
+          <Grid container margin={'20px 0 0 0'}>
             <Grid item xs={12} sm={12} md={2}></Grid>
             <Grid item xs={12} sm={12} md={10}>
-              <Stack direction={"row"}>
-                <Button variant="primary" onClick={() => fetchTransactions()}>
+              <Stack direction={'row'}>
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    fetchTransactions();
+                    getBalance();
+                  }}
+                >
                   Filter
                 </Button>
                 <Button
@@ -357,7 +384,7 @@ const TransactionReportPage = () => {
                   margin="0 0 0 10px"
                   onClick={() => {
                     handleExport().then((res) => {
-                      console.log("BLOG", res);
+                      console.log('BLOG', res);
                     });
                   }}
                   disabled={download === true}
@@ -366,7 +393,7 @@ const TransactionReportPage = () => {
                 </Button>
                 {download ? (
                   <div className="ml-3">
-                    <Typography fontSize={"0.8rem"} className="mb-1">
+                    <Typography fontSize={'0.8rem'} className="mb-1">
                       Mempersiapkan laporan anda ...
                     </Typography>
                     <div
