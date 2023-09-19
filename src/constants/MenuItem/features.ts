@@ -350,13 +350,13 @@ const features: MenuTypes[] = [
     ],
     icon: IcSetting,
     children: [
-      {
-        id: "feesetting",
-        text: "Pengaturan Biaya",
-        path: "/setting/feesetting",
-        type: "item",
-        permission: ["Fee Setting@is_view"],
-      },
+      // {
+      //   id: "feesetting",
+      //   text: "Pengaturan Biaya",
+      //   path: "/setting/feesetting",
+      //   type: "item",
+      //   permission: ["Fee Setting@is_view"],
+      // },
       {
         id: "appsetting",
         text: "Pengaturan Aplikasi",
