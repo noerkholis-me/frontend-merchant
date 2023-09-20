@@ -219,13 +219,13 @@ const DetailStorePage = () => {
               alignItems={'center'}
               display={'flex'}
             >
-              {detail && detail.store_qr_code && (
+              {detail && (
                 <Stack direction={'column'} alignItems={'center'}>
                   <div id="qrcode">
                     <QRCode
                       value={
-                        detail && detail.store_qr_code
-                          ? detail.store_qr_code
+                        detail && detail.store_alias
+                          ? `https://sandbox.stagingapps.net/${detail.store_alias}`
                           : ''
                       }
                       size={220}
@@ -275,7 +275,9 @@ const DetailStorePage = () => {
             >
               <a
                 href={
-                  detail && detail.store_qr_code ? detail.store_qr_code : ''
+                  detail && detail.store_alias
+                    ? `https://sandbox.stagingapps.net/${detail.store_alias}`
+                    : ''
                 }
                 target="_blank"
               >
