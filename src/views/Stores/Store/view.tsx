@@ -261,7 +261,11 @@ const DetailStorePage = () => {
               isRequired
               readonly
               type="copyStoreUrl"
-              value={detail && detail.store_qr_code ? detail.store_qr_code : ''}
+              value={
+                detail && detail.store_alias
+                  ? `https://sandbox.stagingapps.net/${detail.store_alias}`
+                  : ''
+              }
               copyUrl={copyURL}
             ></TextField>
           </Grid>
