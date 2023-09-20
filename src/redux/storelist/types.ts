@@ -1,4 +1,4 @@
-import { ReduxStatus } from "../types";
+import { ReduxStatus } from '../types';
 
 export interface StoreListState {
   status: ReduxStatus;
@@ -45,6 +45,7 @@ export interface ListStoreData {
   google_maps_url: string;
   latitude: number;
   longitude: number;
+  store_alias: string;
   store_qr_code: string;
   store_logo: string;
   store_queue_url: string;
