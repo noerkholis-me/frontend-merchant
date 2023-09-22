@@ -1,6 +1,6 @@
 {
-  "short_name": "Pagii Sandbox Merchant",
-  "name": "Pagii Sandbox Merchant",
+  "short_name": "Pagii Ordering Merchant",
+  "name": "Pagii Ordering Merchant",
   "icons": [
     {
       "src": "Ordering64.ico",

@@ -1,5 +1,5 @@
-import React, { ReactNode } from "react";
-import { Helmet } from "react-helmet";
+import React, { ReactNode } from 'react';
+import { Helmet } from 'react-helmet';
 
 interface Props {
   title?: string;
@@ -10,8 +10,8 @@ const LoginLayout = ({ title, children }: Props) => {
   return (
     <>
       <Helmet>
-        <title>{title ?? "Pagii Sandbox Merchant"}</title>
-        <meta name="sandbox" content="Pagii Sandbox Merchat App" />
+        <title>{title ?? 'Pagii Ordering Merchant'}</title>
+        <meta name="sandbox" content="Pagii Ordering Merchant App" />
         <link
           href="https://fonts.googleapis.com/css?family=Titillium+Web:200,200i,300,300i,400,400i,600,600i,700,700i,900"
           rel="stylesheet"
