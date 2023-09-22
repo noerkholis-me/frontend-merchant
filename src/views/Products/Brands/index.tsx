@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import Tables from "src/components/Table/tableData";
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import Tables from 'src/components/Table/tableData';
 import {
   Switch,
   IconButton,
@@ -10,8 +10,8 @@ import {
   Select,
   Stack,
   MenuItem,
-} from "@mui/material";
-import { Delete, Edit, Search } from "@mui/icons-material";
+} from '@mui/material';
+import { Delete, Edit, Search } from '@mui/icons-material';
 import {
   DeleteBrandProps,
   getBrand,
@@ -19,22 +19,22 @@ import {
   BrandData,
   UpdateStatusProps,
   updateStatus,
-} from "src/redux/brands";
-import useRedux from "src/redux/useRedux";
-import { NormalText } from "src/components/styled/text.styled";
-import ConfirmationModal from "src/components/Modal/confirmation";
-import checkPermission from "src/helper/checkPermission";
+} from 'src/redux/brands';
+import useRedux from 'src/redux/useRedux';
+import { NormalText } from 'src/components/styled/text.styled';
+import ConfirmationModal from 'src/components/Modal/confirmation';
+import checkPermission from 'src/helper/checkPermission';
 //import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
-import NewIconSandboxSmall from "src/assets/media/icons/Logo-Pagii-Sandbox.svg";
+import NewIconSandboxSmall from 'src/assets/media/icons/OrderingShort.svg';
 
 const statusFilter = [
   {
-    id: "true",
-    label: "Aktif",
+    id: 'true',
+    label: 'Aktif',
   },
   {
-    id: "false",
-    label: "Non Aktif",
+    id: 'false',
+    label: 'Non Aktif',
   },
 ];
 
@@ -44,12 +44,12 @@ const UserListPage = () => {
   const [dataFirst, setDataFirst] = useState<BrandData[]>([]);
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [openModal, setOpenModal] = useState(false);
   const [idUser, setIdUser] = useState(0);
-  const [statusDel, setStatusDel] = useState("");
-  const [status, setStatus] = useState("true");
+  const [statusDel, setStatusDel] = useState('');
+  const [status, setStatus] = useState('true');
   const [openConfirmation, setOpenConfirmation] = useState(false);
   const [totalData, setTotalData] = useState(0);
   const [update, setUpdate] = useState(false);
@@ -61,17 +61,17 @@ const UserListPage = () => {
 
   const columns = [
     {
-      name: "Brand Name",
+      name: 'Brand Name',
       selector: (row: any) => row.brand_name,
       sortable: true,
       center: true,
     },
     {
-      name: "Image",
+      name: 'Image',
       selector: (row: any) => {
         return (
           <img
-            style={{ width: "50px", height: "50px" }}
+            style={{ width: '50px', height: '50px' }}
             src={row.icon_mobile ? row.icon_mobile : NewIconSandboxSmall}
             className="brand-image"
             alt="image brand"
@@ -83,7 +83,7 @@ const UserListPage = () => {
       center: true,
     },
     {
-      name: "Status",
+      name: 'Status',
       selector: (row: any) => row.is_active,
       center: true,
       cell: (row: any) => {
@@ -91,13 +91,13 @@ const UserListPage = () => {
           <Switch
             checked={row.is_active}
             onChange={(e: any) => handleUpdate(e.target.checked, row.id)}
-            disabled={checkPermission("Brand", "is_edit") ? false : true}
+            disabled={checkPermission('Brand', 'is_edit') ? false : true}
           />
         );
       },
     },
     {
-      name: "Action",
+      name: 'Action',
       center: true,
       cell: (row: any) => {
         return (
@@ -107,13 +107,13 @@ const UserListPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            {checkPermission("Brand", "is_edit") && (
+            {checkPermission('Brand', 'is_edit') && (
               <IconButton
                 aria-label="edit"
                 color="primary"
                 onClick={() => {
-                  navigate("/products/brands/edit-brands", {
-                    state: { data: row, statusUrl: "edit" },
+                  navigate('/products/brands/edit-brands', {
+                    state: { data: row, statusUrl: 'edit' },
                   });
                 }}
               >
@@ -124,15 +124,15 @@ const UserListPage = () => {
               aria-label="search"
               color="warning"
               onClick={() => {
-                console.log("VIEW ROW", row);
-                navigate("/products/brands/view-brands", {
-                  state: { data: row, status: "view" },
+                console.log('VIEW ROW', row);
+                navigate('/products/brands/view-brands', {
+                  state: { data: row, status: 'view' },
                 });
               }}
             >
               <Search />
             </IconButton>
-            {checkPermission("Brand", "is_delete") && (
+            {checkPermission('Brand', 'is_delete') && (
               <IconButton
                 aria-label="delete"
                 color="error"
@@ -163,7 +163,7 @@ const UserListPage = () => {
     thunkDispatch(getBrand(dataObject))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setData(res.data.data);
           setDataFirst(res.data.data);
           setTotalData(
@@ -194,30 +194,30 @@ const UserListPage = () => {
     thunkDispatch(removeBrand(dataDelete as DeleteBrandProps))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setOpenConfirmation(!openConfirmation);
           setOpenModal(true);
           getAll();
-          setStatusDel("success");
+          setStatusDel('success');
           setLoading(false);
         } else {
           setOpenConfirmation(!openConfirmation);
           setLoading(false);
           setOpenModal(true);
-          setStatusDel("failed");
+          setStatusDel('failed');
         }
       })
       .catch((err) => {
         setOpenConfirmation(!openConfirmation);
         setLoading(false);
-        setStatusDel("failed");
+        setStatusDel('failed');
         console.error(err);
       });
     setLoading(false);
   };
 
   const Filter = (val: any) => {
-    let tempVal = val !== "" ? (val == 1 ? true : false) : null;
+    let tempVal = val !== '' ? (val == 1 ? true : false) : null;
     let res =
       tempVal !== null && dataFirst.length != 0
         ? dataFirst.filter((word: any) => word.is_active == tempVal)
@@ -237,21 +237,21 @@ const UserListPage = () => {
     thunkDispatch(updateStatus(dataUpdate as UpdateStatusProps))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           setUpdate(true);
           getAll();
-          setStatusDel("success");
+          setStatusDel('success');
           setLoading(false);
         } else {
           setLoading(false);
           setUpdate(true);
-          setStatusDel("failed");
+          setStatusDel('failed');
         }
       })
       .catch((err) => {
         setLoading(false);
         setUpdate(true);
-        setStatusDel("failed");
+        setStatusDel('failed');
         console.error(err);
       });
     setLoading(false);
@@ -261,7 +261,7 @@ const UserListPage = () => {
     <MerchantLayout>
       <ConfirmationModal
         title="Konfirmasi"
-        titleStyle={{ fontWeight: "bold" }}
+        titleStyle={{ fontWeight: 'bold' }}
         description="Apakah anda yakin ingin menghapus brand ini?"
         open={openConfirmation}
         handleConfirm={() => handleDelete()}
@@ -271,22 +271,22 @@ const UserListPage = () => {
         open={openModal || update}
         handleClose={() => {
           setOpenModal(false);
-          setStatusDel("");
+          setStatusDel('');
           setUpdate(false);
         }}
         handleConfirm={() => {
           setOpenModal(false);
-          setStatusDel("");
+          setStatusDel('');
           setUpdate(false);
         }}
         hasCancel={false}
-        title={statusDel == "success" ? "Berhasil" : "Gagal"}
+        title={statusDel == 'success' ? 'Berhasil' : 'Gagal'}
         description={
-          statusDel == "success"
-            ? `Sukses ${update ? "mengubah status" : "menghapus"} brand`
+          statusDel == 'success'
+            ? `Sukses ${update ? 'mengubah status' : 'menghapus'} brand`
             : Brand?.error?.response?.data?.message
             ? Brand.error.response.data.message
-            : `Gagal ${update ? "mengubah status" : "menghapus"} brand`
+            : `Gagal ${update ? 'mengubah status' : 'menghapus'} brand`
         }
       />
       <Tables
@@ -294,13 +294,13 @@ const UserListPage = () => {
         columns={columns}
         title="Daftar Brand"
         isSearch={true}
-        addButton={checkPermission("Brand", "is_add")}
+        addButton={checkPermission('Brand', 'is_add')}
         titleAdd="Tambah Brand"
         onChangeSearch={(e) => setFilter(e.target.value)}
         valueSearch={filter}
         handleAddButton={() =>
-          navigate("/products/brands/add-brands", {
-            state: { data: null, statusUrl: "add" },
+          navigate('/products/brands/add-brands', {
+            state: { data: null, statusUrl: 'add' },
           })
         }
         progressPending={loading}
@@ -311,8 +311,8 @@ const UserListPage = () => {
           setLimit(currentRowsPerPage)
         }
         filter={
-          <Stack direction={"row"} spacing={1} alignItems={"center"}>
-            <NormalText textAlign="start" fontSize={"16px"}>
+          <Stack direction={'row'} spacing={1} alignItems={'center'}>
+            <NormalText textAlign="start" fontSize={'16px'}>
               Filter Status
             </NormalText>
             <FormControl sx={{ minWidth: 250 }}>
@@ -320,7 +320,7 @@ const UserListPage = () => {
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
                 displayEmpty
-                inputProps={{ "aria-label": "Without label" }}
+                inputProps={{ 'aria-label': 'Without label' }}
                 sx={{ height: 40 }}
               >
                 <MenuItem value="">
