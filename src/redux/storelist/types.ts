@@ -47,6 +47,7 @@ export interface ListStoreData {
   longitude: number;
   store_alias: string;
   store_qr_code: string;
+  store_qr_code_alias: string;
   store_logo: string;
   store_queue_url: string;
   open_at: string;
@@ -102,11 +103,13 @@ export interface ProductStoresProps {
   product_id: number;
   product_name: string;
   product_store_qr_code: string;
+  product_store_qr_code_alias: string;
 }
 
 export interface ProductStoresPropsViewPage {
   product_name: string;
   product_store_qr_code: string;
+  product_store_qr_code_alias: string;
 }
 
 export interface NewStoreState {
