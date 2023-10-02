@@ -225,6 +225,7 @@ const StoreForm = () => {
 
   const handleSubmit = () => {
     setIsSubmit(true);
+    
     if (
       payload.store_name &&
       payload.address &&
@@ -250,6 +251,11 @@ const StoreForm = () => {
             }
           } else {
             toast.error("Terjadi kesalahan, silahkan coba lagi");
+
+            if(res && res.error && res.error.response && res.error.response.data && res.error.response.data.message){
+              toast.error(res.error.response.data.message)
+            }
+            
           }
         })
         .catch((err) => {
