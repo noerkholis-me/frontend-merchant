@@ -289,7 +289,7 @@ const DetailStorePage = () => {
                   Buka QR Mobile
                 </Button>
               </a>
-              <a href={'https://pos.sandbox.co.id/login'} target="_blank">
+              <a href={'https://sandbox-pos.stagingapps.net/login'} target="_blank">
                 <Button width="180px" variant={'primary'}>
                   Buka Mini POS
                 </Button>
