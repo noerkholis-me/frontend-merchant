@@ -212,13 +212,73 @@ const TransactionReportPage = () => {
       });
   };
 
+  const handleFilter = async () => {
+    setLoading(true);
+    let payloadTransaction = {
+      end_date: filterPayload.end_date
+        ? moment(filterPayload.end_date).format('YYYY-MM-DD')
+        : '',
+      limit: limit,
+      offset: offset,
+      start_date: filterPayload.start_date
+        ? moment(filterPayload.start_date).format('YYYY-MM-DD')
+        : null,
+      status: filterPayload.status,
+      store_id:
+        selected_store && selected_store.id
+          ? String(selected_store.id)
+          : filterStore && filterStore.id
+          ? String(filterStore.id)
+          : '',
+    };
+
+    let payloadBalance = {
+      end_date: filterPayload.end_date
+        ? moment(filterPayload.end_date).format('YYYY-MM-DD')
+        : '',
+      start_date: filterPayload.start_date
+        ? moment(filterPayload.start_date).format('YYYY-MM-DD')
+        : '',
+      status: filterPayload.status,
+      store_id:
+        selected_store && selected_store.id
+          ? String(selected_store.id)
+          : filterStore && filterStore.id
+          ? String(filterStore.id)
+          : '',
+      status_order: 'CLOSED',
+    };
+
+    try {
+      const transaction = await thunkDispatch(
+        getTransactions(payloadTransaction)
+      ).unwrap();
+      const activeBalance = await thunkDispatch(
+        getActiveBalance(payloadBalance)
+      ).unwrap();
+
+      if (transaction) {
+        setTransactions(transaction.data);
+      }
+      if (activeBalance) {
+        setActiveBalance(activeBalance.data);
+      }
+      setLoading(false);
+    } catch (error) {
+      console.log(error);
+      setLoading(false);
+    }
+  };
+
   React.useEffect(() => {
-    getBalance();
+    if (selected_store) {
+      getBalance();
+    }
   }, [selected_store]);
 
   React.useEffect(() => {
     fetchTransactions();
-  }, [limit, offset, selected_store, filterStore]);
+  }, [limit, offset, selected_store]);
 
   const columns = [
     {
@@ -281,20 +341,6 @@ const TransactionReportPage = () => {
         >
           <NormalText fontSize="20px" fontWeight="bold" margin={'0 0 20px 0'}>
             Saldo anda:{' '}
-            {/* {activeBalance && activeBalance.data && (
-              <>
-                {status &&
-                status === 'success' &&
-                user_type &&
-                user_type !== 'merchant'
-                  ? formatCurrency(
-                      Number(activeBalance.data.filtered_active_balance)
-                    )
-                  : formatCurrency(
-                      Number(activeBalance.data.total_active_balance)
-                    )}
-              </>
-            )} */}
             {formatCurrency(
               Number(activeBalance?.data.filtered_active_balance)
             )}
@@ -372,8 +418,7 @@ const TransactionReportPage = () => {
                 <Button
                   variant="primary"
                   onClick={() => {
-                    fetchTransactions();
-                    getBalance();
+                    handleFilter();
                   }}
                 >
                   Filter
