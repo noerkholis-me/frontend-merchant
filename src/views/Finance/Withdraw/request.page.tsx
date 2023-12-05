@@ -62,7 +62,11 @@ const RequestWithdrawPage = () => {
       Number(payload.amount) >= 10000 &&
       Number(payload.amount) <=
         Number(
-          user_type === 'merchant' ? balances.total_balance : balances.active
+          user_type === 'merchant' && payload.store_id
+            ? balances.active
+            : user_type === 'merchant' && !payload.store_id
+            ? balances.total_balance
+            : balances.active
         )
     ) {
       return true;
@@ -72,8 +76,12 @@ const RequestWithdrawPage = () => {
         balances.total_balance,
         balances.active,
         'CCC',
-        user_type === 'merchant' ? balances.total_balance : balances.active,
-        'AMOUTN',
+        user_type === 'merchant' && payload.store_id
+          ? balances.active
+          : user_type === 'merchant' && !payload.store_id
+          ? balances.total_balance
+          : balances.active,
+        'AMOUNT',
         payload.amount
       );
       return false;
@@ -158,7 +166,9 @@ const RequestWithdrawPage = () => {
       .then((res) => {
         if (res && res.status === 'success') {
           setBalances({
-            active: res.data.data.filtered_active_balance,
+            active: payload.store_id
+              ? res.data.data.filtered_active_balance
+              : res.data.data.active_balance,
             total_balance: res.data.data.total_active_balance,
           });
         }
@@ -267,7 +277,22 @@ const RequestWithdrawPage = () => {
               fontWeight={'bold'}
               margin={'10px 0 10px 0'}
             >
-              {formatCurrency(Number(balances.active))}
+              {/* {status &&
+              status === 'success' &&
+              user_type &&
+              user_type === 'merchant'
+                ? formatCurrency(Number(balances.total_balance ?? 0))
+                : formatCurrency(Number(balances.active ?? 0))} */}
+
+              {user_type === 'merchant' && payload.store_id
+                ? formatCurrency(Number(balances.active))
+                : user_type === 'merchant' && !payload.store_id
+                ? formatCurrency(Number(balances.total_balance))
+                : null}
+
+              {user_type !== 'merchant'
+                ? formatCurrency(Number(balances.active))
+                : null}
             </NormalText>
             <NormalText fontSize={'14px'} fontWeight={'bold'}>
               Notes:

@@ -15,7 +15,6 @@ import {
   TransactionData,
   TransactionResponse,
   getActiveBalance,
-  ActiveBalanceResponse,
 } from 'src/redux/transaction';
 import moment from 'moment';
 import 'moment/locale/id';
@@ -40,7 +39,6 @@ const TransactionReportPage = () => {
   const [limit, setLimit] = useState(10);
   const [filterStore, setFilterStore] = useState({ id: 0, store_name: '' });
   const [transactions, setTransactions] = useState<TransactionResponse>();
-  const [activeBalance, setActiveBalance] = useState<ActiveBalanceResponse>();
   const [filterPayload, setFilterPayload] = React.useState<{
     start_date?: Date;
     end_date?: Date;
@@ -52,6 +50,10 @@ const TransactionReportPage = () => {
   });
   const [download, setDownload] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
+  const [balances, setBalances] = React.useState({
+    active: '',
+    total_balance: '',
+  });
 
   const handleExport = async () => {
     setDownload(true);
@@ -163,6 +165,7 @@ const TransactionReportPage = () => {
           : null,
         status: filterPayload.status,
         store_id: storeId,
+        status_order: 'CLOSED',
       })
     )
       .unwrap()
@@ -204,7 +207,10 @@ const TransactionReportPage = () => {
       .unwrap()
       .then((res) => {
         if (res && res.status === 'success') {
-          setActiveBalance(res.data);
+          setBalances({
+            active: res.data.data.active_balance,
+            total_balance: res.data.data.total_active_balance,
+          });
         }
       })
       .catch((err) => {
@@ -230,6 +236,7 @@ const TransactionReportPage = () => {
           : filterStore && filterStore.id
           ? String(filterStore.id)
           : '',
+      status_order: 'CLOSED',
     };
 
     let payloadBalance = {
@@ -261,7 +268,10 @@ const TransactionReportPage = () => {
         setTransactions(transaction.data);
       }
       if (activeBalance) {
-        setActiveBalance(activeBalance.data);
+        setBalances({
+          active: activeBalance.data.data.filtered_active_balance,
+          total_balance: activeBalance.data.data.total_active_balance,
+        });
       }
       setLoading(false);
     } catch (error) {
@@ -271,9 +281,7 @@ const TransactionReportPage = () => {
   };
 
   React.useEffect(() => {
-    if (selected_store) {
-      getBalance();
-    }
+    getBalance();
   }, [selected_store]);
 
   React.useEffect(() => {
@@ -340,10 +348,25 @@ const TransactionReportPage = () => {
           padding={'20px'}
         >
           <NormalText fontSize="20px" fontWeight="bold" margin={'0 0 20px 0'}>
-            Saldo anda:{' '}
-            {formatCurrency(
-              Number(activeBalance?.data.filtered_active_balance)
-            )}
+            Saldo anda:
+            <>
+              {/* {status &&
+              status === 'success' &&
+              user_type &&
+              user_type !== 'merchant'
+                ? formatCurrency(Number(balances.active))
+                : formatCurrency(Number(balances.total_balance))} */}
+
+              {user_type === 'merchant' && filterStore.id
+                ? formatCurrency(Number(balances.active))
+                : user_type === 'merchant' && !filterStore.id
+                ? formatCurrency(Number(balances.total_balance))
+                : null}
+
+              {user_type !== 'merchant'
+                ? formatCurrency(Number(balances.active))
+                : null}
+            </>
           </NormalText>
           <Grid container>
             <Grid item md={2} xs={12} sm={12}>

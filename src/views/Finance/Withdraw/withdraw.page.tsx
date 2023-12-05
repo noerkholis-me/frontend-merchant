@@ -224,7 +224,7 @@ const WithdrawPage = () => {
       .then((res) => {
         if (res && res.status === 'success') {
           setBalances({
-            active: res.data.data.filtered_active_balance,
+            active: res.data.data.active_balance,
             total_balance: res.data.data.total_active_balance,
           });
         }
@@ -290,10 +290,29 @@ const WithdrawPage = () => {
           margin={'0 0 20px 0'}
           alignItems={'center'}
         >
-          <NormalText fontSize="20px" fontWeight="bold">
-            Saldo Anda:
-            {formatCurrency(Number(balances.active))}
-          </NormalText>
+          <Box>
+            <NormalText fontSize="20px" fontWeight="bold">
+              Saldo Anda:
+              {/* {status &&
+            status === 'success' &&
+            user_type &&
+            user_type === 'merchant'
+              ? formatCurrency(Number(balances.total_balance ?? 0))
+              : formatCurrency(Number(balances.active ?? 0))} */}
+              {user_type === 'merchant' && filterPayload.store_id
+                ? formatCurrency(Number(balances.active))
+                : user_type === 'merchant' && !filterPayload.store_id
+                ? formatCurrency(Number(balances.total_balance))
+                : null}
+              {user_type !== 'merchant'
+                ? formatCurrency(Number(balances.active))
+                : null}
+            </NormalText>
+            <NormalText fontSize="20px" fontWeight="bold">
+              Saldo Cair : NaN
+            </NormalText>
+          </Box>
+
           {checkPermission('Withdraw', 'is_add') && (
             <Button
               variant="primary"
