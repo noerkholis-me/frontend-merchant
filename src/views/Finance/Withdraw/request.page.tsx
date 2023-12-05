@@ -22,6 +22,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import checkPermission from 'src/helper/checkPermission';
 import Dialog from 'src/components/Modal/dialog';
+import { store } from 'src/redux/store';
 
 const RequestWithdrawPage = () => {
   const navigate = useNavigate();
@@ -150,12 +151,14 @@ const RequestWithdrawPage = () => {
     } else {
       store_id = payload.store_id;
     }
-    thunkDispatch(getActiveBalance({ store_id }))
+    thunkDispatch(
+      getActiveBalance({ store_id: store_id, status_order: 'CLOSED' })
+    )
       .unwrap()
       .then((res) => {
         if (res && res.status === 'success') {
           setBalances({
-            active: res.data.data.active_balance,
+            active: res.data.data.filtered_active_balance,
             total_balance: res.data.data.total_active_balance,
           });
         }
@@ -264,12 +267,7 @@ const RequestWithdrawPage = () => {
               fontWeight={'bold'}
               margin={'10px 0 10px 0'}
             >
-              {status &&
-              status === 'success' &&
-              user_type &&
-              user_type === 'merchant'
-                ? formatCurrency(Number(balances.total_balance ?? 0))
-                : formatCurrency(Number(balances.active ?? 0))}
+              {formatCurrency(Number(balances.active))}
             </NormalText>
             <NormalText fontSize={'14px'} fontWeight={'bold'}>
               Notes:
