@@ -17,6 +17,7 @@ export interface TransactionListProps {
   start_date?: string | null;
   end_date?: string;
   status?: 'IN' | 'OUT' | '';
+  status_order?: string;
 }
 
 export const getTransactions = createAsyncThunk(
@@ -35,7 +36,9 @@ export const getTransactions = createAsyncThunk(
           props.start_date ? `&start_date=${props.start_date}` : ''
         }${props.end_date ? `&end_date=${props.end_date}` : ''}${
           props.store_id ? `&store_id=${props.store_id}` : ''
-        }${props.status ? `&status=${props.status}` : ''}`,
+        }${props.status ? `&status=${props.status}` : ''}${
+          props.status_order ? '&status_order=' + props.status_order : ''
+        }`,
         config
       );
       if (response && response.data) {
