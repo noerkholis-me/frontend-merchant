@@ -268,7 +268,7 @@ const WithdrawPage = () => {
     },
     {
       name: 'Toko',
-      selector: (row: any) => row.store_name,
+      selector: (row: any) => (row.store_name ? row.store_name : '-'),
       sortable: true,
     },
     // {
