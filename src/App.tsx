@@ -126,7 +126,6 @@ import useRedux from 'src/redux/useRedux';
 import Sound from 'src/assets/media/audio/notif.mp3';
 import { showDetailStore } from 'src/redux/storelist';
 import { updateNotification } from 'src/redux/notification/notification.reducer';
-import Invoice from './views/Order/invoice';
 
 const App = () => {
   //using firebase
@@ -401,7 +400,6 @@ const App = () => {
       <Route path="/404" element={<NotFound />} />
       {/* Sesi Kasir Page */}
       <Route path="/kasir/sesi-kasir" element={<SesiKasirPage />} />
-      <Route path="/test" element={<Invoice />} />
     </Routes>
   );
 };
