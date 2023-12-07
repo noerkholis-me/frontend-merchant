@@ -1,13 +1,18 @@
-import React from "react";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { useNavigate, useParams } from "react-router-dom";
-import Card from "src/components/Cards/card";
-import { NormalText } from "src/components/styled/text.styled";
-import { Button } from "src/components/styled/button.styled";
-import { Stack, Grid } from "@mui/material";
-import useRedux from "src/redux/useRedux";
-import { getDetailOrder, OrderDetailProps } from "src/redux/order";
-import { formatCurrency } from "src/helper/generalFunction";
+import React from 'react';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import { useNavigate, useParams } from 'react-router-dom';
+import Card from 'src/components/Cards/card';
+import { NormalText } from 'src/components/styled/text.styled';
+import { Button } from 'src/components/styled/button.styled';
+import { Stack, Grid, IconButton } from '@mui/material';
+import useRedux from 'src/redux/useRedux';
+import { getDetailOrder, OrderDetailProps } from 'src/redux/order';
+import { formatCurrency } from 'src/helper/generalFunction';
+import PrintIcon from '@mui/icons-material/Print';
+import { titleCase } from 'src/helper/generalFunction';
+import Invoice from './invoice';
+import jsPDF from 'jspdf';
+import { renderToString } from 'react-dom/server';
 
 const DetailOrder = () => {
   const navigate = useNavigate();
@@ -15,11 +20,32 @@ const DetailOrder = () => {
   const { code } = useParams();
   const [detail, setDetail] = React.useState<OrderDetailProps>();
 
+  const print = (data: any) => {
+    let camel = titleCase(data.customer_name);
+    data = { ...data, customer_name: camel };
+
+    const string = renderToString(<Invoice {...data} />);
+    const pdf = new jsPDF({
+      unit: 'pt',
+    });
+    // pdf.setFont('arial', 'bold');
+    pdf.setFontSize(10);
+
+    pdf.html(string, {
+      callback: function (pdf) {
+        // pdf.save(`newOrder-${data.order_number}`);
+        pdf.autoPrint();
+        pdf.output('dataurlnewwindow');
+        pdf.setDisplayMode('original');
+      },
+    });
+  };
+
   React.useEffect(() => {
-    thunkDispatch(getDetailOrder({ code: code ?? "" }))
+    thunkDispatch(getDetailOrder({ code: code ?? '' }))
       .unwrap()
       .then((res) => {
-        if (res && res.status === "success") setDetail(res.data.data);
+        if (res && res.status === 'success') setDetail(res.data.data);
       });
   }, [code]);
 
@@ -27,83 +53,91 @@ const DetailOrder = () => {
     <MerchantLayout>
       <Card>
         <Stack
-          direction={"row"}
+          direction={'row'}
           justifyContent="space-between"
           alignItems="center"
         >
           <NormalText fontWeight="bold" fontSize="20px" margin="0 0 20px 0">
             Detail Order
           </NormalText>
+          <Button
+            background={'#27AE60'}
+            textColor="#fff"
+            onClick={() => print(detail)}
+          >
+            {' '}
+            <PrintIcon /> Cetak
+          </Button>
         </Stack>
         <Grid container>
-          <Grid item xs={12} sm={12} md={4} sx={{ wordBreak: "break-word" }}>
+          <Grid item xs={12} sm={12} md={4} sx={{ wordBreak: 'break-word' }}>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Nama Pelanggan
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
-                {detail?.customer_name ? detail?.customer_name : "-"}
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
+                {detail?.customer_name ? detail?.customer_name : '-'}
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Nomor Telepon Pelanggan
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
-                {detail?.customer_phone ? detail?.customer_phone : "-"}
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
+                {detail?.customer_phone ? detail?.customer_phone : '-'}
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Alamat Pelanggan
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
-                {detail?.customer_billing_address !== "-"
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
+                {detail?.customer_billing_address !== '-'
                   ? detail?.customer_billing_address
-                  : detail?.customer_shipping_address !== "-"
+                  : detail?.customer_shipping_address !== '-'
                   ? detail?.customer_shipping_address
-                  : detail?.destination_address !== "="
+                  : detail?.destination_address !== '='
                   ? detail?.destination_address
-                  : "-"}
+                  : '-'}
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Kode Pemesanan
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {detail?.order_number}
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Tanggal Order
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {detail?.order_date} {detail?.order_time}
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Kasir
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {detail?.cashier_name}
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Nomor Antrian
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {detail?.order_queue}
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Tipe Order
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {detail?.order_type}
               </NormalText>
             </div>
@@ -111,7 +145,7 @@ const DetailOrder = () => {
           <Grid item xs={12} sm={12} md={4}>
             <div>
               <NormalText
-                fontSize={"16px"}
+                fontSize={'16px'}
                 fontWeight="bold"
                 margin="0 0 5px 0"
               >
@@ -119,7 +153,7 @@ const DetailOrder = () => {
               </NormalText>
             </div>
             <div>
-              <ol style={{ marginLeft: "-20px" }}>
+              <ol style={{ marginLeft: '-20px' }}>
                 {detail &&
                   detail.order_detail &&
                   detail.order_detail.length > 0 &&
@@ -152,7 +186,7 @@ const DetailOrder = () => {
           <Grid item xs={12} sm={12} md={4}>
             <div>
               <NormalText
-                fontSize={"16px"}
+                fontSize={'16px'}
                 fontWeight="bold"
                 margin="0 0 5px 0"
               >
@@ -160,56 +194,56 @@ const DetailOrder = () => {
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Sub Total
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {formatCurrency(Number(detail?.sub_total))}
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Pajak ({detail?.tax_percentage}%)
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {formatCurrency(Number(detail?.tax))}
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Biaya Layanan ({detail?.service_percentage}%)
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {formatCurrency(Number(detail?.service_fee))}
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Biaya Pembayaran
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {formatCurrency(Number(detail?.payment_fee_customer))}
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Total
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {formatCurrency(Number(detail?.total))}
               </NormalText>
             </div>
             <div>
-              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Status Pembayaran
               </NormalText>
-              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {detail?.payment_status}
               </NormalText>
             </div>
           </Grid>
         </Grid>
-        <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
+        <Stack direction={'row'} spacing={2} margin={'20px 0 20px 0'}>
           <Button variant="primary" onClick={() => navigate(-1)}>
             Kembali
           </Button>
