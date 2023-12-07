@@ -1,12 +1,12 @@
-import React, { useState } from "react";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import UserGroups from "../layout";
-import useRedux from "src/redux/useRedux";
-import { getList, OrderProps } from "src/redux/order";
+import React, { useState } from 'react';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import UserGroups from '../layout';
+import useRedux from 'src/redux/useRedux';
+import { getList, OrderProps } from 'src/redux/order';
 // import PopUp from "src/components/Modal/modal";
-import { NormalText } from "src/components/styled/text.styled";
-import Confirmation from "src/components/Modal/confirmation";
-import Tables from "src/components/Table/tableData";
+import { NormalText } from 'src/components/styled/text.styled';
+import Confirmation from 'src/components/Modal/confirmation';
+import Tables from 'src/components/Table/tableData';
 import {
   Button as ButtonMUI,
   Grid,
@@ -14,60 +14,60 @@ import {
   FormControl,
   Select,
   MenuItem,
-} from "@mui/material";
-import { PdfDocument } from "../generatePDf";
-import jsPDF from "jspdf";
-import { renderToString } from "react-dom/server";
-import FilterStore from "../storeFilter";
-import CheckPermission from "src/helper/checkPermission";
-import { useNavigate } from "react-router-dom";
+} from '@mui/material';
+import { PdfDocument } from '../generatePDf';
+import jsPDF from 'jspdf';
+import { renderToString } from 'react-dom/server';
+import FilterStore from '../storeFilter';
+import CheckPermission from 'src/helper/checkPermission';
+import { useNavigate } from 'react-router-dom';
 
 const Page = () => {
   const navigate = useNavigate();
   const [offset, setOffset] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState('');
   const [filterStore, setFilterStore] = useState(0);
-  const [filterProductType, setFilterProductType] = useState("all");
+  const [filterProductType, setFilterProductType] = useState('all');
   const [loading, setLoading] = useState(false);
   const [totalData, setTotalData] = useState(0);
   const [data, setData] = useState<OrderProps[]>();
   const product_type = [
-    { value: "all", label: "Semua" },
-    { value: "global", label: "Produk Global" },
-    { value: "store", label: "Produk Toko" },
+    { value: 'all', label: 'Semua' },
+    { value: 'global', label: 'Produk Global' },
+    { value: 'store', label: 'Produk Toko' },
   ];
 
   const print = (data: any) => {
     const string = renderToString(<PdfDocument data={data} />);
     const pdf = new jsPDF({
-      orientation: "p",
-      unit: "px",
-      format: "a4",
+      orientation: 'p',
+      unit: 'px',
+      format: 'a4',
     });
-    pdf.setFont("arial", "bold");
+    pdf.setFont('arial', 'bold');
     pdf.setFontSize(14);
     pdf.html(string, {
       callback: function (pdf) {
         // pdf.save(`newOrder-${data.order_number}`);
         pdf.autoPrint();
-        pdf.output("dataurlnewwindow");
+        pdf.output('dataurlnewwindow');
       },
     });
   };
 
   const columns = [
     {
-      name: "Ringkasan Pesanan",
-      width: "23%", // added line here
-      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
+      name: 'Ringkasan Pesanan',
+      width: '23%', // added line here
+      style: { textAlign: 'left', paddingLeft: '5px', paddingRight: '5px' },
       selector: (row: any) => {
         return (
           <div>
-            <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
+            <NormalText fontSize={'12px'} margin={'0px 0px 0px 0px'}>
               Order No. {row.order_number}
             </NormalText>
-            <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
+            <NormalText fontSize={'12px'} margin={'0px 0px 0px 0px'}>
               Payment Date {row.payment_date}
             </NormalText>
           </div>
@@ -77,13 +77,13 @@ const Page = () => {
       center: true,
     },
     {
-      name: "Status Pesanan",
-      width: "15%", // added line here
-      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
+      name: 'Status Pesanan',
+      width: '15%', // added line here
+      style: { textAlign: 'left', paddingLeft: '5px', paddingRight: '5px' },
       selector: (row: any) => {
         return (
           <div>
-            <NormalText margin={"0px 0px 15px 0px"} fontSize={"12px"}>
+            <NormalText margin={'0px 0px 15px 0px'} fontSize={'12px'}>
               {row.status_order}
             </NormalText>
           </div>
@@ -93,30 +93,30 @@ const Page = () => {
       center: true,
     },
     {
-      name: "Produk & Qty",
-      width: "15%", // added line here
-      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
+      name: 'Produk & Qty',
+      width: '15%', // added line here
+      style: { textAlign: 'left', paddingLeft: '5px', paddingRight: '5px' },
       selector: (row: any) => {
         return (
-          <div style={{ paddingTop: 10, paddingBottom: 10, height: "100%" }}>
+          <div style={{ paddingTop: 10, paddingBottom: 10, height: '100%' }}>
             {row.order_detail && row.order_detail.length !== 0
               ? row.order_detail.map((item: any, i: number) => {
                   return (
                     <div key={i}>
-                      <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
+                      <NormalText fontSize={'12px'} margin={'0px 0px 0px 0px'}>
                         {item.product_name} ({item.product_qty}x)
                       </NormalText>
-                      <NormalText fontSize={"12px"} margin={"5px 0px 0px 0px"}>
+                      <NormalText fontSize={'12px'} margin={'5px 0px 0px 0px'}>
                         {item.productAddOn && item.productAddOn.length !== 0
-                          ? "Additional:"
-                          : ""}
+                          ? 'Additional:'
+                          : ''}
                       </NormalText>
                       {item.productAddOn && item.productAddOn.length !== 0
                         ? item.productAddOn.map((x: any, y: number) => {
                             return (
                               <NormalText
-                                fontSize={"12px"}
-                                margin={"5px 0px 5px 15px"}
+                                fontSize={'12px'}
+                                margin={'5px 0px 5px 15px'}
                               >
                                 - {x.product_name} ({x.product_qty}x)
                               </NormalText>
@@ -134,12 +134,12 @@ const Page = () => {
       center: true,
     },
     {
-      name: "Antrian",
-      width: "10%", // added line here
-      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
+      name: 'Antrian',
+      width: '10%', // added line here
+      style: { textAlign: 'left', paddingLeft: '5px', paddingRight: '5px' },
       selector: (row: any) => {
         return (
-          <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
+          <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
             {row.order_queue}
           </NormalText>
         );
@@ -149,17 +149,17 @@ const Page = () => {
     },
 
     {
-      name: "Customer",
-      width: "18%", // added line here
+      name: 'Customer',
+      width: '18%', // added line here
       style: {
-        textAlign: "left",
-        paddingLeft: "5px",
-        paddingRight: "5px",
-        flexWrap: "wrap",
+        textAlign: 'left',
+        paddingLeft: '5px',
+        paddingRight: '5px',
+        flexWrap: 'wrap',
       },
       selector: (row: any) => {
         return (
-          <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
+          <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
             {row.customer_name}
           </NormalText>
         );
@@ -168,12 +168,12 @@ const Page = () => {
       center: true,
     },
     {
-      name: "Tipe",
-      width: "9%", // added line here
-      style: { textAlign: "center", paddingLeft: "5px", paddingRight: "5px" },
+      name: 'Tipe',
+      width: '9%', // added line here
+      style: { textAlign: 'center', paddingLeft: '5px', paddingRight: '5px' },
       selector: (row: any) => {
         return (
-          <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
+          <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
             {row.order_type}
           </NormalText>
         );
@@ -182,20 +182,20 @@ const Page = () => {
       center: true,
     },
     {
-      name: "Aksi",
+      name: 'Aksi',
       center: true,
-      width: "10%", // added line here
-      style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
+      width: '10%', // added line here
+      style: { textAlign: 'left', paddingLeft: '5px', paddingRight: '5px' },
       cell: (row: any) => {
         return (
           <Stack
-            sx={{ padding: "5px 0" }}
+            sx={{ padding: '5px 0' }}
             direction="column"
             spacing={1}
             justifyContent="center"
             alignItems="center"
           >
-            {CheckPermission("Order", "is_edit") && (
+            {/* {CheckPermission("Order", "is_edit") && (
               <ButtonMUI
                 size="small"
                 variant="contained"
@@ -205,13 +205,13 @@ const Page = () => {
               >
                 Cetak
               </ButtonMUI>
-            )}
+            )} */}
             <ButtonMUI
               size="small"
               variant="contained"
               color="primary"
               onClick={() => navigate(`/orders/${row.order_number}/detail`)}
-              sx={{ width: "100%", height: 20 }}
+              sx={{ width: '100%', height: 20 }}
             >
               Detail
             </ButtonMUI>
@@ -222,7 +222,7 @@ const Page = () => {
   ];
 
   const [openModal, setOpenModal] = useState(false);
-  const [statusModal, setStatusModal] = useState("");
+  const [statusModal, setStatusModal] = useState('');
 
   const {
     thunkDispatch,
@@ -238,15 +238,15 @@ const Page = () => {
 
   const getAll = () => {
     setLoading(true);
-    let storeId = String(filterStore ?? "");
+    let storeId = String(filterStore ?? '');
     if (
       status &&
-      status === "success" &&
+      status === 'success' &&
       user_type &&
-      user_type !== "merchant"
+      user_type !== 'merchant'
     ) {
       storeId = String(
-        selected_store && selected_store.id ? selected_store.id : ""
+        selected_store && selected_store.id ? selected_store.id : ''
       );
     }
 
@@ -255,13 +255,13 @@ const Page = () => {
       limit: limit,
       filter: filter,
       store_id: storeId,
-      status: "CANCELED",
+      status: 'CANCELED',
       product_type: filterProductType,
     };
     thunkDispatch(getList(dataObject))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
+        if (res && res.status == 'success') {
           if (res.data.data) {
             setData(res.data.data);
           }
@@ -287,7 +287,7 @@ const Page = () => {
     <MerchantLayout>
       <Confirmation
         handleConfirm={() => {
-          if (statusModal === "success") {
+          if (statusModal === 'success') {
             getAll();
           }
           setOpenModal(false);
@@ -297,13 +297,13 @@ const Page = () => {
           setOpenModal(false);
         }}
         hasCancel={false}
-        title={statusModal === "success" ? "Sukses" : "Gagal"}
+        title={statusModal === 'success' ? 'Sukses' : 'Gagal'}
         description={
-          statusModal === "success"
-            ? "Berhasil menyimpan data app setting"
+          statusModal === 'success'
+            ? 'Berhasil menyimpan data app setting'
             : AppSetting?.error?.response?.data?.message
             ? AppSetting.error.response.data.message
-            : "Gagal menyimpan data, silahkan periksa kembali data anda"
+            : 'Gagal menyimpan data, silahkan periksa kembali data anda'
         }
       ></Confirmation>
       <UserGroups tabActive={5}>
@@ -315,7 +315,7 @@ const Page = () => {
           addButton={false}
           titleAdd=""
           filter={
-            user_type && user_type === "merchant" ? (
+            user_type && user_type === 'merchant' ? (
               <FilterStore
                 value={filterStore}
                 onChange={(value: number) => setFilterStore(value)}
@@ -323,8 +323,8 @@ const Page = () => {
             ) : null
           }
           filterByProduct={
-            <Stack direction={"column"} alignItems={"start"} spacing={1}>
-              <NormalText textAlign="start" fontSize={"14px"}>
+            <Stack direction={'column'} alignItems={'start'} spacing={1}>
+              <NormalText textAlign="start" fontSize={'14px'}>
                 Filter Berdasarkan Tipe Produk
               </NormalText>
               <FormControl sx={{ minWidth: 250 }}>
@@ -332,12 +332,12 @@ const Page = () => {
                   value={filterProductType}
                   onChange={(e) => setFilterProductType(e.target.value)}
                   displayEmpty
-                  inputProps={{ "aria-label": "Without label" }}
+                  inputProps={{ 'aria-label': 'Without label' }}
                   sx={{ height: 40 }}
                 >
                   {product_type.map((item: any, index: any) => {
                     return (
-                      <MenuItem key={"option" + index} value={item.value}>
+                      <MenuItem key={'option' + index} value={item.value}>
                         {item.label}
                       </MenuItem>
                     );
