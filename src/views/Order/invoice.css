@@ -13,7 +13,7 @@ h6 {
   display: flex;
   flex-direction: column;
   padding: 25px;
-  width: 100%;
+  width: 600px;
 }
 
 .invoice-header {
@@ -67,10 +67,6 @@ h6 {
   font-weight: normal;
 }
 
-.bold {
-  font-weight: bold;
-}
-
 .invoice-table {
   margin: 2rem 0 0 0;
 }
@@ -115,4 +111,52 @@ h6 {
 .invoice-table__footer .info-container .info {
   font-size: 0.8571428571428571rem;
   line-height: 20px;
+}
+
+.invoice-table__header .product-container,
+.invoice-table__header .quantity-container,
+.invoice-table__header .price-container,
+.invoice-table__header .total-container {
+  text-transform: uppercase;
+  font-weight: bold;
+  color: #31353b;
+  font-size: 0.8571428571428571rem;
+}
+
+.order-item-container .product-container {
+  width: 52%;
+  text-align: left;
+}
+
+.order-item-container .quantity-container {
+  width: 8%;
+  text-align: right;
+}
+
+.order-item-container .price-container {
+  width: 20%;
+  text-align: right;
+}
+
+.order-item-container .total-container {
+  width: 20%;
+  text-align: right;
+}
+
+.text-medium {
+  color: #31353b;
+  font-size: 0.8571428571428571rem;
+}
+
+.text-small {
+  color: #31353b;
+  font-size: 0.6571428571428571rem;
+}
+
+.bold {
+  font-weight: bold;
+}
+
+.uppercase {
+  text-transform: uppercase;
 }
