@@ -71,6 +71,7 @@ const StoreForm = () => {
     area_id: 0,
     google_maps_url: "",
     store_logo: "",
+    store_banner: "",
     open_at: "",
     closed_at: "",
     status_open_store: false,
@@ -78,6 +79,9 @@ const StoreForm = () => {
 
   const [errorValidasi, setErrorValidasi] = React.useState({
     logoToko: "",
+  });
+  const [errorBanner, setErrorBanner] = React.useState({
+    bannerToko: "",
   });
   const [loadingImg, setLoadingImg] = React.useState(false);
   const [subAccountData, setSubAccountData] = React.useState<any>();
@@ -197,6 +201,37 @@ const StoreForm = () => {
     }
   };
 
+  const handleBanner = (e: any, data: string) => {
+    if (e.target.files && e.target.files[0]) {
+      let imageName = e.target.files[0];
+      let fileSize = imageName.size / (1024 * 1024);
+      var img = new Image();
+      img.src = window.URL.createObjectURL(imageName);
+      img.onload = function () {
+        let width = img.naturalWidth;
+        let height = img.naturalHeight;
+
+        let ValidHeight = 1920;
+        let ValidWidth = 1080;
+
+        if (width > ValidWidth || height > ValidHeight || fileSize > 5) {
+          setErrorBanner({
+            ...errorBanner,
+            [data]: `Resolusi gambar maks. ${ValidWidth}x${ValidHeight} & ukuran maks. 5MB`,
+          });
+        } else {
+          handleUploadBanner(imageName, data).then((res: any) => {
+            console.log("OK");
+          });
+          setErrorBanner({
+            ...errorBanner,
+            [data]: "",
+          });
+        }
+      };
+    }
+  };
+
   const handleUploadFile = async (file: any, typeUpload: string) => {
     let nameUpload = typeUpload;
     setLoadingImg(true);
@@ -218,6 +253,32 @@ const StoreForm = () => {
         setLoadingImg(false);
         setErrorValidasi({
           ...errorValidasi,
+          [nameUpload]: "Gagal mengupload image",
+        });
+      });
+  };
+
+  const handleUploadBanner = async (file: any, typeUpload: string) => {
+    let nameUpload = typeUpload;
+    setLoadingImg(true);
+    let formdata = new FormData();
+    formdata.append("image_count", "1");
+    formdata.append("image-1", file);
+    await uploadImage(formdata, "setting")
+      .then((res) => {
+        if (res.status === 200) {
+          setLoadingImg(false);
+          setPayload({
+            ...payload,
+            store_banner: res.data.data["image-1"],
+          });
+        }
+        setLoadingImg(false);
+      })
+      .catch(() => {
+        setLoadingImg(false);
+        setErrorBanner({
+          ...errorBanner,
           [nameUpload]: "Gagal mengupload image",
         });
       });
@@ -572,10 +633,55 @@ const StoreForm = () => {
             </Grid>
           </Grid>
           <FormHelperText style={{ color: "#1565c0" }}>
-            Resolusi gambar maks. 300x300 Pixels {"&"} ukuran maks. 2MB
+            Resolusi gambar maks. 1080x1920 Pixels {"&"} ukuran maks. 2MB
           </FormHelperText>
           <FormHelperText style={{ color: "#f12147" }}>
             {errorValidasi.logoToko}
+          </FormHelperText>
+        </Box>
+        <Box>
+          <NormalText textAlign="left" margin={"7px 0 5px 0"} fontSize={"12px"}>
+            Banner Toko
+          </NormalText>
+          <Grid container spacing={2} alignItems={"center"}>
+            <Grid item xs={12} sm={12} md={4} lg={4}>
+              <UploadLabel
+                htmlFor="bannertoko"
+                style={{
+                  width: "100%",
+                  backgroundColor: "#ccc",
+                  borderColor: "#ccc",
+                }}
+              >
+                {loadingImg ? <CircularProgress size={15} /> : null}{" "}
+                {loadingImg ? "" : "Pilih Gambar"}
+              </UploadLabel>
+              <input
+                accept="image/*"
+                id="bannertoko"
+                multiple
+                type="file"
+                onChange={(e: any) => handleBanner(e, "bannertoko")}
+                style={{ display: "none" }}
+              />
+            </Grid>
+            <Grid item xs={12} sm={12} md={8} lg={8}>
+              {payload.store_banner && (
+                <img
+                  src={payload.store_banner}
+                  style={{ height: 150, width: 150, marginLeft: "30px" }}
+                  className="brand-image"
+                  alt="image brand"
+                  loading="lazy"
+                />
+              )}
+            </Grid>
+          </Grid>
+          <FormHelperText style={{ color: "#1565c0" }}>
+            Resolusi gambar maks. 300x300 Pixels {"&"} ukuran maks. 2MB
+          </FormHelperText>
+          <FormHelperText style={{ color: "#f12147" }}>
+            {errorBanner.bannerToko}
           </FormHelperText>
         </Box>
 
