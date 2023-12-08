@@ -138,6 +138,65 @@ const WithdrawPage = () => {
     }
   };
 
+  const handleFilter = async () => {
+    setLoading(true);
+    let payloadWithdrawHistory = {
+      end_date: filterPayload.end_date
+        ? moment(filterPayload.end_date).format('YYYY-MM-DD')
+        : '',
+      limit: limit,
+      offset: offset,
+      start_date: filterPayload.start_date
+        ? moment(filterPayload.start_date).format('YYYY-MM-DD')
+        : '',
+      store_id:
+        selected_store && selected_store.id
+          ? String(selected_store.id)
+          : filterPayload && filterPayload.store_id
+          ? String(filterPayload.store_id)
+          : '',
+    };
+
+    let payloadBalance = {
+      end_date: filterPayload.end_date
+        ? moment(filterPayload.end_date).format('YYYY-MM-DD')
+        : '',
+      start_date: filterPayload.start_date
+        ? moment(filterPayload.start_date).format('YYYY-MM-DD')
+        : '',
+      store_id:
+        selected_store && selected_store.id
+          ? String(selected_store.id)
+          : filterPayload && filterPayload.store_id
+          ? String(filterPayload.store_id)
+          : '',
+      status_order: 'CLOSED',
+    };
+
+    try {
+      const withdrawHistory = await thunkDispatch(
+        getWithdrawHistories(payloadWithdrawHistory)
+      ).unwrap();
+      const activeBalance = await thunkDispatch(
+        getActiveBalance(payloadBalance)
+      ).unwrap();
+
+      if (withdrawHistory) {
+        setHistories(withdrawHistory.data);
+      }
+      if (activeBalance) {
+        setBalances({
+          active: activeBalance.data.data.active_balance,
+          total_balance: activeBalance.data.data.total_active_balance,
+        });
+      }
+      setLoading(false);
+    } catch (error) {
+      console.log(error);
+      setLoading(false);
+    }
+  };
+
   React.useEffect(() => {
     let store_id = '';
     if (
@@ -158,7 +217,9 @@ const WithdrawPage = () => {
           }
         });
     }
-    thunkDispatch(getActiveBalance({ store_id }))
+    thunkDispatch(
+      getActiveBalance({ store_id: store_id, status_order: 'CLOSED' })
+    )
       .unwrap()
       .then((res) => {
         if (res && res.status === 'success') {
@@ -207,7 +268,7 @@ const WithdrawPage = () => {
     },
     {
       name: 'Toko',
-      selector: (row: any) => row.store_name,
+      selector: (row: any) => (row.store_name ? row.store_name : '-'),
       sortable: true,
     },
     // {
@@ -229,15 +290,21 @@ const WithdrawPage = () => {
           margin={'0 0 20px 0'}
           alignItems={'center'}
         >
-          <NormalText fontSize="20px" fontWeight="bold">
-            Saldo Anda:{' '}
-            {status &&
-            status === 'success' &&
-            user_type &&
-            user_type === 'merchant'
-              ? formatCurrency(Number(balances.total_balance ?? 0))
-              : formatCurrency(Number(balances.active ?? 0))}
-          </NormalText>
+          <Box>
+            <NormalText fontSize="20px" fontWeight="bold">
+              Saldo Anda:
+              {status &&
+              status === 'success' &&
+              user_type &&
+              user_type === 'merchant'
+                ? formatCurrency(Number(balances.total_balance ?? 0))
+                : formatCurrency(Number(balances.active ?? 0))}
+            </NormalText>
+            {/* <NormalText fontSize="20px" fontWeight="bold">
+              Saldo Cair : NaN
+            </NormalText> */}
+          </Box>
+
           {checkPermission('Withdraw', 'is_add') && (
             <Button
               variant="primary"
@@ -325,7 +392,7 @@ const WithdrawPage = () => {
         <Grid container margin={'20px 0 0 0'}>
           <Grid item xs={12} sm={12} md={2}></Grid>
           <Grid item xs={12} sm={12} md={6}>
-            <Button variant="primary" onClick={() => fetchWithdraws()}>
+            <Button variant="primary" onClick={() => handleFilter()}>
               Filter
             </Button>
             <Button

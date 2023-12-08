@@ -1,24 +1,24 @@
-import React from "react";
-import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { useNavigate, useParams } from "react-router-dom";
-import Card from "src/components/Cards/card";
-import { NormalText } from "src/components/styled/text.styled";
-import { Button } from "src/components/styled/button.styled";
-import TextField from "src/components/Inputs/TextField";
-import { Stack, Box, Grid } from "@mui/material";
+import React from 'react';
+import MerchantLayout from 'src/components/Layouts/MerchantLayout';
+import { useNavigate, useParams } from 'react-router-dom';
+import Card from 'src/components/Cards/card';
+import { NormalText } from 'src/components/styled/text.styled';
+import { Button } from 'src/components/styled/button.styled';
+import TextField from 'src/components/Inputs/TextField';
+import { Stack, Box, Grid } from '@mui/material';
 import {
   ListStoreData,
   showDetailStore,
   ProductStoresPropsViewPage,
-} from "src/redux/storelist";
-import useRedux from "src/redux/useRedux";
-import QRCode from "qrcode.react";
-import JSZip from "jszip";
-import { saveAs } from "file-saver";
-import { toast } from "react-toastify";
+} from 'src/redux/storelist';
+import useRedux from 'src/redux/useRedux';
+import QRCode from 'qrcode.react';
+import JSZip from 'jszip';
+import { saveAs } from 'file-saver';
+import { toast } from 'react-toastify';
 
 const DetailStorePage = () => {
-  let QRcode = require("qrcode");
+  let QRcode = require('qrcode');
   const navigate = useNavigate();
   const { thunkDispatch } = useRedux();
   const { id } = useParams();
@@ -27,25 +27,25 @@ const DetailStorePage = () => {
     []
   );
   const qrCodeOpts = {
-    errorCorrectionLevel: "H",
-    type: "image/jpeg",
+    errorCorrectionLevel: 'H',
+    type: 'image/jpeg',
     quality: 1,
     width: 220,
-    margin: 1,
+    margin: 5,
   };
 
   React.useEffect(() => {
     thunkDispatch(showDetailStore(id ? parseInt(id) : 0))
       .unwrap()
       .then((res) => {
-        if (res && res.status === "success") setDetail(res.data.data);
+        if (res && res.status === 'success') setDetail(res.data.data);
       })
       .catch((error) => console.log(error));
   }, []);
 
   React.useEffect(() => {
     detail?.product_stores?.map((url: any) => {
-      if (url && url.product_store_qr_code) {
+      if (url && url.product_store_qr_code_alias) {
         generateQR(url);
       }
     });
@@ -54,36 +54,36 @@ const DetailStorePage = () => {
   const generateQR = (data: any) => {
     if (data) {
       QRcode.toDataURL(
-        data?.product_store_qr_code,
+        data?.product_store_qr_code_alias,
         qrCodeOpts,
         function (err: any, url: any) {
           let dataUrl = {
             product_name: data.product_name,
-            product_store_qr_code: url.replace(
+            product_store_qr_code_alias: url.replace(
               /^data:image\/(png|jpg|jpeg);base64,/,
-              ""
+              ''
             ),
           };
           setDataQR((prevState: any) => [...prevState, dataUrl]);
         }
       );
     } else {
-      console.log("data tidak ditemukan");
+      console.log('data tidak ditemukan');
     }
   };
 
   const downloadQR = () => {
     var canvas = document.querySelector(
-      "#qrcode > canvas"
+      '#qrcode > canvas'
     ) as HTMLCanvasElement;
     console.log(canvas);
     const pngUrl = canvas
-      .toDataURL("image/png")
-      .replace("image/png", "image/octet-stream");
-    let downloadLink = document.createElement("a");
+      .toDataURL('image/png')
+      .replace('image/png', 'image/octet-stream');
+    let downloadLink = document.createElement('a');
     downloadLink.href = pngUrl;
     downloadLink.download = `QR-${
-      detail && detail.store_name ? detail.store_name : "Code"
+      detail && detail.store_name ? detail.store_name : 'Code'
     }.png`;
     document.body.appendChild(downloadLink);
     downloadLink.click();
@@ -93,23 +93,23 @@ const DetailStorePage = () => {
   const downloadQRProducts = () => {
     let zip = new JSZip();
     let img = zip.folder(
-      `QR Products - ${detail?.store_name ? detail.store_name : ""}`
+      `QR Products - ${detail?.store_name ? detail.store_name : ''}`
     );
 
     dataQR.forEach((x) => {
-      if (x.product_store_qr_code) {
-        img?.file(`${x.product_name}.jpg`, x.product_store_qr_code, {
+      if (x.product_store_qr_code_alias) {
+        img?.file(`${x.product_name}.jpg`, x.product_store_qr_code_alias, {
           base64: true,
         });
       } else {
-        console.log("data tidak tersedia");
+        console.log('data tidak tersedia');
       }
     });
 
-    zip.generateAsync({ type: "blob" }).then(function (content: any) {
+    zip.generateAsync({ type: 'blob' }).then(function (content: any) {
       saveAs(
         content,
-        `QR Products - ${detail?.store_name ? detail.store_name : ""}.zip`
+        `QR Products - ${detail?.store_name ? detail.store_name : ''}.zip`
       );
     });
   };
@@ -117,7 +117,7 @@ const DetailStorePage = () => {
   const copyURL = (url: string) => {
     if (navigator && navigator.clipboard) {
       navigator.clipboard
-        .writeText(url ?? "AVSCCCC")
+        .writeText(url ?? 'AVSCCCC')
         .then(() => {
           toast.success(`Berhasil menyalin URL Toko`);
         })
@@ -131,7 +131,7 @@ const DetailStorePage = () => {
     <MerchantLayout>
       <Card>
         <Stack
-          direction={"row"}
+          direction={'row'}
           justifyContent="space-between"
           alignItems="center"
         >
@@ -140,103 +140,103 @@ const DetailStorePage = () => {
           </NormalText>
           <a
             href={
-              detail && detail.store_queue_url ? detail.store_queue_url : ""
+              detail && detail.store_queue_url ? detail.store_queue_url : ''
             }
             target="_blank"
           >
-            <Button width="180px" variant={"primary"}>
+            <Button width="180px" variant={'primary'}>
               Buka Queue
             </Button>
           </a>
         </Stack>
         <TextField
-          label={"Nama Toko"}
+          label={'Nama Toko'}
           isRequired
-          value={detail && detail.store_name ? detail.store_name : ""}
+          value={detail && detail.store_name ? detail.store_name : ''}
           disabled
         ></TextField>
         <TextField
-          label={"Alamat"}
+          label={'Alamat'}
           isRequired
           readonly
-          value={detail && detail.address ? detail.address : ""}
+          value={detail && detail.address ? detail.address : ''}
           disabled
         ></TextField>
         <Grid container spacing={2}>
           <Grid item xs={12} md={6}>
             <TextField
-              label={"Provinsi"}
+              label={'Provinsi'}
               isRequired
               readonly
               value={
                 detail && detail.province.province_name
                   ? detail.province.province_name
-                  : ""
+                  : ''
               }
               disabled
             ></TextField>
             <TextField
-              label={"Kota"}
+              label={'Kota'}
               isRequired
               readonly
               value={
-                detail && detail.city.city_name ? detail.city.city_name : ""
+                detail && detail.city.city_name ? detail.city.city_name : ''
               }
               disabled
             ></TextField>
             <TextField
-              label={"Kecamatan"}
+              label={'Kecamatan'}
               isRequired
               readonly
               value={
                 detail && detail.suburb.suburbName
                   ? detail.suburb.suburbName
-                  : ""
+                  : ''
               }
               disabled
             ></TextField>
             <TextField
-              label={"Kelurahan"}
+              label={'Kelurahan'}
               isRequired
               readonly
               value={
-                detail && detail.area.area_name ? detail.area.area_name : ""
+                detail && detail.area.area_name ? detail.area.area_name : ''
               }
               disabled
             ></TextField>
             <TextField
-              label={"Nomor Telepon"}
+              label={'Nomor Telepon'}
               isRequired
               readonly
-              value={detail && detail.store_phone ? detail.store_phone : ""}
+              value={detail && detail.store_phone ? detail.store_phone : ''}
             ></TextField>
           </Grid>
           <Grid item xs={12} md={6}>
             <Box
-              width={"100%"}
-              height={"100%"}
-              justifyContent={"center"}
-              alignItems={"center"}
-              display={"flex"}
+              width={'100%'}
+              height={'100%'}
+              justifyContent={'center'}
+              alignItems={'center'}
+              display={'flex'}
             >
-              {detail && detail.store_qr_code && (
-                <Stack direction={"column"} alignItems={"center"}>
+              {detail && (
+                <Stack direction={'column'} alignItems={'center'}>
                   <div id="qrcode">
                     <QRCode
                       value={
-                        detail && detail.store_qr_code
-                          ? detail.store_qr_code
-                          : ""
+                        detail && detail.store_qr_code_alias
+                          ? detail.store_qr_code_alias
+                          : ''
                       }
                       size={220}
-                      level={"H"}
-                      renderAs={"canvas"}
+                      level={'H'}
+                      renderAs={'canvas'}
                       includeMargin={true}
                     />
                   </div>
                   <Button
                     width="180px"
-                    variant={"primary"}
+                    variant={'primary'}
                     onClick={() => downloadQR()}
                   >
                     Download QR Toko
@@ -244,7 +244,7 @@ const DetailStorePage = () => {
                   <Button
                     margin="10px 0px 0px 0px"
                     width="180px"
-                    variant={"primary"}
+                    variant={'primary'}
                     onClick={() => downloadQRProducts()}
                   >
                     Download QR Products
@@ -257,41 +257,40 @@ const DetailStorePage = () => {
         <Grid container spacing={2}>
           <Grid item xs={12} md={6}>
             <TextField
-              label={"URL Toko"}
+              label={'URL Toko'}
               isRequired
               readonly
               type="copyStoreUrl"
-              value={detail && detail.store_qr_code ? detail.store_qr_code : ""}
+              value={
+                detail && detail.store_qr_code_alias
+                  ? detail.store_qr_code_alias
+                  : ''
+              }
               copyUrl={copyURL}
             ></TextField>
           </Grid>
-          <Grid item xs={12} md={6} marginTop={"22px"}>
-            <Box 
-              width={"100%"}
-              height={"100%"}
-              justifyContent={"space-evenly"}
-              alignItems={"center"}
-              display={"flex"}
+          <Grid item xs={12} md={6} marginTop={'22px'}>
+            <Box
+              width={'100%'}
+              height={'100%'}
+              justifyContent={'space-evenly'}
+              alignItems={'center'}
+              display={'flex'}
             >
               <a
-                href={ detail && detail.store_qr_code ? detail.store_qr_code : "" }
+                href={
+                  detail && detail.store_qr_code_alias
+                    ? detail.store_qr_code_alias
+                    : ''
+                }
                 target="_blank"
               >
-                <Button
-                  width="180px"
-                  variant={"primary"}
-                >
+                <Button width="180px" variant={'primary'}>
                   Buka QR Mobile
                 </Button>
               </a>
-              <a
-                href={"https://sandbox-pos.stagingapps.net/login"}
-                target="_blank"
-              >
-                <Button
-                  width="180px"
-                  variant={"primary"}
-                >
+              <a href={'https://sandbox-pos.stagingapps.net/login'} target="_blank">
+                <Button width="180px" variant={'primary'}>
                   Buka Mini POS
                 </Button>
               </a>
@@ -299,27 +298,32 @@ const DetailStorePage = () => {
           </Grid>
         </Grid>
         <TextField
-          label={"URL Google Maps"}
+          label={'URL Google Maps'}
           isRequired
           readonly
-          value={detail && detail.google_maps_url ? detail.google_maps_url : ""}
+          value={detail && detail.google_maps_url ? detail.google_maps_url : ''}
         ></TextField>
         <TextField
-          label={"Latitude"}
+          label={'Latitude'}
           isRequired
           readonly
-          value={detail && detail.latitude ? detail.latitude : ""}
+          value={detail && detail.latitude ? detail.latitude : ''}
         ></TextField>
         <TextField
-          label={"Longitude"}
+          label={'Longitude'}
           isRequired
           readonly
-          value={detail && detail.longitude ? detail.longitude : ""}
+          value={detail && detail.longitude ? detail.longitude : ''}
         ></TextField>
-        <Stack direction={"row"} spacing={2} margin={"20px 0 20px 0"}>
+        <TextField
+          label={'Nama Alias'}
+          readonly
+          value={detail && detail.store_alias ? detail.store_alias : ''}
+        ></TextField>
+        <Stack direction={'row'} spacing={2} margin={'20px 0 20px 0'}>
           <Button
             variant="primary"
-            onClick={() => navigate("/stores/store/list")}
+            onClick={() => navigate('/stores/store/list')}
           >
             Kembali
           </Button>

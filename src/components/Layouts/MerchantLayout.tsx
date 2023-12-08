@@ -1,14 +1,14 @@
-import React, { ReactNode } from "react";
-import Helmet from "react-helmet";
-import Header from "./Templates/Header";
-import NewSideBar from "./Templates/Sidebar/newSidebar";
-import { Container } from "./merchant.styles";
-import useWindowDimensions from "../../hooks/useWIndowDimensions";
-import useRedux from "src/redux/useRedux";
-import { openSidebar } from "src/redux/customize/customize.reducer";
-import Dialog from "src/components/Modal/dialog";
-import { NormalText } from "../styled/text.styled";
-import { AuthLogout } from "src/redux/auth";
+import React, { ReactNode } from 'react';
+import Helmet from 'react-helmet';
+import Header from './Templates/Header';
+import NewSideBar from './Templates/Sidebar/newSidebar';
+import { Container } from './merchant.styles';
+import useWindowDimensions from '../../hooks/useWIndowDimensions';
+import useRedux from 'src/redux/useRedux';
+import { openSidebar } from 'src/redux/customize/customize.reducer';
+import Dialog from 'src/components/Modal/dialog';
+import { NormalText } from '../styled/text.styled';
+import { AuthLogout } from 'src/redux/auth';
 import {
   Box,
   Stack,
@@ -16,15 +16,15 @@ import {
   RadioGroup,
   FormControlLabel,
   FormControl,
-} from "@mui/material";
-import { selectStore } from "src/redux/appOption/appoption.reducer";
-import { updateNotification } from "src/redux/notification/notification.reducer";
-import { Button } from "../styled/button.styled";
-import { toast, ToastContainer } from "react-toastify";
-import { isAuthenticated, removeAllState } from "src/helper/generalFunction";
-import { useNavigate } from "react-router-dom";
-import "react-toastify/dist/ReactToastify.css";
-import "./merchant.layout.css";
+} from '@mui/material';
+import { selectStore } from 'src/redux/appOption/appoption.reducer';
+import { updateNotification } from 'src/redux/notification/notification.reducer';
+import { Button } from '../styled/button.styled';
+import { toast, ToastContainer } from 'react-toastify';
+import { isAuthenticated, removeAllState } from 'src/helper/generalFunction';
+import { useNavigate } from 'react-router-dom';
+import 'react-toastify/dist/ReactToastify.css';
+import './merchant.layout.css';
 
 interface Props {
   title?: String;
@@ -34,7 +34,7 @@ interface Props {
 const MerchantLayout = ({ children, title }: Props) => {
   const navigate = useNavigate();
   const [selectStoreModal, setSelectStoreModal] = React.useState(false);
-  const [optionStore, setOptionStore] = React.useState("");
+  const [optionStore, setOptionStore] = React.useState('');
   const { width } = useWindowDimensions();
   const {
     thunkDispatch,
@@ -56,8 +56,8 @@ const MerchantLayout = ({ children, title }: Props) => {
 
   const handleChange = () => {
     let props: { id: number; name: string } = {
-      id: Number(optionStore.split("@")[0]),
-      name: optionStore.split("@")[1],
+      id: Number(optionStore.split('@')[0]),
+      name: optionStore.split('@')[1],
     };
     thunkDispatch(selectStore(props));
     setSelectStoreModal(false);
@@ -74,10 +74,10 @@ const MerchantLayout = ({ children, title }: Props) => {
 
   React.useEffect(() => {
     if (!isAuthenticated()) {
-      toast.warning("Session anda telah habis, silahkan login ulang!");
+      toast.warning('Session anda telah habis, silahkan login ulang!');
       setTimeout(() => {
         removeAllState();
-        navigate("/login");
+        navigate('/login');
       }, 3000);
     }
   }, []);
@@ -85,9 +85,9 @@ const MerchantLayout = ({ children, title }: Props) => {
   React.useEffect(() => {
     if (
       status &&
-      status === "success" &&
+      status === 'success' &&
       user_type &&
-      user_type !== "merchant"
+      user_type !== 'merchant'
     ) {
       if (selected_store && !selected_store.id) {
         setSelectStoreModal(true);
@@ -99,12 +99,12 @@ const MerchantLayout = ({ children, title }: Props) => {
     <>
       <ToastContainer />
       <Helmet>
-        <title>{title ?? "Pagii Sandbox Merchant"}</title>
+        <title>{title ?? 'Pagii Ordering Merchant'}</title>
       </Helmet>
       {status &&
-        status === "success" &&
+        status === 'success' &&
         user_type &&
-        user_type !== "merchant" && (
+        user_type !== 'merchant' && (
           <Dialog
             open={selectStoreModal}
             handleClose={() =>
@@ -113,11 +113,11 @@ const MerchantLayout = ({ children, title }: Props) => {
                 : setSelectStoreModal(false)
             }
           >
-            <Box textAlign={"center"}>
+            <Box textAlign={'center'}>
               <NormalText
-                fontSize={"20px"}
-                fontWeight={"bold"}
-                margin={"20px 0"}
+                fontSize={'20px'}
+                fontWeight={'bold'}
+                margin={'20px 0'}
               >
                 Silahkan Pilih Akses Toko
               </NormalText>
@@ -129,15 +129,15 @@ const MerchantLayout = ({ children, title }: Props) => {
                   value={optionStore}
                   onChange={(e) => setOptionStore(e.target.value)}
                 >
-                  {status === "success" &&
+                  {status === 'success' &&
                     profile_data &&
                     profile_data.store_access &&
                     profile_data.store_access.data_store &&
                     profile_data.store_access.data_store.length > 0 &&
                     profile_data.store_access.data_store.map((item, index) => (
                       <FormControlLabel
-                        key={"pickstore-" + index}
-                        value={item.store_id + "@" + item.store_name}
+                        key={'pickstore-' + index}
+                        value={item.store_id + '@' + item.store_name}
                         control={<Radio />}
                         label={item.store_name}
                       />
@@ -145,12 +145,12 @@ const MerchantLayout = ({ children, title }: Props) => {
                 </RadioGroup>
               </FormControl>
               <Stack
-                direction={"row"}
-                justifyContent={"center"}
+                direction={'row'}
+                justifyContent={'center'}
                 spacing={1}
-                margin={"20px 0 0 0"}
+                margin={'20px 0 0 0'}
               >
-                <Button variant={"primary"} onClick={() => handleChange()}>
+                <Button variant={'primary'} onClick={() => handleChange()}>
                   Masuk
                 </Button>
                 <Button
@@ -172,9 +172,9 @@ const MerchantLayout = ({ children, title }: Props) => {
         sidebar={Customize.SIDEBAR_OPEN}
         handleClickSideBar={() => handleClick()}
         handleSetStoreClick={() => {
-          if (user_type && user_type !== "merchant") {
+          if (user_type && user_type !== 'merchant') {
             if (selected_store && selected_store.id && selected_store.name) {
-              setOptionStore(selected_store.id + "@" + selected_store.name);
+              setOptionStore(selected_store.id + '@' + selected_store.name);
             }
             setSelectStoreModal(true);
           }

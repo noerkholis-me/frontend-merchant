@@ -22,6 +22,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import checkPermission from 'src/helper/checkPermission';
 import Dialog from 'src/components/Modal/dialog';
+import { store } from 'src/redux/store';
 
 const RequestWithdrawPage = () => {
   const navigate = useNavigate();
@@ -61,7 +62,7 @@ const RequestWithdrawPage = () => {
       Number(payload.amount) >= 10000 &&
       Number(payload.amount) <=
         Number(
-          user_type === 'merchant' ? balances.total_balance : balances.active
+          user_type === 'merchant' ? balances.active : balances.total_balance
         )
     ) {
       return true;
@@ -71,8 +72,8 @@ const RequestWithdrawPage = () => {
         balances.total_balance,
         balances.active,
         'CCC',
-        user_type === 'merchant' ? balances.total_balance : balances.active,
-        'AMOUTN',
+        user_type === 'merchant' ? balances.active : balances.total_balance,
+        'AMOUNT',
         payload.amount
       );
       return false;
@@ -150,7 +151,7 @@ const RequestWithdrawPage = () => {
     } else {
       store_id = payload.store_id;
     }
-    thunkDispatch(getActiveBalance({ store_id }))
+    thunkDispatch(getActiveBalance({ store_id: store_id }))
       .unwrap()
       .then((res) => {
         if (res && res.status === 'success') {

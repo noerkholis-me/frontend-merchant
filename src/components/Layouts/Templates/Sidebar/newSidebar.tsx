@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 import {
   ProSidebar,
   Menu,
@@ -6,21 +6,21 @@ import {
   SidebarHeader,
   SidebarContent,
   SubMenu,
-} from "react-pro-sidebar";
-import { Link } from "react-router-dom";
-import { FiChevronRight, FiChevronLeft, FiSettings } from "react-icons/fi";
-import styled from "styled-components";
-import "react-pro-sidebar/dist/css/styles.css";
-import "./Header.css";
-import useRedux from "src/redux/useRedux";
+} from 'react-pro-sidebar';
+import { Link } from 'react-router-dom';
+import { FiChevronRight, FiChevronLeft, FiSettings } from 'react-icons/fi';
+import styled from 'styled-components';
+import 'react-pro-sidebar/dist/css/styles.css';
+import './Header.css';
+import useRedux from 'src/redux/useRedux';
 //import SandboxLogo from "src/assets/media/images/sandbox.svg";
 // import NewSandboxLogo from "src/assets/media/icons/Logo-Pagii-Sandbox.svg";
-import features from "src/constants/MenuItem/features";
+import features from 'src/constants/MenuItem/features';
 // import IconSandboxSmall from "src/assets/media/icons/ic-sandbox-small.svg";
-import { Stack } from "@mui/material";
-import { NormalText } from "src/components/styled/text.styled";
-import SandboxLong from "src/assets/media/icons/sandboxLong.svg";
-import SandboxShort from "src/assets/media/icons/sandboxShort.svg";
+import { Stack } from '@mui/material';
+import { NormalText } from 'src/components/styled/text.styled';
+import SandboxLong from 'src/assets/media/icons/OrderingLong.svg';
+import SandboxShort from 'src/assets/media/icons/OrderingShort.svg';
 
 export interface SidebarProps {
   sidebar: boolean;
@@ -76,8 +76,8 @@ const Header = ({
                 <div className="image text-left">
                   <img
                     style={{
-                      height: "50px",
-                      width: "100px",
+                      height: '50px',
+                      width: '100px',
                       marginTop: 30,
                       borderRadius: 10,
                       marginLeft: 20,
@@ -90,23 +90,23 @@ const Header = ({
                   className="info text-left mt-2"
                   style={{ marginBottom: 10, marginLeft: 20 }}
                 >
-                  <span className="d-block" style={{ maxWidth: "190px" }}>
+                  <span className="d-block" style={{ maxWidth: '190px' }}>
                     {Auth &&
                     Auth.data &&
                     Auth.data.profile_data &&
                     Auth.data.profile_data.full_name
                       ? Auth.data.profile_data.full_name
-                      : ""}
+                      : ''}
                     {Auth &&
-                      Auth.status === "success" &&
-                      Auth.data.user_type === "user_merchant" && (
+                      Auth.status === 'success' &&
+                      Auth.data.user_type === 'user_merchant' && (
                         <PickStore
                           storeName={
                             AppOption &&
                             AppOption.selected_store &&
                             AppOption.selected_store.name
                               ? AppOption.selected_store.name
-                              : "Pilih Toko"
+                              : 'Pilih Toko'
                           }
                           onSetClick={handleSetStoreClick}
                         />
@@ -122,15 +122,15 @@ const Header = ({
                 features.map(
                   (item, index) =>
                     checkFeatures(item.permission) &&
-                    (item.type === "collapse" ? (
+                    (item.type === 'collapse' ? (
                       <SubMenu
-                        key={"menu-" + index}
+                        key={'menu-' + index}
                         title={item.text}
                         icon={
                           <img
                             src={item.icon}
                             alt="icon"
-                            style={{ width: "20px", height: "20px" }}
+                            style={{ width: '20px', height: '20px' }}
                           />
                         }
                       >
@@ -140,7 +140,7 @@ const Header = ({
                             (x, y) =>
                               checkFeatures(x.permission) && (
                                 <MenuItem
-                                  key={"child-" + y}
+                                  key={'child-' + y}
                                   active={
                                     window.location.pathname === x.path
                                       ? true
@@ -156,7 +156,7 @@ const Header = ({
                     ) : (
                       checkFeatures(item.permission) && (
                         <MenuItem
-                          key={"menuitem-" + index}
+                          key={'menuitem-' + index}
                           active={
                             window.location.pathname === item.path
                               ? true
@@ -166,7 +166,7 @@ const Header = ({
                             <img
                               src={item.icon}
                               alt="icon"
-                              style={{ width: "20px", height: "20px" }}
+                              style={{ width: '20px', height: '20px' }}
                             />
                           }
                         >
@@ -198,17 +198,17 @@ const PickStore = ({ storeName, onSetClick }: PickStoreProps) => {
       onMouseLeave={() => setMouse(false)}
     >
       <Stack
-        direction={"row"}
-        alignItems={"center"}
-        justifyContent={"space-between"}
+        direction={'row'}
+        alignItems={'center'}
+        justifyContent={'space-between'}
       >
-        <NormalText fontSize="12px !important" padding={"unset !important"}>
-          {storeName ?? "Pilih Toko"}
+        <NormalText fontSize="12px !important" padding={'unset !important'}>
+          {storeName ?? 'Pilih Toko'}
         </NormalText>
         <FiSettings
           title="Pilih Toko"
-          color={mouse ? "black" : "rgb(188 188 188)"}
-          style={{ margin: "0 10px 0 0", cursor: "pointer" }}
+          color={mouse ? 'black' : 'rgb(188 188 188)'}
+          style={{ margin: '0 10px 0 0', cursor: 'pointer' }}
           onClick={onSetClick}
         />
       </Stack>

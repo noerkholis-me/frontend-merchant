@@ -1,115 +1,115 @@
-import { Routes, Route, Navigate } from "react-router-dom";
-import "./App.css";
-import LoginPage from "./views/Auth/login";
-import ChooseAccountPage from "./views/Auth/choose.account";
-import ActivatedPage from "./views/Auth/activated";
-import ResetPasswordPage from "./views/Auth/reset.password";
-import DashboardPage from "./views/Dashboard/dashboard";
-import RolesPage from "./views/Users/Role";
-import AddRolePage from "./views/Users/Role/create";
-import UpdateRolePage from "./views/Users/Role/update";
-import ViewRolePage from "./views/Users/Role/view";
-import StoreAccessPage from "./views/Users/StoreAccess";
-import UserListPage from "./views/Users/User";
-import AddUserPage from "./views/Users/User/create";
-import ViewUserPage from "./views/Users/User/view";
-import EditUserPage from "./views/Users/User/edit";
-import CreatePasswordPage from "./views/Users/User/create.password";
-import StoreList from "./views/Stores/Store/list";
-import StoreForm from "./views/Stores/Store/form";
-import UpdateStoreForm from "./views/Stores/Store/update";
-import DetailStore from "./views/Stores/Store/view";
-import GroupStoreForm from "./views/Stores/Store/createGroupStore";
-import GroupStoreUpdateForm from "./views/Stores/Store/updateGroupStore";
-import GroupStoreDetail from "./views/Stores/Store/viewGroupStore";
-import TableTypeList from "./views/Stores/TableType/list";
-import TableTypeForm from "./views/Stores/TableType/form";
-import TableTypeUpdate from "./views/Stores/TableType/update";
-import TableList from "./views/Stores/TableList/list";
-import TableForm from "./views/Stores/TableList/form";
-import TableUpdateForm from "./views/Stores/TableList/update";
-import BrandsPage from "./views/Products/Brands";
-import ProductList from "./views/Products/Product/list";
-import ProductView from "./views/Products/Product/view";
-import ProductForm from "./views/Products/Product/form";
-import ProductStoreList from "./views/Products/ProductStore/list";
-import AssignStoreProduct from "./views/Products/ProductStore/assign";
-import DetailProductStore from "./views/Products/ProductStore/view";
-import AddBrandsPage from "./views/Products/Brands/create";
-import ViewBrandsPage from "./views/Products/Brands/view";
-import EditBrandsPage from "./views/Products/Brands/create";
-import CategoryPage from "./views/Products/Category";
-import AddCategoryPage from "./views/Products/Category/create";
-import AddSubCategoryPage from "./views/Products/Category/createSub";
-import ViewSubCategoryPage from "./views/Products/Category/viewSub";
-import ViewCategoryPage from "./views/Products/Category/view";
-import SequencePage from "./views/Products/Category/sequence";
-import ProductUpdate from "./views/Products/Product/update";
-import ProductAddOnList from "./views/Products/ProductAddOn/list";
-import AssignProductAddOn from "./views/Products/ProductAddOn/assign";
-import ViewProductAddOn from "./views/Products/ProductAddOn/view";
-import BannerPage from "./views/Informasi/Banner";
-import AddBannerPage from "./views/Informasi/Banner/create";
-import ViewBannerPage from "./views/Informasi/Banner/view";
-import EditBannerPage from "./views/Informasi/Banner/create";
-import PickupPointPage from "./views/Stores/PickupPoint";
-import CreatePickupPointPage from "./views/Stores/PickupPoint/create";
-import ViewPickupPointPage from "./views/Stores/PickupPoint/view";
-import UpdatePickupPointPage from "./views/Stores/PickupPoint/create";
-import AppSettingPage from "./views/Setting/appSetting";
-//import FeeSettingPage from "./views/Setting/feeSetting";
-import VouchersPage from "./views/Products/Voucher";
-import CreateVoucherPage from "./views/Products/Voucher/create";
-import UpdateVoucherPage from "./views/Products/Voucher/edit";
-import DetailVoucherPage from "./views/Products/Voucher/view";
+import { Routes, Route, Navigate } from 'react-router-dom';
+import './App.css';
+import LoginPage from './views/Auth/login';
+import ChooseAccountPage from './views/Auth/choose.account';
+import ActivatedPage from './views/Auth/activated';
+import ResetPasswordPage from './views/Auth/reset.password';
+import DashboardPage from './views/Dashboard/dashboard';
+import RolesPage from './views/Users/Role';
+import AddRolePage from './views/Users/Role/create';
+import UpdateRolePage from './views/Users/Role/update';
+import ViewRolePage from './views/Users/Role/view';
+import StoreAccessPage from './views/Users/StoreAccess';
+import UserListPage from './views/Users/User';
+import AddUserPage from './views/Users/User/create';
+import ViewUserPage from './views/Users/User/view';
+import EditUserPage from './views/Users/User/edit';
+import CreatePasswordPage from './views/Users/User/create.password';
+import StoreList from './views/Stores/Store/list';
+import StoreForm from './views/Stores/Store/form';
+import UpdateStoreForm from './views/Stores/Store/update';
+import DetailStore from './views/Stores/Store/view';
+import GroupStoreForm from './views/Stores/Store/createGroupStore';
+import GroupStoreUpdateForm from './views/Stores/Store/updateGroupStore';
+import GroupStoreDetail from './views/Stores/Store/viewGroupStore';
+import TableTypeList from './views/Stores/TableType/list';
+import TableTypeForm from './views/Stores/TableType/form';
+import TableTypeUpdate from './views/Stores/TableType/update';
+import TableList from './views/Stores/TableList/list';
+import TableForm from './views/Stores/TableList/form';
+import TableUpdateForm from './views/Stores/TableList/update';
+import BrandsPage from './views/Products/Brands';
+import ProductList from './views/Products/Product/list';
+import ProductView from './views/Products/Product/view';
+import ProductForm from './views/Products/Product/form';
+import ProductStoreList from './views/Products/ProductStore/list';
+import AssignStoreProduct from './views/Products/ProductStore/assign';
+import DetailProductStore from './views/Products/ProductStore/view';
+import AddBrandsPage from './views/Products/Brands/create';
+import ViewBrandsPage from './views/Products/Brands/view';
+import EditBrandsPage from './views/Products/Brands/create';
+import CategoryPage from './views/Products/Category';
+import AddCategoryPage from './views/Products/Category/create';
+import AddSubCategoryPage from './views/Products/Category/createSub';
+import ViewSubCategoryPage from './views/Products/Category/viewSub';
+import ViewCategoryPage from './views/Products/Category/view';
+import SequencePage from './views/Products/Category/sequence';
+import ProductUpdate from './views/Products/Product/update';
+import ProductAddOnList from './views/Products/ProductAddOn/list';
+import AssignProductAddOn from './views/Products/ProductAddOn/assign';
+import ViewProductAddOn from './views/Products/ProductAddOn/view';
+import BannerPage from './views/Informasi/Banner';
+import AddBannerPage from './views/Informasi/Banner/create';
+import ViewBannerPage from './views/Informasi/Banner/view';
+import EditBannerPage from './views/Informasi/Banner/create';
+import PickupPointPage from './views/Stores/PickupPoint';
+import CreatePickupPointPage from './views/Stores/PickupPoint/create';
+import ViewPickupPointPage from './views/Stores/PickupPoint/view';
+import UpdatePickupPointPage from './views/Stores/PickupPoint/create';
+import AppSettingPage from './views/Setting/appSetting';
+import FeeSettingPage from './views/Setting/feeSetting';
+import VouchersPage from './views/Products/Voucher';
+import CreateVoucherPage from './views/Products/Voucher/create';
+import UpdateVoucherPage from './views/Products/Voucher/edit';
+import DetailVoucherPage from './views/Products/Voucher/view';
 
 // Finances
-import BankPage from "./views/Finance/Bank/bank.page";
-import WithdrawPage from "./views/Finance/Withdraw/withdraw.page";
+import BankPage from './views/Finance/Bank/bank.page';
+import WithdrawPage from './views/Finance/Withdraw/withdraw.page';
 //setup PUP
-import PickupPointSetupPage from "./views/Stores/PickupPointSetup";
-import CreatePickupPointSetupPage from "./views/Stores/PickupPointSetup/create";
-import ViewPickupPointSetupPage from "./views/Stores/PickupPointSetup/view";
-import UpdatePickupPointSetupPage from "./views/Stores/PickupPointSetup/create";
-import NotFound from "./views/NotFound";
+import PickupPointSetupPage from './views/Stores/PickupPointSetup';
+import CreatePickupPointSetupPage from './views/Stores/PickupPointSetup/create';
+import ViewPickupPointSetupPage from './views/Stores/PickupPointSetup/view';
+import UpdatePickupPointSetupPage from './views/Stores/PickupPointSetup/create';
+import NotFound from './views/NotFound';
 
 //orders
-import NewOrders from "./views/Order/newOrder";
-import PendingOrders from "./views/Order/pending";
-import ProcesOrders from "./views/Order/procesOrder";
-import ReadyOrders from "./views/Order/readyOrder";
-import SendOrders from "./views/Order/sendOrder";
-import CompleteOrders from "./views/Order/completeOrder";
-import CancelOrders from "./views/Order/cancelOrder";
+import NewOrders from './views/Order/newOrder';
+import PendingOrders from './views/Order/pending';
+import ProcesOrders from './views/Order/procesOrder';
+import ReadyOrders from './views/Order/readyOrder';
+import SendOrders from './views/Order/sendOrder';
+import CompleteOrders from './views/Order/completeOrder';
+import CancelOrders from './views/Order/cancelOrder';
 // Report
-import TransactionReportPage from "./views/Report/Transaction/transaction.page";
-import OrderReportPage from "./views/Report/Order/order.page";
-import ClosingKasirPage from "./views/Report/ClosingKasir/closingKasir.page";
+import TransactionReportPage from './views/Report/Transaction/transaction.page';
+import OrderReportPage from './views/Report/Order/order.page';
+import ClosingKasirPage from './views/Report/ClosingKasir/closingKasir.page';
 
 //store access
-import StoreAccessAddPage from "./views/Users/StoreAccess/create";
+import StoreAccessAddPage from './views/Users/StoreAccess/create';
 
 //loyalty
-import LoyaltyPageList from "./views/Setting/loyalty";
-import LoyaltyPageCreate from "./views/Setting/loyalty/create";
-import RequestWithdrawPage from "./views/Finance/Withdraw/request.page";
-import CustomerListPage from "./views/Customer/list.page";
+import LoyaltyPageList from './views/Setting/loyalty';
+import LoyaltyPageCreate from './views/Setting/loyalty/create';
+import RequestWithdrawPage from './views/Finance/Withdraw/request.page';
+import CustomerListPage from './views/Customer/list.page';
 
 //profil
-import ProfilUser from "./views/Profile/User/Profil/index";
-import UbahSandiUser from "./views/Profile/User/ResetPassword/index";
-import ProfilMerchant from "./views/Profile/Merchant/Profil/index";
-import UbahSandiMerchant from "./views/Profile/Merchant/ResetPassword/index";
+import ProfilUser from './views/Profile/User/Profil/index';
+import UbahSandiUser from './views/Profile/User/ResetPassword/index';
+import ProfilMerchant from './views/Profile/Merchant/Profil/index';
+import UbahSandiMerchant from './views/Profile/Merchant/ResetPassword/index';
 
 //help
-import HelpPage from "./views/Help/index";
+import HelpPage from './views/Help/index';
 
 //Kasir
-import SesiKasirPage from "./views/Kasir/SesiKasir";
-import DetailOrder from "./views/Order/detail";
+import SesiKasirPage from './views/Kasir/SesiKasir';
+import DetailOrder from './views/Order/detail';
 
 //notifications
-import AllNotifications from "./views/Notifications";
+import AllNotifications from './views/Notifications';
 
 // const RouteGuard = (element, path) => {
 //   if (checkPermision()) {
@@ -119,18 +119,18 @@ import AllNotifications from "./views/Notifications";
 //   }
 // };
 
-import { useState, useEffect } from "react";
-import { fetchToken, onMessageListener } from "./firebase";
-import { toast } from "react-toastify";
-import useRedux from "src/redux/useRedux";
-import Sound from "src/assets/media/audio/notif.mp3";
-import { showDetailStore } from "src/redux/storelist";
-import { updateNotification } from "src/redux/notification/notification.reducer";
+import { useState, useEffect } from 'react';
+import { fetchToken, onMessageListener } from './firebase';
+import { toast } from 'react-toastify';
+import useRedux from 'src/redux/useRedux';
+import Sound from 'src/assets/media/audio/notif.mp3';
+import { showDetailStore } from 'src/redux/storelist';
+import { updateNotification } from 'src/redux/notification/notification.reducer';
 
 const App = () => {
   //using firebase
   const [show, setShow] = useState(false);
-  const [notification, setNotification] = useState({ title: "", body: "" });
+  const [notification, setNotification] = useState({ title: '', body: '' });
   const {
     thunkDispatch,
     storeState: {
@@ -143,10 +143,10 @@ const App = () => {
     await thunkDispatch(showDetailStore(id ? Number(id) : 0))
       .unwrap()
       .then((res: any) => {
-        if (res && res.status === "success") {
+        if (res && res.status === 'success') {
           let dataDetail = res.data.data;
-          sessionStorage.setItem("store_code", dataDetail.store_code);
-          fetchToken(dataDetail.store_code, "SUBSCRIBE");
+          sessionStorage.setItem('store_code', dataDetail.store_code);
+          fetchToken(dataDetail.store_code, 'SUBSCRIBE');
         }
       })
       .catch((error) => console.log(error));
@@ -154,21 +154,21 @@ const App = () => {
 
   useEffect(() => {
     //get data from session to unset topic
-    let store_code = sessionStorage.getItem("store_code");
+    let store_code = sessionStorage.getItem('store_code');
     //unsubscribe topic when stay at login page
-    if (store_code && location.pathname === "/login") {
-      fetchToken(store_code, "UNSUBSCRIBE");
+    if (store_code && location.pathname === '/login') {
+      fetchToken(store_code, 'UNSUBSCRIBE');
       sessionStorage.clear();
     }
 
-    if (Auth && Auth.data && Auth.data.user_type === "user_merchant") {
+    if (Auth && Auth.data && Auth.data.user_type === 'user_merchant') {
       if (
         AppOption &&
         AppOption.selected_store &&
         AppOption.selected_store.id
       ) {
         if (store_code) {
-          fetchToken(store_code, "UNSUBSCRIBE");
+          fetchToken(store_code, 'UNSUBSCRIBE');
         }
         //
         getDetailStore(AppOption.selected_store.id);
@@ -198,7 +198,7 @@ const App = () => {
         };
         thunkDispatch(updateNotification(prop));
       })
-      .catch((err) => console.log("failed: ", err));
+      .catch((err) => console.log('failed: ', err));
   });
 
   return (
@@ -331,7 +331,7 @@ const App = () => {
         element={<UpdatePickupPointPage />}
       />
       <Route path="/setting/appsetting" element={<AppSettingPage />} />
-      {/* <Route path="/setting/feesetting" element={<FeeSettingPage />} /> */}
+      <Route path="/setting/feesetting" element={<FeeSettingPage />} />
       {/* Customer */}
       <Route path="/customer/list" element={<CustomerListPage />} />
       {/* pup setup */}
