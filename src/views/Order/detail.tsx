@@ -7,9 +7,12 @@ import { Button } from 'src/components/styled/button.styled';
 import { Stack, Grid, IconButton } from '@mui/material';
 import useRedux from 'src/redux/useRedux';
 import { getDetailOrder, OrderDetailProps } from 'src/redux/order';
-import { formatCurrency } from 'src/helper/generalFunction';
 import PrintIcon from '@mui/icons-material/Print';
-import { titleCase } from 'src/helper/generalFunction';
+import {
+  titleCase,
+  formatNumber,
+  formatCurrency,
+} from 'src/helper/generalFunction';
 import Invoice from './invoice';
 import jsPDF from 'jspdf';
 import { renderToString } from 'react-dom/server';
@@ -195,10 +198,34 @@ const DetailOrder = () => {
             </div>
             <div>
               <NormalText fontSize={'11px'} margin="0 0 5px 0">
+                Metode Pembayaran
+              </NormalText>
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
+                {detail?.payment_method === 'virtual_account'
+                  ? 'Virtual Account'
+                  : detail?.payment_method === 'qr_code'
+                  ? 'QR Code'
+                  : detail?.payment_method === 'cash'
+                  ? 'Cash'
+                  : detail?.payment_method}
+              </NormalText>
+            </div>
+            <div>
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Sub Total
               </NormalText>
               <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {formatCurrency(Number(detail?.sub_total))}
+              </NormalText>
+            </div>
+            <div>
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
+                Loyalty Point
+              </NormalText>
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
+                {Number(detail?.loyalty_usage) > 0
+                  ? `-${formatNumber(Number(detail?.loyalty_usage))}`
+                  : formatNumber(Number(detail?.loyalty_usage))}
               </NormalText>
             </div>
             <div>
