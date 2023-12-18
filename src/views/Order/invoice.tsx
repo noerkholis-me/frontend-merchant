@@ -1,6 +1,6 @@
 import { format } from 'path';
 import './invoice.css';
-import { formatCurrency } from 'src/helper/generalFunction';
+import { formatCurrency, formatNumber } from 'src/helper/generalFunction';
 
 const data = {
   image_store_url:
@@ -103,6 +103,7 @@ type InvoiceData = {
   shipper_order_id: any;
   table?: any;
   pickup_point?: any;
+  loyalty_usage: string;
 };
 
 type OrderDetail = {
@@ -117,7 +118,7 @@ type OrderDetail = {
 type OrderDetailAddOn = {
   no_sku?: string;
   product_name: string;
-  product_Price: string;
+  product_price: string;
 };
 
 function Invoice(data: InvoiceData) {
@@ -228,7 +229,7 @@ function Invoice(data: InvoiceData) {
                           <div key={'addon_price' + i}>
                             <p className="text-small bold">Tambahan :</p>
                             <p className="text-small">
-                              - {formatCurrency(Number(addon.product_Price))}
+                              - {formatCurrency(Number(addon.product_price))}
                             </p>
                           </div>
                         ))
@@ -244,7 +245,7 @@ function Invoice(data: InvoiceData) {
                           <div key={'addon_price_total' + i}>
                             <p className="text-small bold">Tambahan :</p>
                             <p className="text-small">
-                              - {formatCurrency(Number(addon.product_Price))}
+                              - {formatCurrency(Number(addon.product_price))}
                             </p>
                           </div>
                         ))
@@ -259,6 +260,14 @@ function Invoice(data: InvoiceData) {
           <div className="info-container">
             <h6 className="subtitle">Sub total</h6>
             <p className="info">{formatCurrency(Number(data.sub_total))}</p>
+          </div>
+          <div className="info-container">
+            <h6 className="subtitle">Loyalty Point</h6>
+            <p className="info">
+              {Number(data.loyalty_usage) > 0
+                ? `-${formatNumber(Number(data.loyalty_usage))}`
+                : formatNumber(Number(data.loyalty_usage))}
+            </p>
           </div>
           <div className="info-container">
             <h6 className="subtitle">Pajak ({data.tax_percentage}%)</h6>
