@@ -45,7 +45,7 @@ const DetailStorePage = () => {
 
   React.useEffect(() => {
     detail?.product_stores?.map((url: any) => {
-      if (url && url.product_store_qr_code_alias) {
+      if (url && url.product_store_qr_code) {
         generateQR(url);
       }
     });
@@ -54,12 +54,12 @@ const DetailStorePage = () => {
   const generateQR = (data: any) => {
     if (data) {
       QRcode.toDataURL(
-        data?.product_store_qr_code_alias,
+        data?.product_store_qr_code,
         qrCodeOpts,
         function (err: any, url: any) {
           let dataUrl = {
             product_name: data.product_name,
-            product_store_qr_code_alias: url.replace(
+            product_store_qr_code: url.replace(
               /^data:image\/(png|jpg|jpeg);base64,/,
               ''
             ),
@@ -97,8 +97,8 @@ const DetailStorePage = () => {
     );
 
     dataQR.forEach((x) => {
-      if (x.product_store_qr_code_alias) {
-        img?.file(`${x.product_name}.jpg`, x.product_store_qr_code_alias, {
+      if (x.product_store_qr_code) {
+        img?.file(`${x.product_name}.jpg`, x.product_store_qr_code, {
           base64: true,
         });
       } else {
@@ -224,8 +224,8 @@ const DetailStorePage = () => {
                   <div id="qrcode">
                     <QRCode
                       value={
-                        detail && detail.store_qr_code_alias
-                          ? detail.store_qr_code_alias
+                        detail && detail.store_qr_code
+                          ? detail.store_qr_code
                           : ''
                       }
                       size={220}
@@ -261,11 +261,7 @@ const DetailStorePage = () => {
               isRequired
               readonly
               type="copyStoreUrl"
-              value={
-                detail && detail.store_qr_code_alias
-                  ? detail.store_qr_code_alias
-                  : ''
-              }
+              value={detail && detail.store_qr_code ? detail.store_qr_code : ''}
               copyUrl={copyURL}
             ></TextField>
           </Grid>
@@ -279,9 +275,7 @@ const DetailStorePage = () => {
             >
               <a
                 href={
-                  detail && detail.store_qr_code_alias
-                    ? detail.store_qr_code_alias
-                    : ''
+                  detail && detail.store_qr_code ? detail.store_qr_code : ''
                 }
                 target="_blank"
               >
@@ -289,7 +283,7 @@ const DetailStorePage = () => {
                   Buka QR Mobile
                 </Button>
               </a>
-              <a href={'https://sandbox-pos.stagingapps.net/login'} target="_blank">
+              <a href={'https://pos.sandbox.co.id/login'} target="_blank">
                 <Button width="180px" variant={'primary'}>
                   Buka Mini POS
                 </Button>
