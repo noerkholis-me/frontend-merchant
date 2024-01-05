@@ -154,6 +154,13 @@ const AssignStoreProduct = () => {
       sortable: true,
     },
     {
+      name: "Stok Produk",
+      cell: (row: any) => {
+        return row.stock ? row.stock : '-';
+      },
+      sortable: true,
+    },
+    {
       name: "Diskon",
       cell: (row: any) => {
         return (
