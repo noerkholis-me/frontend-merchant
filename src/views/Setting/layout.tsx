@@ -10,7 +10,7 @@ interface Props {
   onFirstClick?: () => void;
   onSecondClick?: () => void;
   onThirdClick?: () => void;
-  tabActive: 0 | 1 | 2;
+  tabActive: number;
   children: ReactNode;
 }
 
@@ -34,6 +34,11 @@ const UserGroups = ({ tabActive, children }: Props) => {
             Pengaturan Loyalti
           </Tab>
         )}
+        {checkPermission("Delivery Setting", "is_view") && (
+          <Tab value={3} onClick={() => navigate("/setting/deliverysetting")}>
+            Pengaturan Pengiriman
+          </Tab>
+        )}
       </TabsList>
       <TabPanel value={0}>
         <StyledBox>{tabActive === 0 && children}</StyledBox>
@@ -43,6 +48,9 @@ const UserGroups = ({ tabActive, children }: Props) => {
       </TabPanel> */}
       <TabPanel value={2}>
         <StyledBox>{tabActive === 2 && children}</StyledBox>
+      </TabPanel>
+      <TabPanel value={3}>
+        <StyledBox>{tabActive === 3 && children}</StyledBox>
       </TabPanel>
     </TabsUnstyled>
   );

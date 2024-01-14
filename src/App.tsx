@@ -95,6 +95,11 @@ import LoyaltyPageCreate from "./views/Setting/loyalty/create";
 import RequestWithdrawPage from "./views/Finance/Withdraw/request.page";
 import CustomerListPage from "./views/Customer/list.page";
 
+//delivery
+import DeliveryPageList from "./views/Setting/delivery";
+import DeliveryPageCreate from "./views/Setting/delivery/create";
+// import CustomerListPage from "./views/Customer/list.page";
+
 //profil
 import ProfilUser from "./views/Profile/User/Profil/index";
 import UbahSandiUser from "./views/Profile/User/ResetPassword/index";
@@ -383,6 +388,16 @@ const App = () => {
       <Route
         path="/setting/loyaltysetting/edit"
         element={<LoyaltyPageCreate />}
+      />
+      {/* delivery */}
+      <Route path="/setting/deliverysetting" element={<DeliveryPageList />} />
+      <Route
+        path="/setting/deliverysetting/create"
+        element={<DeliveryPageCreate />}
+      />
+      <Route
+        path="/setting/deliverysetting/edit"
+        element={<DeliveryPageCreate />}
       />
       {/* profil */}
       <Route path="/profile/user/profil" element={<ProfilUser />} />

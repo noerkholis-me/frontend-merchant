@@ -347,6 +347,7 @@ const features: MenuTypes[] = [
       "Fee Setting@is_view",
       "App Setting@is_view",
       "Loyalty Setting@is_view",
+      "Delivery Setting@is_view",
     ],
     icon: IcSetting,
     children: [
@@ -370,6 +371,13 @@ const features: MenuTypes[] = [
         path: "/setting/loyaltysetting",
         type: "item",
         permission: ["Loyalty Setting@is_view"],
+      },
+      {
+        id: "deliverysetting",
+        text: "Pengaturan Pengiriman",
+        path: "/setting/deliverysetting",
+        type: "item",
+        permission: ["Delivery Setting@is_view"],
       },
     ],
   },
