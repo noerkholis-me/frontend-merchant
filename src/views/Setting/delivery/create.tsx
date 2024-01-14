@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { Stack } from '../../../components/styled/layout.styled';
-import { useNavigate, useLocation } from 'react-router-dom';
-import MerchantLayout from 'src/components/Layouts/MerchantLayout';
-import styles from './styles';
+import React, { useState, useEffect } from "react";
+import { Stack } from "../../../components/styled/layout.styled";
+import { useNavigate, useLocation } from "react-router-dom";
+import MerchantLayout from "src/components/Layouts/MerchantLayout";
+import styles from "./styles";
 import {
   Box,
   Button as ButtonMUI,
@@ -12,17 +12,24 @@ import {
   MenuItem,
   TextField as TextFieldMUI,
   Autocomplete,
-} from '@mui/material';
-import CurrencyFormat from 'react-currency-format';
-import { NormalText } from 'src/components/styled/text.styled';
-import TextField from 'src/components/Inputs/TextField';
-import { createBrand, editLoyalty } from 'src/redux/loyaltySettings';
-import useRedux from 'src/redux/useRedux';
-import PopUp from 'src/components/Modal/modal';
+  Switch,
+} from "@mui/material";
+import CurrencyFormat from "react-currency-format";
+import { NormalText } from "src/components/styled/text.styled";
+import TextField from "src/components/Inputs/TextField";
+
+import {
+  editDelivery,
+  createDeliverySetting,
+} from "src/redux/deliverySettings";
+import useRedux from "src/redux/useRedux";
+import PopUp from "src/components/Modal/modal";
 import {
   getSubSubCategory,
   SubCategoryData,
-} from 'src/redux/subCategoryLevel3';
+} from "src/redux/subCategoryLevel3";
+import { getAllStore, ListStoreData } from "src/redux/storelist";
+import Dropdown, { OptionProps } from "src/components/Inputs/Dropdown";
 
 interface RouteState {
   data: any;
@@ -31,12 +38,12 @@ interface RouteState {
 
 let valueType = [
   {
-    value: 'Percentage',
-    name: 'Percentage',
+    value: "tarif_km",
+    name: "Tarif per KM",
   },
   {
-    value: 'Normal',
-    name: 'Normal',
+    value: "tarif_flat",
+    name: "Tarif Flat",
   },
 ];
 
@@ -45,131 +52,124 @@ const AddBrandPage = () => {
   const location = useLocation();
   let { data, statusUrl } = location.state as RouteState;
   const [openModal, setOpenModal] = useState(false);
-  const [statusModal, setStatusModal] = useState('');
+  const [statusModal, setStatusModal] = useState("");
   const [dataAdd, setDataAdd] = useState({
-    usage_type: statusUrl === 'edit' ? data?.usage_type : '',
-    loyalty_usage_value: statusUrl === 'edit' ? data?.loyalty_usage_value : 0,
-    max_loyalty_usage_value:
-      statusUrl === 'edit' ? data?.max_loyalty_usage_value : 0,
-    cashback_type: statusUrl === 'edit' ? data?.cashback_type : '',
-    cashback_value: statusUrl === 'edit' ? data?.cashback_value : 0,
-    max_cashback_value: statusUrl === 'edit' ? data?.max_cashback_value : 0,
-    sub_category_id: statusUrl === 'edit' ? data?.subs_category_id : 0,
+    store_id: statusUrl === "edit" ? data?.store.id : 0,
+    calculate_method: statusUrl === "edit" ? data?.calculateMethod : 0,
+    max_range_delivery: statusUrl === "edit" ? data?.maxRangeDelivery : 0,
+    km_price_value: statusUrl === "edit" ? data?.kmPriceValue : 0,
+    deliver_fee: statusUrl === "edit" ? data?.deliverFee : 0,
+    enable_flat_price: statusUrl === "edit" ? data?.enableFlatPrice : false,
+    flat_price_value: statusUrl === "edit" ? data?.flatPriceValue : false,
+    max_range_flat_price:
+      statusUrl === "edit" ? data?.maxRangeFlatPrice : false,
   });
   const [loading, setLoading] = useState(true);
   const [errorValidasi, setErrorValidasi] = useState({
-    usage_type: '',
-    loyalty_usage_value: '',
-    max_loyalty_usage_value: '',
-    cashback_type: '',
-    cashback_value: '',
-    max_cashback_value: '',
-    sub_category_id: '',
+    store_id: "",
+    max_range_delivery: "",
+    calculate_method: "",
+    km_price_value: "",
+    deliver_fee: "",
+    enable_flat_price: false,
+    flat_price_value: "",
+    max_range_flat_price: "",
   });
-  const [sub, setSub] = useState<SubCategoryData[]>([]);
+  const [store, setStore] = useState<ListStoreData[]>([]);
 
-  useEffect(() => {
-    let dataGet = {
-      offset: 0,
-      limit: 1000,
-      filter: '',
-    };
-    thunkDispatch(getSubSubCategory(dataGet))
+  React.useEffect(() => {
+    thunkDispatch(getAllStore({ offset: 0, limit: 0 }))
       .unwrap()
       .then((res) => {
-        if (res && res.status == 'success') {
-          setLoading(false);
-          if (res.data.data && res.data.data.length !== 0) {
-            setSub(res.data.data);
-            if (statusUrl === 'edit' && data.subs_category_id) {
-              let findIndex = res.data.data.findIndex(
-                (element) => element.id == data.subs_category_id,
-              );
-              if (findIndex !== -1) {
-                setDataAdd({
-                  ...dataAdd,
-                  sub_category_id: res.data.data[findIndex],
-                });
-              }
-            }
-          }
+        if (res && res.status === "success") {
+          setStore(res.data.data);
         }
-      })
-      .catch((err) => {
-        setLoading(false);
-        console.error(err);
       });
-    setLoading(false);
   }, []);
 
   const {
     thunkDispatch,
-    storeState: { Auth, LoyaltySetting },
+    storeState: { Auth, DeliverySetting },
   } = useRedux();
 
-  const handleAddNewBrand = () => {
-    let dataObject = {
-      data: {
-        usage_type: dataAdd.usage_type,
-        loyalty_usage_value: dataAdd.loyalty_usage_value,
-        max_loyalty_usage_value: dataAdd.max_loyalty_usage_value,
-        cashback_type: dataAdd.cashback_type,
-        cashback_value: dataAdd.cashback_value,
-        max_cashback_value: dataAdd.max_cashback_value,
-      },
-      sub_category_id: dataAdd.sub_category_id.id,
+  const handleCreateDelivery = () => {
+    const params = {
+      store_id: dataAdd.store_id,
+      calculate_method: dataAdd.calculate_method,
+      max_range_delivery: dataAdd.max_range_delivery * 1,
+      km_price_value:
+        dataAdd.calculate_method === "tarif_km"
+          ? dataAdd.km_price_value * 1
+          : 0,
+      deliver_fee:
+        dataAdd.calculate_method === "tarif_flat" ? dataAdd.deliver_fee * 1 : 0,
+      enable_flat_price: dataAdd.enable_flat_price,
+      flat_price_value: dataAdd.enable_flat_price
+        ? dataAdd.flat_price_value * 1
+        : 0,
+      max_range_flat_price: dataAdd.enable_flat_price
+        ? dataAdd.max_range_flat_price * 1
+        : 0,
     };
-    thunkDispatch(createBrand(dataObject))
+
+    // return console.log(params);
+    thunkDispatch(createDeliverySetting(params))
       .unwrap()
       .then((res) => {
-        if (res && res.status == 'success') {
+        if (res && res.status == "success") {
           setLoading(false);
           setOpenModal(true);
-          setStatusModal('success');
+          setStatusModal("success");
         } else {
           setLoading(false);
           setOpenModal(true);
-          setStatusModal('failed');
+          setStatusModal("failed");
         }
       })
       .catch((err) => {
         setLoading(false);
-        setStatusModal('failed');
+        setStatusModal("failed");
         setOpenModal(true);
         console.error(err);
       });
     setLoading(false);
   };
 
-  const handleEditBrand = () => {
+  const handleEditDelivery = () => {
     let dataObject = {
-      data: {
-        usage_type: dataAdd.usage_type,
-        loyalty_usage_value: dataAdd.loyalty_usage_value,
-        max_loyalty_usage_value: dataAdd.max_loyalty_usage_value,
-        cashback_type: dataAdd.cashback_type,
-        cashback_value: dataAdd.cashback_value,
-        max_cashback_value: dataAdd.max_cashback_value,
-      },
-      sub_category_id: dataAdd.sub_category_id.id,
-      id: data?.id ?? '',
+      store_id: dataAdd.store_id,
+      calculate_method: dataAdd.calculate_method,
+      max_range_delivery: dataAdd.max_range_delivery * 1,
+      km_price_value:
+        dataAdd.calculate_method === "tarif_km"
+          ? dataAdd.km_price_value * 1
+          : 0,
+      deliver_fee:
+        dataAdd.calculate_method === "tarif_flat" ? dataAdd.deliver_fee * 1 : 0,
+      enable_flat_price: dataAdd.enable_flat_price,
+      flat_price_value: dataAdd.enable_flat_price
+        ? dataAdd.flat_price_value * 1
+        : 0,
+      max_range_flat_price: dataAdd.enable_flat_price
+        ? dataAdd.max_range_flat_price * 1
+        : 0,
     };
-    thunkDispatch(editLoyalty(dataObject))
+    thunkDispatch(editDelivery(dataObject))
       .unwrap()
       .then((res) => {
-        if (res && res.status == 'success') {
+        if (res && res.status == "success") {
           setLoading(false);
           setOpenModal(true);
-          setStatusModal('success');
+          setStatusModal("success");
         } else {
           setLoading(false);
           setOpenModal(true);
-          setStatusModal('failed');
+          setStatusModal("failed");
         }
       })
       .catch((err) => {
         setLoading(false);
-        setStatusModal('failed');
+        setStatusModal("failed");
         setOpenModal(true);
         console.error(err);
       });
@@ -178,41 +178,51 @@ const AddBrandPage = () => {
 
   const handleValidate = () => {
     if (
-      !dataAdd.cashback_type ||
-      !dataAdd.cashback_value ||
-      !dataAdd.max_cashback_value ||
-      !dataAdd.sub_category_id ||
-      dataAdd.cashback_type === 'Percentage' && dataAdd.cashback_value > 100
+      !dataAdd.store_id ||
+      !dataAdd.max_range_delivery ||
+      !dataAdd.calculate_method ||
+      (!dataAdd.km_price_value && !dataAdd.deliver_fee) ||
+      (dataAdd.enable_flat_price && !dataAdd.flat_price_value) ||
+      (dataAdd.enable_flat_price && !dataAdd.max_range_flat_price)
     ) {
       setErrorValidasi({
         ...errorValidasi,
-        cashback_type: !dataAdd.cashback_type
-          ? 'Tipe Cashback Wajib Diisi'
-          : '',
-        cashback_value: !dataAdd.cashback_value
-          ? 'Nilai Cashback Wajib Diisi'
-          : dataAdd.cashback_type === 'Percentage' && dataAdd.cashback_value > 100
-            ? 'Tipe cashback persentase tidak boleh melebihi 100'
-            : '',
-        max_cashback_value: !dataAdd.max_cashback_value
-          ? 'Maks Nilai Cashback Wajib Diisi'
-          : '',
-        sub_category_id: !dataAdd.sub_category_id
-          ? 'Nama Sub Kategori Wajib Diisi'
-          : '',
+        store_id: !dataAdd.store_id ? "Toko Wajib Diisi" : "",
+        calculate_method: !dataAdd.calculate_method
+          ? "Metode perhitungan wajib diisi"
+          : "",
+        max_range_delivery: !dataAdd.max_range_delivery
+          ? "Jangkauan maksimal wajib diisi"
+          : "",
+        km_price_value:
+          !dataAdd.km_price_value || dataAdd.deliver_fee
+            ? "Tarif per KM wajib diisi"
+            : "",
+        deliver_fee:
+          !dataAdd.km_price_value || !dataAdd.deliver_fee
+            ? "Tarif wajib diisi"
+            : "",
+        flat_price_value:
+          dataAdd.enable_flat_price && !dataAdd.flat_price_value
+            ? "Tarif dasar flat wajib diisi"
+            : "",
+        max_range_flat_price:
+          dataAdd.enable_flat_price && !dataAdd.max_range_flat_price
+            ? "Jangkauan tarif dasar wajib diisi"
+            : "",
       });
     } else {
       setErrorValidasi({
         ...errorValidasi,
-        usage_type: '',
-        loyalty_usage_value: '',
-        max_loyalty_usage_value: '',
-        cashback_type: '',
-        cashback_value: '',
-        max_cashback_value: '',
-        sub_category_id: '',
+        store_id: "",
+        calculate_method: "",
+        max_range_delivery: "",
+        km_price_value: "",
+        deliver_fee: "",
+        flat_price_value: "",
+        max_range_flat_price: "",
       });
-      statusUrl === 'edit' ? handleEditBrand() : handleAddNewBrand();
+      statusUrl === "edit" ? handleEditDelivery() : handleCreateDelivery();
     }
   };
 
@@ -221,39 +231,41 @@ const AddBrandPage = () => {
       <PopUp open={openModal} handleClose={() => setOpenModal(!openModal)}>
         <NormalText
           textAlign="center"
-          fontWeight={'bold'}
-          fontSize={'20px'}
-          margin={'0 0 20px 0'}
+          fontWeight={"bold"}
+          fontSize={"20px"}
+          margin={"0 0 20px 0"}
         >
-          {statusModal === 'success' ? 'Sukses' : 'Gagal'}
+          {statusModal === "success" ? "Sukses" : "Gagal"}
         </NormalText>
-        <NormalText textAlign="center" fontSize={'14px'} margin={'0 0 20px 0'}>
-          {statusModal === 'success' ? (
-            statusUrl === 'edit' ? (
-              <span>Berhasil mengupdate data loyalti</span>
+        <NormalText textAlign="center" fontSize={"14px"} margin={"0 0 20px 0"}>
+          {statusModal === "success" ? (
+            statusUrl === "edit" ? (
+              <span>Berhasil mengupdate data pengiriman</span>
             ) : (
               <span>
-                Berhasil menambahkan <br /> loyalti baru
+                Berhasil menambahkan <br /> pengiriman baru
               </span>
             )
-          ) : LoyaltySetting?.error?.response?.data?.message ? (
-            <span>{LoyaltySetting.error.response.data.message}</span>
-          ) : statusUrl === 'edit' ? (
+          ) : DeliverySetting?.error?.response?.data?.message ? (
+            <span>{DeliverySetting.error.response.data.message}</span>
+          ) : statusUrl === "edit" ? (
             <span>
-              Gagal mengupate loyalti, <br /> silahkan periksa kembali data anda
+              Gagal mengupate pengiriman, <br /> silahkan periksa kembali data
+              anda
             </span>
           ) : (
             <span>
-              Gagal menambah loyalti, <br /> silahkan periksa kembali data anda
+              Gagal menambah pengiriman, <br /> silahkan periksa kembali data
+              anda
             </span>
           )}
         </NormalText>
-        <Box textAlign={'center'} margin={'20px 0 0 0 '}>
+        <Box textAlign={"center"} margin={"20px 0 0 0 "}>
           <ButtonMUI
             variant="contained"
             onClick={() =>
-              statusModal === 'success'
-                ? navigate('/setting/loyaltysetting')
+              statusModal === "success"
+                ? navigate("/setting/deliverysetting")
                 : setOpenModal(!openModal)
             }
             sx={{ width: 100, height: 40, marginRight: 3 }}
@@ -267,67 +279,73 @@ const AddBrandPage = () => {
         <Box sx={styles.boxStyled}>
           <NormalText
             textAlign="start"
-            fontWeight={'bold'}
-            fontSize={'18px'}
-            margin={'0 0 20px 0'}
+            fontWeight={"bold"}
+            fontSize={"18px"}
+            margin={"0 0 20px 0"}
           >
-            {statusUrl === 'edit' ? 'Edit Loyalti' : 'Tambah Loyalti'}
+            {statusUrl === "edit" ? "Edit Pengiriman" : "Tambah Pengiriman"}
           </NormalText>
           <form>
+            <Dropdown
+              value={dataAdd.store_id}
+              onChange={(e: any) => {
+                setDataAdd({ ...dataAdd, store_id: e });
+              }}
+              label="Pilih Toko"
+              isRequired
+              options={
+                store
+                  ? store.map((item) => {
+                      return {
+                        label: item.store_name,
+                        value: item.id,
+                      } as OptionProps;
+                    })
+                  : []
+              }
+            />
+            <FormHelperText style={{ color: "#f12147" }}>
+              {errorValidasi.store_id}
+            </FormHelperText>
             <NormalText
               textAlign="left"
-              margin={'20px 0 5px 0'}
-              fontSize={'14px'}
+              fontWeight="bold"
+              margin={"20px 0 20px 0"}
+              fontSize={"14px"}
             >
-              Nama Sub Kategori *
+              Pengaturan Pengiriman
             </NormalText>
-            <Autocomplete
-              id="combo-box-demo"
-              options={sub}
-              getOptionLabel={(option) => option.subscategory_name || ''}
-              onChange={(event: any, value: any) =>
+            <NormalText fontSize={"12px"}>Jangkauan Maksimal *</NormalText>
+            <TextField
+              type="number"
+              value={dataAdd.max_range_delivery}
+              onChange={(e: any) => {
                 setDataAdd({
                   ...dataAdd,
-                  sub_category_id: value,
-                })
-              }
-              value={dataAdd.sub_category_id}
-              sx={{ width: '100%' }}
-              renderInput={(params) => (
-                <TextFieldMUI
-                  {...params}
-                  style={{ fontSize: 14 }}
-                  size="small"
-                  placeholder="Masukkan sub kategori anda anda"
-                  value={dataAdd.sub_category_id}
-                />
-              )}
+                  max_range_delivery: e.target.value,
+                });
+              }}
             />
-            <FormHelperText style={{ color: '#f12147' }}>
-              {errorValidasi.sub_category_id}
-            </FormHelperText>
-            {/* <NormalText
-              textAlign="start"
-              fontWeight={"bold"}
-              fontSize={"14px"}
-              margin={"20px 0 20px 0"}
-            >
-              Pengaturan Pemakaian
-            </NormalText> */}
-            {/* <NormalText
-              textAlign="start"
-              fontSize={"16px"}
-              margin={"0 20px 20px 0"}
-            >
-              Tipe Pemakaian
+            {errorValidasi.max_range_delivery ? (
+              <NormalText fontSize={"12px"} color={"#f12147"}>
+                {errorValidasi.max_range_delivery}
+              </NormalText>
+            ) : (
+              <FormHelperText style={{ color: "#656464" }}>
+                Maksimum jangkauan yang bisa ditempuh dari toko dalam satuan
+                kilometer
+              </FormHelperText>
+            )}
+            <NormalText fontSize={"12px"} margin="8px 0px 0px 0px ">
+              Metode Perhitungan *
             </NormalText>
             <FormControl sx={{ minWidth: "100%" }}>
               <Select
-                value={dataAdd.usage_type}
+                value={dataAdd.calculate_method}
                 onChange={(e) =>
                   setDataAdd({
                     ...dataAdd,
-                    usage_type: e.target.value,
+                    calculate_method: e.target.value,
                   })
                 }
                 displayEmpty
@@ -335,120 +353,157 @@ const AddBrandPage = () => {
                 sx={{ height: 40 }}
               >
                 <MenuItem value="">
-                  <em>Tipe Pemakaian</em>
+                  <em>Pilih Metode Perhitungan</em>
                 </MenuItem>
                 {valueType.map((value, index) => {
                   return <MenuItem value={value.value}>{value.name}</MenuItem>;
                 })}
               </Select>
             </FormControl>
-            <FormHelperText style={{ color: "#f12147" }}>
-              {errorValidasi.usage_type}
-            </FormHelperText>
-            <TextField
-              type={"number"}
-              label={"Nilai Pemakaian"}
-              isRequired
-              placeholder="Masukan nilai pemakaian anda"
-              value={dataAdd.loyalty_usage_value}
-              onChange={(event: any) =>
-                setDataAdd({
-                  ...dataAdd,
-                  loyalty_usage_value: event.target.value,
-                })
-              }
-              validationType={errorValidasi.loyalty_usage_value ? "ERROR" : ""}
-              validationText={errorValidasi.loyalty_usage_value}
-            />
-            <TextField
-              type={"number"}
-              label={"Maksimal Nilai Pemakaian"}
-              isRequired
-              placeholder="Masukan maksimal nilai pemakaian anda"
-              value={dataAdd.max_loyalty_usage_value}
-              onChange={(event: any) =>
-                setDataAdd({
-                  ...dataAdd,
-                  max_loyalty_usage_value: event.target.value,
-                })
-              }
-              validationType={
-                errorValidasi.max_loyalty_usage_value ? "ERROR" : ""
-              }
-              validationText={errorValidasi.max_loyalty_usage_value}
-            /> */}
-            <NormalText
-              textAlign="left"
-              fontWeight="bold"
-              margin={'20px 0 20px 0'}
-              fontSize={'14px'}
-            >
-              Pengaturan Cashback
+            {errorValidasi.calculate_method ? (
+              <NormalText fontSize={"12px"} color={"#f12147"}>
+                {errorValidasi.calculate_method}
+              </NormalText>
+            ) : (
+              <FormHelperText style={{ color: "#656464" }}>
+                Pilih metode perhitungan tarif sesuai dengan kebutuhan
+              </FormHelperText>
+            )}
+
+            <NormalText fontSize={"12px"} margin="8px 0px 0px 0px ">
+              {`Tarif ${
+                dataAdd.calculate_method === "tarif_km"
+                  ? "per KM (Rp)"
+                  : dataAdd.calculate_method === "tarif_flat"
+                  ? "Flat (Rp)"
+                  : "(Rp)"
+              } *`}{" "}
             </NormalText>
-            <NormalText fontSize={"12px"}>Nilai Cashback *</NormalText>
-            <FormControl sx={{ minWidth: '100%' }}>
-              <Select
-                value={dataAdd.cashback_type}
-                onChange={(e) =>
+            <TextField
+              type="number"
+              value={
+                dataAdd.calculate_method === "tarif_km"
+                  ? dataAdd.km_price_value
+                  : dataAdd.calculate_method === "tarif_flat"
+                  ? dataAdd.deliver_fee
+                  : 0
+              }
+              onChange={(e: any) => {
+                if (dataAdd.calculate_method === "tarif_km") {
                   setDataAdd({
                     ...dataAdd,
-                    cashback_type: e.target.value,
-                  })
+                    km_price_value: e.target.value,
+                  });
                 }
-                displayEmpty
-                inputProps={{ 'aria-label': 'Without label' }}
-                sx={{ height: 40 }}
-              >
-                <MenuItem value="">
-                  <em>Tipe Cashback</em>
-                </MenuItem>
-                {valueType.map((value, index) => {
-                  return <MenuItem value={value.value}>{value.name}</MenuItem>;
-                })}
-              </Select>
-            </FormControl>
-            <FormHelperText style={{ color: '#f12147' }}>
-              {errorValidasi.cashback_type}
-            </FormHelperText>
-            <NormalText fontSize={"12px"}>Nilai Cashback *</NormalText>
-            <CurrencyFormat
-              customInput={TextField}
-              thousandSeparator={true}
-              value={dataAdd.cashback_value}
-              onValueChange={(e: any) => {
-                setDataAdd({
-                  ...dataAdd,
-                  cashback_value: e.value,
-                })
+                if (dataAdd.calculate_method === "tarif_flat") {
+                  setDataAdd({
+                    ...dataAdd,
+                    deliver_fee: e.target.value,
+                  });
+                }
               }}
+              disabled={
+                dataAdd.calculate_method === "tarif_km"
+                  ? false
+                  : dataAdd.calculate_method === "tarif_flat"
+                  ? false
+                  : true
+              }
             />
-            {errorValidasi.cashback_value && (
+            {dataAdd.calculate_method !== "tarif_km" &&
+            errorValidasi.km_price_value ? (
               <NormalText fontSize={"12px"} color={"#f12147"}>
-                {errorValidasi.cashback_value}
+                {errorValidasi.calculate_method}
               </NormalText>
-            )}
-            <NormalText fontSize={"12px"}>Maksimal Nilai Cashback *</NormalText>
-            <CurrencyFormat
-              customInput={TextField}
-              thousandSeparator={true}
-              value={dataAdd.max_cashback_value ?? ''}
-              min={0}
-              onValueChange={(e: any) => {
-                setDataAdd({
-                  ...dataAdd,
-                  max_cashback_value: e.value,
-                })
-              }}
-            />
-            {errorValidasi.max_cashback_value && (
+            ) : dataAdd.calculate_method !== "tarif_km" &&
+              errorValidasi.deliver_fee ? (
               <NormalText fontSize={"12px"} color={"#f12147"}>
-                {errorValidasi.max_cashback_value}
+                {errorValidasi.calculate_method}
               </NormalText>
+            ) : (
+              <FormHelperText style={{ color: "#656464" }}>
+                {dataAdd.calculate_method !== "tarif_km"
+                  ? "Masukkan tarif ongkos kirim per KM (kilometer). Cukup angka, tanpa simbol mata uang atau titik."
+                  : dataAdd.calculate_method !== "tarif_flat"
+                  ? "Masukkan tarif ongkos kirim flat. Cukup angka, tanpa simbol mata uang atau titik."
+                  : ""}
+              </FormHelperText>
             )}
-            <Box textAlign={'start'} margin={'20px 0 0 0 '}>
+            <div
+              style={{ display: "flex", marginTop: 12, alignItems: "center" }}
+            >
+              <NormalText fontSize={"14px"} fontWeight="600">
+                Aktifkan Tarif Dasar
+              </NormalText>
+              <Switch
+                style={{}}
+                checked={dataAdd.enable_flat_price}
+                onChange={() => {
+                  setDataAdd({
+                    ...dataAdd,
+                    enable_flat_price: !dataAdd.enable_flat_price,
+                  });
+                }}
+              />
+            </div>
+            {dataAdd.enable_flat_price ? (
+              <>
+                <NormalText fontSize={"12px"} margin="8px 0px 0px 0px ">
+                  Tarif Dasar Flat (Rp) *
+                </NormalText>
+                <TextField
+                  type="number"
+                  value={dataAdd.flat_price_value}
+                  onChange={(e: any) => {
+                    setDataAdd({
+                      ...dataAdd,
+                      flat_price_value: e.target.value,
+                    });
+                  }}
+                />
+                {errorValidasi.flat_price_value ? (
+                  <NormalText fontSize={"12px"} color={"#f12147"}>
+                    {errorValidasi.flat_price_value}
+                  </NormalText>
+                ) : (
+                  <FormHelperText style={{ color: "#656464" }}>
+                    Masukkan tarif dasar dengan perhitungan flat hingga
+                    jangkauan __ KM. Isi dengan angka 0 jika anda ingin
+                    menerapkan free ongkir untuk __ KM pertama. Jangkauan bisa
+                    diatur pada kolom selanjutnya.
+                  </FormHelperText>
+                )}
+                <NormalText fontSize={"12px"} margin="8px 0px 0px 0px ">
+                  Jangkauan Tarif Dasar *
+                </NormalText>
+                <TextField
+                  type="number"
+                  value={dataAdd.max_range_flat_price}
+                  onChange={(e: any) => {
+                    setDataAdd({
+                      ...dataAdd,
+                      max_range_flat_price: e.target.value,
+                    });
+                  }}
+                />
+                {errorValidasi.max_range_flat_price ? (
+                  <NormalText fontSize={"12px"} color={"#f12147"}>
+                    {errorValidasi.max_range_flat_price}
+                  </NormalText>
+                ) : (
+                  <FormHelperText style={{ color: "#656464" }}>
+                    Maksimum jangkauan untuk penerapan perhitungan tarif dasar
+                    dalam satuan kilometer.
+                  </FormHelperText>
+                )}
+              </>
+            ) : (
+              <></>
+            )}
+            <Box textAlign={"start"} margin={"20px 0 0 0 "}>
               <ButtonMUI
                 variant="contained"
-                onClick={() => navigate('/setting/loyaltysetting')}
+                onClick={() => navigate("/setting/deliverysetting")}
                 sx={{ width: 100, height: 40, marginRight: 3 }}
                 color="error"
               >

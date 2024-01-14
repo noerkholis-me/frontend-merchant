@@ -4,10 +4,10 @@ import MerchantLayout from 'src/components/Layouts/MerchantLayout';
 import UserGroups from '../layout';
 import useRedux from 'src/redux/useRedux';
 import {
-  getLoyaltySetting,
-  LoyaltyData,
-  deleteLoyalty,
-} from 'src/redux/loyaltySettings';
+  getDeliverySetting,
+  DeliveryData,
+  deleteDelivery,
+} from 'src/redux/deliverySettings';
 import PopUp from 'src/components/Modal/modal';
 import { NormalText } from 'src/components/styled/text.styled';
 import Confirmation from 'src/components/Modal/confirmation';
@@ -25,17 +25,17 @@ const DeliveryPage = () => {
   const [filter, setFilter] = useState('');
   const [loading, setLoading] = useState(false);
   const [totalData, setTotalData] = useState(0);
-  const [data, setData] = useState<LoyaltyData[]>();
+  const [data, setData] = useState<DeliveryData[]>();
   const [changeStatus, setChangeStatus] = useState(false);
 
   const columns = [
     {
-      name: 'Sub Category',
+      name: 'Nama Toko',
       selector: (row: any) => {
         return (
           <div>
             <NormalText fontSize={'12px'} margin={'0px 0px 0px 0px'}>
-              {row.subs_category_name}
+              {row.store.storeName ? row.store.storeName : '-'}
             </NormalText>
           </div>
         );
@@ -43,53 +43,12 @@ const DeliveryPage = () => {
       sortable: true,
       center: true,
     },
-    // {
-    //   name: "Tipe Pemakaian",
-    //   selector: (row: any) => {
-    //     return (
-    //       <div>
-    //         <NormalText margin={"0px 0px 15px 0px"} fontSize={"12px"}>
-    //           {row.usage_type}
-    //         </NormalText>
-    //       </div>
-    //     );
-    //   },
-    //   sortable: true,
-    //   center: true,
-    // },
-    // {
-    //   name: "Nilai Pemakaian Loyalti",
-    //   selector: (row: any) => {
-    //     return (
-    //       <div style={{ paddingTop: 10, paddingBottom: 10, height: "100%" }}>
-    //         <NormalText fontSize={"12px"} margin={"0px 0px 0px 0px"}>
-    //           {row.loyalty_usage_value}
-    //         </NormalText>
-    //       </div>
-    //     );
-    //   },
-    //   sortable: true,
-    //   center: true,
-    // },
-    // {
-    //   name: "Maks. Nilai Loyalti",
-    //   selector: (row: any) => {
-    //     return (
-    //       <NormalText margin={"0px 0px 0px 0px"} fontSize={"12px"}>
-    //         {row.max_loyalty_usage_value}
-    //       </NormalText>
-    //     );
-    //   },
-    //   sortable: true,
-    //   center: true,
-    // },
-
     {
-      name: 'Tipe Cashback',
+      name: 'Max. Jangkauan',
       selector: (row: any) => {
         return (
           <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
-            {row.cashback_type}
+            {row.maxRangeDelivery ? `${row.maxRangeDelivery} KM` : ''}
           </NormalText>
         );
       },
@@ -97,14 +56,12 @@ const DeliveryPage = () => {
       center: true,
     },
     {
-      name: 'Nilai Cashback',
+      name: 'Metode Perhitungan',
 
       selector: (row: any) => {
         return (
           <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
-            {row.cashback_type === 'Percentage'
-              ? Number(row.cashback_value) + '%'
-              : formatCurrency(Number(row.cashback_value))}
+            {row.calculateMethod === 'tarif_km' ? `Tarif Per KM` : row.calculateMethod === 'tarif_flat' ? 'Tarif Flat' : ''}
           </NormalText>
         );
       },
@@ -112,11 +69,35 @@ const DeliveryPage = () => {
       center: true,
     },
     {
-      name: 'Maks.Nilai Cashback',
+      name: 'Ongkos Kirim',
       selector: (row: any) => {
         return (
           <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
-            {formatCurrency(Number(row.max_cashback_value))}
+           {row.calculateMethod === 'tarif_km' ? `${formatCurrency(row.kmPriceValue)} (Per KM)` : row.calculateMethod === 'tarif_flat' ? `${formatCurrency(row.deliverFee)} (Flat)` : '' }
+          </NormalText>
+        );
+      },
+      sortable: true,
+      center: true,
+    },
+    {
+      name: 'Tarif Dasar',
+      selector: (row: any) => {
+        return (
+          <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
+            {row.enableFlatPrice ? `${formatCurrency(row.flatPriceValue)}` : '-' }
+          </NormalText>
+        );
+      },
+      sortable: true,
+      center: true,
+    },
+    {
+      name: 'Jangkauan Tarif Dasar',
+      selector: (row: any) => {
+        return (
+          <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
+           {row.maxRangeFlatPrice ? `${row.maxRangeFlatPrice} KM` : '-'}
           </NormalText>
         );
       },
@@ -172,7 +153,7 @@ const DeliveryPage = () => {
   const [orderNo, setOrderNo] = useState('');
   const {
     thunkDispatch,
-    storeState: { Auth, AppSetting, LoyaltySetting },
+    storeState: { Auth, AppSetting, DeliverySetting },
   } = useRedux();
 
   const getAll = () => {
@@ -181,7 +162,7 @@ const DeliveryPage = () => {
       limit: limit,
       filter: filter,
     };
-    thunkDispatch(getLoyaltySetting(dataObject))
+    thunkDispatch(getDeliverySetting(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == 'success') {
@@ -205,11 +186,11 @@ const DeliveryPage = () => {
     getAll();
   }, []);
 
-  const deletLoyalty = (idLoyalty: any) => {
+  const deletDelivery = (idDelivery: any) => {
     let dataObject = {
-      id: idLoyalty ?? '',
+      id: idDelivery ?? '',
     };
-    thunkDispatch(deleteLoyalty(dataObject))
+    thunkDispatch(deleteDelivery(dataObject))
       .unwrap()
       .then((res) => {
         if (res && res.status == 'success') {
@@ -236,7 +217,7 @@ const DeliveryPage = () => {
   return (
     <MerchantLayout>
       <UserGroups tabActive={3}>
-        <ConfirmationModal open={deleteModal} title={'Konfirmasi'} description={'Apakah anda yakin akan menghapus data'} handleConfirm={() => deletLoyalty(deleteId)} handleClose={() => setDeleteModal(false)} />
+        <ConfirmationModal open={deleteModal} title={'Konfirmasi'} description={'Apakah anda yakin akan menghapus data'} handleConfirm={() => deletDelivery(deleteId)} handleClose={() => setDeleteModal(false)} />
         <PopUp open={openModal} handleClose={() => setOpenModal(false)}>
           <NormalText
             textAlign="center"
@@ -253,8 +234,8 @@ const DeliveryPage = () => {
           >
             {statusModal === 'success' ? (
               <span>Berhasil menghapus data loyalti</span>
-            ) : LoyaltySetting?.error?.response?.data?.message ? (
-              <span>{LoyaltySetting.error.response.data.message}</span>
+            ) : DeliverySetting?.error?.response?.data?.message ? (
+              <span>{DeliverySetting.error.response.data.message}</span>
             ) : (
               <span>
                 Gagal menghapus loyalti, <br /> silahkan periksa kembali data
@@ -286,7 +267,7 @@ const DeliveryPage = () => {
           addButton={
             checkPermission('Delivery Setting', 'is_add') ? true : false
           }
-          titleAdd="Tambah Loyalti"
+          titleAdd="Tambah Pengiriman"
           onChangeSearch={(e) => setFilter(e.target.value)}
           valueSearch={filter}
           progressPending={loading}
