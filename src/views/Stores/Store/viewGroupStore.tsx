@@ -238,7 +238,7 @@ const GroupStoreDetail = () => {
       });
   };
 
-  const URL_APP = {staging:'https://sandbox.stagingapps.net',production:'https://qr-order.sandbox.co.id'}
+  const URL_APP = {staging:'https://pagii-ordering-api.stg8.smtapps.net',production:'https://qr-order.sandbox.co.id'}
 
   useEffect(() => {
     fetchDetail();

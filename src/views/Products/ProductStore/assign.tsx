@@ -26,7 +26,7 @@ import Dialog from "src/components/Modal/dialog";
 import { IconX } from "@tabler/icons";
 import CurrencyFormat from "react-currency-format";
 import { IconButton } from "@mui/material";
-import { Delete, Edit } from "@mui/icons-material";
+import { Delete, Edit, Search } from "@mui/icons-material";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import checkPermission from "src/helper/checkPermission";
 
@@ -156,7 +156,7 @@ const AssignStoreProduct = () => {
     {
       name: "Stok Produk",
       cell: (row: any) => {
-        return row.stock ? row.stock : '-';
+        return row.stock ? row.stock : "-";
       },
       sortable: true,
     },
@@ -201,6 +201,15 @@ const AssignStoreProduct = () => {
       cell: (row: any) => {
         return (
           <>
+            <IconButton
+              aria-label="edit"
+              color="warning"
+              onClick={() => {
+                navigate(`/products/store-product/${row.id}/history`);
+              }}
+            >
+              <Search />
+            </IconButton>
             {checkPermission("Product Store", "is_edit") && (
               <IconButton
                 aria-label="edit"
@@ -304,6 +313,8 @@ const AssignStoreProduct = () => {
     }
   }, [payload.store_price]);
 
+  console.log(product)
+
   return (
     <MerchantLayout>
       <ToastContainer />
@@ -380,8 +391,8 @@ const AssignStoreProduct = () => {
               </Grid>
               <Grid item xs={12} sm={6} md={6}>
                 <div>
-                <NormalText fontSize={"12px"}>Stok Produk *</NormalText>
-                <TextField
+                  <NormalText fontSize={"12px"}>Stok Produk *</NormalText>
+                  <TextField
                     type={"number"}
                     value={payload.stock}
                     validationText={"Stok produk tidak boleh kosong"}

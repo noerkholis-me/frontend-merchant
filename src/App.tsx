@@ -34,6 +34,7 @@ import ProductView from "./views/Products/Product/view";
 import ProductForm from "./views/Products/Product/form";
 import ProductStoreList from "./views/Products/ProductStore/list";
 import AssignStoreProduct from "./views/Products/ProductStore/assign";
+import HistoryStoreProduct from "./views/Products/ProductStore/history";
 import DetailProductStore from "./views/Products/ProductStore/view";
 import AddBrandsPage from "./views/Products/Brands/create";
 import ViewBrandsPage from "./views/Products/Brands/view";
@@ -284,6 +285,10 @@ const App = () => {
       <Route
         path="/products/store-product/:key/assign"
         element={<AssignStoreProduct />}
+      />
+      <Route
+        path="/products/store-product/:key/history"
+        element={<HistoryStoreProduct />}
       />
       <Route
         path="/products/store-product/:key/view"

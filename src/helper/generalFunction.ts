@@ -1,3 +1,5 @@
+import moment from "moment";
+
 export const searchFunc = (data: any, query: string, key: string) => {
   let res = data.filter((text: any) =>
     text[key].toLowerCase().includes(query.toLowerCase())
@@ -28,6 +30,14 @@ export const isAuthenticated = () => {
 
   return isAuth;
 };
+
+export const convDate = (date: any) => {
+  return moment(date).format('DD-MM-YYYY')
+} 
+
+export const checkHasOrder = (value: string) => {
+  return value.includes('SBX')
+}
 
 export const getToken = () => {
   let token = "";
