@@ -128,14 +128,14 @@ const DetailOrder = () => {
                 {detail?.cashier_name}
               </NormalText>
             </div>
-            <div>
+            {/* <div>
               <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Nomor Antrian
               </NormalText>
               <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {detail?.order_queue}
               </NormalText>
-            </div>
+            </div> */}
             <div>
               <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Tipe Order
