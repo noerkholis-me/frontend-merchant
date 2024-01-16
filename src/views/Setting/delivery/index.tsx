@@ -233,12 +233,12 @@ const DeliveryPage = () => {
             margin={'0 0 20px 0'}
           >
             {statusModal === 'success' ? (
-              <span>Berhasil menghapus data loyalti</span>
+              <span>Berhasil menghapus data delivery</span>
             ) : DeliverySetting?.error?.response?.data?.message ? (
               <span>{DeliverySetting.error.response.data.message}</span>
             ) : (
               <span>
-                Gagal menghapus loyalti, <br /> silahkan periksa kembali data
+                Gagal menghapus data, <br /> silahkan periksa kembali data
                 anda
               </span>
             )}

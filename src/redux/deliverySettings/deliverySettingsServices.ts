@@ -135,7 +135,7 @@ export const deleteDelivery = createAsyncThunk(
     try {
       const response = await axios.delete(
         process.env.REACT_APP_API_URL +
-          `/merchant/delivery/point/${props.id}/delete/setting`,
+          `/delivery-setting/${props.id}`,
         {
           headers: {
             api_key: process.env.REACT_APP_API_KEY,
