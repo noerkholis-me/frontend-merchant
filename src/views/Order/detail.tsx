@@ -130,6 +130,9 @@ const DetailOrder = () => {
                           {item.product_name}
                         </NormalText>
                         <NormalText fontSize="12px">
+                          Harga Produk: {formatCurrency(item.product_price * 1)}
+                        </NormalText>
+                        <NormalText fontSize="12px">
                           Quantity: {item.qty}
                         </NormalText>
                       </li>
@@ -183,6 +186,18 @@ const DetailOrder = () => {
                 {formatCurrency(Number(detail?.service_fee))}
               </NormalText>
             </div>
+            {Number(detail?.delivery_fee) > 0 ? (
+              <div>
+                <NormalText fontSize={"11px"} margin="0 0 5px 0">
+                  Biaya Pengiriman
+                </NormalText> 
+                <NormalText fontSize={"14px"} margin="0 0 5px 0">
+                  {formatCurrency(Number(detail?.delivery_fee))}
+                </NormalText>
+              </div>
+            ) : (
+              <></>
+            )}
             <div>
               <NormalText fontSize={"11px"} margin="0 0 5px 0">
                 Biaya Pembayaran
@@ -197,6 +212,20 @@ const DetailOrder = () => {
               </NormalText>
               <NormalText fontSize={"14px"} margin="0 0 5px 0">
                 {formatCurrency(Number(detail?.total))}
+              </NormalText>
+            </div>
+            <div>
+              <NormalText fontSize={"11px"} margin="0 0 5px 0">
+                Metode Pembayaran
+              </NormalText>
+              <NormalText fontSize={"14px"} margin="0 0 5px 0">
+                {detail?.payment_method === "virtual_account"
+                  ? "Virtual Account"
+                  : detail?.payment_method === "cash"
+                  ? "Cash"
+                  : detail?.payment_method === "qr_code"
+                  ? "QRIS"
+                  : ""}
               </NormalText>
             </div>
             <div>

@@ -46,7 +46,8 @@ export interface OrderDetailProps {
       qty: number;
       total: string;
       no_sku: string;
-      order_detail_add_on?: [{ no_sku?: string; product_name: string }];
+      product_price: string|any;
+      order_detail_add_on?: [{ no_sku?: string; product_name: string, product_price: string|any }];
     }
   ];
   sub_total: string;
@@ -69,6 +70,8 @@ export interface OrderDetailProps {
   customer_phone?: string;
   customer_shipping_address?: string;
   destination_address?: string;
+  payment_method: string;
+  delivery_fee: string;
 }
 
 export interface OrderProps {
