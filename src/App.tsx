@@ -58,6 +58,7 @@ import ViewPickupPointPage from './views/Stores/PickupPoint/view';
 import UpdatePickupPointPage from './views/Stores/PickupPoint/create';
 import AppSettingPage from './views/Setting/appSetting';
 import FeeSettingPage from './views/Setting/feeSetting';
+import DeliverySettingPage from './views/Setting/deliverySetting';
 import VouchersPage from './views/Products/Voucher';
 import CreateVoucherPage from './views/Products/Voucher/create';
 import UpdateVoucherPage from './views/Products/Voucher/edit';
@@ -332,6 +333,10 @@ const App = () => {
       />
       <Route path="/setting/appsetting" element={<AppSettingPage />} />
       <Route path="/setting/feesetting" element={<FeeSettingPage />} />
+      <Route
+        path="/setting/deliverysetting"
+        element={<DeliverySettingPage />}
+      />
       {/* Customer */}
       <Route path="/customer/list" element={<CustomerListPage />} />
       {/* pup setup */}
