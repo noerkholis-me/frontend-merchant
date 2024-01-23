@@ -1,16 +1,16 @@
-import { ReactNode } from "react";
-import { styled } from "@mui/system";
-import TabsUnstyled from "@mui/base/TabsUnstyled";
-import { Tab, TabPanel, TabsList } from "src/components/Tabs";
-import { Box } from "@mui/material";
-import { useNavigate } from "react-router-dom";
-import checkPermission from "src/helper/checkPermission";
+import { ReactNode } from 'react';
+import { styled } from '@mui/system';
+import TabsUnstyled from '@mui/base/TabsUnstyled';
+import { Tab, TabPanel, TabsList } from 'src/components/Tabs';
+import { Box } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import checkPermission from 'src/helper/checkPermission';
 
 interface Props {
   onFirstClick?: () => void;
   onSecondClick?: () => void;
   onThirdClick?: () => void;
-  tabActive: 0 | 1 | 2;
+  tabActive: 0 | 1 | 2 | 3;
   children: ReactNode;
 }
 
@@ -19,21 +19,24 @@ const UserGroups = ({ tabActive, children }: Props) => {
   return (
     <TabsUnstyled defaultValue={tabActive}>
       <TabsList>
-        {checkPermission("App Setting", "is_view") && (
-          <Tab value={0} onClick={() => navigate("/setting/appsetting")}>
+        {checkPermission('App Setting', 'is_view') && (
+          <Tab value={0} onClick={() => navigate('/setting/appsetting')}>
             Pengaturan Aplikasi
           </Tab>
         )}
-        {checkPermission("Fee Setting", "is_view") && (
-          <Tab value={1} onClick={() => navigate("/setting/feesetting")}>
+        {checkPermission('Fee Setting', 'is_view') && (
+          <Tab value={1} onClick={() => navigate('/setting/feesetting')}>
             Pengaturan Biaya
           </Tab>
         )}
-        {checkPermission("Loyalty Setting", "is_view") && (
-          <Tab value={2} onClick={() => navigate("/setting/loyaltysetting")}>
+        {checkPermission('Loyalty Setting', 'is_view') && (
+          <Tab value={2} onClick={() => navigate('/setting/loyaltysetting')}>
             Pengaturan Loyalti
           </Tab>
         )}
+        <Tab value={3} onClick={() => navigate('/setting/deliverysetting')}>
+          Pengaturan Pengiriman
+        </Tab>
       </TabsList>
       <TabPanel value={0}>
         <StyledBox>{tabActive === 0 && children}</StyledBox>
@@ -43,6 +46,9 @@ const UserGroups = ({ tabActive, children }: Props) => {
       </TabPanel>
       <TabPanel value={2}>
         <StyledBox>{tabActive === 2 && children}</StyledBox>
+      </TabPanel>
+      <TabPanel value={3}>
+        <StyledBox>{tabActive === 3 && children}</StyledBox>
       </TabPanel>
     </TabsUnstyled>
   );
