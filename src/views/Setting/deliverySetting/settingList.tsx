@@ -12,6 +12,7 @@ import { Delete, Edit } from '@mui/icons-material';
 import ConfirmationModal from 'src/components/Modal/confirmation';
 import Table from './table';
 import { toast } from 'react-toastify';
+import checkPermission from 'src/helper/checkPermission';
 
 interface SettingList {
   handleTab: Function;
@@ -43,27 +44,31 @@ const SettingList = ({ handleTab, handleFormId }: SettingList) => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton
-              aria-label="edit"
-              color="primary"
-              onClick={() => {
-                handleFormId(item.id);
-                handleTab('form');
-              }}
-            >
-              <Edit />
-            </IconButton>
+            {checkPermission('Delivery Setting', 'is_edit') && (
+              <IconButton
+                aria-label="edit"
+                color="primary"
+                onClick={() => {
+                  handleFormId(item.id);
+                  handleTab('form');
+                }}
+              >
+                <Edit />
+              </IconButton>
+            )}
 
-            <IconButton
-              aria-label="delete"
-              color="error"
-              onClick={() => {
-                setId(item.id);
-                setOpen(!open);
-              }}
-            >
-              <Delete />
-            </IconButton>
+            {checkPermission('Delivery Setting', 'is_delete') && (
+              <IconButton
+                aria-label="delete"
+                color="error"
+                onClick={() => {
+                  setId(item.id);
+                  setOpen(!open);
+                }}
+              >
+                <Delete />
+              </IconButton>
+            )}
           </Grid>
         );
       },
