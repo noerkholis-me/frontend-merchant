@@ -42,7 +42,7 @@ const Form = ({ handleTab, formId }: Form) => {
 
   const isValidForm = () => {
     if (deliverySetting.is_shipper) {
-      return false;
+      return true;
     }
 
     if (
@@ -188,6 +188,7 @@ const Form = ({ handleTab, formId }: Form) => {
       <form onSubmit={handleSubmit}>
         <Box sx={{ marginTop: '10px' }}>
           <Dropdown
+            disabled={edit ? true : false}
             value={deliverySetting.store_id}
             onChange={(e: any) => {
               setDeliverySetting({ ...deliverySetting, store_id: e });
