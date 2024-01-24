@@ -1,14 +1,17 @@
 import { NormalText } from 'src/components/styled/text.styled';
-import { Box, Stack, Grid, IconButton, Link } from '@mui/material';
+import { Box, Stack, Grid, IconButton } from '@mui/material';
 import { Button } from 'src/components/styled/button.styled';
 import useRedux from 'src/redux/useRedux';
 import { useEffect, useState } from 'react';
 import {
   DeliverySettingResponse,
   deliverySettingList,
+  deleteDeliverySetting,
 } from 'src/redux/deliverySetting';
 import { Delete, Edit } from '@mui/icons-material';
+import ConfirmationModal from 'src/components/Modal/confirmation';
 import Table from './table';
+import { toast } from 'react-toastify';
 
 interface SettingList {
   handleTab: Function;
@@ -17,6 +20,8 @@ interface SettingList {
 
 const SettingList = ({ handleTab, handleFormId }: SettingList) => {
   const { thunkDispatch } = useRedux();
+  const [id, setId] = useState(0);
+  const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [tableSetting, setTableSetting] = useState({ offset: 0, limit: 10 });
   const [histories, setHistories] = useState<DeliverySettingResponse>();
@@ -53,8 +58,8 @@ const SettingList = ({ handleTab, handleFormId }: SettingList) => {
               aria-label="delete"
               color="error"
               onClick={() => {
-                // setDeletedId(item.product_id);
-                // setOpen(!open);
+                setId(item.id);
+                setOpen(!open);
               }}
             >
               <Delete />
@@ -64,6 +69,26 @@ const SettingList = ({ handleTab, handleFormId }: SettingList) => {
       },
     },
   ];
+
+  const handleDelete = async () => {
+    try {
+      const deleteSetting = await thunkDispatch(
+        deleteDeliverySetting(id)
+      ).unwrap();
+
+      if (deleteSetting && deleteSetting.status === 'success') {
+        setOpen(!open);
+        toast.success('Pengaturan pengiriman berhasil dihapus');
+        setId(0);
+        loadSettingList();
+      } else {
+        toast.error('Pengaturan pengiriman gagal dihapus');
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error('Pengaturan pengiriman gagal dihapus');
+    }
+  };
 
   const loadSettingList = async () => {
     setLoading(true);
@@ -88,6 +113,13 @@ const SettingList = ({ handleTab, handleFormId }: SettingList) => {
 
   return (
     <Box paddingX={1} paddingY={1}>
+      <ConfirmationModal
+        open={open}
+        handleConfirm={() => handleDelete()}
+        handleClose={() => setOpen(!open)}
+        title="Konfirmasi"
+        description="Apakah anda yakin ingin menghapus pengaturan pengiriman ini?"
+      ></ConfirmationModal>
       <Stack
         direction={'row'}
         alignItems={'center'}
