@@ -167,8 +167,8 @@ export const updateDeliverySetting = createAsyncThunk(
 );
 
 export const deleteDeliverySetting = createAsyncThunk(
-  'deliverysetting/add',
-  async () => {
+  'deliverysetting/delete',
+  async (id: number) => {
     const config = {
       headers: {
         token: getToken(),
@@ -176,8 +176,8 @@ export const deleteDeliverySetting = createAsyncThunk(
     };
 
     try {
-      const response = await ApiService.put(
-        `${process.env.REACT_APP_API_URL}/merchant/customer/change-status`,
+      const response = await ApiService.delete(
+        `${process.env.REACT_APP_API_URL}/merchant/delivery-setting/${id}`,
         config
       );
 
