@@ -2,12 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Box, Stack, Switch } from '@mui/material';
 import TextField from 'src/components/Inputs/TextField';
 import CurrencyFormat from 'react-currency-format';
-import Dropdown from 'src/components/Inputs/Dropdown';
+import Dropdown, { OptionProps } from 'src/components/Inputs/Dropdown';
 import { NormalText } from 'src/components/styled/text.styled';
 import useRedux from 'src/redux/useRedux';
-import SelectStore from '../selectStore';
 import { Button } from 'src/components/styled/button.styled';
 import { toast } from 'react-toastify';
+import {
+  addDeliverySetting,
+  deliverySettingDetail,
+  updateDeliverySetting,
+} from 'src/redux/deliverySetting';
+import { getAllStore, ListStoreData } from 'src/redux/storelist';
 
 interface Form {
   handleTab: Function;
@@ -15,21 +20,11 @@ interface Form {
 }
 
 const Form = ({ handleTab, formId }: Form) => {
-  const {
-    thunkDispatch,
-    storeState: {
-      Auth: {
-        data: { user_type },
-      },
-    },
-  } = useRedux();
-
-  const firstRun = useRef(true);
-
+  const { thunkDispatch } = useRedux();
+  const [stores, setStores] = useState<ListStoreData[]>();
   const [edit, setEdit] = useState(false);
   const [submit, setSubmit] = useState(false);
   const [deliverySetting, setDeliverySetting] = useState({
-    store_id: 0,
     delivery_method: '',
     normal_price: 0,
     normal_price_max_range: 0,
@@ -37,10 +32,11 @@ const Form = ({ handleTab, formId }: Form) => {
     basic_price_max_range: 0,
     is_active_base_price: false,
     is_shipper: false,
+    store_id: 0,
   });
 
   const listDeliveryMethod = [
-    { label: 'Tarif per KM', value: 'NORMAL' },
+    { label: 'Tarif per KM', value: 'KILOMETER' },
     { label: 'Tarif Flat', value: 'BASIC' },
   ];
 
@@ -74,7 +70,41 @@ const Form = ({ handleTab, formId }: Form) => {
     return true;
   };
 
-  const handleSubmit = async (e: any) => {
+  const addSetting = async () => {
+    try {
+      const addSetting = await thunkDispatch(
+        addDeliverySetting(deliverySetting)
+      ).unwrap();
+
+      if (addSetting && addSetting?.status === 'success') {
+        handleTab('list');
+        toast.success('Pengaturan pengiriman berhasil ditambahkan');
+      } else {
+        toast.error('Pengaturan pengiriman gagal ditambahkan');
+      }
+    } catch (error) {
+      toast.error('Pengaturan pengiriman gagal ditambahkan');
+    }
+  };
+
+  const updateSetting = async () => {
+    try {
+      const updateSetting = await thunkDispatch(
+        updateDeliverySetting({ id: formId, body: deliverySetting })
+      ).unwrap();
+
+      if (updateSetting && updateSetting?.status === 'success') {
+        handleTab('list');
+        toast.success('Pengaturan pengiriman berhasil diperbarui');
+      } else {
+        toast.error('Pengaturan pengiriman gagal diperbarui');
+      }
+    } catch (error) {
+      toast.error('Pengaturan pengiriman gagal diperbarui');
+    }
+  };
+
+  const handleSubmit = (e: any) => {
     e.preventDefault();
     setSubmit(true);
 
@@ -83,18 +113,64 @@ const Form = ({ handleTab, formId }: Form) => {
     }
 
     if (edit) {
-      toast.success('Pengaturan pengiriman berhasil diperbarui');
-      toast.error('Pengaturan pengiriman gagal diperbarui');
+      updateSetting();
+      return;
     }
-    handleTab('list');
+
+    addSetting();
   };
 
-  const loadCurrentSetting = async () => {};
+  const loadCurrentSetting = async () => {
+    try {
+      const load = await thunkDispatch(deliverySettingDetail(formId)).unwrap();
+      const stores = await thunkDispatch(
+        getAllStore({ offset: 0, limit: 0 })
+      ).unwrap();
+
+      if (stores && stores.status === 'success') {
+        setStores(stores.data.data);
+      }
+
+      if (load && load.status === 'success') {
+        setDeliverySetting({
+          delivery_method:
+            load.data.data.delivery_method === 'Tarif Flat'
+              ? 'BASIC'
+              : 'KILOMETER',
+          normal_price: Number(load.data.data.normal_price),
+          normal_price_max_range: load.data.data.normal_price_max_range,
+          basic_price: Number(load.data.data.basic_price),
+          basic_price_max_range: load.data.data.basic_price_max_range,
+          is_active_base_price: load.data.data.is_active_base_price,
+          is_shipper: load.data.data.is_shipper,
+          store_id: load.data.data.store_id,
+        });
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const loadStores = async () => {
+    try {
+      const stores = await thunkDispatch(
+        getAllStore({ offset: 0, limit: 0 })
+      ).unwrap();
+
+      if (stores && stores.status === 'success') {
+        setStores(stores.data.data);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   useEffect(() => {
     if (formId && formId > 0) {
       setEdit(true);
       loadCurrentSetting();
+    } else {
+      loadStores();
     }
   }, []);
 
@@ -111,14 +187,26 @@ const Form = ({ handleTab, formId }: Form) => {
 
       <form onSubmit={handleSubmit}>
         <Box sx={{ marginTop: '10px' }}>
-          {user_type && user_type === 'merchant' && (
-            <SelectStore
-              value={deliverySetting.store_id}
-              onChange={(val: number) =>
-                setDeliverySetting({ ...deliverySetting, store_id: val })
-              }
-            />
-          )}
+          <Dropdown
+            value={deliverySetting.store_id}
+            onChange={(e: any) => {
+              setDeliverySetting({ ...deliverySetting, store_id: e });
+            }}
+            label="Pilih Toko"
+            isRequired
+            validationText="Toko wajib diisi"
+            validationType={submit && !deliverySetting.store_id ? 'ERROR' : ''}
+            options={
+              stores
+                ? stores.map((item) => {
+                    return {
+                      label: item.store_name,
+                      value: item.id,
+                    } as OptionProps;
+                  })
+                : []
+            }
+          />
 
           <>
             <NormalText fontSize="12px">Aktifkan Shipper</NormalText>
@@ -150,7 +238,7 @@ const Form = ({ handleTab, formId }: Form) => {
 
               <>
                 <NormalText fontSize={'12px'}>
-                  {deliverySetting.delivery_method === 'NORMAL'
+                  {deliverySetting.delivery_method === 'KILOMETER'
                     ? 'Tarif per KM'
                     : deliverySetting.delivery_method === 'BASIC'
                     ? 'Tarif Flat'
@@ -165,7 +253,7 @@ const Form = ({ handleTab, formId }: Form) => {
                   onValueChange={(e: any) => {
                     setDeliverySetting({
                       ...deliverySetting,
-                      normal_price: e.value,
+                      normal_price: Number(e.value),
                     });
                   }}
                 />
@@ -179,7 +267,7 @@ const Form = ({ handleTab, formId }: Form) => {
                 onChange={(e: any) =>
                   setDeliverySetting({
                     ...deliverySetting,
-                    normal_price_max_range: e.target.value,
+                    normal_price_max_range: Number(e.target.value),
                   })
                 }
                 validationType={
@@ -223,7 +311,7 @@ const Form = ({ handleTab, formId }: Form) => {
                       onValueChange={(e: any) => {
                         setDeliverySetting({
                           ...deliverySetting,
-                          basic_price: e.value,
+                          basic_price: Number(e.value),
                         });
                       }}
                     />
@@ -237,7 +325,7 @@ const Form = ({ handleTab, formId }: Form) => {
                     onChange={(e: any) =>
                       setDeliverySetting({
                         ...deliverySetting,
-                        basic_price_max_range: e.target.value,
+                        basic_price_max_range: Number(e.target.value),
                       })
                     }
                     validationType={
