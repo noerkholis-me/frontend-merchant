@@ -2,11 +2,12 @@ import { NormalText } from 'src/components/styled/text.styled';
 import { Box, Stack, Grid, IconButton, Link } from '@mui/material';
 import { Button } from 'src/components/styled/button.styled';
 import useRedux from 'src/redux/useRedux';
-import Tables from 'src/components/Table/tableData';
-import { useEffect, useRef, useState } from 'react';
-import { DeliverySettingResponse } from 'src/redux/deliverySetting/types';
-import checkPermission from 'src/helper/checkPermission';
-import { Delete, Edit, Search, Close } from '@mui/icons-material';
+import { useEffect, useState } from 'react';
+import {
+  DeliverySettingResponse,
+  deliverySettingList,
+} from 'src/redux/deliverySetting';
+import { Delete, Edit } from '@mui/icons-material';
 import Table from './table';
 
 interface SettingList {
@@ -16,7 +17,6 @@ interface SettingList {
 
 const SettingList = ({ handleTab, handleFormId }: SettingList) => {
   const { thunkDispatch } = useRedux();
-  const firstRun = useRef(true);
   const [loading, setLoading] = useState(false);
   const [tableSetting, setTableSetting] = useState({ offset: 0, limit: 10 });
   const [histories, setHistories] = useState<DeliverySettingResponse>();
@@ -28,16 +28,6 @@ const SettingList = ({ handleTab, handleFormId }: SettingList) => {
     },
 
     {
-      name: 'Biaya Layanan (%)',
-      selector: (row: any) => row.service,
-      sortable: true,
-    },
-    // {
-    //   name: "Tipe Biaya Platform",
-    //   selector: (row: any) => row.platform_fee_type,
-    //   sortable: true,
-    // },
-    {
       name: 'Aksi',
       center: true,
       cell: (item: any) => {
@@ -48,44 +38,53 @@ const SettingList = ({ handleTab, handleFormId }: SettingList) => {
             justifyContent="center"
             alignItems="center"
           >
-            {checkPermission('Product', 'is_edit') && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => {
-                  handleTab('form');
-                  handleFormId(item.id);
-                }}
-              >
-                <Edit />
-              </IconButton>
-            )}
-
-            <IconButton aria-label="detail" color="warning">
-              <Search />
+            <IconButton
+              aria-label="edit"
+              color="primary"
+              onClick={() => {
+                handleFormId(item.id);
+                handleTab('form');
+              }}
+            >
+              <Edit />
             </IconButton>
 
-            {checkPermission('Product', 'is_delete') && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => {
-                  // setDeletedId(item.product_id);
-                  // setOpen(!open);
-                }}
-              >
-                <Delete />
-              </IconButton>
-            )}
+            <IconButton
+              aria-label="delete"
+              color="error"
+              onClick={() => {
+                // setDeletedId(item.product_id);
+                // setOpen(!open);
+              }}
+            >
+              <Delete />
+            </IconButton>
           </Grid>
         );
       },
     },
   ];
 
-  const loadSettingList = () => {};
+  const loadSettingList = async () => {
+    setLoading(true);
+    try {
+      const settingList = await thunkDispatch(
+        deliverySettingList(tableSetting)
+      ).unwrap();
 
-  useEffect(() => {}, []);
+      if (settingList && settingList.status === 'success') {
+        setHistories(settingList.data);
+        setLoading(false);
+      }
+    } catch (error) {
+      console.log(error);
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadSettingList();
+  }, [tableSetting]);
 
   return (
     <Box paddingX={1} paddingY={1}>
@@ -107,24 +106,7 @@ const SettingList = ({ handleTab, handleFormId }: SettingList) => {
           Tambah
         </Button>
       </Stack>
-      {/* <Tables
-        hasContainer={false}
-        records={histories && histories.data ? histories.data : []}
-        columns={columns}
-        totalRow={
-          histories && histories.meta && histories.meta.total
-            ? histories.meta.total
-            : 0
-        }
-        paginationPerPage={tableSetting.limit}
-        progressPending={loading}
-        onChangePage={(page) =>
-          setTableSetting({ ...tableSetting, offset: page - 1 })
-        }
-        onChangeRowsPerPage={(currentRowsPerPage) =>
-          setTableSetting({ ...tableSetting, limit: currentRowsPerPage })
-        }
-      /> */}
+
       <Table
         records={histories && histories.data ? histories.data : []}
         columns={columns}
