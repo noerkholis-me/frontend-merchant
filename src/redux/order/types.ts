@@ -58,7 +58,6 @@ export interface OrderDetailProps {
   payment_fee_type: string;
   payment_fee_owner: string;
   payment_fee_customer: string;
-  payment_method: string;
   loyalty_usage: string;
   total: string;
   order_queue: 1;

@@ -132,6 +132,7 @@ import useRedux from 'src/redux/useRedux';
 import Sound from 'src/assets/media/audio/notif.mp3';
 import { showDetailStore } from 'src/redux/storelist';
 import { updateNotification } from 'src/redux/notification/notification.reducer';
+import FeeSettingPage from "./views/Setting/feeSetting";
 
 const App = () => {
   //using firebase
@@ -342,10 +343,10 @@ const App = () => {
       />
       <Route path="/setting/appsetting" element={<AppSettingPage />} />
       <Route path="/setting/feesetting" element={<FeeSettingPage />} />
-      <Route
+      {/* <Route
         path="/setting/deliverysetting"
         element={<DeliverySettingPage />}
-      />
+      /> */}
       {/* Customer */}
       <Route path="/customer/list" element={<CustomerListPage />} />
       {/* pup setup */}
