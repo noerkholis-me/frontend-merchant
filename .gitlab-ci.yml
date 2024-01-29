@@ -12,7 +12,7 @@ prepare:
   stage: prepare
   image: registry.stagingapps.net/build/node:16
   script:
-   - yarn install
+   - yarn install --legacy-peer-deps
    - CI=false yarn build
    - ls -lah
   only:
