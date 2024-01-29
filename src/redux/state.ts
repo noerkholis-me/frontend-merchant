@@ -20,6 +20,7 @@ import { OrderState } from "./order/types";
 import { StoreAccessState } from "./storeAccess/types";
 import { OrderReportState } from "./orderReport/types";
 import { LoyaltyState } from "./loyaltySettings/types";
+import { DeliveryState } from "./deliverySettings/types";
 import { AppOptionState } from "./appOption/appoption.reducer";
 import { ProfileState } from "./profile/types";
 import { SesiKasirState } from "./sesiKasir/types";
@@ -50,6 +51,7 @@ export default interface StoreState {
   StoreAccess: StoreAccessState;
   OrderReport: OrderReportState;
   LoyaltySetting: LoyaltyState;
+  DeliverySetting: DeliveryState;
   AppOption: AppOptionState;
   Profile: ProfileState;
   SesiKasir: SesiKasirState;

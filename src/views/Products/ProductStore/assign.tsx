@@ -26,7 +26,7 @@ import Dialog from "src/components/Modal/dialog";
 import { IconX } from "@tabler/icons";
 import CurrencyFormat from "react-currency-format";
 import { IconButton } from "@mui/material";
-import { Delete, Edit } from "@mui/icons-material";
+import { Delete, Edit, Search } from "@mui/icons-material";
 import ConfirmationModal from "src/components/Modal/confirmation";
 import checkPermission from "src/helper/checkPermission";
 
@@ -39,6 +39,7 @@ const initial = {
   discount_type: "",
   discount: "",
   final_price: 0,
+  stock: 0,
 };
 
 const AssignStoreProduct = () => {
@@ -70,7 +71,7 @@ const AssignStoreProduct = () => {
         if (price > 0) {
           afterPrice = price - disc;
         } else {
-          afterPrice = price
+          afterPrice = price;
         }
       }
       setPayload({
@@ -99,7 +100,11 @@ const AssignStoreProduct = () => {
 
   const handleUpdate = () => {
     setSubmit(true);
-    if (payload.store_id && payload.store_price && Number(payload.store_price) > 0) {
+    if (
+      payload.store_id &&
+      payload.store_price &&
+      Number(payload.store_price) > 0
+    ) {
       let body: CreateProductStoreTypes = {
         discount: Number(payload.discount),
         discount_type: payload.discount_type,
@@ -109,6 +114,7 @@ const AssignStoreProduct = () => {
         product_id: Number(payload.product_id),
         store_id: Number(payload.store_id),
         store_price: Number(payload.store_price),
+        stock: Number(payload.stock),
       };
       thunkDispatch(updateProductStore(body))
         .unwrap()
@@ -144,6 +150,13 @@ const AssignStoreProduct = () => {
       name: "Harga (Rp)",
       cell: (row: any) => {
         return formatCurrency(row.store_price);
+      },
+      sortable: true,
+    },
+    {
+      name: "Stok Produk",
+      cell: (row: any) => {
+        return row.stock ? row.stock : "-";
       },
       sortable: true,
     },
@@ -188,6 +201,15 @@ const AssignStoreProduct = () => {
       cell: (row: any) => {
         return (
           <>
+            <IconButton
+              aria-label="edit"
+              color="warning"
+              onClick={() => {
+                navigate(`/products/store-product/${row.id}/history`);
+              }}
+            >
+              <Search />
+            </IconButton>
             {checkPermission("Product Store", "is_edit") && (
               <IconButton
                 aria-label="edit"
@@ -220,7 +242,11 @@ const AssignStoreProduct = () => {
 
   const handleSave = () => {
     setSubmit(true);
-    if (payload.store_id && payload.store_price && Number(payload.store_price) > 0) {
+    if (
+      payload.store_id &&
+      payload.store_price &&
+      Number(payload.store_price) > 0
+    ) {
       let form: CreateProductStoreTypes = {
         discount: Number(payload.discount),
         discount_type: payload.discount_type,
@@ -229,6 +255,7 @@ const AssignStoreProduct = () => {
         product_id: Number(key),
         store_id: Number(payload.store_id),
         store_price: Number(payload.store_price),
+        stock: Number(payload.stock),
       };
 
       thunkDispatch(assignProductStore(form))
@@ -275,16 +302,18 @@ const AssignStoreProduct = () => {
   }, [payload.store_price, payload.discount, payload.discount_type]);
 
   React.useEffect(() => {
-    if (Number(payload.discount) > 100 && payload.discount_type === 'percent') {
+    if (Number(payload.discount) > 100 && payload.discount_type === "percent") {
       setPayload({ ...payload, discount: "99" });
     }
   }, [payload.discount_type]);
-  
+
   React.useEffect(() => {
     if (!payload.discount_type) {
-      setPayload({ ...payload, final_price: Number(payload.store_price)});
+      setPayload({ ...payload, final_price: Number(payload.store_price) });
     }
   }, [payload.store_price]);
+
+  console.log(product)
 
   return (
     <MerchantLayout>
@@ -324,35 +353,58 @@ const AssignStoreProduct = () => {
               options={
                 stores
                   ? stores.map((item) => {
-                    return {
-                      label: item.store_name,
-                      value: item.id,
-                    } as OptionProps;
-                  })
+                      return {
+                        label: item.store_name,
+                        value: item.id,
+                      } as OptionProps;
+                    })
                   : []
               }
             />
-            <NormalText fontSize={"12px"}>Harga Produk (Rp) *</NormalText>
-            <CurrencyFormat
-              customInput={TextField}
-              min={0}
-              thousandSeparator={true}
-              value={payload.store_price}
-              onValueChange={(e: any) => {
-                setPayload({ ...payload, store_price: e.value });
-              }}
-            />
-            {submit && !payload.store_price ? (
-              <NormalText fontSize={"12px"} color={"#f12147"}>
-                Harga produk wajib diisi!
-              </NormalText>
-            ) : (
-              submit && Number(payload.store_price) < 0 && (
-                <NormalText fontSize={"12px"} color={"#f12147"}>
-                  Harga produk tidak boleh minus!
-                </NormalText>
-              )
-            )}
+
+            <Grid container spacing={1}>
+              <Grid item xs={12} sm={6} md={6}>
+                <div>
+                  <NormalText fontSize={"12px"}>Harga Produk (Rp) *</NormalText>
+                  <CurrencyFormat
+                    customInput={TextField}
+                    min={0}
+                    thousandSeparator={true}
+                    value={payload.store_price}
+                    onValueChange={(e: any) => {
+                      setPayload({ ...payload, store_price: e.value });
+                    }}
+                  />
+                  {submit && !payload.store_price ? (
+                    <NormalText fontSize={"12px"} color={"#f12147"}>
+                      Harga produk wajib diisi!
+                    </NormalText>
+                  ) : (
+                    submit &&
+                    Number(payload.store_price) < 0 && (
+                      <NormalText fontSize={"12px"} color={"#f12147"}>
+                        Harga produk tidak boleh minus!
+                      </NormalText>
+                    )
+                  )}
+                </div>
+              </Grid>
+              <Grid item xs={12} sm={6} md={6}>
+                <div>
+                  <NormalText fontSize={"12px"}>Stok Produk *</NormalText>
+                  <TextField
+                    type={"number"}
+                    value={payload.stock}
+                    validationText={"Stok produk tidak boleh kosong"}
+                    onChange={(e: any) => {
+                      let val = Number(e.target.value);
+                      setPayload({ ...payload, stock: val });
+                    }}
+                    // label={"Stok Produk"}
+                  ></TextField>
+                </div>
+              </Grid>
+            </Grid>
             <Grid container spacing={1}>
               <Grid item xs={12} sm={6} md={6}>
                 <Dropdown
@@ -371,7 +423,7 @@ const AssignStoreProduct = () => {
                   disabled={!payload.discount_type}
                   validationType={
                     payload.discount_type === "percent" &&
-                      Number(payload.discount) >= 100
+                    Number(payload.discount) >= 100
                       ? "ERROR"
                       : ""
                   }

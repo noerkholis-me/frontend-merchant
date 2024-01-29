@@ -72,14 +72,14 @@ export const getDetailProductStore = createAsyncThunk('products-store/show', asy
 
 export const assignProductStore = createAsyncThunk('products-store/assign', async (props: CreateProductStoreTypes) => {
     try {
-        const { store_price, discount, discount_type, is_active, final_price, product_id, store_id } = props
+        const { store_price, discount, discount_type, is_active, final_price, product_id, store_id, stock } = props
         const config = {
             headers: {
                 token: getToken()
             }
         };
         const response = await ApiService.post(process.env.REACT_APP_API_URL + '/merchant/productstore',
-            { store_price, discount, discount_type, is_active, final_price, product_id, store_id }, config)
+            { store_price, discount, discount_type, is_active, final_price, product_id, store_id, stock }, config)
 
         if (response && response.data) {
             return {
@@ -107,14 +107,14 @@ export const assignProductStore = createAsyncThunk('products-store/assign', asyn
 
 export const updateProductStore = createAsyncThunk('products-store/update', async (props: CreateProductStoreTypes) => {
     try {
-        const { store_price, discount, discount_type, is_active, final_price, product_id, store_id } = props
+        const { store_price, discount, discount_type, is_active, final_price, product_id, store_id, stock } = props
         const config = {
             headers: {
                 token: getToken()
             }
         };
         const response = await ApiService.put(process.env.REACT_APP_API_URL + '/merchant/productstore/' + props.id,
-            { store_price, discount, discount_type, is_active, final_price, product_id, store_id }, config)
+            { store_price, discount, discount_type, is_active, final_price, product_id, store_id, stock }, config)
 
         if (response && response.data) {
             return {
