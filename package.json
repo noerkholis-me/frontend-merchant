@@ -104,6 +104,7 @@
     "@types/react-color": "^3.0.6",
     "@types/react-datepicker": "^4.3.4",
     "@types/redux-logger": "^3.0.9",
-    "@types/styled-components": "^5.1.23"
+    "@types/styled-components": "^5.1.23",
+    "@babel/plugin-proposal-private-property-in-object": "7.21.11"
   }
 }
