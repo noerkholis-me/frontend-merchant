@@ -1,4 +1,4 @@
-// @ts-ignore
+// @ts-ignore: TS2786
 import ReactQuill from 'react-quill';
 import { styled } from '@mui/material/styles';
 import { Box, SxProps, Typography } from '@mui/material';
@@ -113,6 +113,7 @@ export default function Editor({
         }}
       >
         <EditorToolbar id={id} isSimple={simple} />
+        // @ts-ignore: TS2786
         <ReactQuill
           value={value ?? undefined}
           onChange={onChange}
