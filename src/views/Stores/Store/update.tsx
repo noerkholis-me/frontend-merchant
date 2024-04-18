@@ -24,7 +24,7 @@ import { updateStore, showDetailStore } from "src/redux/storelist";
 import { uploadImage } from "src/helper/uploadFile";
 import { ToastContainer, toast } from "react-toastify";
 import styled from "styled-components";
-import TimePicker from "rc-time-picker";
+// import TimePicker from "rc-time-picker";
 
 const UploadLabel = styled.label`
   width: 9%;
@@ -68,6 +68,7 @@ const UpdateStoreForm = () => {
     area_id: 0,
     google_maps_url: "",
     store_logo: "",
+    store_banner: "",
     open_at: "",
     closed_at: "",
     status_open_store: false,
@@ -76,7 +77,11 @@ const UpdateStoreForm = () => {
   const [errorValidasi, setErrorValidasi] = React.useState({
     logoToko: "",
   });
+  const [errorBanner, setErrorBanner] = React.useState({
+    bannerToko: "",
+  });
   const [loadingImg, setLoadingImg] = React.useState(false);
+  const [loadingBanner, setLoadingBanner] = React.useState(false);
   const [storeStatus, setStore] = React.useState(false);
 
   const fetchCities = (prov_id: number) => {
@@ -159,6 +164,7 @@ const UpdateStoreForm = () => {
               area_id: response.area.id,
               google_maps_url: response.google_maps_url,
               store_logo: response.store_logo,
+              store_banner: response.store_banner,
               open_at: response.open_at,
               closed_at: response.closed_at,
               status_open_store: response.status_open_store,
@@ -219,6 +225,38 @@ const UpdateStoreForm = () => {
     }
   };
 
+  const handleBanner = (e: any, data: string) => {
+    if (e.target.files && e.target.files[0]) {
+      let imageName = e.target.files[0];
+      let fileSize = imageName.size / (1024 * 1024);
+      var img = new Image();
+      img.src = window.URL.createObjectURL(imageName);
+      img.onload = function () {
+        let width = img.naturalWidth;
+        let height = img.naturalHeight;
+
+        let ValidHeight = 1920;
+        let ValidWidth = 1080;
+
+        if (width > ValidWidth || height > ValidHeight || fileSize > 2) {
+          setErrorBanner({
+            ...errorBanner,
+            [data]: `Resolusi gambar maks. ${ValidWidth}x${ValidHeight} & ukuran maks. 2MB`,
+          });
+        } else {
+          handleUploadBanner(imageName, data).then((res: any) => {
+            console.log("OK");
+          });
+          setErrorBanner({
+            ...errorBanner,
+            [data]: "",
+          });
+        }
+      };
+    }
+  };
+
+
   const handleUploadFile = async (file: any, typeUpload: string) => {
     let nameUpload = typeUpload;
     setLoadingImg(true);
@@ -241,6 +279,33 @@ const UpdateStoreForm = () => {
         setLoadingImg(false);
         setErrorValidasi({
           ...errorValidasi,
+          [nameUpload]: "Gagal mengupload image",
+        });
+      });
+  };
+
+  const handleUploadBanner = async (file: any, typeUpload: string) => {
+    let nameUpload = typeUpload;
+    setLoadingBanner(true);
+    let formdata = new FormData();
+    formdata.append("image_count", "1");
+    formdata.append("image-1", file);
+    await uploadImage(formdata, "setting")
+      .then((res) => {
+        if (res.status === 200) {
+          setLoadingBanner(false);
+          setPayload({
+            ...payload,
+            store_banner: res.data.data["image-1"],
+          });
+          //console.log(payload);
+        }
+        setLoadingBanner(false);
+      })
+      .catch(() => {
+        setLoadingBanner(false);
+        setErrorBanner({
+          ...errorBanner,
           [nameUpload]: "Gagal mengupload image",
         });
       });
@@ -288,6 +353,14 @@ const UpdateStoreForm = () => {
     setPayload({ ...payload, store_logo: "" });
     setTimeout(() => {
       setLoadingImg(false);
+    }, 500);
+  };
+
+  const handleDeleteBanner = () => {
+    setLoadingBanner(true);
+    setPayload({ ...payload, store_banner: "" });
+    setTimeout(() => {
+      setLoadingBanner(false);
     }, 500);
   };
 
@@ -547,6 +620,68 @@ const UpdateStoreForm = () => {
           </FormHelperText>
           <FormHelperText style={{ color: "#f12147" }}>
             {errorValidasi.logoToko}
+          </FormHelperText>
+
+
+          <NormalText textAlign="left" margin={"7px 0 5px 0"} fontSize={"12px"}>
+            Banner Toko
+          </NormalText>
+          <Grid container spacing={2} alignItems={"center"}>
+            <Grid item xs={12} sm={12} md={4} lg={4}>
+              <UploadLabel
+                htmlFor="bannerToko"
+                style={{
+                  width: "100%",
+                  backgroundColor: "#ccc",
+                  borderColor: "#ccc",
+                  cursor: "pointer",
+                }}
+              >
+                {loadingBanner ? <CircularProgress size={15} /> : null}{" "}
+                {loadingBanner ? "" : "Pilih Gambar"}
+              </UploadLabel>
+              {payload && payload.store_banner ? (
+                <UploadLabel
+                  style={{
+                    width: "100%",
+                    backgroundColor: "#E56C75",
+                    borderColor: "#E56C75",
+                    color: "#ffffff",
+                    cursor: "pointer",
+                  }}
+                  onClick={handleDeleteBanner}
+                >
+                  {loadingBanner ? <CircularProgress size={15} /> : null}{" "}
+                  {loadingBanner ? "" : "Hapus Gambar"}
+                </UploadLabel>
+              ) : null}
+
+              <input
+                accept="image/*"
+                id="bannerToko"
+                multiple
+                type="file"
+                onChange={(e: any) => handleBanner(e, "bannerToko")}
+                style={{ display: "none" }}
+              />
+            </Grid>
+            <Grid item xs={12} sm={12} md={8} lg={8}>
+              {payload.store_banner && (
+                <img
+                  src={payload.store_banner}
+                  style={{ height: 150, width: 150, marginLeft: "30px" }}
+                  className="brand-image"
+                  alt="image brand"
+                  loading="lazy"
+                />
+              )}
+            </Grid>
+          </Grid>
+          <FormHelperText style={{ color: "#1565c0" }}>
+            Resolusi gambar maks. 1080x1920 Pixels {"&"} ukuran maks. 2MB
+          </FormHelperText>
+          <FormHelperText style={{ color: "#f12147" }}>
+            {errorBanner.bannerToko}
           </FormHelperText>
           
           <NormalText>

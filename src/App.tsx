@@ -1,67 +1,68 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
-import './App.css';
-import LoginPage from './views/Auth/login';
-import ChooseAccountPage from './views/Auth/choose.account';
-import ActivatedPage from './views/Auth/activated';
-import ResetPasswordPage from './views/Auth/reset.password';
-import DashboardPage from './views/Dashboard/dashboard';
-import RolesPage from './views/Users/Role';
-import AddRolePage from './views/Users/Role/create';
-import UpdateRolePage from './views/Users/Role/update';
-import ViewRolePage from './views/Users/Role/view';
-import StoreAccessPage from './views/Users/StoreAccess';
-import UserListPage from './views/Users/User';
-import AddUserPage from './views/Users/User/create';
-import ViewUserPage from './views/Users/User/view';
-import EditUserPage from './views/Users/User/edit';
-import CreatePasswordPage from './views/Users/User/create.password';
-import StoreList from './views/Stores/Store/list';
-import StoreForm from './views/Stores/Store/form';
-import UpdateStoreForm from './views/Stores/Store/update';
-import DetailStore from './views/Stores/Store/view';
-import GroupStoreForm from './views/Stores/Store/createGroupStore';
-import GroupStoreUpdateForm from './views/Stores/Store/updateGroupStore';
-import GroupStoreDetail from './views/Stores/Store/viewGroupStore';
-import TableTypeList from './views/Stores/TableType/list';
-import TableTypeForm from './views/Stores/TableType/form';
-import TableTypeUpdate from './views/Stores/TableType/update';
-import TableList from './views/Stores/TableList/list';
-import TableForm from './views/Stores/TableList/form';
-import TableUpdateForm from './views/Stores/TableList/update';
-import BrandsPage from './views/Products/Brands';
-import ProductList from './views/Products/Product/list';
-import ProductView from './views/Products/Product/view';
-import ProductForm from './views/Products/Product/form';
-import ProductStoreList from './views/Products/ProductStore/list';
-import AssignStoreProduct from './views/Products/ProductStore/assign';
-import DetailProductStore from './views/Products/ProductStore/view';
-import AddBrandsPage from './views/Products/Brands/create';
-import ViewBrandsPage from './views/Products/Brands/view';
-import EditBrandsPage from './views/Products/Brands/create';
-import CategoryPage from './views/Products/Category';
-import AddCategoryPage from './views/Products/Category/create';
-import AddSubCategoryPage from './views/Products/Category/createSub';
-import ViewSubCategoryPage from './views/Products/Category/viewSub';
-import ViewCategoryPage from './views/Products/Category/view';
-import SequencePage from './views/Products/Category/sequence';
-import ProductUpdate from './views/Products/Product/update';
-import ProductAddOnList from './views/Products/ProductAddOn/list';
-import AssignProductAddOn from './views/Products/ProductAddOn/assign';
-import ViewProductAddOn from './views/Products/ProductAddOn/view';
-import BannerPage from './views/Informasi/Banner';
-import AddBannerPage from './views/Informasi/Banner/create';
-import ViewBannerPage from './views/Informasi/Banner/view';
-import EditBannerPage from './views/Informasi/Banner/create';
-import PickupPointPage from './views/Stores/PickupPoint';
-import CreatePickupPointPage from './views/Stores/PickupPoint/create';
-import ViewPickupPointPage from './views/Stores/PickupPoint/view';
-import UpdatePickupPointPage from './views/Stores/PickupPoint/create';
-import AppSettingPage from './views/Setting/appSetting';
-import FeeSettingPage from './views/Setting/feeSetting';
-import VouchersPage from './views/Products/Voucher';
-import CreateVoucherPage from './views/Products/Voucher/create';
-import UpdateVoucherPage from './views/Products/Voucher/edit';
-import DetailVoucherPage from './views/Products/Voucher/view';
+import { Routes, Route, Navigate } from "react-router-dom";
+import "./App.css";
+import LoginPage from "./views/Auth/login";
+import ChooseAccountPage from "./views/Auth/choose.account";
+import ActivatedPage from "./views/Auth/activated";
+import ResetPasswordPage from "./views/Auth/reset.password";
+import DashboardPage from "./views/Dashboard/dashboard";
+import RolesPage from "./views/Users/Role";
+import AddRolePage from "./views/Users/Role/create";
+import UpdateRolePage from "./views/Users/Role/update";
+import ViewRolePage from "./views/Users/Role/view";
+import StoreAccessPage from "./views/Users/StoreAccess";
+import UserListPage from "./views/Users/User";
+import AddUserPage from "./views/Users/User/create";
+import ViewUserPage from "./views/Users/User/view";
+import EditUserPage from "./views/Users/User/edit";
+import CreatePasswordPage from "./views/Users/User/create.password";
+import StoreList from "./views/Stores/Store/list";
+import StoreForm from "./views/Stores/Store/form";
+import UpdateStoreForm from "./views/Stores/Store/update";
+import DetailStore from "./views/Stores/Store/view";
+import GroupStoreForm from "./views/Stores/Store/createGroupStore";
+import GroupStoreUpdateForm from "./views/Stores/Store/updateGroupStore";
+import GroupStoreDetail from "./views/Stores/Store/viewGroupStore";
+import TableTypeList from "./views/Stores/TableType/list";
+import TableTypeForm from "./views/Stores/TableType/form";
+import TableTypeUpdate from "./views/Stores/TableType/update";
+import TableList from "./views/Stores/TableList/list";
+import TableForm from "./views/Stores/TableList/form";
+import TableUpdateForm from "./views/Stores/TableList/update";
+import BrandsPage from "./views/Products/Brands";
+import ProductList from "./views/Products/Product/list";
+import ProductView from "./views/Products/Product/view";
+import ProductForm from "./views/Products/Product/form";
+import ProductStoreList from "./views/Products/ProductStore/list";
+import AssignStoreProduct from "./views/Products/ProductStore/assign";
+import HistoryStoreProduct from "./views/Products/ProductStore/history";
+import DetailProductStore from "./views/Products/ProductStore/view";
+import AddBrandsPage from "./views/Products/Brands/create";
+import ViewBrandsPage from "./views/Products/Brands/view";
+import EditBrandsPage from "./views/Products/Brands/create";
+import CategoryPage from "./views/Products/Category";
+import AddCategoryPage from "./views/Products/Category/create";
+import AddSubCategoryPage from "./views/Products/Category/createSub";
+import ViewSubCategoryPage from "./views/Products/Category/viewSub";
+import ViewCategoryPage from "./views/Products/Category/view";
+import SequencePage from "./views/Products/Category/sequence";
+import ProductUpdate from "./views/Products/Product/update";
+import ProductAddOnList from "./views/Products/ProductAddOn/list";
+import AssignProductAddOn from "./views/Products/ProductAddOn/assign";
+import ViewProductAddOn from "./views/Products/ProductAddOn/view";
+import BannerPage from "./views/Informasi/Banner";
+import AddBannerPage from "./views/Informasi/Banner/create";
+import ViewBannerPage from "./views/Informasi/Banner/view";
+import EditBannerPage from "./views/Informasi/Banner/create";
+import PickupPointPage from "./views/Stores/PickupPoint";
+import CreatePickupPointPage from "./views/Stores/PickupPoint/create";
+import ViewPickupPointPage from "./views/Stores/PickupPoint/view";
+import UpdatePickupPointPage from "./views/Stores/PickupPoint/create";
+import AppSettingPage from "./views/Setting/appSetting";
+//import FeeSettingPage from "./views/Setting/feeSetting";
+import VouchersPage from "./views/Products/Voucher";
+import CreateVoucherPage from "./views/Products/Voucher/create";
+import UpdateVoucherPage from "./views/Products/Voucher/edit";
+import DetailVoucherPage from "./views/Products/Voucher/view";
 
 // Finances
 import BankPage from './views/Finance/Bank/bank.page';
@@ -90,10 +91,15 @@ import ClosingKasirPage from './views/Report/ClosingKasir/closingKasir.page';
 import StoreAccessAddPage from './views/Users/StoreAccess/create';
 
 //loyalty
-import LoyaltyPageList from './views/Setting/loyalty';
-import LoyaltyPageCreate from './views/Setting/loyalty/create';
-import RequestWithdrawPage from './views/Finance/Withdraw/request.page';
-import CustomerListPage from './views/Customer/list.page';
+import LoyaltyPageList from "./views/Setting/loyalty";
+import LoyaltyPageCreate from "./views/Setting/loyalty/create";
+import RequestWithdrawPage from "./views/Finance/Withdraw/request.page";
+import CustomerListPage from "./views/Customer/list.page";
+
+//delivery
+import DeliveryPageList from "./views/Setting/delivery";
+import DeliveryPageCreate from "./views/Setting/delivery/create";
+// import CustomerListPage from "./views/Customer/list.page";
 
 //profil
 import ProfilUser from './views/Profile/User/Profil/index';
@@ -126,6 +132,7 @@ import useRedux from 'src/redux/useRedux';
 import Sound from 'src/assets/media/audio/notif.mp3';
 import { showDetailStore } from 'src/redux/storelist';
 import { updateNotification } from 'src/redux/notification/notification.reducer';
+import FeeSettingPage from "./views/Setting/feeSetting";
 
 const App = () => {
   //using firebase
@@ -281,6 +288,10 @@ const App = () => {
         element={<AssignStoreProduct />}
       />
       <Route
+        path="/products/store-product/:key/history"
+        element={<HistoryStoreProduct />}
+      />
+      <Route
         path="/products/store-product/:key/view"
         element={<DetailProductStore />}
       />
@@ -332,6 +343,10 @@ const App = () => {
       />
       <Route path="/setting/appsetting" element={<AppSettingPage />} />
       <Route path="/setting/feesetting" element={<FeeSettingPage />} />
+      {/* <Route
+        path="/setting/deliverysetting"
+        element={<DeliverySettingPage />}
+      /> */}
       {/* Customer */}
       <Route path="/customer/list" element={<CustomerListPage />} />
       {/* pup setup */}
@@ -383,6 +398,16 @@ const App = () => {
       <Route
         path="/setting/loyaltysetting/edit"
         element={<LoyaltyPageCreate />}
+      />
+      {/* delivery */}
+      <Route path="/setting/deliverysetting" element={<DeliveryPageList />} />
+      <Route
+        path="/setting/deliverysetting/create"
+        element={<DeliveryPageCreate />}
+      />
+      <Route
+        path="/setting/deliverysetting/edit"
+        element={<DeliveryPageCreate />}
       />
       {/* profil */}
       <Route path="/profile/user/profil" element={<ProfilUser />} />

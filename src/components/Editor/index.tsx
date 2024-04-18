@@ -1,38 +1,38 @@
-import ReactQuill from "react-quill";
-import { styled } from "@mui/material/styles";
-import { Box, SxProps, Typography } from "@mui/material";
-import EditorToolbar, { formats } from "./EditorToolbar";
+// @ts-ignore: TS2786
+import ReactQuill from 'react-quill';
+import { styled } from '@mui/material/styles';
+import { Box, SxProps, Typography } from '@mui/material';
+import EditorToolbar, { formats } from './EditorToolbar';
 import 'react-quill/dist/quill.snow.css'; // ES6
-
 
 // ----------------------------------------------------------------------
 
 const RootStyle = styled(Box)(({ theme }) => ({
-  borderRadius: "5px",
+  borderRadius: '5px',
   border: `solid 1px grey`,
-  "&:hover": {
+  '&:hover': {
     border: `solid 1px black`,
   },
-  "&:focus-within": {
+  '&:focus-within': {
     border: `solid 1px grey`,
   },
-  "& .ql-container.ql-snow": {
-    borderColor: "transparent",
+  '& .ql-container.ql-snow': {
+    borderColor: 'transparent',
     ...theme.typography.body1,
     fontFamily: theme.typography.fontFamily,
   },
-  "& .ql-editor": {
+  '& .ql-editor': {
     backgroundColor: 'white',
     minHeight: 200,
-    "&.ql-blank::before": {
-      fontStyle: "normal",
+    '&.ql-blank::before': {
+      fontStyle: 'normal',
       color: theme.palette.text.disabled,
     },
-    "& pre.ql-syntax": {
+    '& pre.ql-syntax': {
       ...theme.typography.body2,
       padding: theme.spacing(2),
       borderRadius: theme.shape.borderRadius,
-      backgroundColor: "white",
+      backgroundColor: 'white',
     },
   },
 }));
@@ -54,7 +54,7 @@ export interface EditorProps {
 }
 
 export default function Editor({
-  id = "quill-editor",
+  id = 'quill-editor',
   error,
   value,
   onChange,
@@ -85,12 +85,12 @@ export default function Editor({
       <Typography
         variant="subtitle1"
         lineHeight="36px"
-        title={other?.required ? "Required" : "Optional"}
+        title={other?.required ? 'Required' : 'Optional'}
         fontWeight={600}
         fontSize="20px"
         ml="3px"
       >
-        {label?.concat(other?.required ? "*" : "")}
+        {label?.concat(other?.required ? '*' : '')}
       </Typography>
       {description && (
         <Typography
@@ -113,6 +113,7 @@ export default function Editor({
         }}
       >
         <EditorToolbar id={id} isSimple={simple} />
+        // @ts-ignore: TS2786
         <ReactQuill
           value={value ?? undefined}
           onChange={onChange}

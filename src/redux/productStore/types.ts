@@ -38,7 +38,8 @@ export interface CreateProductStoreTypes {
   store_price: number,
   discount_type: string,
   discount: number,
-  final_price: number
+  final_price: number,
+  stock: number,
 }
 
 export interface ProductStoreType {

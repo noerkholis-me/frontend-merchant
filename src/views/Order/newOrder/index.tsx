@@ -137,20 +137,20 @@ const Page = () => {
       sortable: true,
       center: true,
     },
-    {
-      name: 'Antrian',
-      width: '10%', // added line here
-      style: { textAlign: 'left', paddingLeft: '5px', paddingRight: '5px' },
-      selector: (row: any) => {
-        return (
-          <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
-            {row.order_queue}
-          </NormalText>
-        );
-      },
-      sortable: true,
-      center: true,
-    },
+    // {
+    //   name: 'Antrian',
+    //   width: '10%', // added line here
+    //   style: { textAlign: 'left', paddingLeft: '5px', paddingRight: '5px' },
+    //   selector: (row: any) => {
+    //     return (
+    //       <NormalText margin={'0px 0px 0px 0px'} fontSize={'12px'}>
+    //         {row.order_queue}
+    //       </NormalText>
+    //     );
+    //   },
+    //   sortable: true,
+    //   center: true,
+    // },
 
     {
       name: 'Customer',

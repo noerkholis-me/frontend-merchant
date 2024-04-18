@@ -46,9 +46,8 @@ export interface OrderDetailProps {
       qty: number;
       total: string;
       no_sku: string;
-      order_detail_add_on?: [
-        { no_sku?: string; product_name: string; product_Price: string }
-      ];
+      product_price: string|any;
+      order_detail_add_on?: [{ no_sku?: string; product_name: string, product_price: string|any }];
     }
   ];
   sub_total: string;
@@ -59,6 +58,7 @@ export interface OrderDetailProps {
   payment_fee_type: string;
   payment_fee_owner: string;
   payment_fee_customer: string;
+  loyalty_usage: string;
   total: string;
   order_queue: 1;
   payment_status: string;
@@ -71,8 +71,8 @@ export interface OrderDetailProps {
   customer_phone?: string;
   customer_shipping_address?: string;
   destination_address?: string;
-  table?: any;
-  pickup_point?: any;
+  payment_method: string;
+  delivery_fee: string;
 }
 
 export interface OrderProps {
