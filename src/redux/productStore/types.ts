@@ -40,6 +40,7 @@ export interface CreateProductStoreTypes {
   discount: number,
   final_price: number,
   stock: number,
+  is_publish: boolean
 }
 
 export interface ProductStoreType {
