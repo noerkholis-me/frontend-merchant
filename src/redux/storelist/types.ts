@@ -54,6 +54,7 @@ export interface ListStoreData {
   open_at: string;
   closed_at: string;
   status_open_store: boolean;
+  is_publish: boolean;
 }
 
 export interface ListStoreDataShort {
@@ -78,6 +79,7 @@ export interface CreateStoreType {
   open_at: string;
   closed_at: string;
   status_open_store: boolean;
+  is_publish: boolean;
 }
 
 interface CityProps {

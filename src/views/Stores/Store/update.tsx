@@ -72,6 +72,7 @@ const UpdateStoreForm = () => {
     open_at: "",
     closed_at: "",
     status_open_store: false,
+    is_publish: false
   });
 
   const [errorValidasi, setErrorValidasi] = React.useState({
@@ -168,6 +169,7 @@ const UpdateStoreForm = () => {
               open_at: response.open_at,
               closed_at: response.closed_at,
               status_open_store: response.status_open_store,
+              is_publish: response.is_publish
             });
             setGeolocation({
               lat: String(response.latitude),
@@ -192,6 +194,10 @@ const UpdateStoreForm = () => {
     // console.log('status', e.target.checked);
     
     setPayload({ ...payload, status_open_store: e.target.checked });
+  }
+
+  const changeStatusPublish = (e: any) => {
+    setPayload({ ...payload, is_publish: e.target.checked });
   }
 
   const handleImage = (e: any, data: string) => {
@@ -717,6 +723,16 @@ const UpdateStoreForm = () => {
                 onChange={changeStatus}
               />
               <Typography>{payload.status_open_store ? 'Buka' : 'Tutup'}</Typography>
+            </Stack>
+          </NormalText>
+          <NormalText>Status di halaman bazar
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Switch 
+                checked={payload.is_publish}
+                value={payload.is_publish}   
+                onChange={changeStatusPublish}
+              />
+              <Typography>{payload.is_publish ? 'Tampilkan' : 'Sembunyikan'}</Typography>
             </Stack>
           </NormalText>
         </Box>
