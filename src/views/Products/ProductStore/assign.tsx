@@ -40,6 +40,7 @@ const initial = {
   discount: "",
   final_price: 0,
   stock: 0,
+  is_publish: true
 };
 
 const AssignStoreProduct = () => {
@@ -98,6 +99,12 @@ const AssignStoreProduct = () => {
     setOpen(true);
   };
 
+  const changeStatus = (e: any) => {
+    // console.log('status', e.target.checked);
+    
+    setPayload({ ...payload, is_publish: e.target.checked });
+  }
+
   const handleUpdate = () => {
     setSubmit(true);
     if (
@@ -115,6 +122,7 @@ const AssignStoreProduct = () => {
         store_id: Number(payload.store_id),
         store_price: Number(payload.store_price),
         stock: Number(payload.stock),
+        is_publish: Boolean(payload.is_publish),
       };
       thunkDispatch(updateProductStore(body))
         .unwrap()
@@ -256,6 +264,7 @@ const AssignStoreProduct = () => {
         store_id: Number(payload.store_id),
         store_price: Number(payload.store_price),
         stock: Number(payload.stock),
+        is_publish: Boolean(payload.is_publish)
       };
 
       thunkDispatch(assignProductStore(form))
@@ -454,6 +463,12 @@ const AssignStoreProduct = () => {
               readonly
               value={payload.final_price}
             ></TextField>
+            <NormalText fontSize={"12px"}>Publish produk *</NormalText>
+            <Switch 
+                checked={payload.is_publish}
+                value={payload.is_publish}
+                onChange={changeStatus}
+              />
             <Stack direction={"row"} spacing={1} margin={"10px 0 0 0"}>
               <Button
                 variant="primary"
