@@ -410,7 +410,7 @@ const AssignStoreProduct = () => {
                   <NormalText fontSize={"12px"}>Stok Produk *</NormalText>
                   <TextField
                     type={"number"}
-                    disabled={payload.is_stock}
+                    disabled={!payload.is_stock}
                     value={payload.stock}
                     validationText={"Stok produk tidak boleh kosong"}
                     onChange={(e: any) => {
@@ -422,7 +422,7 @@ const AssignStoreProduct = () => {
                 </div>
               </Grid>
             </Grid>
-            <NormalText fontSize={"12px"}>Stock tidak terbatas *</NormalText>
+            <NormalText fontSize={"12px"}>Stock terbatas *</NormalText>
             <Switch 
                 checked={payload.is_stock}
                 value={payload.is_stock}
