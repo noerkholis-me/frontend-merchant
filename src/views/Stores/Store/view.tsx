@@ -304,7 +304,9 @@ const DetailStorePage = () => {
                   </NormalText>
                   <div id="qrcode">
                     <QRCode
-                      value={'https://food.pagii.co/mevvahcafe-1/home'}
+                      value={
+                        detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]
+                      }
                       size={220}
                       level={'H'}
                       renderAs={'canvas'}
