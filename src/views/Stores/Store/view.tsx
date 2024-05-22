@@ -300,12 +300,12 @@ const DetailStorePage = () => {
               {detail && (
                 <Stack direction={'column'} alignItems={'center'}>
                   <NormalText textAlign='center' fontSize={"12px"} margin="0 0 5px 0">
-                    http://shop.pagii.co
+                    {process.env.REACT_APP_CUSTOMER_URL ?? '-'}
                   </NormalText>
                   <div id="qrcode">
                     <QRCode
                       value={
-                        detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]
+                        `${process.env.REACT_APP_CUSTOMER_URL}/${detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]}/home`
                       }
                       size={220}
                       level={'H'}
