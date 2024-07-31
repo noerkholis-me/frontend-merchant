@@ -40,6 +40,8 @@ const initial = {
   discount: "",
   final_price: 0,
   stock: 0,
+  is_publish: true,
+  is_stock: false
 };
 
 const AssignStoreProduct = () => {
@@ -98,6 +100,16 @@ const AssignStoreProduct = () => {
     setOpen(true);
   };
 
+  const changeStatus = (e: any) => {
+    // console.log('status', e.target.checked);
+    
+    setPayload({ ...payload, is_publish: e.target.checked });
+  }
+
+  const changeStatusStock = (e: any) => {
+    setPayload({ ...payload, is_stock: e.target.checked });
+  }
+
   const handleUpdate = () => {
     setSubmit(true);
     if (
@@ -115,6 +127,8 @@ const AssignStoreProduct = () => {
         store_id: Number(payload.store_id),
         store_price: Number(payload.store_price),
         stock: Number(payload.stock),
+        is_publish: Boolean(payload.is_publish),
+        is_stock: Boolean(payload.is_stock)
       };
       thunkDispatch(updateProductStore(body))
         .unwrap()
@@ -256,6 +270,8 @@ const AssignStoreProduct = () => {
         store_id: Number(payload.store_id),
         store_price: Number(payload.store_price),
         stock: Number(payload.stock),
+        is_publish: Boolean(payload.is_publish),
+        is_stock: Boolean(payload.is_stock)
       };
 
       thunkDispatch(assignProductStore(form))
@@ -394,6 +410,7 @@ const AssignStoreProduct = () => {
                   <NormalText fontSize={"12px"}>Stok Produk *</NormalText>
                   <TextField
                     type={"number"}
+                    disabled={!payload.is_stock}
                     value={payload.stock}
                     validationText={"Stok produk tidak boleh kosong"}
                     onChange={(e: any) => {
@@ -405,6 +422,12 @@ const AssignStoreProduct = () => {
                 </div>
               </Grid>
             </Grid>
+            <NormalText fontSize={"12px"}>Stock terbatas *</NormalText>
+            <Switch 
+                checked={payload.is_stock}
+                value={payload.is_stock}
+                onChange={changeStatusStock}
+              />
             <Grid container spacing={1}>
               <Grid item xs={12} sm={6} md={6}>
                 <Dropdown
@@ -454,6 +477,12 @@ const AssignStoreProduct = () => {
               readonly
               value={payload.final_price}
             ></TextField>
+            <NormalText fontSize={"12px"}>Publish produk *</NormalText>
+            <Switch 
+                checked={payload.is_publish}
+                value={payload.is_publish}
+                onChange={changeStatus}
+              />
             <Stack direction={"row"} spacing={1} margin={"10px 0 0 0"}>
               <Button
                 variant="primary"

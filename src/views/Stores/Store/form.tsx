@@ -75,6 +75,7 @@ const StoreForm = () => {
     open_at: "",
     closed_at: "",
     status_open_store: false,
+    is_publish: false
   });
 
   const [errorValidasi, setErrorValidasi] = React.useState({
@@ -86,6 +87,7 @@ const StoreForm = () => {
   const [loadingImg, setLoadingImg] = React.useState(false);
   const [subAccountData, setSubAccountData] = React.useState<any>();
   const [storeStatus, setStore] = useState(false);
+  const [storeStatusPublish, setStorePublish] = useState(false);
 
   const fetchCities = (prov_id: number) => {
     thunkDispatch(getAllCity(prov_id))
@@ -689,6 +691,13 @@ const StoreForm = () => {
           <Stack direction="row" spacing={1} alignItems="center">
             <Switch onChange={(e) => setStore(prevCheck => !prevCheck)}/>
             <Typography>{storeStatus ? 'Buka' : 'Tutup'}</Typography>
+          </Stack>
+        </Typography>
+
+        <Typography variant="caption" gutterBottom>Status di halaman bazar
+          <Stack direction="row" spacing={1} alignItems="center">
+            <Switch onChange={(e) => setStorePublish(prevCheck => !prevCheck)}/>
+            <Typography>{storeStatusPublish ? 'Tampilkan' : 'Sembunyikan'}</Typography>
           </Stack>
         </Typography>
 
