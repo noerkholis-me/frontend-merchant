@@ -269,6 +269,22 @@ const DetailOrder = () => {
             </div>
             <div>
               <NormalText fontSize={'11px'} margin="0 0 5px 0">
+                Biaya Platform
+              </NormalText>
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
+                {formatCurrency(Number(detail?.service_fee))}
+              </NormalText>
+            </div>
+            <div>
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
+                Discount
+              </NormalText>
+              <NormalText fontSize={'14px'} margin="0 0 5px 0">
+                {formatCurrency(Number(detail?.discount_amount !== null ? detail?.discount_amount : 0))}
+              </NormalText>
+            </div>
+            <div>
+              <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Total
               </NormalText>
               <NormalText fontSize={'14px'} margin="0 0 5px 0">
