@@ -233,7 +233,7 @@ const DetailOrder = () => {
             </div>
             <div>
               <NormalText fontSize={'11px'} margin="0 0 5px 0">
-                Pajak ({detail?.tax_percentage}%)
+                Pajak ({(Number(detail?.tax) / Number(detail?.sub_total)) * 100}%)
               </NormalText>
               <NormalText fontSize={'14px'} margin="0 0 5px 0">
                 {formatCurrency(Number(detail?.tax))}
@@ -264,15 +264,10 @@ const DetailOrder = () => {
                 Biaya Pembayaran
               </NormalText>
               <NormalText fontSize={'14px'} margin="0 0 5px 0">
-                {formatCurrency(Number(detail?.payment_fee_customer))}
-              </NormalText>
-            </div>
-            <div>
-              <NormalText fontSize={'11px'} margin="0 0 5px 0">
-                Biaya Platform
-              </NormalText>
-              <NormalText fontSize={'14px'} margin="0 0 5px 0">
-                {formatCurrency(Number(detail?.service_fee))}
+                {formatCurrency(
+                  parseInt(detail?.total || '0') <= 100000 ? 500 :
+                  parseInt(detail?.total || '0') >= 100000 && parseInt(detail?.total || '0') <= 500000 ? 1500 : 5000
+                )}
               </NormalText>
             </div>
             <div>
@@ -280,7 +275,7 @@ const DetailOrder = () => {
                 Discount
               </NormalText>
               <NormalText fontSize={'14px'} margin="0 0 5px 0">
-                {formatCurrency(Number(detail?.discount_amount !== null ? detail?.discount_amount : 0))}
+                {formatCurrency(Number(detail?.discount_amount ?? 0))}
               </NormalText>
             </div>
             <div>
