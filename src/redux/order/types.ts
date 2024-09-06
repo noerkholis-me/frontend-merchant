@@ -73,6 +73,7 @@ export interface OrderDetailProps {
   destination_address?: string;
   payment_method: string;
   delivery_fee: string;
+  discount_amount: string;
 }
 
 export interface OrderProps {
