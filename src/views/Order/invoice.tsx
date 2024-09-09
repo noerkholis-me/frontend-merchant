@@ -293,7 +293,8 @@ function Invoice(data: InvoiceData) {
                   parseInt(data?.sub_total || '0') <= 10000 ?  (parseInt(data?.sub_total || '0') * 0.5) / 100 :
                   parseInt(data?.sub_total || '0') > 10000 && parseInt(data?.sub_total || '0') <= 25000 ? 500 : 
                   parseInt(data?.sub_total || '0') > 25000 && parseInt(data?.sub_total || '0') <= 150000 ? 1000 :
-                  parseInt(data?.sub_total || '0') > 150000 ? 1500 : 0
+                  parseInt(data?.sub_total || '0') > 150000 && parseInt(data?.sub_total || '0') <= 250000 ? 1500 : 
+                  parseInt(data?.sub_total || '0') > 250000 ? 5000: 0
                 )}
             </p>
           </div>
