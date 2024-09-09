@@ -104,6 +104,7 @@ type InvoiceData = {
   table?: any;
   pickup_point?: any;
   loyalty_usage: string;
+  discount_amount: any;
 };
 
 type OrderDetail = {
@@ -270,7 +271,7 @@ function Invoice(data: InvoiceData) {
             </p>
           </div>
           <div className="info-container">
-            <h6 className="subtitle">Pajak ({data.tax_percentage}%)</h6>
+            <h6 className="subtitle">Pajak ({(Number(data?.tax) / Number(data?.sub_total)) * 100}%)</h6>
             <p className="info">{formatCurrency(Number(data.tax))}</p>
           </div>
           <div className="info-container">
@@ -283,6 +284,24 @@ function Invoice(data: InvoiceData) {
             <h6 className="subtitle">Biaya Transaksi</h6>
             <p className="info">
               {formatCurrency(Number(data.payment_fee_customer))}
+            </p>
+          </div>
+          <div className="info-container">
+            <h6 className="subtitle">Biaya platform</h6>
+            <p className="info">
+              {formatCurrency(
+                  parseInt(data?.sub_total || '0') <= 10000 ?  (parseInt(data?.sub_total || '0') * 0.5) / 100 :
+                  parseInt(data?.sub_total || '0') > 10000 && parseInt(data?.sub_total || '0') <= 25000 ? 500 : 
+                  parseInt(data?.sub_total || '0') > 25000 && parseInt(data?.sub_total || '0') <= 150000 ? 1000 :
+                  parseInt(data?.sub_total || '0') > 150000 && parseInt(data?.sub_total || '0') <= 250000 ? 1500 : 
+                  parseInt(data?.sub_total || '0') > 250000 ? 5000: 0
+                )}
+            </p>
+          </div>
+          <div className="info-container">
+            <h6 className="subtitle">Discount</h6>
+            <p className="info">
+              {formatCurrency(Number(data.discount_amount ?? 0))}
             </p>
           </div>
           <div className="info-container">
