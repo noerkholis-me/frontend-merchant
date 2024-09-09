@@ -45,8 +45,14 @@ const DetailStorePage = () => {
 
   React.useEffect(() => {
     detail?.product_stores?.map((url: any) => {
+      console.log('url',url);
+      url.product_store_qr_code_alias_shop = `${process.env.REACT_APP_CUSTOMER_URL}/${detail.store_alias}/home/${url.product_id}`;
+      
       if (url && url.product_store_qr_code_alias) {
         generateQR(url);
+      } 
+      if (url && url.product_store_qr_code_alias_shop) {
+        generateQRShop(url);
       }
     });
   }, [detail]);
@@ -56,10 +62,31 @@ const DetailStorePage = () => {
       QRcode.toDataURL(
         data?.product_store_qr_code_alias,
         qrCodeOpts,
-        function (err: any, url: any) {
+        function (err: any, url: any) {          
           let dataUrl = {
             product_name: data.product_name,
             product_store_qr_code_alias: url.replace(
+              /^data:image\/(png|jpg|jpeg);base64,/,
+              ''
+            ),
+          };
+          setDataQR((prevState: any) => [...prevState, dataUrl]);
+        }
+      );
+    } else {
+      console.log('data tidak ditemukan');
+    }
+  };
+  
+  const generateQRShop = (data: any) => {
+    if (data) {
+      QRcode.toDataURL(
+        data?.product_store_qr_code_alias_shop,
+        qrCodeOpts,
+        function (err: any, url: any) {          
+          let dataUrl = {
+            product_name: data.product_name,
+            product_store_qr_code_alias_shop: url.replace(
               /^data:image\/(png|jpg|jpeg);base64,/,
               ''
             ),
@@ -110,6 +137,30 @@ const DetailStorePage = () => {
       saveAs(
         content,
         `QR Products - ${detail?.store_name ? detail.store_name : ''}.zip`
+      );
+    });
+  };
+
+  const downloadQRProductsShop = () => {
+    let zip = new JSZip();
+    let img = zip.folder(
+      `QR shop Products - ${detail?.store_name ? detail.store_name : ''}`
+    );
+
+    dataQR.forEach((x) => {            
+      if (x.product_store_qr_code_alias_shop) {
+        img?.file(`${x.product_name}.jpg`, x.product_store_qr_code_alias_shop, {
+          base64: true,
+        });
+      } else {
+        console.log('data tidak tersedia');
+      }
+    });
+
+    zip.generateAsync({ type: 'blob' }).then(function (content: any) {
+      saveAs(
+        content,
+        `QR shop Products - ${detail?.store_name ? detail.store_name : ''}.zip`
       );
     });
   };
@@ -319,6 +370,14 @@ const DetailStorePage = () => {
                     onClick={() => downloadQR()}
                   >
                     Download QR Shop
+                  </Button>
+                  <Button
+                    margin="10px 0px 0px 0px"
+                    width="180px"
+                    variant={'primary'}
+                    onClick={() => downloadQRProductsShop()}
+                  >
+                    Download QR Products Shop
                   </Button>
                 </Stack>
               )}

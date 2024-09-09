@@ -114,6 +114,7 @@ export interface ProductStoresPropsViewPage {
   product_name: string;
   product_store_qr_code: string;
   product_store_qr_code_alias: string;
+  product_store_qr_code_alias_shop: string;
 }
 
 export interface NewStoreState {
