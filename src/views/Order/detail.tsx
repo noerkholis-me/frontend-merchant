@@ -276,7 +276,8 @@ const DetailOrder = () => {
                   parseInt(detail?.sub_total || '0') <= 10000 ?  (parseInt(detail?.sub_total || '0') * 0.5) / 100 :
                   parseInt(detail?.sub_total || '0') > 10000 && parseInt(detail?.sub_total || '0') <= 25000 ? 500 : 
                   parseInt(detail?.sub_total || '0') > 25000 && parseInt(detail?.sub_total || '0') <= 150000 ? 1000 :
-                  parseInt(detail?.sub_total || '0') > 150000 ? 1500 : 0
+                  parseInt(detail?.sub_total || '0') > 150000 && parseInt(detail?.sub_total || '0') <= 250000 ? 1500 : 
+                  parseInt(detail?.sub_total || '0') > 250000 ? 5000: 0
                 )}
               </NormalText>
             </div>
