@@ -105,6 +105,7 @@ type InvoiceData = {
   pickup_point?: any;
   loyalty_usage: string;
   discount_amount: any;
+  device_type: string;
 };
 
 type OrderDetail = {
@@ -280,24 +281,33 @@ function Invoice(data: InvoiceData) {
             </h6>
             <p className="info">{formatCurrency(Number(data.service_fee))}</p>
           </div>
-          <div className="info-container">
-            <h6 className="subtitle">Biaya Transaksi</h6>
-            <p className="info">
-              {formatCurrency(Number(data.payment_fee_customer))}
-            </p>
-          </div>
-          <div className="info-container">
-            <h6 className="subtitle">Biaya platform</h6>
-            <p className="info">
-              {formatCurrency(
-                  parseInt(data?.sub_total || '0') <= 10000 ?  (parseInt(data?.sub_total || '0') * 0.5) / 100 :
-                  parseInt(data?.sub_total || '0') > 10000 && parseInt(data?.sub_total || '0') <= 25000 ? 500 : 
-                  parseInt(data?.sub_total || '0') > 25000 && parseInt(data?.sub_total || '0') <= 150000 ? 1000 :
-                  parseInt(data?.sub_total || '0') > 150000 && parseInt(data?.sub_total || '0') <= 250000 ? 1500 : 
-                  parseInt(data?.sub_total || '0') > 250000 ? 5000: 0
-                )}
-            </p>
-          </div>
+          {data?.payment_fee_type !== 'OWNER' ? (
+            <div className="info-container">
+              <h6 className="subtitle">Biaya Transaksi</h6>
+              <p className="info">
+                {formatCurrency(Number(data.payment_fee_customer))}
+              </p>
+            </div>
+          ) : (
+            <></>
+          )}
+          {data.device_type !== 'MINIPOS' ? (
+            <div className="info-container">
+              <h6 className="subtitle">Biaya platform</h6>
+              <p className="info">
+                {formatCurrency(
+                    parseInt(data?.sub_total || '0') <= 10000 ?  (parseInt(data?.sub_total || '0') * 5) / 100 :
+                    parseInt(data?.sub_total || '0') > 10000 && parseInt(data?.sub_total || '0') <= 25000 ? 500 : 
+                    parseInt(data?.sub_total || '0') > 25000 && parseInt(data?.sub_total || '0') <= 150000 ? 1000 :
+                    parseInt(data?.sub_total || '0') > 150000 && parseInt(data?.sub_total || '0') <= 250000 ? 1500 : 
+                    parseInt(data?.sub_total || '0') > 250000 ? 5000: 0
+                  )}
+              </p>
+            </div>
+
+          ) : (
+            <></>
+          )}
           <div className="info-container">
             <h6 className="subtitle">Discount</h6>
             <p className="info">
