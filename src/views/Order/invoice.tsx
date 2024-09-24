@@ -281,16 +281,12 @@ function Invoice(data: InvoiceData) {
             </h6>
             <p className="info">{formatCurrency(Number(data.service_fee))}</p>
           </div>
-          {data?.payment_fee_type !== 'OWNER' ? (
-            <div className="info-container">
-              <h6 className="subtitle">Biaya Transaksi</h6>
-              <p className="info">
-                {formatCurrency(Number(data.payment_fee_customer))}
-              </p>
-            </div>
-          ) : (
-            <></>
-          )}
+          <div className="info-container">
+            <h6 className="subtitle">Biaya Transaksi</h6>
+            <p className="info">
+              {formatCurrency(Number(data.payment_fee_customer))}
+            </p>
+          </div>
           {data.device_type !== 'MINIPOS' ? (
             <div className="info-container">
               <h6 className="subtitle">Biaya platform</h6>
