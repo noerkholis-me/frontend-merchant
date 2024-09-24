@@ -52,6 +52,9 @@ const DetailOrder = () => {
       });
   }, [code]);
 
+  console.log(detail);
+  
+
   return (
     <MerchantLayout>
       <Card>
@@ -259,14 +262,18 @@ const DetailOrder = () => {
             ) : (
               <></>
             )}
-            <div>
-              <NormalText fontSize={'11px'} margin="0 0 5px 0">
-                Biaya Pembayaran
-              </NormalText>
-              <NormalText fontSize={'14px'} margin="0 0 5px 0">
-                {formatCurrency(Number(detail?.payment_fee_customer))}
-              </NormalText>
-            </div>
+            {detail?.payment_fee_type !== 'OWNER' ? (
+              <div>
+                <NormalText fontSize={'11px'} margin="0 0 5px 0">
+                  Biaya Pembayaran
+                </NormalText>
+                <NormalText fontSize={'14px'} margin="0 0 5px 0">
+                  {formatCurrency(Number(detail?.payment_fee_customer))}
+                </NormalText>
+              </div>
+            ) : (
+              <></>
+            )}
             {detail?.device_type !== 'MINIPOS' ? (
               <div>
                 <NormalText fontSize={'11px'} margin="0 0 5px 0">
