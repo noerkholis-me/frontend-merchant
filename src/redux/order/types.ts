@@ -74,6 +74,7 @@ export interface OrderDetailProps {
   payment_method: string;
   delivery_fee: string;
   discount_amount: string;
+  device_type: string;
 }
 
 export interface OrderProps {

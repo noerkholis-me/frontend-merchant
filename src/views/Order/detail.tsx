@@ -52,6 +52,9 @@ const DetailOrder = () => {
       });
   }, [code]);
 
+  console.log(detail);
+  
+
   return (
     <MerchantLayout>
       <Card>
@@ -259,28 +262,43 @@ const DetailOrder = () => {
             ) : (
               <></>
             )}
-            <div>
-              <NormalText fontSize={'11px'} margin="0 0 5px 0">
-                Biaya Pembayaran
-              </NormalText>
-              <NormalText fontSize={'14px'} margin="0 0 5px 0">
-                {formatCurrency(Number(detail?.payment_fee_customer))}
-              </NormalText>
-            </div>
-            <div>
-              <NormalText fontSize={'11px'} margin="0 0 5px 0">
-                Biaya Platform
-              </NormalText>
-              <NormalText fontSize={'14px'} margin="0 0 5px 0">
-                {formatCurrency(
-                  parseInt(detail?.sub_total || '0') <= 10000 ?  (parseInt(detail?.sub_total || '0') * 0.5) / 100 :
-                  parseInt(detail?.sub_total || '0') > 10000 && parseInt(detail?.sub_total || '0') <= 25000 ? 500 : 
-                  parseInt(detail?.sub_total || '0') > 25000 && parseInt(detail?.sub_total || '0') <= 150000 ? 1000 :
-                  parseInt(detail?.sub_total || '0') > 150000 && parseInt(detail?.sub_total || '0') <= 250000 ? 1500 : 
-                  parseInt(detail?.sub_total || '0') > 250000 ? 5000: 0
-                )}
-              </NormalText>
-            </div>
+            {detail?.payment_fee_type === 'OWNER' ? (
+              <div>
+                <NormalText fontSize={'11px'} margin="0 0 5px 0">
+                  Biaya Pembayaran
+                </NormalText>
+                <NormalText fontSize={'14px'} margin="0 0 5px 0">
+                  {formatCurrency(Number(detail?.payment_fee_owner))}
+                </NormalText>
+              </div>
+            ) : (
+              <div>
+                <NormalText fontSize={'11px'} margin="0 0 5px 0">
+                  Biaya Pembayaran
+                </NormalText>
+                <NormalText fontSize={'14px'} margin="0 0 5px 0">
+                  {formatCurrency(Number(detail?.payment_fee_customer))}
+                </NormalText>
+              </div>
+            )}
+            {detail?.device_type !== 'MINIPOS' ? (
+              <div>
+                <NormalText fontSize={'11px'} margin="0 0 5px 0">
+                  Biaya Platform
+                </NormalText>
+                <NormalText fontSize={'14px'} margin="0 0 5px 0">
+                  {formatCurrency(
+                    parseInt(detail?.sub_total || '0') <= 10000 ?  (parseInt(detail?.sub_total || '0') * 5) / 100 :
+                    parseInt(detail?.sub_total || '0') > 10000 && parseInt(detail?.sub_total || '0') <= 25000 ? 500 : 
+                    parseInt(detail?.sub_total || '0') > 25000 && parseInt(detail?.sub_total || '0') <= 150000 ? 1000 :
+                    parseInt(detail?.sub_total || '0') > 150000 && parseInt(detail?.sub_total || '0') <= 250000 ? 1500 : 
+                    parseInt(detail?.sub_total || '0') > 250000 ? 5000: 0
+                  )}
+                </NormalText>
+              </div>
+            ) : (
+              <></>
+            )}
             <div>
               <NormalText fontSize={'11px'} margin="0 0 5px 0">
                 Discount
