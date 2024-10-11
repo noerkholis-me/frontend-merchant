@@ -26,6 +26,8 @@ const DetailStorePage = () => {
   const [dataQR, setDataQR] = React.useState<Array<ProductStoresPropsViewPage>>(
     []
   );
+  const [server, setServer] = React.useState<any>();
+
   const qrCodeOpts = {
     errorCorrectionLevel: 'H',
     type: 'image/jpeg',
@@ -44,9 +46,16 @@ const DetailStorePage = () => {
   }, []);
 
   React.useEffect(() => {
+    // console.log('location',window.location.host);
+    setServer(window.location.host)
+    
     detail?.product_stores?.map((url: any) => {
-      console.log('url',url);
-      url.product_store_qr_code_alias_shop = `${process.env.REACT_APP_CUSTOMER_URL}/${detail.store_alias}/home/${url.product_id}`;
+      // console.log('url',url);
+      if (server === 'localhost:3000' || server === 'sandbox-merchant.stagingapps.net') {
+        url.product_store_qr_code_alias_shop = `${server}/${detail.store_alias}/home/${url.product_id}`;
+      } else {
+        url.product_store_qr_code_alias_shop = `${process.env.REACT_APP_CUSTOMER_URL}/${detail.store_alias}/home/${url.product_id}`;
+      }
       
       if (url && url.product_store_qr_code_alias) {
         generateQR(url);
@@ -355,8 +364,9 @@ const DetailStorePage = () => {
                   </NormalText>
                   <div id="qrcode">
                     <QRCode
-                      value={
-                        `${process.env.REACT_APP_CUSTOMER_URL}/${detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]}/home`
+                      value={ server === 'localhost:3000' || server === 'sandbox-merchant.stagingapps.net' 
+                        ? `${process.env.REACT_APP_CUSTOMER_URL}/${detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]}/home`
+                        : `${server}/${detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]}/home`
                       }
                       size={220}
                       level={'H'}
