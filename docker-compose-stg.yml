@@ -1,0 +1,14 @@
+version: '3'
+
+services:
+   sandbox-frontend-merchant:
+        image: _IMAGE:VERSION_
+        volumes:
+           - assets:/usr/share/nginx/html/public/assets
+        restart: always
+        ports:
+           - "8091:80"
+volumes:
+   assets:
+
+
