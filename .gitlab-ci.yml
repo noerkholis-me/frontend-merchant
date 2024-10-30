@@ -2,6 +2,9 @@ stages:
   - prepare
   - build
   - deploy
+  - deploy_docker_staging
+  - deploy_production
+
 cache:
   key: "$CI_BUILD_REF_NAME"
   untracked: true    
@@ -17,6 +20,7 @@ prepare:
    - ls -lah
   only:
     - staging
+    - prod-do
   artifacts:
     paths:
       - "build"
@@ -35,7 +39,8 @@ build:
     #- docker push "${CI_REGISTRY_IMAGE}:latest"
     - docker push "${CI_REGISTRY_IMAGE}:$CI_BUILD_REF"
   only:
-    - staging 
+    - staging
+    - prod-do
 
 deploy_staging:
   image: registry.stagingapps.net/build/kubectl:1.16.6
@@ -67,4 +72,29 @@ deploy_staging:
     - kubectl rollout status -f deployment.yaml
     - kubectl get all,ing  -n "${KUBE_NAMESPACE}"
   only:
+    - staging-k8s
+  
+deploy_docker_staging:
+  stage: deploy_docker_staging
+  script:
+    - sed -i "s,_IMAGE:VERSION_,${CI_REGISTRY_IMAGE}:$CI_BUILD_REF," docker-compose.yml
+    - scp docker-compose.yml ${USER_STG}@${HOST_STG}:~/app/sandbox-frontend-merchant/
+    - ssh ${USER_STG}@${HOST_STG} docker login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" registry-v2.stagingapps.net
+    - ssh ${USER_STG}@${HOST_STG} "cd ~/app/sandbox-frontend-merchant && docker compose up -d"
+  only:
     - staging
+  tags:
+    - stg-runner
+
+deploy_production:
+  stage: deploy_production
+  script:
+    - sed -i "s,_IMAGE:VERSION_,${CI_REGISTRY_IMAGE}:$CI_BUILD_REF," docker-compose.yml
+    - scp -P 222 docker-compose.yml deploy@188.166.207.165:~/merchant/
+    - ssh -p 222 deploy@188.166.207.165 docker login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" registry-v2.stagingapps.net
+    - ssh -p 222 deploy@188.166.207.165 "cd merchant && docker compose up -d"
+  only:
+    - prod-do
+  tags:
+    - production
+
