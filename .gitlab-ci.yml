@@ -21,6 +21,8 @@ prepare:
   only:
     - staging
     - prod-do
+  tags:
+    - new-shared
   artifacts:
     paths:
       - "build"
@@ -41,6 +43,8 @@ build:
   only:
     - staging
     - prod-do
+  tags:
+    - new-shared
 
 deploy_staging:
   image: registry.stagingapps.net/build/kubectl:1.16.6
