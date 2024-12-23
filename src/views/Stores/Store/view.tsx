@@ -268,18 +268,18 @@ const DetailStorePage = () => {
           readonly
           value={detail && detail.store_phone ? detail.store_phone : ''}
         ></TextField>
-        <TextField
-          label={'URL Toko'}
-          isRequired
-          readonly
-          type="copyStoreUrl"
-          value={
-            detail && detail.store_qr_code_alias
-              ? detail.store_qr_code_alias
-              : ''
-          }
-          copyUrl={copyURL}
-        ></TextField>
+       <TextField
+  label={'URL Toko'}
+  isRequired
+  readonly
+  type="copyStoreUrl"
+  value={
+    detail && detail.store_qr_code_alias
+      ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', 'https://shop.pagii.co')
+      : ''
+  }
+  copyUrl={copyURL}
+/>
         <TextField
           label={'URL Google Maps'}
           isRequired
@@ -303,122 +303,63 @@ const DetailStorePage = () => {
           readonly
           value={detail && detail.store_alias ? detail.store_alias : ''}
         ></TextField>
-        <Grid container spacing={2} marginTop={'50px'}>
-          <Grid item xs={12} md={6}>
-            <Box
-              width={'100%'}
-              height={'100%'}
-              justifyContent={'center'}
-              alignItems={'center'}
-              display={'flex'}
-            >
-              {detail && (
-                <Stack direction={'column'} alignItems={'center'}>
-                  <NormalText textAlign='center' fontSize={"12px"} margin="0 0 5px 0">
-                    http://qr-order.sandbox.co.id
-                  </NormalText>
-                  <div id="qrcode">
-                    <QRCode
-                      value={
-                        detail && detail.store_qr_code_alias
-                          ? detail.store_qr_code_alias
-                          : ''
-                      }
-                      size={220}
-                      level={'H'}
-                      renderAs={'canvas'}
-                      includeMargin={true}
-                    />
-                  </div>
-                  <Button
-                    width="180px"
-                    variant={'primary'}
-                    onClick={() => downloadQR()}
-                  >
-                    Download QR Toko
-                  </Button>
-                  <Button
-                    margin="10px 0px 0px 0px"
-                    width="180px"
-                    variant={'primary'}
-                    onClick={() => downloadQRProducts()}
-                  >
-                    Download QR Products
-                  </Button>
-                </Stack>
-              )}
-            </Box>
-          </Grid>
-          <Grid item xs={12} md={6}>
-            <Box
-              width={'100%'}
-              height={'100%'}
-              justifyContent={'center'}
-              alignItems={'start'}
-              display={'flex'}
-            >
-              {detail && (
-                <Stack direction={'column'} alignItems={'center'}>
-                  <NormalText textAlign='center' fontSize={"12px"} margin="0 0 5px 0">
-                    {process.env.REACT_APP_CUSTOMER_URL ?? '-'}
-                  </NormalText>
-                  <div id="qrcode">
-                    <QRCode
-                      value={ server === 'localhost:3000' || server === 'sandbox-merchant.stagingapps.net' 
-                        ? `${process.env.REACT_APP_CUSTOMER_URL}/${detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]}/home`
-                        : `${server}/${detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]}/home`
-                      }
-                      size={220}
-                      level={'H'}
-                      renderAs={'canvas'}
-                      includeMargin={true}
-                    />
-                  </div>
-                  <Button
-                    width="220px"
-                    variant={'primary'}
-                    onClick={() => downloadQR()}
-                  >
-                    Download QR Shop
-                  </Button>
-                  <Button
-                    margin="10px 0px 0px 0px"
-                    width="180px"
-                    variant={'primary'}
-                    onClick={() => downloadQRProductsShop()}
-                  >
-                    Download QR Products Shop
-                  </Button>
-                </Stack>
-              )}
-            </Box>
-          </Grid>
-        </Grid>
-        <Box
-          width={'100%'}
-          marginTop={'40px'}
-          justifyContent={'space-evenly'}
-          alignItems={'center'}
-          display={'flex'}
+<Box
+  width={'100%'}
+  marginTop={'40px'}
+  display={'flex'}
+  flexDirection="column"
+  alignItems="center"
+  justifyContent="center"
+  textAlign="center"
+>
+  <a
+    href={detail && detail.store_qr_code_alias ? detail.store_qr_code_alias : ''}
+    target="_blank"
+    rel="noopener noreferrer"
+  />
+  {detail && (
+      <Stack direction={'column'} alignItems={'center'}>
+        <NormalText textAlign="center" fontSize={"12px"} margin="0 0 5px 0">
+          {process.env.REACT_APP_CUSTOMER_URL ?? '-'}
+        </NormalText>
+        <div id="qrcode" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <QRCode
+            value={server === 'localhost:3000' || server === 'sandbox-merchant.stagingapps.net'
+              ? `${process.env.REACT_APP_CUSTOMER_URL}/${detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]}/home`
+              : `${server}/${detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]}/home`}
+            size={220}
+            level={'H'}
+            renderAs={'canvas'}
+            includeMargin={true}
+          />
+        </div>
+      </Stack>
+    )}
+  <Button
+          width="220px"
+          variant={'primary'}
+          onClick={() => downloadQR()}
+          style={{ marginTop: '20px' }}
         >
-          <a
-            href={
-              detail && detail.store_qr_code_alias
-                ? detail.store_qr_code_alias
-                : ''
-            }
-            target="_blank"
-          >
-            <Button width="180px" variant={'primary'}>
-              Buka QR Mobile
-            </Button>
-          </a>
-          <a href={'https://sandbox-pos.stagingapps.net/login'} target="_blank">
-            <Button width="180px" variant={'primary'}>
-              Buka Mini POS
-            </Button>
-          </a>
-        </Box>
+          Download QR Shop
+        </Button>
+        <Button
+          margin="10px 0px 0px 0px"
+          width="220px"
+          variant={'primary'}
+          onClick={() => downloadQRProductsShop()}
+          style={{ marginTop: '10px' }}
+        >
+          Download QR Products Shop
+        </Button> 
+        <br />
+  <a href={'https://sandbox-pos.stagingapps.net/login'} target="_blank" rel="noopener noreferrer">
+    <Button width="220px" variant={'primary'}>
+      Buka Mini POS
+    </Button>
+  </a>
+</Box>
+
         <Stack direction={'row'} spacing={2} margin={'20px 0 20px 0'}>
           <Button
             variant="primary"
@@ -433,3 +374,4 @@ const DetailStorePage = () => {
 };
 
 export default DetailStorePage;
+
