@@ -46,16 +46,10 @@ const DetailStorePage = () => {
   }, []);
 
   React.useEffect(() => {
-    // console.log('location',window.location.host);
-    setServer(window.location.host)
+    setServer(window.location.host);
     
-    detail?.product_stores?.map((url: any) => {
-      // console.log('url',url);
-      if (server === 'localhost:3000' || server === 'sandbox-merchant.stagingapps.net') {
-        url.product_store_qr_code_alias_shop = `${server}/${detail.store_alias}/home/${url.product_id}`;
-      } else {
-        url.product_store_qr_code_alias_shop = `${process.env.REACT_APP_CUSTOMER_URL}/${detail.store_alias}/home/${url.product_id}`;
-      }
+    detail?.product_stores?.forEach((url: any) => {
+      url.product_store_qr_code_alias_shop = `https://shop.pagii.co/${detail.store_alias}/home/${url.product_id}`;
       
       if (url && url.product_store_qr_code_alias) {
         generateQR(url);
@@ -65,6 +59,7 @@ const DetailStorePage = () => {
       }
     });
   }, [detail]);
+  
 
   const generateQR = (data: any) => {
     if (data) {
@@ -155,7 +150,7 @@ const DetailStorePage = () => {
     let img = zip.folder(
       `QR shop Products - ${detail?.store_name ? detail.store_name : ''}`
     );
-
+  
     dataQR.forEach((x) => {            
       if (x.product_store_qr_code_alias_shop) {
         img?.file(`${x.product_name}.jpg`, x.product_store_qr_code_alias_shop, {
@@ -165,7 +160,7 @@ const DetailStorePage = () => {
         console.log('data tidak tersedia');
       }
     });
-
+  
     zip.generateAsync({ type: 'blob' }).then(function (content: any) {
       saveAs(
         content,
@@ -266,16 +261,16 @@ const DetailStorePage = () => {
           label={'Nomor Telepon'}
           isRequired
           readonly
-          value={detail && detail.store_phone ? detail.store_phone : ''}
+           value={detail && detail.store_phone ? detail.store_phone : ''}
         ></TextField>
        <TextField
-  label={'URL Toko'}
-  isRequired
-  readonly
-  type="copyStoreUrl"
-  value={
-    detail && detail.store_qr_code_alias
-      ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', 'https://shop.pagii.co')
+        label={'URL Toko'}
+        isRequired
+        readonly
+        type="copyStoreUrl"
+        value={
+        detail && detail.store_qr_code_alias
+        ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', 'https://shop.pagii.co')
       : ''
   }
   copyUrl={copyURL}
