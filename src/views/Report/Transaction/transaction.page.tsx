@@ -375,10 +375,10 @@ const TransactionReportPage = () => {
               </NormalText>
             </Grid>
             <Grid md={6}>
-              <Stack direction={'row'} spacing={2} alignItems={'çenter'}>
+            <Stack direction={"row"} spacing={2} alignItems={"center"}>
                 <InputDate
-                  value={filterPayload.start_date}
                   disableFuture
+                  value={filterPayload.start_date}
                   onChange={(v: any) =>
                     setFilterPayload({ ...filterPayload, start_date: v })
                   }
@@ -389,16 +389,16 @@ const TransactionReportPage = () => {
                   value={filterPayload.end_date}
                   onChange={(v: any) => {
                     if (filterPayload.start_date) {
-                      if (moment(v).isAfter(filterPayload.start_date)) {
+                      if (moment(v).isSameOrAfter(filterPayload.start_date, "day")) {
                         setFilterPayload({ ...filterPayload, end_date: v });
                       } else {
                         toast.warning(
-                          'Tanggal akhir tidak boleh melebihi tanggal awal'
+                          "Tanggal akhir tidak boleh melebihi tanggal awal"
                         );
                       }
                     } else {
                       toast.warning(
-                        'Silahkan pilih tanggal awal terlebih dahulu'
+                        "Silahkan pilih tanggal awal terlebih dahulu"
                       );
                     }
                   }}
