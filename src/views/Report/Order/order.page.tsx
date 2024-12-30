@@ -338,7 +338,7 @@ const OrderReportPage = () => {
               </NormalText>
             </Grid>
             <Grid md={6}>
-              <Stack direction={"row"} spacing={2} alignItems={"çenter"}>
+            <Stack direction={"row"} spacing={2} alignItems={"center"}>
                 <InputDate
                   disableFuture
                   value={filterPayload.start_date}
@@ -352,7 +352,7 @@ const OrderReportPage = () => {
                   value={filterPayload.end_date}
                   onChange={(v: any) => {
                     if (filterPayload.start_date) {
-                      if (moment(v).isAfter(filterPayload.start_date)) {
+                      if (moment(v).isSameOrAfter(filterPayload.start_date, "day")) {
                         setFilterPayload({ ...filterPayload, end_date: v });
                       } else {
                         toast.warning(
