@@ -323,34 +323,34 @@ const WithdrawPage = () => {
             </NormalText>
           </Grid>
           <Grid md={6}>
-            <Stack direction={'row'} spacing={2} alignItems={'çenter'}>
-              <InputDate
-                value={filterPayload.start_date}
-                disableFuture
-                onChange={(v: any) =>
-                  setFilterPayload({ ...filterPayload, start_date: v })
-                }
-              />
-              <InputDate
-                disableFuture
-                value={filterPayload.end_date}
-                onChange={(v: any) => {
-                  if (filterPayload.start_date) {
-                    if (moment(v).isAfter(filterPayload.start_date)) {
-                      setFilterPayload({ ...filterPayload, end_date: v });
-                    } else {
-                      toast.warning(
-                        'Tanggal akhir tidak boleh melebihi tanggal awal'
-                      );
-                    }
-                  } else {
-                    toast.warning(
-                      'Silahkan pilih tanggal awal terlebih dahulu'
-                    );
-                  }
-                }}
-              />
-            </Stack>
+          <Stack direction={'row'} spacing={2} alignItems={'center'}>
+          <InputDate
+           value={filterPayload.start_date}
+           disableFuture
+           onChange={(v: any) =>
+           setFilterPayload({ ...filterPayload, start_date: v })
+          }
+          />
+          <InputDate
+           disableFuture
+           value={filterPayload.end_date}
+           onChange={(v: any) => {
+           if (filterPayload.start_date) {
+           if (moment(v).isSame(filterPayload.start_date) || moment(v).isAfter(filterPayload.start_date)) {
+           setFilterPayload({ ...filterPayload, end_date: v });
+           } else {
+          toast.warning(
+            'Tanggal akhir tidak boleh sebelum tanggal awal'
+          );
+        }
+      } else {
+        toast.warning(
+          'Silahkan pilih tanggal awal terlebih dahulu'
+        );
+      }
+    }}
+  />
+</Stack>
           </Grid>
         </Grid>
 
