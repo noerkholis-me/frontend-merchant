@@ -50,6 +50,9 @@ const DetailStorePage = () => {
     
     detail?.product_stores?.forEach((url: any) => {
       url.product_store_qr_code_alias_shop = `https://shop.pagii.co/${detail.store_alias}/home/${url.product_id}`;
+      if (detail && detail.store_alias) {
+        url.product_store_qr_code_alias = `https://shop.pagii.co/${detail.store_alias}`;
+      }
       
       if (url && url.product_store_qr_code_alias) {
         generateQR(url);
@@ -308,28 +311,34 @@ const DetailStorePage = () => {
   textAlign="center"
 >
   <a
-    href={detail && detail.store_qr_code_alias ? detail.store_qr_code_alias : ''}
+    href={detail && detail.store_qr_code_alias ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', 'https://shop.pagii.co') : ''}
     target="_blank"
     rel="noopener noreferrer"
   />
-  {detail && (
-      <Stack direction={'column'} alignItems={'center'}>
-        <NormalText textAlign="center" fontSize={"12px"} margin="0 0 5px 0">
-          {process.env.REACT_APP_CUSTOMER_URL ?? '-'}
-        </NormalText>
-        <div id="qrcode" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-          <QRCode
-            value={server === 'localhost:3000' || server === 'sandbox-merchant.stagingapps.net'
-              ? `${process.env.REACT_APP_CUSTOMER_URL}/${detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]}/home`
-              : `${server}/${detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]}/home`}
-            size={220}
-            level={'H'}
-            renderAs={'canvas'}
-            includeMargin={true}
-          />
-        </div>
-      </Stack>
-    )}
+{detail && (
+  <Stack direction={'column'} alignItems={'center'}>
+    <a
+      href={detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', 'https://shop.pagii.co')}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{ textDecoration: 'none', color: 'black' }} // Set color to black
+    >
+      <NormalText textAlign="center" fontSize={"12px"} margin="0 0 5px 0">
+        {detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', 'https://shop.pagii.co')}
+      </NormalText>
+    </a>
+    <div id="qrcode" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+      <QRCode
+        value={`https://shop.pagii.co/${detail.store_alias}`} // Ensure this matches the store's URL
+        size={220}
+        level={'H'}
+        renderAs={'canvas'}
+        includeMargin={true}
+      />
+    </div>
+  </Stack>
+)}
+
   <Button
           width="220px"
           variant={'primary'}
