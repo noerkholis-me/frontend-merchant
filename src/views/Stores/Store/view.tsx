@@ -18,6 +18,9 @@ import { saveAs } from 'file-saver';
 import { toast } from 'react-toastify';
 
 const DetailStorePage = () => {
+  const qrBaseUrl = process.env.NODE_ENV === 'production' 
+  ? (process.env.REACT_APP_QR_BASE_URL_PRODUCTION || 'https://shop.pagii.co')
+  : (process.env.REACT_APP_QR_BASE_URL_STAGING || 'https://pagii-ordering.stg8.smtapps.net');
   let QRcode = require('qrcode');
   const navigate = useNavigate();
   const { thunkDispatch } = useRedux();
@@ -49,9 +52,9 @@ const DetailStorePage = () => {
     setServer(window.location.host);
     
     detail?.product_stores?.forEach((url: any) => {
-      url.product_store_qr_code_alias_shop = `https://shop.pagii.co/${detail.store_alias}/home/${url.product_id}`;
+      url.product_store_qr_code_alias_shop = `${qrBaseUrl}/${detail.store_alias}/home/${url.product_id}`;
       if (detail && detail.store_alias) {
-        url.product_store_qr_code_alias = `https://shop.pagii.co/${detail.store_alias}`;
+        url.product_store_qr_code_alias = `${qrBaseUrl}/${detail.store_alias}`;
       }
       
       if (url && url.product_store_qr_code_alias) {
@@ -266,18 +269,18 @@ const DetailStorePage = () => {
           readonly
            value={detail && detail.store_phone ? detail.store_phone : ''}
         ></TextField>
-       <TextField
+        <TextField
         label={'URL Toko'}
         isRequired
         readonly
         type="copyStoreUrl"
         value={
-        detail && detail.store_qr_code_alias
-        ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', 'https://shop.pagii.co')
-      : ''
-  }
-  copyUrl={copyURL}
-/>
+          detail && detail.store_qr_code_alias
+          ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl)
+          : ''
+        }
+        copyUrl={copyURL}
+       />
         <TextField
           label={'URL Google Maps'}
           isRequired
@@ -301,35 +304,35 @@ const DetailStorePage = () => {
           readonly
           value={detail && detail.store_alias ? detail.store_alias : ''}
         ></TextField>
-<Box
-  width={'100%'}
-  marginTop={'40px'}
-  display={'flex'}
-  flexDirection="column"
-  alignItems="center"
-  justifyContent="center"
-  textAlign="center"
+        <Box
+        width={'100%'}
+        marginTop={'40px'}
+        display={'flex'}
+        flexDirection="column"
+        alignItems="center"
+        justifyContent="center"
+        textAlign="center"
 >
-  <a
-    href={detail && detail.store_qr_code_alias ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', 'https://shop.pagii.co') : ''}
+<a
+    href={detail && detail.store_qr_code_alias ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl) : ''}
     target="_blank"
     rel="noopener noreferrer"
   />
 {detail && (
   <Stack direction={'column'} alignItems={'center'}>
     <a
-      href={detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', 'https://shop.pagii.co')}
+      href={detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl)}
       target="_blank"
       rel="noopener noreferrer"
-      style={{ textDecoration: 'none', color: 'black' }} // Set color to black
+      style={{ textDecoration: 'none', color: 'black' }}
     >
       <NormalText textAlign="center" fontSize={"12px"} margin="0 0 5px 0">
-        {detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', 'https://shop.pagii.co')}
+        {detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl)}
       </NormalText>
     </a>
     <div id="qrcode" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
       <QRCode
-        value={`https://shop.pagii.co/${detail.store_alias}`} // Ensure this matches the store's URL
+        value={`${qrBaseUrl}/${detail.store_alias}`}
         size={220}
         level={'H'}
         renderAs={'canvas'}
@@ -357,13 +360,20 @@ const DetailStorePage = () => {
           Download QR Products Shop
         </Button> 
         <br />
-  <a href={'https://sandbox-pos.stagingapps.net/login'} target="_blank" rel="noopener noreferrer">
-    <Button width="220px" variant={'primary'}>
+        <a 
+        href={
+        process.env.NODE_ENV === 'production' 
+        ? 'https://shop.pagii.co/login' 
+        : 'https://sandbox-pos.stagingapps.net/login'
+        } 
+       target="_blank" 
+       rel="noopener noreferrer"
+       >
+      <Button width="220px" variant={'primary'}>
       Buka Mini POS
-    </Button>
-  </a>
-</Box>
-
+     </Button>
+     </a>
+     </Box>
         <Stack direction={'row'} spacing={2} margin={'20px 0 20px 0'}>
           <Button
             variant="primary"
