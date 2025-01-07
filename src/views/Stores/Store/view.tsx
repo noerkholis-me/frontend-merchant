@@ -269,7 +269,7 @@ const DetailStorePage = () => {
           readonly
            value={detail && detail.store_phone ? detail.store_phone : ''}
         ></TextField>
-       <TextField
+        <TextField
         label={'URL Toko'}
         isRequired
         readonly
@@ -280,7 +280,7 @@ const DetailStorePage = () => {
           : ''
         }
         copyUrl={copyURL}
-      />
+       />
         <TextField
           label={'URL Google Maps'}
           isRequired
@@ -304,14 +304,14 @@ const DetailStorePage = () => {
           readonly
           value={detail && detail.store_alias ? detail.store_alias : ''}
         ></TextField>
-<Box
-  width={'100%'}
-  marginTop={'40px'}
-  display={'flex'}
-  flexDirection="column"
-  alignItems="center"
-  justifyContent="center"
-  textAlign="center"
+        <Box
+        width={'100%'}
+        marginTop={'40px'}
+        display={'flex'}
+        flexDirection="column"
+        alignItems="center"
+        justifyContent="center"
+        textAlign="center"
 >
 <a
     href={detail && detail.store_qr_code_alias ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl) : ''}
