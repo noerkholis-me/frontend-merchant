@@ -361,20 +361,19 @@ const DetailStorePage = () => {
         </Button> 
         <br />
         <a 
-    href={
-      process.env.NODE_ENV === 'production' 
+        href={
+        process.env.NODE_ENV === 'production' 
         ? 'https://shop.pagii.co/login' 
         : 'https://sandbox-pos.stagingapps.net/login'
-    } 
-    target="_blank" 
-    rel="noopener noreferrer"
-  >
-    <Button width="220px" variant={'primary'}>
+        } 
+       target="_blank" 
+       rel="noopener noreferrer"
+       >
+      <Button width="220px" variant={'primary'}>
       Buka Mini POS
-    </Button>
-  </a>
-</Box>
-
+     </Button>
+     </a>
+     </Box>
         <Stack direction={'row'} spacing={2} margin={'20px 0 20px 0'}>
           <Button
             variant="primary"
