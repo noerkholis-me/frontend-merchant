@@ -363,7 +363,7 @@ const DetailStorePage = () => {
         <a 
     href={
       process.env.NODE_ENV === 'production' 
-        ? 'https://pos.pagii.co/login' 
+        ? 'https://shop.pagii.co/login' 
         : 'https://sandbox-pos.stagingapps.net/login'
     } 
     target="_blank" 
