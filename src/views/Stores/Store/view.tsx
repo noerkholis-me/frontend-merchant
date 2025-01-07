@@ -379,7 +379,7 @@ const DetailStorePage = () => {
             variant="primary"
             onClick={() => navigate('/stores/store/list')}
           >
-            Kembali
+            Kembaliiiiii
           </Button>
         </Stack>
       </Card>
