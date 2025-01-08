@@ -19,6 +19,7 @@ prepare:
    - node -e "console.log(process.env)"
    - CI=false yarn build
    - ls -lah
+   - cat .env
   only:
     - staging
     - prod-do
