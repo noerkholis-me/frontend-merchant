@@ -16,6 +16,7 @@ prepare:
   image: registry.stagingapps.net/build/node:16
   script:
    - yarn install
+   - node -e "console.log(process.env)"
    - CI=false yarn build
    - ls -lah
   only:
