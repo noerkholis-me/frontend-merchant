@@ -36,7 +36,12 @@ const OrderReportPage = () => {
   const [data, setData] = useState<OrderProps[]>();
   const [totalData, setTotalData] = useState(0);
   const [filterStore, setFilterStore] = useState({ id: 0, store_name: "" });
-  const [filterPayload, setFilterPayload] = React.useState({
+  const [filterPayload, setFilterPayload] = React.useState<{
+    start_date: string | null;
+    end_date: string | null;
+    status: string;
+    product_type: string;
+  }>({
     start_date: null,
     end_date: null,
     status: "",
@@ -355,7 +360,7 @@ const OrderReportPage = () => {
                   value={filterPayload.end_date}
                   onChange={(v: any) => {
                     if (filterPayload.start_date) {
-                      if (moment(v).isSame(filterPayload.start_date) || moment(v).isAfter(filterPayload.start_date)) {
+                      if (moment(v,"DD/MM/YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD/MM/YYYY"))) {
                         setFilterPayload({ ...filterPayload, end_date: v });
                       } else {
                         toast.warning(

@@ -16,6 +16,7 @@ import "moment/locale/id";
 import axios, { AxiosRequestConfig } from "axios";
 moment.locale("id");
 import { styled, alpha } from "@mui/material/styles";
+import { toast } from "react-toastify";
 
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
@@ -307,9 +308,21 @@ const TransactionReportPage = () => {
                 <InputDate
                   disableFuture
                   value={filterPayload.end_date}
-                  onChange={(v: any) =>
-                    setFilterPayload({ ...filterPayload, end_date: v })
-                  }
+                  onChange={(v: any) => {
+                    if (filterPayload.start_date) {
+                      if (moment(v,"DD/MM/YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD/MM/YYYY"))) {
+                        setFilterPayload({ ...filterPayload, end_date: v });
+                      } else {
+                        toast.warning(
+                          'Tanggal akhir tidak boleh sebelum tanggal awal'
+                        );
+                      }
+                    } else {
+                      toast.warning(
+                        'Silahkan pilih tanggal awal terlebih dahulu'
+                      );
+                    }
+                  }}
                 />
               </Stack>
             </Grid>
