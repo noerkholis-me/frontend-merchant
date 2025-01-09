@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from "react";
+import React, { useRef } from "react";
 import { DateRangePicker } from "react-date-range";
 import { id } from "date-fns/locale";
 import { Stack, Box } from "@mui/material";
@@ -38,6 +38,13 @@ const DateRange = ({ ranges, onChange }: DateRangeProps) => {
     </SimplePopper>
   );
 };
+const formatDate = (date: Date | undefined) => {
+  if (!date) return "";
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  return `${day}-${month}-${year}`;
+};
 
 interface SimplePopperProps {
   children: React.ReactNode;
@@ -65,8 +72,7 @@ export const SimplePopper = ({
         <Stack direction={"row"} alignItems={"center"} spacing={1}>
           <IconCalendar stroke={1} size={"20px"} />
           <NormalText>
-            {new Date(startDate).toLocaleDateString()} -{" "}
-            {new Date(endDate).toLocaleDateString()}
+            {`${formatDate(new Date(startDate))} - ${formatDate(new Date(endDate))}`}
           </NormalText>
         </Stack>
       </ButtonDate>

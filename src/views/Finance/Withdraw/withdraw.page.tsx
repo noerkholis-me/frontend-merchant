@@ -67,10 +67,10 @@ const WithdrawPage = () => {
         offset: offset,
         store_id: storeId,
         start_date: filterPayload.start_date
-          ? moment(filterPayload.start_date).format('YYYY-MM-DD')
+          ? moment(filterPayload.start_date).format('DD-MM-YYYY')
           : '',
         end_date: filterPayload.end_date
-          ? moment(filterPayload.end_date).format('YYYY-MM-DD')
+          ? moment(filterPayload.end_date).format('DD-MM-YYYY')
           : '',
       })
     )
@@ -88,9 +88,7 @@ const WithdrawPage = () => {
         console.log(err);
       });
   };
-
   const handleExport = async () => {
-    // Its important to set the 'Content-Type': 'blob' and responseType:'arraybuffer'.
     const headers = {
       'Content-Type': 'blob',
       api_key: `${process.env.REACT_APP_API_KEY}`,
@@ -104,10 +102,10 @@ const WithdrawPage = () => {
     } = {};
 
     if (filterPayload.end_date) {
-      params.end_date = moment(filterPayload.end_date).format('YYYY-MM-DD');
+      params.end_date = moment(filterPayload.end_date).format('DD-MM-YYYY');
     }
     if (filterPayload.start_date) {
-      params.start_date = moment(filterPayload.start_date).format('YYYY-MM-DD');
+      params.start_date = moment(filterPayload.start_date).format('DD-MM-YYYY');
     }
     if (filterPayload.store_id) {
       params.store_id = filterPayload.store_id;
@@ -118,8 +116,7 @@ const WithdrawPage = () => {
       url: `${process.env.REACT_APP_API_URL}/merchant/finance/withdraw/download?${query}`,
       responseType: 'arraybuffer',
       headers,
-    };
-
+    };  
     try {
       const response = await axios(config);
       const outputFilename = `Laporan Withdraw-${moment().format(
@@ -142,12 +139,12 @@ const WithdrawPage = () => {
     setLoading(true);
     let payloadWithdrawHistory = {
       end_date: filterPayload.end_date
-        ? moment(filterPayload.end_date).format('YYYY-MM-DD')
+        ? moment(filterPayload.end_date).format('DD-MM-YYYY')
         : '',
       limit: limit,
       offset: offset,
       start_date: filterPayload.start_date
-        ? moment(filterPayload.start_date).format('YYYY-MM-DD')
+        ? moment(filterPayload.start_date).format('DD-MM-YYYY')
         : '',
       store_id:
         selected_store && selected_store.id
@@ -159,10 +156,10 @@ const WithdrawPage = () => {
 
     let payloadBalance = {
       end_date: filterPayload.end_date
-        ? moment(filterPayload.end_date).format('YYYY-MM-DD')
+        ? moment(filterPayload.end_date).format('DD-MM-YYYY')
         : '',
       start_date: filterPayload.start_date
-        ? moment(filterPayload.start_date).format('YYYY-MM-DD')
+        ? moment(filterPayload.start_date).format('DD-MM-YYYY')
         : '',
       store_id:
         selected_store && selected_store.id
@@ -243,9 +240,11 @@ const WithdrawPage = () => {
     },
     {
       name: 'Tanggal',
-      selector: (row: any) => row.date,
-      sortable: true,
+    selector: (row: any) => {
+      return moment(row.date).format('DD/MM/YYYY HH:mm:ss');
     },
+    sortable: true,
+  },
     {
       name: 'Status',
       selector: (row: any) => row.status,
@@ -317,41 +316,41 @@ const WithdrawPage = () => {
         </Stack>
 
         <Grid container>
-          <Grid item md={2} xs={12} sm={12}>
-            <NormalText fontSize="15px" fontWeight="bold">
-              Pilih Tanggal
-            </NormalText>
-          </Grid>
-          <Grid md={6}>
-            <Stack direction={'row'} spacing={2} alignItems={'çenter'}>
-              <InputDate
-                value={filterPayload.start_date}
-                disableFuture
-                onChange={(v: any) =>
-                  setFilterPayload({ ...filterPayload, start_date: v })
-                }
-              />
-              <InputDate
-                disableFuture
-                value={filterPayload.end_date}
-                onChange={(v: any) => {
-                  if (filterPayload.start_date) {
-                    if (moment(v).isAfter(filterPayload.start_date)) {
-                      setFilterPayload({ ...filterPayload, end_date: v });
-                    } else {
-                      toast.warning(
-                        'Tanggal akhir tidak boleh melebihi tanggal awal'
-                      );
-                    }
-                  } else {
-                    toast.warning(
-                      'Silahkan pilih tanggal awal terlebih dahulu'
-                    );
-                  }
-                }}
-              />
-            </Stack>
-          </Grid>
+        <Grid item md={2} xs={12} sm={12}>
+  <NormalText fontSize="15px" fontWeight="bold">
+    Pilih Tanggal
+  </NormalText>
+</Grid>
+<Grid md={6}>
+  <Stack direction={'row'} spacing={2} alignItems={'center'}>
+    <InputDate
+      value={filterPayload.start_date}
+      disableFuture
+      onChange={(v: any) =>
+        setFilterPayload({ ...filterPayload, start_date: v })
+      }
+    />
+    <InputDate
+      disableFuture
+      value={filterPayload.end_date}
+      onChange={(v: any) => {
+        if (filterPayload.start_date) {
+          if (moment(v).isSame(filterPayload.start_date) || moment(v).isAfter(filterPayload.start_date)) {
+            setFilterPayload({ ...filterPayload, end_date: v });
+          } else {
+            toast.warning(
+              'Tanggal akhir tidak boleh sebelum tanggal awal'
+            );
+          }
+        } else {
+          toast.warning(
+            'Silahkan pilih tanggal awal terlebih dahulu'
+          );
+        }
+      }}
+    />
+  </Stack>
+</Grid>
         </Grid>
 
         {user_type && user_type === 'merchant' && (

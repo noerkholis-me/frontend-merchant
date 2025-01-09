@@ -79,17 +79,16 @@ const TransactionReportPage = () => {
 
   const handleExport = async () => {
     setDownload(true);
-    // Its important to set the 'Content-Type': 'blob' and responseType:'arraybuffer'.
     const headers = {
       "Content-Type": "blob",
       api_key: `${process.env.REACT_APP_API_KEY}`,
       token: getToken(),
     };
     let startDate = filterPayload.start_date
-      ? moment(filterPayload.start_date).format("YYYY-MM-DD")
+      ? moment(filterPayload.start_date).format("DD-MM-YYYY")
       : null;
     let endDate = filterPayload.end_date
-      ? moment(filterPayload.end_date).format("YYYY-MM-DD")
+      ? moment(filterPayload.end_date).format("DD-MM-YYYY")
       : null;
     let storeId = String(filterStore?.id ?? "");
     if (
@@ -184,12 +183,12 @@ const TransactionReportPage = () => {
     thunkDispatch(
       getList({
         end_date: filterPayload.end_date
-          ? moment(filterPayload.end_date).format("YYYY-MM-DD")
+          ? moment(filterPayload.end_date).format("DD-MM-YYYY")
           : "",
         limit: limit,
         offset: offset,
         start_date: filterPayload.start_date
-          ? moment(filterPayload.start_date).format("YYYY-MM-DD")
+          ? moment(filterPayload.start_date).format("DD-MM-YYYY")
           : null,
         store_id: storeId,
         filter: filter,

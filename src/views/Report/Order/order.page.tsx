@@ -23,6 +23,10 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 
 const OrderReportPage = () => {
+  const formatDateConsistent = (date: string | Date | null) => {
+    if (!date) return '';
+    return moment(date).format('DD/MM/YYYY');
+  };
   const navigate = useNavigate();
   const [download, setDownload] = useState(false);
   const [search, setSearch] = useState("");
@@ -37,16 +41,15 @@ const OrderReportPage = () => {
     end_date: null,
     status: "",
     product_type: "",
-  });
+  });    
   const [downloadProgress, setDownloadProgress] = useState(0);
-
   const columns = [
     {
       name: "Tanggal",
       selector: (row: any) => {
         return (
           <NormalText textAlign="center" fontSize={"12px"}>
-            {row.payment_date}
+            {formatDateConsistent(row.payment_date)}
           </NormalText>
         );
       },
@@ -194,28 +197,34 @@ const OrderReportPage = () => {
       limit: limit,
       status_order: filterPayload.status,
       start_date: filterPayload.start_date
-        ? moment(filterPayload.start_date).format("YYYY-MM-DD")
-        : "",
+        ? moment(filterPayload.start_date, 'DD/MM/YYYY').startOf('day').format("YYYY-MM-DD HH:mm:ss")
+        : null,
       end_date: filterPayload.end_date
-        ? moment(filterPayload.end_date).format("YYYY-MM-DD")
-        : "",
+        ? moment(filterPayload.end_date, 'DD/MM/YYYY').endOf('day').format("YYYY-MM-DD HH:mm:ss")
+        : null,
       store_id: storeId,
       product_type: filterPayload.product_type,
     };
+
     thunkDispatch(getList(dataObject))
       .unwrap()
       .then((res) => {
-        if (res && res.status == "success") {
-          setData(res.data.data);
-          setTotalData(
-            res.data && res.data.meta && res.data.meta.total
-              ? res.data.meta.total
-              : 0
-          );
-          setLoading(false);
-        } else {
-          setLoading(false);
+        if (res && res.status === "success") {
+          if (res.data.data.length === 0) {
+            // Jika tidak ada data untuk tanggal yang dipilih
+            setData([]);
+            setTotalData(0);
+            toast.warning("Tidak ada data untuk tanggal yang dipilih.");
+          } else {
+            setData(res.data.data);
+            setTotalData(
+              res.data && res.data.meta && res.data.meta.total
+                ? res.data.meta.total
+                : 0
+            );
+          }
         }
+        setLoading(false);
       })
       .catch((err) => {
         setLoading(false);
@@ -295,8 +304,6 @@ const OrderReportPage = () => {
                 ? " - " + moment().format("DD MMMM YYYY")
                 : ""
             }.xlsx`;
-
-      // If you want to download file automatically using link attribute.
       const url = URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
       link.href = url;
@@ -308,7 +315,6 @@ const OrderReportPage = () => {
       setDownload(false);
     }
   };
-
   React.useEffect(() => {
     getAll();
   }, [selected_store, filterStore, limit, offset]);
@@ -338,7 +344,7 @@ const OrderReportPage = () => {
               </NormalText>
             </Grid>
             <Grid md={6}>
-              <Stack direction={"row"} spacing={2} alignItems={"çenter"}>
+            <Stack direction={"row"} spacing={2} alignItems={"center"}>
                 <InputDate
                   disableFuture
                   value={filterPayload.start_date}
@@ -352,7 +358,7 @@ const OrderReportPage = () => {
                   value={filterPayload.end_date}
                   onChange={(v: any) => {
                     if (filterPayload.start_date) {
-                      if (moment(v).isAfter(filterPayload.start_date)) {
+                      if (moment(v).isSameOrAfter(filterPayload.start_date, "day")) {
                         setFilterPayload({ ...filterPayload, end_date: v });
                       } else {
                         toast.warning(

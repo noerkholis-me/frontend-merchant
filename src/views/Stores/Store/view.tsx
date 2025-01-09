@@ -18,6 +18,9 @@ import { saveAs } from 'file-saver';
 import { toast } from 'react-toastify';
 
 const DetailStorePage = () => {
+  const qrBaseUrl = process.env.NODE_ENV === 'production' 
+  ? (process.env.REACT_APP_QR_BASE_URL_PRODUCTION || 'https://shop.pagii.co')
+  : (process.env.REACT_APP_QR_BASE_URL_STAGING || 'https://pagii-ordering.stg8.smtapps.net');
   let QRcode = require('qrcode');
   const navigate = useNavigate();
   const { thunkDispatch } = useRedux();
@@ -26,6 +29,8 @@ const DetailStorePage = () => {
   const [dataQR, setDataQR] = React.useState<Array<ProductStoresPropsViewPage>>(
     []
   );
+  const [server, setServer] = React.useState<any>();
+
   const qrCodeOpts = {
     errorCorrectionLevel: 'H',
     type: 'image/jpeg',
@@ -44,8 +49,13 @@ const DetailStorePage = () => {
   }, []);
 
   React.useEffect(() => {
-    detail?.product_stores?.map((url: any) => {
-      url.product_store_qr_code_alias_shop = `${process.env.REACT_APP_CUSTOMER_URL}/${detail.store_alias}/home/${url.product_id}`;
+    setServer(window.location.host);
+    
+    detail?.product_stores?.forEach((url: any) => {
+      url.product_store_qr_code_alias_shop = `${qrBaseUrl}/${detail.store_alias}/home/${url.product_id}`;
+      if (detail && detail.store_alias) {
+        url.product_store_qr_code_alias = `${qrBaseUrl}/${detail.store_alias}`;
+      }
       
       if (url && url.product_store_qr_code_alias) {
         generateQR(url);
@@ -55,6 +65,7 @@ const DetailStorePage = () => {
       }
     });
   }, [detail]);
+  
 
   const generateQR = (data: any) => {
     if (data) {
@@ -145,7 +156,7 @@ const DetailStorePage = () => {
     let img = zip.folder(
       `QR shop Products - ${detail?.store_name ? detail.store_name : ''}`
     );
-
+  
     dataQR.forEach((x) => {            
       if (x.product_store_qr_code_alias_shop) {
         img?.file(`${x.product_name}.jpg`, x.product_store_qr_code_alias_shop, {
@@ -155,7 +166,7 @@ const DetailStorePage = () => {
         console.log('data tidak tersedia');
       }
     });
-
+  
     zip.generateAsync({ type: 'blob' }).then(function (content: any) {
       saveAs(
         content,
@@ -212,153 +223,64 @@ const DetailStorePage = () => {
           value={detail && detail.address ? detail.address : ''}
           disabled
         ></TextField>
-        <Grid container spacing={2}>
-          <Grid item xs={12} md={6}>
-            <TextField
-              label={'Provinsi'}
-              isRequired
-              readonly
-              value={
-                detail && detail.province.province_name
-                  ? detail.province.province_name
-                  : ''
-              }
-              disabled
-            ></TextField>
-            <TextField
-              label={'Kota'}
-              isRequired
-              readonly
-              value={
-                detail && detail.city.city_name ? detail.city.city_name : ''
-              }
-              disabled
-            ></TextField>
-            <TextField
-              label={'Kecamatan'}
-              isRequired
-              readonly
-              value={
-                detail && detail.suburb.suburbName
-                  ? detail.suburb.suburbName
-                  : ''
-              }
-              disabled
-            ></TextField>
-            <TextField
-              label={'Kelurahan'}
-              isRequired
-              readonly
-              value={
-                detail && detail.area.area_name ? detail.area.area_name : ''
-              }
-              disabled
-            ></TextField>
-            <TextField
-              label={'Nomor Telepon'}
-              isRequired
-              readonly
-              value={detail && detail.store_phone ? detail.store_phone : ''}
-            ></TextField>
-          </Grid>
-          <Grid item xs={12} md={6}>
-            <Box
-              width={'100%'}
-              height={'100%'}
-              justifyContent={'center'}
-              alignItems={'center'}
-              display={'flex'}
-            >
-              {detail && (
-                <Stack direction={'column'} alignItems={'center'}>
-                  <div id="qrcode">
-                    <QRCode
-                      value={
-                        detail && detail.store_qr_code
-                          ? detail.store_qr_code
-                          : ''
-                      }
-                      size={220}
-                      level={'H'}
-                      renderAs={'canvas'}
-                      includeMargin={true}
-                    />
-                  </div>
-                  <Button
-                    width="180px"
-                    variant={'primary'}
-                    onClick={() => downloadQR()}
-                  >
-                    Download QR Toko
-                  </Button>
-                  <Button
-                    margin="10px 0px 0px 0px"
-                    width="180px"
-                    variant={'primary'}
-                    onClick={() => downloadQRProducts()}
-                  >
-                    Download QR Products
-                  </Button>
-                </Stack>
-              )}
-            </Box>
-          </Grid>
-        </Grid>
-        <Grid container spacing={2}>
-          <Grid item xs={12} md={6}>
-            <TextField
-              label={'URL Toko'}
-              isRequired
-              readonly
-              type="copyStoreUrl"
-              value={detail && detail.store_qr_code ? detail.store_qr_code : ''}
-              copyUrl={copyURL}
-            ></TextField>
-          </Grid>
-          <Grid item xs={12} md={6} marginTop={'22px'}>
-            <Box
-              width={'100%'}
-              height={'100%'}
-              justifyContent={'space-evenly'}
-              alignItems={'center'}
-              display={'flex'}
-            >
-              {detail && (
-                <Stack direction={'column'} alignItems={'center'}>
-                  <NormalText textAlign='center' fontSize={"12px"} margin="0 0 5px 0">
-                    {process.env.REACT_APP_CUSTOMER_URL ?? '-'}
-                  </NormalText>
-                  <div id="qrcode">
-                    <QRCode
-                      value={
-                        `${process.env.REACT_APP_CUSTOMER_URL}/${detail?.store_qr_code_alias?.split('/')?.slice(-1)[0]}/home`
-                      }
-                      size={220}
-                      level={'H'}
-                      renderAs={'canvas'}
-                      includeMargin={true}
-                    />
-                  </div>
-                  <Button
-                    width="220px"
-                    variant={'primary'}
-                    onClick={() => downloadQR()}
-                  >
-                    Download QR Shop
-                  </Button>
-                  <Button
-                    margin="10px 0px 0px 0px"
-                    width="180px"
-                    variant={'primary'}
-                    onClick={() => downloadQRProductsShop()}
-                  >
-                    Download QR Products Shop
-                  </Button>
-                </Stack>
-              )}
-            </Box>
-          </Grid>
-        </Grid>
+        <TextField
+          label={'Provinsi'}
+          isRequired
+          readonly
+          value={
+            detail && detail.province.province_name
+              ? detail.province.province_name
+              : ''
+          }
+          disabled
+        ></TextField>
+        <TextField
+          label={'Kota'}
+          isRequired
+          readonly
+          value={
+            detail && detail.city.city_name ? detail.city.city_name : ''
+          }
+          disabled
+        ></TextField>
+        <TextField
+          label={'Kecamatan'}
+          isRequired
+          readonly
+          value={
+            detail && detail.suburb.suburbName
+              ? detail.suburb.suburbName
+              : ''
+          }
+          disabled
+        ></TextField>
+        <TextField
+          label={'Kelurahan'}
+          isRequired
+          readonly
+          value={
+            detail && detail.area.area_name ? detail.area.area_name : ''
+          }
+          disabled
+        ></TextField>
+        <TextField
+          label={'Nomor Telepon'}
+          isRequired
+          readonly
+           value={detail && detail.store_phone ? detail.store_phone : ''}
+        ></TextField>
+       <TextField
+        label={'URL Toko'}
+        isRequired
+        readonly
+        type="copyStoreUrl"
+        value={
+          detail && detail.store_qr_code_alias
+          ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl)
+          : ''
+        }
+        copyUrl={copyURL}
+      />
         <TextField
           label={'URL Google Maps'}
           isRequired
@@ -382,6 +304,77 @@ const DetailStorePage = () => {
           readonly
           value={detail && detail.store_alias ? detail.store_alias : ''}
         ></TextField>
+<Box
+  width={'100%'}
+  marginTop={'40px'}
+  display={'flex'}
+  flexDirection="column"
+  alignItems="center"
+  justifyContent="center"
+  textAlign="center"
+>
+<a
+    href={detail && detail.store_qr_code_alias ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl) : ''}
+    target="_blank"
+    rel="noopener noreferrer"
+  />
+{detail && (
+  <Stack direction={'column'} alignItems={'center'}>
+    <a
+      href={detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl)}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{ textDecoration: 'none', color: 'black' }}
+    >
+      <NormalText textAlign="center" fontSize={"12px"} margin="0 0 5px 0">
+        {detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl)}
+      </NormalText>
+    </a>
+    <div id="qrcode" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+      <QRCode
+        value={`${qrBaseUrl}/${detail.store_alias}`}
+        size={220}
+        level={'H'}
+        renderAs={'canvas'}
+        includeMargin={true}
+      />
+    </div>
+  </Stack>
+)}
+
+  <Button
+          width="220px"
+          variant={'primary'}
+          onClick={() => downloadQR()}
+          style={{ marginTop: '20px' }}
+        >
+          Download QR Shop
+        </Button>
+        <Button
+          margin="10px 0px 0px 0px"
+          width="220px"
+          variant={'primary'}
+          onClick={() => downloadQRProductsShop()}
+          style={{ marginTop: '10px' }}
+        >
+          Download QR Products Shop
+        </Button> 
+        <br />
+        <a 
+    href={
+      process.env.NODE_ENV === 'production' 
+        ? 'https://pos.sandbox.co.id/login' 
+        : 'https://sandbox-pos.stagingapps.net/login'
+    } 
+    target="_blank" 
+    rel="noopener noreferrer"
+  >
+    <Button width="220px" variant={'primary'}>
+      Buka Mini POS
+    </Button>
+  </a>
+</Box>
+
         <Stack direction={'row'} spacing={2} margin={'20px 0 20px 0'}>
           <Button
             variant="primary"
@@ -396,3 +389,4 @@ const DetailStorePage = () => {
 };
 
 export default DetailStorePage;
+
