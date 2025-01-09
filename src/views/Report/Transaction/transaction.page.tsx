@@ -57,7 +57,6 @@ const TransactionReportPage = () => {
 
   const handleExport = async () => {
     setDownload(true);
-    // Its important to set the 'Content-Type': 'blob' and responseType:'arraybuffer'.
     const headers = {
       'Content-Type': 'blob',
       api_key: `${process.env.REACT_APP_API_KEY}`,
@@ -296,9 +295,11 @@ const TransactionReportPage = () => {
     },
     {
       name: 'Tanggal',
-      selector: (row: TransactionData) => row.date,
-      sortable: true,
+    selector: (row: TransactionData) => {
+      return moment(row.date).format('DD/MM/YYYY HH:mm:ss');
     },
+    sortable: true,
+  },
     {
       name: 'Tipe',
       cell: (row: TransactionData) => {
