@@ -125,8 +125,6 @@ const TransactionReportPage = () => {
                 ? ' - ' + moment().format('DD MMMM YYYY')
                 : ''
             }.xlsx`;
-
-      // If you want to download file automatically using link attribute.
       const url = URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
@@ -376,30 +374,29 @@ const TransactionReportPage = () => {
               </NormalText>
             </Grid>
             <Grid md={6}>
-            <Stack direction={"row"} spacing={2} alignItems={"center"}>
+            <Stack direction={'row'} spacing={2} alignItems={'center'}>
                 <InputDate
-                  disableFuture
                   value={filterPayload.start_date}
+                  disableFuture
                   onChange={(v: any) =>
                     setFilterPayload({ ...filterPayload, start_date: v })
                   }
                 />
                 <InputDate
                   disableFuture
-                  minDate={filterPayload.start_date ?? undefined}
                   value={filterPayload.end_date}
                   onChange={(v: any) => {
                     if (filterPayload.start_date) {
-                      if (moment(v).isSameOrAfter(filterPayload.start_date, "day")) {
+                      if (moment(v).isSame(filterPayload.start_date) || moment(v).isAfter(filterPayload.start_date)) {
                         setFilterPayload({ ...filterPayload, end_date: v });
                       } else {
                         toast.warning(
-                          "Tanggal akhir tidak boleh melebihi tanggal awal"
+                          'Tanggal akhir tidak boleh sebelum tanggal awal'
                         );
                       }
                     } else {
                       toast.warning(
-                        "Silahkan pilih tanggal awal terlebih dahulu"
+                        'Silahkan pilih tanggal awal terlebih dahulu'
                       );
                     }
                   }}
