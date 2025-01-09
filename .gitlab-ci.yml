@@ -16,8 +16,8 @@ prepare:
   image: registry.stagingapps.net/build/node:16
   script:
    - yarn install
-   - if [ "${CI_COMMIT_BRANCH}" = "staging" ]; then set NODE_ENV=production; fi;
-   - if [ "${CI_COMMIT_BRANCH}" = "staging" ]; then set REACT_APP_NODE_ENV=production; fi;
+   - if [ "${CI_COMMIT_BRANCH}" = "staging" ]; then set NODE_ENV=development; fi;
+   - if [ "${CI_COMMIT_BRANCH}" = "staging" ]; then set REACT_APP_NODE_ENV=development; fi;
    - node -e "console.log(process.env)"
    - CI=false yarn build
    - ls -lah
