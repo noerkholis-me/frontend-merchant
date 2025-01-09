@@ -143,7 +143,7 @@ const OrderReportPage = () => {
     {
       name: "Aksi",
       center: true,
-      width: "10%", // added line here
+      width: "10%",
       style: { textAlign: "left", paddingLeft: "5px", paddingRight: "5px" },
       cell: (row: any) => {
         return (
@@ -211,7 +211,6 @@ const OrderReportPage = () => {
       .then((res) => {
         if (res && res.status === "success") {
           if (res.data.data.length === 0) {
-            // Jika tidak ada data untuk tanggal yang dipilih
             setData([]);
             setTotalData(0);
             toast.warning("Tidak ada data untuk tanggal yang dipilih.");
@@ -234,7 +233,6 @@ const OrderReportPage = () => {
 
   const handleExport = async () => {
     setDownload(true);
-    // Its important to set the 'Content-Type': 'blob' and responseType:'arraybuffer'.
     const headers = {
       "Content-Type": "blob",
       api_key: `${process.env.REACT_APP_API_KEY}`,
@@ -344,30 +342,29 @@ const OrderReportPage = () => {
               </NormalText>
             </Grid>
             <Grid md={6}>
-            <Stack direction={"row"} spacing={2} alignItems={"center"}>
+            <Stack direction={'row'} spacing={2} alignItems={'center'}>
                 <InputDate
-                  disableFuture
                   value={filterPayload.start_date}
+                  disableFuture
                   onChange={(v: any) =>
                     setFilterPayload({ ...filterPayload, start_date: v })
                   }
                 />
                 <InputDate
                   disableFuture
-                  minDate={filterPayload.start_date ?? undefined}
                   value={filterPayload.end_date}
                   onChange={(v: any) => {
                     if (filterPayload.start_date) {
-                      if (moment(v).isSameOrAfter(filterPayload.start_date, "day")) {
+                      if (moment(v).isSame(filterPayload.start_date) || moment(v).isAfter(filterPayload.start_date)) {
                         setFilterPayload({ ...filterPayload, end_date: v });
                       } else {
                         toast.warning(
-                          "Tanggal akhir tidak boleh melebihi tanggal awal"
+                          'Tanggal akhir tidak boleh sebelum tanggal awal'
                         );
                       }
                     } else {
                       toast.warning(
-                        "Silahkan pilih tanggal awal terlebih dahulu"
+                        'Silahkan pilih tanggal awal terlebih dahulu'
                       );
                     }
                   }}

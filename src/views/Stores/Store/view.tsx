@@ -21,6 +21,9 @@ const DetailStorePage = () => {
   const qrBaseUrl = process.env.NODE_ENV === 'production' 
   ? (process.env.REACT_APP_QR_BASE_URL_PRODUCTION || 'https://shop.pagii.co')
   : (process.env.REACT_APP_QR_BASE_URL_STAGING || 'https://pagii-ordering.stg8.smtapps.net');
+  const sandboxBaseUrl = process.env.NODE_ENV === 'production' 
+  ? (process.env.REACT_APP_QR_BASE_URL_PRODUCTION || 'https://qr-order.sandbox.co.id')
+  : (process.env.REACT_APP_QR_BASE_URL_STAGING || 'https://sandbox.stagingapps.net');
   let QRcode = require('qrcode');
   const navigate = useNavigate();
   const { thunkDispatch } = useRedux();
@@ -276,7 +279,7 @@ const DetailStorePage = () => {
         type="copyStoreUrl"
         value={
           detail && detail.store_qr_code_alias
-          ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl)
+          ? detail.store_qr_code_alias.replace(sandboxBaseUrl, qrBaseUrl)
           : ''
         }
         copyUrl={copyURL}
@@ -314,20 +317,20 @@ const DetailStorePage = () => {
   textAlign="center"
 >
 <a
-    href={detail && detail.store_qr_code_alias ? detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl) : ''}
+    href={detail && detail.store_qr_code_alias ? detail.store_qr_code_alias.replace(sandboxBaseUrl, qrBaseUrl) : ''}
     target="_blank"
     rel="noopener noreferrer"
   />
 {detail && (
   <Stack direction={'column'} alignItems={'center'}>
     <a
-      href={detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl)}
+      href={detail.store_qr_code_alias.replace(sandboxBaseUrl, qrBaseUrl)}
       target="_blank"
       rel="noopener noreferrer"
       style={{ textDecoration: 'none', color: 'black' }}
     >
       <NormalText textAlign="center" fontSize={"12px"} margin="0 0 5px 0">
-        {detail.store_qr_code_alias.replace('https://sandbox.stagingapps.net', qrBaseUrl)}
+        {detail.store_qr_code_alias.replace(sandboxBaseUrl, qrBaseUrl)}
       </NormalText>
     </a>
     <div id="qrcode" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
