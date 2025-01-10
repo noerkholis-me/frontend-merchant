@@ -67,10 +67,10 @@ const WithdrawPage = () => {
         offset: offset,
         store_id: storeId,
         start_date: filterPayload.start_date
-          ? moment(filterPayload.start_date).format('DD-MM-YYYY')
+          ? moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
           : '',
         end_date: filterPayload.end_date
-          ? moment(filterPayload.end_date).format('DD-MM-YYYY')
+          ? moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
           : '',
       })
     )
@@ -137,14 +137,16 @@ const WithdrawPage = () => {
 
   const handleFilter = async () => {
     setLoading(true);
+    console.log(filterPayload);
+    
     let payloadWithdrawHistory = {
       end_date: filterPayload.end_date
-        ? moment(filterPayload.end_date).format('DD-MM-YYYY')
+        ? moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
         : '',
       limit: limit,
       offset: offset,
       start_date: filterPayload.start_date
-        ? moment(filterPayload.start_date).format('DD-MM-YYYY')
+        ? moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
         : '',
       store_id:
         selected_store && selected_store.id
@@ -153,13 +155,13 @@ const WithdrawPage = () => {
           ? String(filterPayload.store_id)
           : '',
     };
-
+  
     let payloadBalance = {
       end_date: filterPayload.end_date
-        ? moment(filterPayload.end_date).format('DD-MM-YYYY')
+        ? moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
         : '',
       start_date: filterPayload.start_date
-        ? moment(filterPayload.start_date).format('DD-MM-YYYY')
+        ? moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
         : '',
       store_id:
         selected_store && selected_store.id
