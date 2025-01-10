@@ -26,6 +26,7 @@ const DetailStorePage = () => {
   // ? (process.env.REACT_APP_QR_BASE_URL_PRODUCTION || 'https://qr-order.sandbox.co.id')
   // : (process.env.REACT_APP_QR_BASE_URL_STAGING || 'https://sandbox.stagingapps.net');
   const sandboxBaseUrl = 'https://sandbox.stagingapps.net';
+  const miniposBaseUrl = 'https://sandbox-pos.stagingapps.net/login';
   let QRcode = require('qrcode');
   const navigate = useNavigate();
   const { thunkDispatch } = useRedux();
@@ -366,11 +367,7 @@ const DetailStorePage = () => {
         </Button> 
         <br />
         <a 
-    href={
-      process.env.NODE_ENV === 'production' 
-        ? 'https://pos.sandbox.co.id/login' 
-        : 'https://sandbox-pos.stagingapps.net/login'
-        } 
+    href={miniposBaseUrl} 
        target="_blank" 
        rel="noopener noreferrer"
        >
