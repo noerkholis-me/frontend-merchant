@@ -86,10 +86,10 @@ const TransactionReportPage = () => {
       token: getToken(),
     };
     let startDate = filterPayload.start_date
-      ? moment(filterPayload.start_date).format("DD-MM-YYYY")
+      ? moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
       : null;
     let endDate = filterPayload.end_date
-      ? moment(filterPayload.end_date).format("DD-MM-YYYY")
+      ? moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
       : null;
     let storeId = String(filterStore?.id ?? "");
     if (
@@ -129,11 +129,11 @@ const TransactionReportPage = () => {
           ? `Laporan Transaksi - ${selected_store.name}${
               filterPayload.start_date
                 ? " - " +
-                  moment(filterPayload.start_date).format("DD MMMM YYYY")
+                  moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
                 : ""
             }${
               filterPayload?.end_date
-                ? " - " + moment(filterPayload.end_date).format("DD MMMM YYYY")
+                ? " - " + moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
                 : ""
             }.xlsx`
           : `Laporan Transaksi - ${profile_data.name}${
@@ -143,15 +143,15 @@ const TransactionReportPage = () => {
             }${
               filterPayload.start_date
                 ? " - " +
-                  moment(filterPayload.start_date).format("DD MMMM YYYY")
+                  moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
                 : ""
             }${
               filterPayload?.end_date
-                ? " - " + moment(filterPayload.end_date).format("DD MMMM YYYY")
+                ? " - " + moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
                 : ""
             }${
               !startDate && !endDate
-                ? " - " + moment().format("DD MMMM YYYY")
+                ? " - " + moment().format('YYYY-MM-DD')
                 : ""
             }.xlsx`;
 
@@ -184,12 +184,12 @@ const TransactionReportPage = () => {
     thunkDispatch(
       getList({
         end_date: filterPayload.end_date
-          ? moment(filterPayload.end_date).format("DD-MM-YYYY")
+          ? moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
           : "",
         limit: limit,
         offset: offset,
         start_date: filterPayload.start_date
-          ? moment(filterPayload.start_date).format("DD-MM-YYYY")
+          ? moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
           : null,
         store_id: storeId,
         filter: filter,
