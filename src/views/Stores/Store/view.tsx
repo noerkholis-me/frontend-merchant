@@ -21,11 +21,11 @@ const DetailStorePage = () => {
   // const qrBaseUrl = process.env.NODE_ENV === 'production' 
   // ? (process.env.REACT_APP_QR_BASE_URL_PRODUCTION || 'https://shop.pagii.co')
   // : (process.env.REACT_APP_QR_BASE_URL_STAGING || 'https://pagii-ordering.stg8.smtapps.net');
-  const qrBaseUrl = 'https://shop.pagii.co';
+  const qrBaseUrl = 'https://pagii-ordering.stg8.smtapps.net';
   // const sandboxBaseUrl = process.env.NODE_ENV !== 'production' 
   // ? (process.env.REACT_APP_QR_BASE_URL_PRODUCTION || 'https://qr-order.sandbox.co.id')
   // : (process.env.REACT_APP_QR_BASE_URL_STAGING || 'https://sandbox.stagingapps.net');
-  const sandboxBaseUrl = 'https://qr-order.sandbox.co.id';
+  const sandboxBaseUrl = 'https://sandbox.stagingapps.net';
   let QRcode = require('qrcode');
   const navigate = useNavigate();
   const { thunkDispatch } = useRedux();
