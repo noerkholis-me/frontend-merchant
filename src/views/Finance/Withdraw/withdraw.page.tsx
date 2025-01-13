@@ -243,11 +243,11 @@ const WithdrawPage = () => {
     },
     {
       name: 'Tanggal',
-    selector: (row: any) => {
-      return moment(row.date).format('DD/MM/YYYY HH:mm:ss');
+      selector: (row: any) => {
+        return moment(row.date).format('DD-MM-YYYY HH:mm:ss');
+      },
+      sortable: true,
     },
-    sortable: true,
-  },
     {
       name: 'Status',
       selector: (row: any) => row.status,

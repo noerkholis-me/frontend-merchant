@@ -20,6 +20,7 @@ import jsPDF from 'jspdf';
 import FilterStore from '../storeFilter';
 import CheckPermission from 'src/helper/checkPermission';
 import { useNavigate } from 'react-router-dom';
+import moment from 'moment';
 
 const PendingPage = () => {
   const navigate = useNavigate();
@@ -69,7 +70,7 @@ const PendingPage = () => {
               Order No. {row.order_number}
             </NormalText>
             <NormalText fontSize={'12px'} margin={'0px 0px 0px 0px'}>
-              Payment Date {row.payment_date}
+              Payment Date {moment(row.payment_date).format('DD-MM-YYYY HH:mm:ss')}
             </NormalText>
           </div>
         );

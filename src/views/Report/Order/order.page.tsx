@@ -51,10 +51,11 @@ const OrderReportPage = () => {
   const columns = [
     {
       name: "Tanggal",
+      wrap: true,
       selector: (row: any) => {
         return (
           <NormalText textAlign="center" fontSize={"12px"}>
-            {formatDateConsistent(row.payment_date)}
+            {moment(row.payment_date).format('DD-MM-YYYY HH:mm:ss')}
           </NormalText>
         );
       },

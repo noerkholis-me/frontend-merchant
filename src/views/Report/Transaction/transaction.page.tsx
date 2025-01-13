@@ -294,7 +294,7 @@ const TransactionReportPage = () => {
     {
       name: 'Tanggal',
     selector: (row: TransactionData) => {
-      return moment(row.date).format('DD/MM/YYYY HH:mm:ss');
+      return moment(row.date).format('DD-MM-YYYY HH:mm:ss');
     },
     sortable: true,
   },
