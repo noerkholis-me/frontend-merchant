@@ -240,13 +240,15 @@ const TransactionReportPage = () => {
       sortable: true,
     },
     {
+      wrap: true,
       name: "Waktu Buka Kasir",
-      selector: (row: any) => row.start_time,
+      selector: (row: any) => moment(row.start_time).format('DD-MM-YYYY HH:mm:ss'),
       sortable: true,
     },
     {
+      wrap: true,
       name: "Waktu Tutup Kasir",
-      selector: (row: any) => row.end_time,
+      selector: (row: any) => moment(row.end_time).format('DD-MM-YYYY HH:mm:ss'),
       sortable: true,
     },
     {
