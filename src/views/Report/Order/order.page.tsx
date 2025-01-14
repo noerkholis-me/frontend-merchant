@@ -18,7 +18,7 @@ import { getList, OrderProps, downloadReport } from "src/redux/orderReport";
 import moment from "moment";
 import FilterStore from "src/views/Order/storeFilter";
 import axios, { AxiosRequestConfig } from "axios";
-import { formatCurrency, getToken } from "src/helper/generalFunction";
+import { formatCurrency, getToken, parseCustomDate } from "src/helper/generalFunction";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 
@@ -331,6 +331,7 @@ const OrderReportPage = () => {
       }, 500);
     }
   }, [downloadProgress]);
+
   return (
     <MerchantLayout>
       <OrderGroups tabActive={0}>
@@ -352,6 +353,7 @@ const OrderReportPage = () => {
                 <InputDate
                   value={filterPayload.start_date}
                   disableFuture
+                  maxDate={parseCustomDate(filterPayload.end_date)}
                   onChange={(v: any) =>
                     setFilterPayload({ ...filterPayload, start_date: v })
                   }
@@ -359,6 +361,7 @@ const OrderReportPage = () => {
                 <InputDate
                   disableFuture
                   value={filterPayload.end_date}
+                  minDate={parseCustomDate(filterPayload.start_date)}
                   onChange={(v: any) => {
                     if (filterPayload.start_date) {
                       if (moment(v,"DD/MM/YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD/MM/YYYY"))) {

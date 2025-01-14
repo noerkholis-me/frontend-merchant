@@ -8,7 +8,7 @@ import InputDate from "src/components/Inputs/DatePicker";
 import { IconArrowDownCircle, IconArrowUpCircle } from "@tabler/icons";
 import Dropdown from "src/components/Inputs/Dropdown";
 import OrderGroups from "../layout";
-import { formatCurrency, getToken } from "src/helper/generalFunction";
+import { formatCurrency, getToken, parseCustomDate } from "src/helper/generalFunction";
 import useRedux from "src/redux/useRedux";
 import { getList, ClosingResponseProps } from "src/redux/closingCashierReport";
 import moment from "moment";
@@ -302,6 +302,7 @@ const TransactionReportPage = () => {
               <Stack direction={"row"} spacing={2} alignItems={"çenter"}>
                 <InputDate
                   value={filterPayload.start_date}
+                  maxDate={parseCustomDate(filterPayload.end_date)}
                   disableFuture
                   onChange={(v: any) =>
                     setFilterPayload({ ...filterPayload, start_date: v })
@@ -310,6 +311,7 @@ const TransactionReportPage = () => {
                 <InputDate
                   disableFuture
                   value={filterPayload.end_date}
+                  minDate={parseCustomDate(filterPayload.start_date)}
                   onChange={(v: any) => {
                     if (filterPayload.start_date) {
                       if (moment(v,"DD/MM/YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD/MM/YYYY"))) {

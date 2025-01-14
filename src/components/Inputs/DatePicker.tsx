@@ -12,6 +12,7 @@ interface DatePickerProps {
   disableFuture?: boolean;
   disabled?: boolean;
   title?: string;
+  maxDate?: Date;
 }
 export default function InputDate({
   value,
@@ -19,7 +20,8 @@ export default function InputDate({
   minDate,
   disableFuture,
   disabled,
-  title
+  title,
+  maxDate
 }: DatePickerProps) {
   const handleChange = (newValue: Date | null) => {
     const formattedDate = newValue ? format(newValue, 'dd/MM/yyyy') : null;
@@ -41,6 +43,7 @@ export default function InputDate({
           minDate={minDate}
           onChange={handleChange}
           inputFormat="dd/MM/yyyy"
+          maxDate={maxDate}
           InputProps={{
             sx: { height: 45 },
           }}
