@@ -134,3 +134,21 @@ export function onlyLettersAndSpaces(str: string) {
 export function onlyAlphaNumeric(str: string) {
   return /^[A-Za-z0-9_]+$/.test(str);
 }
+
+type parseDate = {
+  dateString: any;  
+};
+
+export const parseCustomDate = (dateString:any) => {
+  if (dateString) {
+    if (typeof dateString === "string") {
+      const [day, month, year] = dateString.split("/").map(Number); // Format: DD/MM/YYYY
+      return new Date(year, month - 1, day);
+    } else if (dateString instanceof Date) {
+      let date = dateString.toISOString();
+      const [day, month, year] = date.split("/").map(Number); // Format: DD/MM/YYYY
+      return new Date(year, month - 1, day);
+    }
+  }
+  return;
+};
