@@ -339,7 +339,6 @@ const TransactionReportPage = () => {
     }
   }, [downloadProgress]);
 
-  console.log('date',filterPayload);
   
   return (
     <MerchantLayout>
