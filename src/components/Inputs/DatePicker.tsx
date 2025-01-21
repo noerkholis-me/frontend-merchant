@@ -42,7 +42,7 @@ export default function InputDate({
           onError={(ev) => console.log("Error callback", ev)}
           minDate={minDate}
           onChange={handleChange}
-          inputFormat="dd/MM/yyyy"
+          inputFormat="dd-MM-yyyy"
           maxDate={maxDate}
           InputProps={{
             sx: { height: 45 },
@@ -52,8 +52,7 @@ export default function InputDate({
               {...params}
               inputProps={{
                 ...params.inputProps,
-                placeholder: 'dd/mm/yyyy',
-                readOnly: true, // Tambahkan readOnly di sini
+                placeholder: 'dd-mm-yyyy'
               }}
             />
           )}

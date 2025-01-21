@@ -86,10 +86,10 @@ const TransactionReportPage = () => {
       token: getToken(),
     };
     let startDate = filterPayload.start_date
-      ? moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+      ? moment(filterPayload.start_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
       : null;
     let endDate = filterPayload.end_date
-      ? moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+      ? moment(filterPayload.end_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
       : null;
     let storeId = String(filterStore?.id ?? "");
     if (
@@ -129,11 +129,11 @@ const TransactionReportPage = () => {
           ? `Laporan Transaksi - ${selected_store.name}${
               filterPayload.start_date
                 ? " - " +
-                  moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+                  moment(filterPayload.start_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
                 : ""
             }${
               filterPayload?.end_date
-                ? " - " + moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+                ? " - " + moment(filterPayload.end_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
                 : ""
             }.xlsx`
           : `Laporan Transaksi - ${profile_data.name}${
@@ -143,11 +143,11 @@ const TransactionReportPage = () => {
             }${
               filterPayload.start_date
                 ? " - " +
-                  moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+                  moment(filterPayload.start_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
                 : ""
             }${
               filterPayload?.end_date
-                ? " - " + moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+                ? " - " + moment(filterPayload.end_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
                 : ""
             }${
               !startDate && !endDate
@@ -184,12 +184,12 @@ const TransactionReportPage = () => {
     thunkDispatch(
       getList({
         end_date: filterPayload.end_date
-          ? moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+          ? moment(filterPayload.end_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
           : "",
         limit: limit,
         offset: offset,
         start_date: filterPayload.start_date
-          ? moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+          ? moment(filterPayload.start_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
           : null,
         store_id: storeId,
         filter: filter,
@@ -311,10 +311,9 @@ const TransactionReportPage = () => {
                 <InputDate
                   disableFuture
                   value={filterPayload.end_date}
-                  minDate={parseCustomDate(filterPayload.start_date)}
                   onChange={(v: any) => {
                     if (filterPayload.start_date) {
-                      if (moment(v,"DD/MM/YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD/MM/YYYY"))) {
+                      if (moment(v,"DD-MM-YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD-MM-YYYY"))) {
                         setFilterPayload({ ...filterPayload, end_date: v });
                       } else {
                         toast.warning(
