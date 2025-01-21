@@ -68,10 +68,10 @@ const WithdrawPage = () => {
         offset: offset,
         store_id: storeId,
         start_date: filterPayload.start_date
-          ? moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+          ? moment(filterPayload.start_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
           : '',
         end_date: filterPayload.end_date
-          ? moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+          ? moment(filterPayload.end_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
           : '',
       })
     )
@@ -142,12 +142,12 @@ const WithdrawPage = () => {
     
     let payloadWithdrawHistory = {
       end_date: filterPayload.end_date
-        ? moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+        ? moment(filterPayload.end_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
         : '',
       limit: limit,
       offset: offset,
       start_date: filterPayload.start_date
-        ? moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+        ? moment(filterPayload.start_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
         : '',
       store_id:
         selected_store && selected_store.id
@@ -159,10 +159,10 @@ const WithdrawPage = () => {
   
     let payloadBalance = {
       end_date: filterPayload.end_date
-        ? moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+        ? moment(filterPayload.end_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
         : '',
       start_date: filterPayload.start_date
-        ? moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+        ? moment(filterPayload.start_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
         : '',
       store_id:
         selected_store && selected_store.id
@@ -319,43 +319,41 @@ const WithdrawPage = () => {
         </Stack>
 
         <Grid container>
-        <Grid item md={2} xs={12} sm={12}>
-  <NormalText fontSize="15px" fontWeight="bold">
-    Pilih Tanggal
-  </NormalText>
-</Grid>
-<Grid md={6}>
-  <Stack direction={'row'} spacing={2} alignItems={'center'}>
-    <InputDate
-      value={filterPayload.start_date}
-      disableFuture
-      maxDate={parseCustomDate(filterPayload.end_date)}
-      onChange={(v: any) =>
-        setFilterPayload({ ...filterPayload, start_date: v })
-      }
-    />
-    <InputDate
-      disableFuture
-      value={filterPayload.end_date}
-      minDate={parseCustomDate(filterPayload.start_date)}
-      onChange={(v: any) => {
-        if (filterPayload.start_date) {
-          if (moment(v,"DD/MM/YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD/MM/YYYY"))) {
-            setFilterPayload({ ...filterPayload, end_date: v });
-          } else {
-            toast.warning(
-              'Tanggal akhir tidak boleh sebelum tanggal awal'
-            );
+          <Grid item md={2} xs={12} sm={12}>
+            <NormalText fontSize="15px" fontWeight="bold">
+              Pilih Tanggal
+            </NormalText>
+          </Grid>
+          <Grid md={6}>
+          <Stack direction={'row'} spacing={2} alignItems={'center'}>
+          <InputDate
+           value={filterPayload.start_date}
+           disableFuture
+           onChange={(v: any) =>
+           setFilterPayload({ ...filterPayload, start_date: v })
           }
-        } else {
+          />
+          <InputDate
+           disableFuture
+           value={filterPayload.end_date}
+           onChange={(v: any) => {
+           if (filterPayload.start_date) {
+           if (moment(v).isSame(filterPayload.start_date) || moment(v).isAfter(filterPayload.start_date)) {
+           setFilterPayload({ ...filterPayload, end_date: v });
+           } else {
           toast.warning(
-            'Silahkan pilih tanggal awal terlebih dahulu'
+            'Tanggal akhir tidak boleh sebelum tanggal awal'
           );
         }
-      }}
-    />
-  </Stack>
-</Grid>
+      } else {
+        toast.warning(
+          'Silahkan pilih tanggal awal terlebih dahulu'
+        );
+      }
+    }}
+  />
+</Stack>
+          </Grid>
         </Grid>
 
         {user_type && user_type === 'merchant' && (

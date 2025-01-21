@@ -25,7 +25,7 @@ import { useNavigate } from "react-router-dom";
 const OrderReportPage = () => {
   const formatDateConsistent = (date: string | Date | null) => {
     if (!date) return '';
-    return moment(date).format('DD/MM/YYYY');
+    return moment(date).format('DD-MM-YYYY');
   };
   const navigate = useNavigate();
   const [download, setDownload] = useState(false);
@@ -203,10 +203,10 @@ const OrderReportPage = () => {
       limit: limit,
       status_order: filterPayload.status,
       start_date: filterPayload.start_date
-        ? moment(filterPayload.start_date, 'DD/MM/YYYY').startOf('day').format("YYYY-MM-DD HH:mm:ss")
+        ? moment(filterPayload.start_date, 'DD-MM-YYYY').startOf('day').format("YYYY-MM-DD HH:mm:ss")
         : null,
       end_date: filterPayload.end_date
-        ? moment(filterPayload.end_date, 'DD/MM/YYYY').endOf('day').format("YYYY-MM-DD HH:mm:ss")
+        ? moment(filterPayload.end_date, 'DD-MM-YYYY').endOf('day').format("YYYY-MM-DD HH:mm:ss")
         : null,
       store_id: storeId,
       product_type: filterPayload.product_type,
@@ -364,7 +364,7 @@ const OrderReportPage = () => {
                   minDate={parseCustomDate(filterPayload.start_date)}
                   onChange={(v: any) => {
                     if (filterPayload.start_date) {
-                      if (moment(v,"DD/MM/YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD/MM/YYYY"))) {
+                      if (moment(v,"DD-MM-YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD-MM-YYYY"))) {
                         setFilterPayload({ ...filterPayload, end_date: v });
                       } else {
                         toast.warning(
