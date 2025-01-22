@@ -299,35 +299,36 @@ const TransactionReportPage = () => {
               </NormalText>
             </Grid>
             <Grid md={6}>
-              <Stack direction={"row"} spacing={2} alignItems={"çenter"}>
-                <InputDate
-                  value={filterPayload.start_date}
-                  maxDate={parseCustomDate(filterPayload.end_date)}
-                  disableFuture
-                  onChange={(v: any) =>
-                    setFilterPayload({ ...filterPayload, start_date: v })
-                  }
-                />
-                <InputDate
-                  disableFuture
-                  value={filterPayload.end_date}
-                  onChange={(v: any) => {
-                    if (filterPayload.start_date) {
-                      if (moment(v,"DD-MM-YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD-MM-YYYY"))) {
-                        setFilterPayload({ ...filterPayload, end_date: v });
-                      } else {
-                        toast.warning(
-                          'Tanggal akhir tidak boleh sebelum tanggal awal'
-                        );
-                      }
-                    } else {
-                      toast.warning(
-                        'Silahkan pilih tanggal awal terlebih dahulu'
-                      );
-                    }
-                  }}
-                />
-              </Stack>
+            <Stack direction={'row'} spacing={2} alignItems={'center'}>
+                            <InputDate
+                              value={filterPayload.start_date}
+                              disableFuture
+                              maxDate={parseCustomDate(filterPayload.end_date)}
+                              onChange={(v: any) =>
+                                setFilterPayload({ ...filterPayload, start_date: v })
+                              }
+                            />
+                            <InputDate
+                              disableFuture
+                              value={filterPayload.end_date}
+                              minDate={parseCustomDate(filterPayload.start_date)}
+                              onChange={(v: any) => {
+                                if (filterPayload.start_date) {
+                                  if (moment(v,"DD-MM-YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD-MM-YYYY"))) {
+                                    setFilterPayload({ ...filterPayload, end_date: v });
+                                  } else {
+                                    toast.warning(
+                                      'Tanggal akhir tidak boleh sebelum tanggal awal'
+                                    );
+                                  }
+                                } else {
+                                  toast.warning(
+                                    'Silahkan pilih tanggal awal terlebih dahulu'
+                                  );
+                                }
+                              }}
+                            />
+                          </Stack>
             </Grid>
           </Grid>
           <Grid container margin={"20px 0 0 0"}>
