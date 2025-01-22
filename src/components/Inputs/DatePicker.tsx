@@ -52,7 +52,8 @@ export default function InputDate({
               {...params}
               inputProps={{
                 ...params.inputProps,
-                placeholder: 'dd-mm-yyyy'
+                placeholder: 'dd-mm-yyyy',
+                readOnly: true,
               }}
             />
           )}
