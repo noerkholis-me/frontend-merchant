@@ -20,6 +20,7 @@ import jsPDF from 'jspdf';
 import FilterStore from '../storeFilter';
 import { titleCase } from 'src/helper/generalFunction';
 import CheckPermission from 'src/helper/checkPermission';
+import moment from 'moment';
 
 const Page = () => {
   const navigate = useNavigate();
@@ -72,7 +73,7 @@ const Page = () => {
               Order No. {row.order_number}
             </NormalText>
             <NormalText fontSize={'12px'} margin={'0px 0px 0px 0px'}>
-              Payment Date {row.payment_date}
+              Payment Date {moment(row.payment_date).format('DD-MM-YYYY HH:mm:ss')}
             </NormalText>
           </div>
         );

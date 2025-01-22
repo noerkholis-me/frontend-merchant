@@ -18,14 +18,14 @@ import { getList, OrderProps, downloadReport } from "src/redux/orderReport";
 import moment from "moment";
 import FilterStore from "src/views/Order/storeFilter";
 import axios, { AxiosRequestConfig } from "axios";
-import { formatCurrency, getToken } from "src/helper/generalFunction";
+import { formatCurrency, getToken, parseCustomDate } from "src/helper/generalFunction";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 
 const OrderReportPage = () => {
   const formatDateConsistent = (date: string | Date | null) => {
     if (!date) return '';
-    return moment(date).format('DD/MM/YYYY');
+    return moment(date).format('DD-MM-YYYY');
   };
   const navigate = useNavigate();
   const [download, setDownload] = useState(false);
@@ -51,10 +51,11 @@ const OrderReportPage = () => {
   const columns = [
     {
       name: "Tanggal",
+      wrap: true,
       selector: (row: any) => {
         return (
           <NormalText textAlign="center" fontSize={"12px"}>
-            {formatDateConsistent(row.payment_date)}
+            {moment(row.payment_date).format('DD-MM-YYYY HH:mm:ss')}
           </NormalText>
         );
       },
@@ -202,10 +203,10 @@ const OrderReportPage = () => {
       limit: limit,
       status_order: filterPayload.status,
       start_date: filterPayload.start_date
-        ? moment(filterPayload.start_date, 'DD/MM/YYYY').startOf('day').format("YYYY-MM-DD HH:mm:ss")
+        ? moment(filterPayload.start_date, 'DD-MM-YYYY').startOf('day').format("YYYY-MM-DD HH:mm:ss")
         : null,
       end_date: filterPayload.end_date
-        ? moment(filterPayload.end_date, 'DD/MM/YYYY').endOf('day').format("YYYY-MM-DD HH:mm:ss")
+        ? moment(filterPayload.end_date, 'DD-MM-YYYY').endOf('day').format("YYYY-MM-DD HH:mm:ss")
         : null,
       store_id: storeId,
       product_type: filterPayload.product_type,
@@ -330,6 +331,7 @@ const OrderReportPage = () => {
       }, 500);
     }
   }, [downloadProgress]);
+
   return (
     <MerchantLayout>
       <OrderGroups tabActive={0}>
@@ -351,6 +353,7 @@ const OrderReportPage = () => {
                 <InputDate
                   value={filterPayload.start_date}
                   disableFuture
+                  maxDate={parseCustomDate(filterPayload.end_date)}
                   onChange={(v: any) =>
                     setFilterPayload({ ...filterPayload, start_date: v })
                   }
@@ -358,9 +361,10 @@ const OrderReportPage = () => {
                 <InputDate
                   disableFuture
                   value={filterPayload.end_date}
+                  minDate={parseCustomDate(filterPayload.start_date)}
                   onChange={(v: any) => {
                     if (filterPayload.start_date) {
-                      if (moment(v,"DD/MM/YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD/MM/YYYY"))) {
+                      if (moment(v,"DD-MM-YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD-MM-YYYY"))) {
                         setFilterPayload({ ...filterPayload, end_date: v });
                       } else {
                         toast.warning(

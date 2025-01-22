@@ -8,7 +8,7 @@ import InputDate from "src/components/Inputs/DatePicker";
 import { IconArrowDownCircle, IconArrowUpCircle } from "@tabler/icons";
 import Dropdown from "src/components/Inputs/Dropdown";
 import OrderGroups from "../layout";
-import { formatCurrency, getToken } from "src/helper/generalFunction";
+import { formatCurrency, getToken, parseCustomDate } from "src/helper/generalFunction";
 import useRedux from "src/redux/useRedux";
 import { getList, ClosingResponseProps } from "src/redux/closingCashierReport";
 import moment from "moment";
@@ -86,10 +86,10 @@ const TransactionReportPage = () => {
       token: getToken(),
     };
     let startDate = filterPayload.start_date
-      ? moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+      ? moment(filterPayload.start_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
       : null;
     let endDate = filterPayload.end_date
-      ? moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+      ? moment(filterPayload.end_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
       : null;
     let storeId = String(filterStore?.id ?? "");
     if (
@@ -129,11 +129,11 @@ const TransactionReportPage = () => {
           ? `Laporan Transaksi - ${selected_store.name}${
               filterPayload.start_date
                 ? " - " +
-                  moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+                  moment(filterPayload.start_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
                 : ""
             }${
               filterPayload?.end_date
-                ? " - " + moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+                ? " - " + moment(filterPayload.end_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
                 : ""
             }.xlsx`
           : `Laporan Transaksi - ${profile_data.name}${
@@ -143,11 +143,11 @@ const TransactionReportPage = () => {
             }${
               filterPayload.start_date
                 ? " - " +
-                  moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+                  moment(filterPayload.start_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
                 : ""
             }${
               filterPayload?.end_date
-                ? " - " + moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+                ? " - " + moment(filterPayload.end_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
                 : ""
             }${
               !startDate && !endDate
@@ -184,12 +184,12 @@ const TransactionReportPage = () => {
     thunkDispatch(
       getList({
         end_date: filterPayload.end_date
-          ? moment(filterPayload.end_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+          ? moment(filterPayload.end_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
           : "",
         limit: limit,
         offset: offset,
         start_date: filterPayload.start_date
-          ? moment(filterPayload.start_date, 'DD/MM/YYYY').format('YYYY-MM-DD')
+          ? moment(filterPayload.start_date, 'DD-MM-YYYY').format('YYYY-MM-DD')
           : null,
         store_id: storeId,
         filter: filter,
@@ -240,13 +240,15 @@ const TransactionReportPage = () => {
       sortable: true,
     },
     {
+      wrap: true,
       name: "Waktu Buka Kasir",
-      selector: (row: any) => row.start_time,
+      selector: (row: any) => moment(row.start_time).format('DD-MM-YYYY HH:mm:ss'),
       sortable: true,
     },
     {
+      wrap: true,
       name: "Waktu Tutup Kasir",
-      selector: (row: any) => row.end_time,
+      selector: (row: any) => moment(row.end_time).format('DD-MM-YYYY HH:mm:ss'),
       sortable: true,
     },
     {
@@ -297,34 +299,36 @@ const TransactionReportPage = () => {
               </NormalText>
             </Grid>
             <Grid md={6}>
-              <Stack direction={"row"} spacing={2} alignItems={"çenter"}>
-                <InputDate
-                  value={filterPayload.start_date}
-                  disableFuture
-                  onChange={(v: any) =>
-                    setFilterPayload({ ...filterPayload, start_date: v })
-                  }
-                />
-                <InputDate
-                  disableFuture
-                  value={filterPayload.end_date}
-                  onChange={(v: any) => {
-                    if (filterPayload.start_date) {
-                      if (moment(v,"DD/MM/YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD/MM/YYYY"))) {
-                        setFilterPayload({ ...filterPayload, end_date: v });
-                      } else {
-                        toast.warning(
-                          'Tanggal akhir tidak boleh sebelum tanggal awal'
-                        );
-                      }
-                    } else {
-                      toast.warning(
-                        'Silahkan pilih tanggal awal terlebih dahulu'
-                      );
-                    }
-                  }}
-                />
-              </Stack>
+            <Stack direction={'row'} spacing={2} alignItems={'center'}>
+                            <InputDate
+                              value={filterPayload.start_date}
+                              disableFuture
+                              maxDate={parseCustomDate(filterPayload.end_date)}
+                              onChange={(v: any) =>
+                                setFilterPayload({ ...filterPayload, start_date: v })
+                              }
+                            />
+                            <InputDate
+                              disableFuture
+                              value={filterPayload.end_date}
+                              minDate={parseCustomDate(filterPayload.start_date)}
+                              onChange={(v: any) => {
+                                if (filterPayload.start_date) {
+                                  if (moment(v,"DD-MM-YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD-MM-YYYY"))) {
+                                    setFilterPayload({ ...filterPayload, end_date: v });
+                                  } else {
+                                    toast.warning(
+                                      'Tanggal akhir tidak boleh sebelum tanggal awal'
+                                    );
+                                  }
+                                } else {
+                                  toast.warning(
+                                    'Silahkan pilih tanggal awal terlebih dahulu'
+                                  );
+                                }
+                              }}
+                            />
+                          </Stack>
             </Grid>
           </Grid>
           <Grid container margin={"20px 0 0 0"}>
