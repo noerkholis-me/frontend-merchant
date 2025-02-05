@@ -369,44 +369,39 @@ const TransactionReportPage = () => {
             </>
           </NormalText>
           <Grid container>
-            <Grid item md={2} xs={12} sm={12}>
-              <NormalText fontSize="15px" fontWeight="bold">
-                Pilih Tanggal
-              </NormalText>
-            </Grid>
-            <Grid md={6}>
-            <Stack direction={'row'} spacing={2} alignItems={'center'}>
-                <InputDate
-                  value={filterPayload.start_date}
-                  disableFuture
-                  maxDate={parseCustomDate(filterPayload.end_date)}
-                  onChange={(v: any) =>
-                    setFilterPayload({ ...filterPayload, start_date: v })
-                  }
-                />
-                <InputDate
-                  disableFuture
-                  value={filterPayload.end_date}
-                  minDate={parseCustomDate(filterPayload.start_date)}
-                  onChange={(v: any) => {
-                    if (filterPayload.start_date) {
-                      if (moment(v,"DD-MM-YYYY").isSameOrAfter(moment(filterPayload.start_date,"DD-MM-YYYY"))) {
-                        setFilterPayload({ ...filterPayload, end_date: v });
-                      } else {
-                        toast.warning(
-                          'Tanggal akhir tidak boleh sebelum tanggal awal'
-                        );
-                      }
-                    } else {
-                      toast.warning(
-                        'Silahkan pilih tanggal awal terlebih dahulu'
-                      );
-                    }
+                    <Grid item md={2} xs={12} sm={12}>
+                    <NormalText fontSize="15px" fontWeight="bold">Pilih Tanggal</NormalText>
+                    </Grid>
+                    <Grid item md={6}>
+                    <Stack direction={'row'} spacing={2} alignItems={'center'}>
+                     <InputDate
+                         value={filterPayload.start_date}
+                         disableFuture // Start Date tetap tidak bisa melebihi hari ini
+                         onChange={(v: any) => {
+                         setFilterPayload((prev) => ({
+                         ...prev,
+                        start_date: v,
+                        end_date: moment(v, "DD-MM-YYYY").isAfter(moment(prev.end_date, "DD-MM-YYYY"))
+                        ? v // Jika Start Date > End Date, reset End Date ke Start Date
+                        : prev.end_date,
+                    }));
                   }}
                 />
-              </Stack>
-            </Grid>
-          </Grid>
+                    <InputDate
+                       disableFuture
+                       value={filterPayload.end_date}
+                       minDate={moment(filterPayload.start_date, "DD-MM-YYYY").toDate()} // End Date minimal Start Date
+                       onChange={(v: any) => {
+                       if (moment(v, "DD-MM-YYYY").isBefore(moment(filterPayload.start_date, "DD-MM-YYYY"))) {
+                       toast.warning('Tanggal akhir tidak boleh sebelum tanggal awal');
+                      } else {
+                      setFilterPayload({ ...filterPayload, end_date: v });
+                    }
+                 }}
+                />
+                 </Stack>
+                </Grid>
+           </Grid>
           <Grid container margin={'20px 0 0 0'}>
             <Grid item xs={12} sm={12} md={2}>
               <NormalText fontSize="15px" fontWeight="bold">
