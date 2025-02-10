@@ -1,4 +1,3 @@
-import React from "react";
 import { NormalText } from "../../components/styled/text.styled";
 import { Stack, Box, Grid, Skeleton } from "@mui/material";
 import { useNavigate } from "react-router-dom";
@@ -30,30 +29,31 @@ import useRedux from "src/redux/useRedux";
 import DateRangePicker, {
   RangeProps,
 } from "src/components/Inputs/DateRange/DateRangePicker";
+import { useEffect, useState, ReactNode } from "react";
 
 const DashboardPage = () => {
   const navigate = useNavigate();
-  const { thunkDispatch } = useRedux();
-  const [ranges, setRanges] = React.useState<RangeProps[]>([
+  const { thunkDispatch, storeState: { Profile } } = useRedux();
+  const [ranges, setRanges] = useState<RangeProps[]>([
     {
       startDate: new Date(),
       endDate: new Date(),
       key: "selection",
     },
   ]);
-  const [charts, setCharts] = React.useState<TransactionChartProps[]>();
-  const [product, setProduct] = React.useState(0);
-  const [productLoading, setProductLoading] = React.useState(true);
-  const [customer, setCustomer] = React.useState(0);
-  const [customerLoading, setCustomerLoading] = React.useState(true);
-  const [transactionTotal, setTransactionTotal] = React.useState(0);
+  const [charts, setCharts] = useState<TransactionChartProps[]>();
+  const [product, setProduct] = useState(0);
+  const [productLoading, setProductLoading] = useState(true);
+  const [customer, setCustomer] = useState(0);
+  const [customerLoading, setCustomerLoading] = useState(true);
+  const [transactionTotal, setTransactionTotal] = useState(0);
   const [transactionTotalLoading, setTransactionTotalLoading] =
-    React.useState(true);
-  const [transactionAmount, setTransactionAmount] = React.useState(0);
+    useState(true);
+  const [transactionAmount, setTransactionAmount] = useState(0);
   const [transactionAmountLoading, setTransactionAmountLoading] =
-    React.useState(true);
-  const [withdraw, setWithdraw] = React.useState(0);
-  const [withdrawLoading, setWithdrawLoading] = React.useState(true);
+    useState(true);
+  const [withdraw, setWithdraw] = useState(0);
+  const [withdrawLoading, setWithdrawLoading] = useState(true);
 
   const fetchTotalProduct = () => {
     setProductLoading(true);
@@ -140,13 +140,13 @@ const DashboardPage = () => {
       });
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isAuthenticated()) {
       navigate("/login");
     }
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     fetchTotalProduct();
     fetchTotalCustomer();
     fetchTotalTransaction();
@@ -154,7 +154,7 @@ const DashboardPage = () => {
     fetchAmountTransaction();
   }, [ranges]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     thunkDispatch(getChartTransaction())
       .unwrap()
       .then((res) => {
@@ -273,7 +273,7 @@ const CardBox = ({
   title,
   loading,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   count: number | string;
   title: string;
   loading?: boolean;

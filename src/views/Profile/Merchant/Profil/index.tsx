@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Stack } from '../../../../components/styled/layout.styled';
 import UserGroups from '../layout';
 import { useNavigate } from 'react-router-dom';
@@ -30,36 +30,37 @@ const ProfilPage = () => {
 
   const [openModal, setOpenModal] = useState(false);
   const [statusModal, setStatusModal] = useState('');
-  const [provinces, setProvinces] = React.useState<ProvincesData[]>([]);
-  const [cities, setCities] = React.useState<CityData[]>([]);
-  const [listSubUrban, setListSubUrban] = React.useState<SubUrbanData[]>([]);
-  const [areas, setAreas] = React.useState<AreaData[]>([]);
+  const [provinces, setProvinces] = useState<ProvincesData[]>([]);
+  const [cities, setCities] = useState<CityData[]>([]);
+  const [listSubUrban, setListSubUrban] = useState<SubUrbanData[]>([]);
+  const [areas, setAreas] = useState<AreaData[]>([]);
   const [dataAdd, setDataAdd] = useState({
-    name: Auth?.data?.profile_data?.name ?? '',
-    merchantUrl: Auth?.data?.profile_data?.merchant_url_page ?? '',
-    email: Auth?.data?.profile_data?.email ?? '',
-    telepon: Auth?.data?.profile_data?.phone ?? '',
-    alamat: Auth?.data?.profile_data?.address ?? '',
-    kodePos: Auth?.data?.profile_data?.postal_code ?? '',
+    name: Profile?.data?.data?.name ?? '',
+    merchantUrl: Profile?.data?.data?.merchant_url_page ?? '',
+    email: Profile?.data?.data?.email ?? '',
+    telepon: Profile?.data?.data?.phone ?? '',
+    alamat: Profile?.data?.data?.address ?? '',
+    kodePos: Profile?.data?.data?.postal_code ?? '',
     provinsi: {
-      id: 0,
-      province_name: '',
+      id: Profile?.data?.data?.province?.id ?? 0,
+      province_name: Profile?.data?.data?.province?.shipperProvincename ?? '',
       description: '',
     },
     kota: {
-      id: 0,
-      city_name: '',
+      id: Profile?.data?.data?.city?.id ?? 0,
+      city_name: Profile?.data?.data?.city?.shipperCityname ?? '',
       description: '',
     },
     kecamatan: {
-      id: 0,
-      suburbName: '',
+      id: Profile?.data?.data?.suburb?.id ?? 0,
+      suburbName: Profile?.data?.data?.suburb?.name ?? '',
       description: '',
     },
     kelurahan: {
-      id: 0,
-      area_name: '',
+      id: Profile?.data?.data?.area?.id ?? 0,
+      area_name: Profile?.data?.data?.area?.name ?? '',
       description: '',
+      postal_code: Profile?.data?.data?.area?.postCode ?? '',
     },
   });
   const [loading, setLoading] = useState(true);
@@ -107,7 +108,7 @@ const ProfilPage = () => {
       });
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     thunkDispatch(getAllProvinces())
       .unwrap()
       .then((res: any) => {
@@ -115,6 +116,15 @@ const ProfilPage = () => {
           setProvinces(res.data.data);
         }
       });
+    if (dataAdd.provinsi.id != 0) {
+      fetchCities(dataAdd.provinsi.id)
+    }
+    if (dataAdd.kota.id!= 0) {
+      fetchSuburban(dataAdd.kota.id)
+    }
+    if (dataAdd.kecamatan.id!= 0) {
+      fetchArea(dataAdd.kecamatan.id)
+    }
   }, []);
 
   const handleAddUser = () => {
@@ -385,13 +395,32 @@ const ProfilPage = () => {
               <Autocomplete
                 id="combo-box-demo"
                 // options={top100Films}
+                value={dataAdd.provinsi}
                 options={provinces}
                 getOptionLabel={(option) => option.province_name || ''}
                 onChange={(event: any, value: any) => {
+                  setListSubUrban([])
+                  setAreas([])
                   fetchCities(value.id);
                   setDataAdd({
                     ...dataAdd,
                     provinsi: value,
+                    kota: {
+                      id: 0,
+                      city_name: '',
+                      description: '',
+                    },
+                    kecamatan: {
+                      id: 0,
+                      suburbName: '',
+                      description: '',
+                    },
+                    kelurahan: {
+                      id: 0,
+                      area_name: '',
+                      description: '',
+                      postal_code: '',
+                    }
                   });
                 }}
                 sx={{ width: '100%' }}
@@ -416,14 +445,27 @@ const ProfilPage = () => {
                 Kota/Kabupaten *
               </NormalText>
               <Autocomplete
-                id="combo-box-demo"
+                id="kota"
                 options={cities}
+                value={dataAdd.kota}
                 getOptionLabel={(option) => option.city_name || ''}
                 onChange={(event: any, value: any) => {
+                  setAreas([])
                   fetchSuburban(value.id);
                   setDataAdd({
                     ...dataAdd,
                     kota: value,
+                    kecamatan: {
+                      id: 0,
+                      suburbName: '',
+                      description: '',
+                    },
+                    kelurahan: {
+                      id: 0,
+                      area_name: '',
+                      description: '',
+                      postal_code: '',
+                    }
                   });
                 }}
                 sx={{ width: '100%' }}
@@ -448,8 +490,9 @@ const ProfilPage = () => {
                 Kecamatan *
               </NormalText>
               <Autocomplete
-                id="combo-box-demo"
+                id="kecamatan"
                 // options={top100Films}
+                value={dataAdd.kecamatan}
                 options={listSubUrban}
                 getOptionLabel={(option) => option.suburbName || ''}
                 onChange={(event: any, value: any) => {
@@ -457,6 +500,12 @@ const ProfilPage = () => {
                   setDataAdd({
                     ...dataAdd,
                     kecamatan: value,
+                    kelurahan: {
+                      id: 0,
+                      area_name: '',
+                      description: '',
+                      postal_code: '',
+                    }
                   });
                 }}
                 sx={{ width: '100%' }}
@@ -481,8 +530,9 @@ const ProfilPage = () => {
                 Kelurahan *
               </NormalText>
               <Autocomplete
-                id="combo-box-demo"
+                id="kelurahan"
                 // options={top100Films}
+                value={dataAdd.kelurahan}
                 options={areas}
                 getOptionLabel={(option) => option.area_name || ''}
                 onChange={(event: any, value: any) => {

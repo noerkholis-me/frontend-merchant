@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { NormalText } from "src/components/styled/text.styled";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { HeaderContainer } from "./header.styles";
@@ -11,6 +11,7 @@ import useRedux from "src/redux/useRedux";
 import { AuthLogout } from "src/redux/auth";
 import { useNavigate } from "react-router-dom";
 import ClickAwayListener from "@mui/base/ClickAwayListener";
+import { GetProfileData } from "src/redux/profile/profile.store.services";
 
 export interface HeaderProps {
   open?: Boolean;
@@ -29,10 +30,19 @@ const Header = ({ open }: HeaderProps) => {
   };
 
   const [dropdown, setDropdown] = useState(false);
+  
+  const getProfileData = () => {
+    thunkDispatch(GetProfileData())
+      .unwrap();
+  }
+
+  useEffect(() => {
+    getProfileData();
+  }, [])
 
   const {
     thunkDispatch,
-    storeState: { Auth },
+    storeState: { Auth, Profile },
   } = useRedux();
 
   return (
@@ -100,12 +110,8 @@ const Header = ({ open }: HeaderProps) => {
               <a className="nav-link" onClick={() => setDropdown(!dropdown)}>
                 <NormalText color={"rgba(0, 0, 0, 0.5)"} isPressable>
                   {" "}
-                  {Auth &&
-                  Auth.data &&
-                  Auth.data.profile_data &&
-                  Auth.data.profile_data?.name || Auth.data.profile_data?.full_name
-                    ? Auth.data.profile_data.name || Auth.data.profile_data.full_name 
-                    : ""}
+                  {Profile.data?.data ? Profile.data.data.name : Auth.data.profile_data?.full_name ?
+                    Auth.data.profile_data?.full_name : Auth.data.profile_data?.name ? Auth.data.profile_data.name : ""}
                 </NormalText>
               </a>
               <div

@@ -19,34 +19,80 @@ export interface MetaType {
 }
 
 export interface PasswordStoreType {
-  product_id: number,
-  product_name: string,
-  category: {
+  gender: string;
+  name: string;
+  logo: string;
+  display: boolean;
+  type: string;
+  status: string;
+  address: string;
+  phone: string;
+  story: string;
+  url: string;
+  anchor: boolean;
+  rating: string;
+  balance: number;
+  resetTime: string;
+  active: boolean;
+  email: string;
+  birth_date: string;
+  full_name: string;
+  domain: string;
+  account_number: string;
+  account_alias: string;
+  merchant_code: string;
+  company_name: string;
+  province: {
     id: number,
-    category_name: string
-  },
-  sub_category: {
+    isDeleted: boolean,
+    shipperProvincename: string
+  };
+  city: {
     id: number,
-    sub_category_name: string
-  },
-  brand: any,
-  status: boolean,
-  merchant_id: number,
-  product_detail: {
-    product_type: string,
-    is_customizable: boolean,
-    product_price: number,
-    discount_type: number,
-    discount: number,
-    product_price_after_discount: number,
-    product_image_main: string,
-    product_image_1: string,
-    product_image_2: string,
-    product_image_3: string,
-    product_image_4: string
-  },
-  product_description: {
-    short_description: string,
-    long_description: string
-  },
+    isDeleted: boolean,
+    shipperCityname: string
+  };
+  suburb: {
+    id: number,
+    isDeleted: boolean,
+    name: string,
+    alias: string
+  };
+  area: {
+    id: number,
+    isDeleted: boolean,
+    name: string,
+    alias: string,
+    postCode: string
+  };
+  postal_code: string;
+  commission_type: string;
+  meta_description: string;
+  merchant_url_page: string;
+  url_banner: string;
+  quick_response: string;
+  product_availability: string;
+  product_quality: string;
+  product_store_required: boolean;
+  count_rating: number;
+  is_active: boolean;
+  store_access?: StoreAccessProps;
+  first_name?: string;
+  last_name?: string;
+  global_store_qr_group: boolean;
+}
+
+export interface StoreAccessProps {
+  id: number;
+  user_merchant_id: number;
+  user_name: string;
+  merchant_id: number;
+  is_active: boolean;
+  data_store: UserDataStore[];
+}
+
+export interface UserDataStore {
+  store_id: number;
+  store_name: string;
+  is_active: boolean;
 }
