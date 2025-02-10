@@ -96,7 +96,8 @@ const Page = () => {
     },
     {
       name: 'Produk & Qty',
-      width: '15%', // added line here
+      wrap: true,
+      width: '19%', // added line here
       style: { textAlign: 'left', paddingLeft: '5px', paddingRight: '5px' },
       selector: (row: any) => {
         return (
@@ -152,6 +153,7 @@ const Page = () => {
 
     {
       name: 'Customer',
+      wrap: true,
       width: '18%', // added line here
       style: {
         textAlign: 'left',
@@ -171,7 +173,8 @@ const Page = () => {
     },
     {
       name: 'Tipe',
-      width: '9%', // added line here
+      wrap: true,
+      width: '12%', // added line here
       style: { textAlign: 'center', paddingLeft: '5px', paddingRight: '5px' },
       selector: (row: any) => {
         return (

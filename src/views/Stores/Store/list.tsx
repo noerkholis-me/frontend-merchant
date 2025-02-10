@@ -82,9 +82,10 @@ const StoreList = () => {
     },
     {
       name: "Alamat",
+      wrap: true,
       selector: (row: any) => row.address,
       sortable: true,
-      width: "15vw",
+      width: "17vw",
     },
     {
       name: "Kota",
