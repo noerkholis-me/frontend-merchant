@@ -250,6 +250,7 @@ const WithdrawPage = () => {
     },
     {
       name: 'Status',
+      wrap: true,
       selector: (row: any) => row.status,
       sortable: true,
     },
@@ -270,6 +271,7 @@ const WithdrawPage = () => {
     },
     {
       name: 'Toko',
+      wrap: true,
       selector: (row: any) => (row.store_name ? row.store_name : '-'),
       sortable: true,
     },
