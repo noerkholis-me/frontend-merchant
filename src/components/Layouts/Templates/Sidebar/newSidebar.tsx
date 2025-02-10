@@ -34,7 +34,7 @@ const Header = ({
   handleSetStoreClick,
 }: SidebarProps) => {
   const {
-    storeState: { Auth, AppOption },
+    storeState: { Auth, AppOption, Profile },
   } = useRedux();
 
   const checkFeatures = (permission: string[]) => {
@@ -91,12 +91,8 @@ const Header = ({
                   style={{ marginBottom: 10, marginLeft: 20 }}
                 >
                   <span className="d-block" style={{ maxWidth: '190px' }}>
-                    {Auth &&
-                    Auth.data &&
-                    Auth.data.profile_data &&
-                    Auth.data.profile_data.full_name
-                      ? Auth.data.profile_data.full_name
-                      : ''}
+                    {Profile.data?.data ? Profile.data.data.name : Auth.data.profile_data?.full_name ?
+                    Auth.data.profile_data?.full_name : Auth.data.profile_data?.name ? Auth.data.profile_data.name : ""}
                     {Auth &&
                       Auth.status === 'success' &&
                       Auth.data.user_type === 'user_merchant' && (

@@ -192,3 +192,35 @@ export const updateProfileUser = createAsyncThunk(
     }
   },
 );
+
+export const GetProfileData = createAsyncThunk(
+  "merchant/profile",
+  async () => {
+    try {
+      const response = await ApiService.get(
+        `${process.env.REACT_APP_API_URL}/merchant/profile`,
+        {headers: {token: getToken()}}
+      )
+
+      if (response && response.data) {
+        return {
+          data: response.data,
+          status: 'success',
+          error: null,
+        } as unknown as ProfileState;
+      } else {
+        return {
+          data: response.data?.message,
+          status: 'empty',
+          error: null,
+        } as unknown as ProfileState;
+      }
+    } catch (error) {
+      return {
+        data: "Something went wrong!",
+        status: "error",
+        error: error,
+      } as unknown as ProfileState;
+    }
+  }
+);

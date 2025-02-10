@@ -3,6 +3,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import {
   updatePasswordUser,
   updatePasswordMerchant,
+  GetProfileData,
 } from './profile.store.services';
 
 export const initialState: ProfileState = {
@@ -30,7 +31,18 @@ export const ProfileSlice = createSlice({
       .addCase(updatePasswordUser.rejected, (state, action) => {
         state.status = 'error';
         state.error = action.error;
-      });
+      })
+      .addCase(GetProfileData.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.data = action.payload.data;
+          state.status = action.payload.status;
+          state.error = action.payload.error;
+        }
+      })
+      .addCase(GetProfileData.rejected, (state, action) => {
+        state.status = 'error';
+        state.error = action.error;
+      })
   },
 });
 
