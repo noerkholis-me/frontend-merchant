@@ -103,10 +103,10 @@ const WithdrawPage = () => {
     } = {};
 
     if (filterPayload.end_date) {
-      params.end_date = moment(filterPayload.end_date).format('DD-MM-YYYY');
+      params.end_date = moment(filterPayload.end_date, 'DD-MM-YYYY').format('DD-MM-YYYY');
     }
     if (filterPayload.start_date) {
-      params.start_date = moment(filterPayload.start_date).format('DD-MM-YYYY');
+      params.start_date = moment(filterPayload.start_date, 'DD-MM-YYYY').format('DD-MM-YYYY');
     }
     if (filterPayload.store_id) {
       params.store_id = filterPayload.store_id;
