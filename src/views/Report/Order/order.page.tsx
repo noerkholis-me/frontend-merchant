@@ -245,10 +245,10 @@ const OrderReportPage = () => {
       token: getToken(),
     };
     let startDate = filterPayload.start_date
-      ? moment(filterPayload.start_date).format("YYYY-MM-DD")
+      ? moment(filterPayload.start_date, 'DD-MM-YYYY').format("YYYY-MM-DD")
       : null;
     let endDate = filterPayload.end_date
-      ? moment(filterPayload.end_date).format("YYYY-MM-DD")
+      ? moment(filterPayload.end_date, 'DD-MM-YYYY').format("YYYY-MM-DD")
       : null;
     let storeId = String(filterStore?.id) ?? "";
     if (user_type && user_type !== "merchant") {
@@ -257,7 +257,7 @@ const OrderReportPage = () => {
       );
     }
     let url = `/merchant/order/reports/data/download?${
-      startDate ? `&start_date=${startDate}` : ""
+      startDate ? `start_date=${startDate}` : ""
     }${endDate ? `&end_date=${endDate}` : ""}${
       filterPayload.status ? `&status_order=${filterPayload.status}` : ""
     }${storeId ? `&store_id=${storeId}` : ""}`;
@@ -283,11 +283,11 @@ const OrderReportPage = () => {
           ? `Laporan Order - ${selected_store.name}${
               filterPayload.start_date
                 ? " - " +
-                  moment(filterPayload.start_date).format("DD MMMM YYYY")
+                  moment(filterPayload.start_date, 'DD-MM-YYYY').format("DD MMMM YYYY")
                 : ""
             }${
               filterPayload?.end_date
-                ? " - " + moment(filterPayload.end_date).format("DD MMMM YYYY")
+                ? " - " + moment(filterPayload.end_date, 'DD-MM-YYYY').format("DD MMMM YYYY")
                 : ""
             }.xlsx`
           : `Laporan Order - ${profile_data.name}${
@@ -297,11 +297,11 @@ const OrderReportPage = () => {
             }${
               filterPayload.start_date
                 ? " - " +
-                  moment(filterPayload.start_date).format("DD MMMM YYYY")
+                  moment(filterPayload.start_date, 'DD-MM-YYYY').format("DD MMMM YYYY")
                 : ""
             }${
               filterPayload?.end_date
-                ? " - " + moment(filterPayload.end_date).format("DD MMMM YYYY")
+                ? " - " + moment(filterPayload.end_date, 'DD-MM-YYYY').format("DD MMMM YYYY")
                 : ""
             }${
               !startDate && !endDate

@@ -75,7 +75,7 @@ const TransactionReportPage = () => {
       );
     }
     let url = `/merchant/finance/transaction/download?${
-      startDate ? `&start_date=${startDate}` : ''
+      startDate ? `start_date=${startDate}` : ''
     }${endDate ? `&end_date=${endDate}` : ''}${
       filterPayload.status ? `&status=${filterPayload.status}` : ''
     }${storeId ? `&store_id=${storeId}` : ''}`;

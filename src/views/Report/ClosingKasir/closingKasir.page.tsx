@@ -103,7 +103,7 @@ const TransactionReportPage = () => {
       );
     }
     let url = `/pos/close-pos/report/download?${
-      startDate ? `&start_date=${startDate}` : ""
+      startDate ? `start_date=${startDate}` : ""
     }${endDate ? `&end_date=${endDate}` : ""}${
       storeId ? (storeId !== "0" ? `&store_id=${storeId}` : "") : ""
     }${limit ? `&limit=${limit}` : ""}
