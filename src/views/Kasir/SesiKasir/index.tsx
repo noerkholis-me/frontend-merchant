@@ -26,7 +26,7 @@ const BannerPage = () => {
   const [limit, setLimit] = useState(10);
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState("");
+  const [storeId, setStoreId] = useState("");
   const [totalData, setTotalData] = useState(0);
 
   const columns = [
@@ -61,7 +61,7 @@ const BannerPage = () => {
       offset: offset - 1,
       limit: limit,
       filter: filter,
-      store_id: status ? status : String(selected_store.id),
+      store_id: storeId ? storeId : null,
     };
     thunkDispatch(getSesiKasir(dataObject))
       .unwrap()
@@ -87,7 +87,7 @@ const BannerPage = () => {
 
   React.useEffect(() => {
     getAll();
-  }, [filter, limit, offset, status]);
+  }, [filter, limit, offset, storeId]);
 
   useEffect(() => {
     if (user_type && user_type === "merchant") {
@@ -109,7 +109,7 @@ const BannerPage = () => {
         ? dataFirst.filter((word: any) => word.is_active == tempVal)
         : dataFirst;
     setData(res);
-    setStatus(val);
+    setStoreId(val);
   };
 
   return (
@@ -143,7 +143,7 @@ const BannerPage = () => {
               </NormalText>
               <FormControl sx={{ minWidth: 250 }}>
                 <Select
-                  value={status}
+                  value={storeId}
                   onChange={(e) => Filter(e.target.value)}
                   displayEmpty
                   inputProps={{ "aria-label": "Without label" }}
