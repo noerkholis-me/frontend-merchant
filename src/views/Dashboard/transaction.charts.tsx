@@ -97,23 +97,27 @@ const CustomTooltip = ({
   label: any;
   active: any;
 }) => {
-  if (active) {
-    return (
-      <Box sx={{ background: "#e4e4e454", padding: "10px" }}>
-        <p style={{ margin: "0 0 -7px 0" }}>{`${moment(label).format(
-          "MMMM"
-        )}`}</p>
-        <p style={{ color: payload && payload.length > 0 ? payload[0].stroke : 'yellow', margin: "0 0 -7px 0" }}>
-          {payload && payload[0].textAnchor} : {payload[0].value}
-        </p>
-        <p style={{ color: payload.length > 1 ? payload[1].stroke : 'black', margin: "0 0 -7px 0" }}>
-          {payload && payload.length > 1 ? payload[1].textAnchor : 'blue'} : {payload[1].value}
-        </p>
-      </Box>
-    );
+  if (!active || !payload || payload.length === 0) {
+    return null;
   }
 
-  return null;
+  return (
+    <Box sx={{ background: "#e4e4e454", padding: "10px" }}>
+      <p style={{ margin: "0 0 -7px 0" }}>
+        {moment(label).format("MMMM")}
+      </p>
+      {payload[0] && (
+        <p style={{ color: payload[0].stroke, margin: "0 0 -7px 0" }}>
+          {payload[0].textAnchor} : {payload[0].value}
+        </p>
+      )}
+      {payload[1] && (
+        <p style={{ color: payload[1].stroke, margin: "0 0 -7px 0" }}>
+          {payload[1].textAnchor} : {payload[1].value}
+        </p>
+      )}
+    </Box>
+  );
 };
 
 export default TransactionChart;
