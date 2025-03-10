@@ -7,6 +7,7 @@ import {
   FormControlLabel,
   Radio,
   Switch,
+  Tooltip,
 } from '@mui/material';
 import { NormalText } from 'src/components/styled/text.styled';
 import { Button } from 'src/components/styled/button.styled';
@@ -238,29 +239,33 @@ const BankPage = () => {
         return (
           <>
             {checkPermission('Bank', 'is_edit') && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => {
-                  setEditModal(true);
-                  setUpdatePayload(row);
-                }}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => {
+                    setEditModal(true);
+                    setUpdatePayload(row);
+                  }}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
             {checkPermission('Bank', 'is_delete') && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => {
-                  console.log(row);
-                  setDeleteId(row.id ?? '');
-                  setDeleteModal(true);
-                }}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => {
+                    console.log(row);
+                    setDeleteId(row.id ?? '');
+                    setDeleteModal(true);
+                  }}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </>
         );

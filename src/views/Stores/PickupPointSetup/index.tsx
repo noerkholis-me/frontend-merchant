@@ -11,6 +11,7 @@ import {
   Stack,
   Select,
   MenuItem,
+  Tooltip,
 } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import {
@@ -93,42 +94,48 @@ const UserListPage = () => {
             alignItems="center"
           >
             {checkPermission("Pickup Point Store", "is_edit") && (
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => {
+                    navigate("/stores/pickup-point-setup/edit-pickup-point", {
+                      state: {
+                        data: row,
+                        statusUrl: "edit",
+                        dataStore: listStore,
+                      },
+                    });
+                  }}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
+            )}
+            <Tooltip title="Detail" placement="top">
               <IconButton
-                aria-label="edit"
-                color="primary"
+                aria-label="search"
+                color="warning"
                 onClick={() => {
-                  navigate("/stores/pickup-point-setup/edit-pickup-point", {
-                    state: {
-                      data: row,
-                      statusUrl: "edit",
-                      dataStore: listStore,
-                    },
+                  console.log("VIEW ROW", row);
+                  navigate("/stores/pickup-point-setup/view-pickup-point", {
+                    state: { data: row, status: "view", dataStore: listStore },
                   });
                 }}
               >
-                <Edit />
+                <Search />
               </IconButton>
-            )}
-            <IconButton
-              aria-label="search"
-              color="warning"
-              onClick={() => {
-                console.log("VIEW ROW", row);
-                navigate("/stores/pickup-point-setup/view-pickup-point", {
-                  state: { data: row, status: "view", dataStore: listStore },
-                });
-              }}
-            >
-              <Search />
-            </IconButton>
+            </Tooltip>
             {checkPermission("Pickup Point Store", "is_delete") && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => handleDeleteUser(row.id)}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => handleDeleteUser(row.id)}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );

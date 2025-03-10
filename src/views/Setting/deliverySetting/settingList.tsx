@@ -1,5 +1,5 @@
 import { NormalText } from 'src/components/styled/text.styled';
-import { Box, Stack, Grid, IconButton } from '@mui/material';
+import { Box, Stack, Grid, IconButton, Tooltip } from '@mui/material';
 import { Button } from 'src/components/styled/button.styled';
 import useRedux from 'src/redux/useRedux';
 import { useEffect, useState } from 'react';
@@ -45,29 +45,33 @@ const SettingList = ({ handleTab, handleFormId }: SettingList) => {
             alignItems="center"
           >
             {checkPermission('Delivery Setting', 'is_edit') && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => {
-                  handleFormId(item.id);
-                  handleTab('form');
-                }}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => {
+                    handleFormId(item.id);
+                    handleTab('form');
+                  }}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
 
             {checkPermission('Delivery Setting', 'is_delete') && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => {
-                  setId(item.id);
-                  setOpen(!open);
-                }}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => {
+                    setId(item.id);
+                    setOpen(!open);
+                  }}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );

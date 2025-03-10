@@ -8,6 +8,7 @@ import {
   Grid,
   Button as ButtonMUI,
   Box,
+  Tooltip,
 } from "@mui/material";
 import {
   Delete,
@@ -128,39 +129,47 @@ const UserListPage = () => {
             alignItems="start"
           >
             {checkPermission("User", "is_edit") && !row.is_active && (
-              <IconButton
-                title="Kirim ulang email verifikasi akun"
-                aria-label="resend"
-                color="success"
-                onClick={() => handleResend(row.email)}
-              >
-                <ForwardToInboxRounded />
-              </IconButton>
+              <Tooltip title="Kirim ulang email verifikasi akun" placement="top">
+                <IconButton
+                  title="Kirim ulang email verifikasi akun"
+                  aria-label="resend"
+                  color="success"
+                  onClick={() => handleResend(row.email)}
+                >
+                  <ForwardToInboxRounded />
+                </IconButton>
+              </Tooltip>
             )}
             {checkPermission("User", "is_edit") && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => editViewUser("edit", row.role_id, row)}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => editViewUser("edit", row.role_id, row)}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
-            <IconButton
-              aria-label="search"
-              color="warning"
-              onClick={() => editViewUser("view", row.role_id, row)}
-            >
-              <Search />
-            </IconButton>
+              <Tooltip title="Detail" placement="top">
+                <IconButton
+                  aria-label="search"
+                  color="warning"
+                  onClick={() => editViewUser("view", row.role_id, row)}
+                >
+                  <Search />
+                </IconButton>
+              </Tooltip>
             {checkPermission("User", "is_delete") && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => handleDeleteUser(row.id)}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => handleDeleteUser(row.id)}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );

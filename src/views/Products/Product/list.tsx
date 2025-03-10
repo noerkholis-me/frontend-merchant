@@ -12,6 +12,7 @@ import {
   Box,
   CircularProgress,
   Fade,
+  Tooltip
 } from "@mui/material";
 import { Delete, Edit, Search, Close } from "@mui/icons-material";
 import { Link, useNavigate } from "react-router-dom";
@@ -143,28 +144,34 @@ const ProductList = () => {
           >
             {checkPermission("Product", "is_edit") && (
               <Link to={`/products/product/${item.product_id}/update`}>
-                <IconButton aria-label="edit" color="primary">
-                  <Edit />
-                </IconButton>
+                <Tooltip title="Edit" placement="top">
+                  <IconButton aria-label="edit" color="primary">
+                    <Edit />
+                  </IconButton>
+                </Tooltip>
               </Link>
             )}
             <Link to={`/products/product/view/${item.product_id}`}>
-              <IconButton aria-label="detail" color="warning">
-                <Search />
-              </IconButton>
+              <Tooltip title="Detail" placement="top"> 
+                <IconButton aria-label="detail" color="warning">
+                  <Search />
+                </IconButton>
+              </Tooltip>
             </Link>
 
             {checkPermission("Product", "is_delete") && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => {
-                  setDeletedId(item.product_id);
-                  setOpen(!open);
-                }}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => {
+                    setDeletedId(item.product_id);
+                    setOpen(!open);
+                  }}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );

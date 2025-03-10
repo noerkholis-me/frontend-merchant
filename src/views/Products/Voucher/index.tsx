@@ -12,6 +12,7 @@ import {
   Box,
   Autocomplete,
   FormHelperText,
+  Tooltip,
 } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import {
@@ -116,53 +117,57 @@ const VouchersPage = () => {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton
-              aria-label="pengaturan toko"
-              title="pengaturan toko"
-              color="primary"
-              onClick={() => {
-                setOpenModal(true);
-
-                fetchAssignStores({
-                  voucher_id: row.id,
-                  voucher_name: row.name,
-                });
-              }}
-            >
-              <SettingsIcon />
-            </IconButton>
-
-            {checkPermission("Voucher", "is_edit") && (
+            <Tooltip title="Pengaturan Toko" placement="top">
               <IconButton
-                aria-label="edit"
-                title="edit"
+                aria-label="pengaturan toko"
+                title="pengaturan toko"
                 color="primary"
                 onClick={() => {
-                  navigate(`/products/vouchers/${row.id}/update`);
+                  setOpenModal(true);
+
+                  fetchAssignStores({
+                    voucher_id: row.id,
+                    voucher_name: row.name,
+                  });
                 }}
               >
-                <Edit />
+                <SettingsIcon />
               </IconButton>
+            </Tooltip>
+            {checkPermission("Voucher", "is_edit") && (
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => {
+                    navigate(`/products/vouchers/${row.id}/update`);
+                  }}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
-            <IconButton
-              aria-label="search"
-              title="detail"
-              color="warning"
-              onClick={() => {
-                navigate(`/products/vouchers/${row.id}/view`);
-              }}
-            >
-              <Search />
-            </IconButton>
+              <Tooltip title="Detail" placement="top">
+                <IconButton
+                  aria-label="search"
+                  color="warning"
+                  onClick={() => {
+                    navigate(`/products/vouchers/${row.id}/view`);
+                  }}
+                >
+                  <Search />
+                </IconButton>
+              </Tooltip>
             {checkPermission("Voucher", "is_delete") && (
-              <IconButton
-                aria-label="delete"
-                title="hapus"
-                color="error"
-                onClick={() => handleDeleteVoucher(row.id)}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => handleDeleteVoucher(row.id)}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );

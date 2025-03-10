@@ -1,7 +1,7 @@
 import React from "react";
 import Tables from "src/components/Table/tableData";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { IconButton, Grid } from "@mui/material";
+import { IconButton, Grid, Tooltip } from "@mui/material";
 import { Edit, Search } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import {
@@ -58,25 +58,29 @@ const ProductStoreList = () => {
             alignItems="center"
           >
             {checkPermission("Product Store", "is_add") && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => {
-                  navigate(`/products/store-product/${item.product_id}/assign`);
-                }}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => {
+                    navigate(`/products/store-product/${item.product_id}/assign`);
+                  }}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
-            <IconButton
-              aria-label="edit"
-              color="warning"
-              onClick={() => {
-                navigate(`/products/store-product/${item.product_id}/view`);
-              }}
-            >
-              <Search />
-            </IconButton>
+              <Tooltip title="Detail" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="warning"
+                  onClick={() => {
+                    navigate(`/products/store-product/${item.product_id}/view`);
+                  }}
+                >
+                  <Search />
+                </IconButton>
+              </Tooltip>
           </Grid>
         );
       },
