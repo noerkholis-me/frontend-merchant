@@ -157,7 +157,7 @@ const AssignProductAddOn = () => {
 
   const columns = [
     {
-      name: 'Product',
+      name: 'Produk',
       selector: (row: any) => row.product_name,
       sortable: true,
     },

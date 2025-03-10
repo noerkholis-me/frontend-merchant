@@ -132,7 +132,7 @@ const ProductList = () => {
       width: "10vw",
     },
     {
-      name: "Action",
+      name: "Aksi",
       center: true,
       cell: (item: any) => {
         return (

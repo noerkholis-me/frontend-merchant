@@ -83,7 +83,7 @@ const UserListPage = () => {
       center: true,
     },
     {
-      name: "Action",
+      name: "Aksi",
       center: true,
       cell: (row: any) => {
         return (

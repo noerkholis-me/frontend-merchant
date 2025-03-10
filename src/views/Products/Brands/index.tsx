@@ -62,13 +62,13 @@ const UserListPage = () => {
 
   const columns = [
     {
-      name: 'Brand Name',
+      name: 'Nama Brand',
       selector: (row: any) => row.brand_name,
       sortable: true,
       center: true,
     },
     {
-      name: 'Image',
+      name: 'Gambar',
       selector: (row: any) => {
         return (
           <img
@@ -98,7 +98,7 @@ const UserListPage = () => {
       },
     },
     {
-      name: 'Action',
+      name: 'Aksi',
       center: true,
       cell: (row: any) => {
         return (
