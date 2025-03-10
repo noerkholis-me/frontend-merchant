@@ -75,7 +75,11 @@ const CustomerListPage = () => {
     {
       name: "Pembelian Terakhir",
       cell: (row: CustomerProps) => {
-        return row.last_purchase;
+        if (row.last_purchase) {
+          return formatDate(row.last_purchase);
+        }else {
+          return "-";
+        }
       },
       sortable: true,
       center: true,
