@@ -1,7 +1,7 @@
 import React from "react";
 import Tables from "src/components/Table/tableData";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { IconButton, Grid } from "@mui/material";
+import { IconButton, Grid, Tooltip } from "@mui/material";
 import { Delete, Edit } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { NormalText } from "src/components/styled/text.styled";
@@ -50,25 +50,29 @@ const TableTypeList = () => {
             alignItems="center"
           >
             {CheckPermission('Table Type', 'is_edit') && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => navigate(`/stores/tabletype/${item.id}/update`)}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => navigate(`/stores/tabletype/${item.id}/update`)}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
             {CheckPermission('Table Type', 'is_delete') && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => {
-                  setDeleteId(item.id);
-                  setOpen(!open);
-                }}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => {
+                    setDeleteId(item.id);
+                    setOpen(!open);
+                  }}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );

@@ -10,6 +10,7 @@ import {
   Select,
   Stack,
   MenuItem,
+  Tooltip,
 } from '@mui/material';
 import { Delete, Edit, Search } from '@mui/icons-material';
 import {
@@ -61,13 +62,13 @@ const UserListPage = () => {
 
   const columns = [
     {
-      name: 'Brand Name',
+      name: 'Nama Brand',
       selector: (row: any) => row.brand_name,
       sortable: true,
       center: true,
     },
     {
-      name: 'Image',
+      name: 'Gambar',
       selector: (row: any) => {
         return (
           <img
@@ -97,7 +98,7 @@ const UserListPage = () => {
       },
     },
     {
-      name: 'Action',
+      name: 'Aksi',
       center: true,
       cell: (row: any) => {
         return (
@@ -108,38 +109,44 @@ const UserListPage = () => {
             alignItems="center"
           >
             {checkPermission('Brand', 'is_edit') && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => {
-                  navigate('/products/brands/edit-brands', {
-                    state: { data: row, statusUrl: 'edit' },
-                  });
-                }}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => {
+                    navigate('/products/brands/edit-brands', {
+                      state: { data: row, statusUrl: 'edit' },
+                    });
+                  }}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
-            <IconButton
-              aria-label="search"
-              color="warning"
-              onClick={() => {
-                console.log('VIEW ROW', row);
-                navigate('/products/brands/view-brands', {
-                  state: { data: row, status: 'view' },
-                });
-              }}
-            >
-              <Search />
-            </IconButton>
+              <Tooltip title="Detail" placement="top">
+                <IconButton
+                  aria-label="search"
+                  color="warning"
+                  onClick={() => {
+                    console.log('VIEW ROW', row);
+                    navigate('/products/brands/view-brands', {
+                      state: { data: row, status: 'view' },
+                    });
+                  }}
+                >
+                  <Search />
+                </IconButton>
+              </Tooltip>
             {checkPermission('Brand', 'is_delete') && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => handleDeleteUser(row.id)}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => handleDeleteUser(row.id)}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );

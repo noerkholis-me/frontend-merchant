@@ -9,7 +9,7 @@ import {
   Select,
   FormControl,
   Stack,
-  MenuItem,
+  MenuItem, Tooltip,
 } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import {
@@ -104,37 +104,43 @@ const BannerPage = () => {
             alignItems="center"
           >
             {checkPermission("Banner", "is_edit") && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() =>
-                  navigate("/informasi/banner/edit-banner", {
-                    state: { data: row, statusUrl: "edit" },
-                  })
-                }
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() =>
+                    navigate("/informasi/banner/edit-banner", {
+                      state: { data: row, statusUrl: "edit" },
+                    })
+                  }
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
-            <IconButton
-              aria-label="search"
-              color="warning"
-              onClick={() =>
-                navigate("/informasi/banner/view-banner", {
-                  state: { data: row, status: "view" },
-                })
-              }
-            >
-              <Search />
-            </IconButton>
+              <Tooltip title="Detail" placement="top">
+                <IconButton
+                  aria-label="search"
+                  color="warning"
+                  onClick={() =>
+                    navigate("/informasi/banner/view-banner", {
+                      state: { data: row, status: "view" },
+                    })
+                  }
+                >
+                  <Search />
+                </IconButton>
+              </Tooltip>
             {checkPermission("Banner", "is_delete") && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => handleDeleteUser(row.id)}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => handleDeleteUser(row.id)}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );

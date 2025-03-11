@@ -12,6 +12,7 @@ import {
   Select,
   MenuItem,
   Stack,
+  Tooltip,
 } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import {
@@ -100,7 +101,7 @@ const UserListPage = () => {
       },
     },
     {
-      name: "Action",
+      name: "Aksi",
       center: true,
       cell: (row: any) => {
         return (
@@ -111,42 +112,48 @@ const UserListPage = () => {
             alignItems="center"
           >
             {checkPermission("Pickup Point", "is_edit") && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => {
-                  console.log("EDIT ROW", row);
-                  navigate("/stores/pickup-point-list/edit-pickup-point", {
-                    state: {
-                      data: row,
-                      statusUrl: "edit",
-                      dataStore: listStore,
-                    },
-                  });
-                }}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => {
+                    console.log("EDIT ROW", row);
+                    navigate("/stores/pickup-point-list/edit-pickup-point", {
+                      state: {
+                        data: row,
+                        statusUrl: "edit",
+                        dataStore: listStore,
+                      },
+                    });
+                  }}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
-            <IconButton
-              aria-label="search"
-              color="warning"
-              onClick={() => {
-                navigate("/stores/pickup-point-list/view-pickup-point", {
-                  state: { data: row, status: "view", dataStore: listStore },
-                });
-              }}
-            >
-              <Search />
-            </IconButton>
+              <Tooltip title="Detail" placement="top">
+                <IconButton
+                  aria-label="search"
+                  color="warning"
+                  onClick={() => {
+                    navigate("/stores/pickup-point-list/view-pickup-point", {
+                      state: { data: row, status: "view", dataStore: listStore },
+                    });
+                  }}
+                >
+                  <Search />
+                </IconButton>
+              </Tooltip>
             {checkPermission("Pickup Point", "is_delete") && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => handleDeleteUser(row.id)}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => handleDeleteUser(row.id)}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );

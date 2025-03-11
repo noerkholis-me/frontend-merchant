@@ -9,6 +9,7 @@ import {
   Grid,
   Button as ButtonMUI,
   Box,
+  Tooltip,
 } from "@mui/material";
 import {
   Delete,
@@ -122,56 +123,64 @@ const UserListPage = () => {
             alignItems="center"
           >
             {checkPermission("Category", "is_edit") && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() =>
-                  navigate("/products/categories/edit-categories", {
-                    state: { data: row, statusUrl: "edit" },
-                  })
-                }
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() =>
+                    navigate("/products/categories/edit-categories", {
+                      state: { data: row, statusUrl: "edit" },
+                    })
+                  }
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
-            <IconButton
-              aria-label="detail"
-              color="success"
-              onClick={() =>
-                navigate("/products/categories/view-categories", {
-                  state: { data: row, statusUrl: "view" },
-                })
-              }
-            >
-              <Search />
-            </IconButton>
+              <Tooltip title="Detail" placement="top">
+                <IconButton
+                  aria-label="detail"
+                  color="success"
+                  onClick={() =>
+                    navigate("/products/categories/view-categories", {
+                      state: { data: row, statusUrl: "view" },
+                    })
+                  }
+                >
+                  <Search />
+                </IconButton>
+              </Tooltip>
             {checkPermission("Category", "is_add") && (
-              <IconButton
-                aria-label="delete"
-                color="warning"
-                onClick={() =>
-                  navigate("/products/categories/add-sub-categories", {
-                    state: {
-                      data: row,
-                      statusUrl: "add-level-2",
-                      categoryName: row.category_name,
-                      subCategoryName: "",
-                      idSub: "",
-                    },
-                  })
-                }
-              >
-                <Add />
-              </IconButton>
+              <Tooltip title="Tambah Sub Kategori" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="warning"
+                  onClick={() =>
+                    navigate("/products/categories/add-sub-categories", {
+                      state: {
+                        data: row,
+                        statusUrl: "add-level-2",
+                        categoryName: row.category_name,
+                        subCategoryName: "",
+                        idSub: "",
+                      },
+                    })
+                  }
+                >
+                  <Add />
+                </IconButton>
+              </Tooltip>
             )}
             {checkPermission("Category", "is_delete") && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => handleDeleteUser(row.id)}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => handleDeleteUser(row.id)}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );
@@ -466,6 +475,7 @@ const UserListPage = () => {
                       justifyContent="center"
                       alignItems="center"
                     >
+                    <Tooltip title="Edit" placement="top">
                       <IconButton
                         aria-label="edit"
                         color="primary"
@@ -484,6 +494,8 @@ const UserListPage = () => {
                       >
                         <Edit />
                       </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Detail" placement="top">
                       <IconButton
                         aria-label="add"
                         color="success"
@@ -500,6 +512,8 @@ const UserListPage = () => {
                       >
                         <Search />
                       </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Tambah Sub Kategori" placement="top">
                       <IconButton
                         aria-label="add"
                         color="warning"
@@ -518,6 +532,8 @@ const UserListPage = () => {
                       >
                         <Add />
                       </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Delete" placement="top">
                       <IconButton
                         aria-label="delete"
                         color="error"
@@ -525,6 +541,7 @@ const UserListPage = () => {
                       >
                         <Delete />
                       </IconButton>
+                    </Tooltip>
                     </Grid>
                   </Grid>
                   {showRowExpand &&
@@ -564,6 +581,7 @@ const UserListPage = () => {
                               item
                               sx={{ width: "25%", paddingLeft: "65px" }}
                             >
+                            <Tooltip title="Edit" placement="top">
                               <IconButton
                                 aria-label="edit"
                                 color="primary"
@@ -585,6 +603,8 @@ const UserListPage = () => {
                               >
                                 <Edit />
                               </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Detail" placement="top">
                               <IconButton
                                 aria-label="add"
                                 color="success"
@@ -606,6 +626,8 @@ const UserListPage = () => {
                               >
                                 <Search />
                               </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Delete" placement="top">
                               <IconButton
                                 aria-label="delete"
                                 color="error"
@@ -615,6 +637,7 @@ const UserListPage = () => {
                               >
                                 <Delete />
                               </IconButton>
+                            </Tooltip>
                             </Grid>
                           </Grid>
                         );

@@ -13,6 +13,7 @@ import {
   TextField,
   Autocomplete,
   Modal,
+  Tooltip,
 } from '@mui/material';
 import {
   getDetailProductStore,
@@ -156,7 +157,7 @@ const AssignProductAddOn = () => {
 
   const columns = [
     {
-      name: 'Product',
+      name: 'Produk',
       selector: (row: any) => row.product_name,
       sortable: true,
     },
@@ -185,27 +186,31 @@ const AssignProductAddOn = () => {
         return (
           <>
             {checkPermission('Product Add On', 'is_edit') && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => {
-                  handleUpdateClick(row);
-                }}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => {
+                    handleUpdateClick(row);
+                  }}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
             {checkPermission('Product Add On', 'is_delete') && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => {
-                  setDeleteID(row.id);
-                  setDeleteModal(true);
-                }}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => {
+                    setDeleteID(row.id);
+                    setDeleteModal(true);
+                  }}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </>
         );

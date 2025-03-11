@@ -8,6 +8,7 @@ import {
   FormControl,
   Select,
   MenuItem,
+  Tooltip,
 } from "@mui/material";
 import { Delete, Edit } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
@@ -122,25 +123,29 @@ const TableList = () => {
         return (
           <Stack direction="row" justifyContent="center" alignItems="center">
             {CheckPermission('Table Merchant', 'is_edit') && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => navigate(`/stores/table/${item.id}/update`)}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => navigate(`/stores/table/${item.id}/update`)}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
             {CheckPermission('Table Merchant', 'is_delete') && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => {
-                  setDeleteId(item.id);
-                  setOpen(!open);
-                }}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => {
+                    setDeleteId(item.id);
+                    setOpen(!open);
+                  }}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Stack>
         );

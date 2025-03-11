@@ -7,6 +7,7 @@ import {
   Button as ButtonMUI,
   TextField as TextFieldMUI,
   FormHelperText,
+  Tooltip,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
@@ -197,39 +198,45 @@ const StoreAccessPage = () => {
             alignItems="center"
           >
             {checkPermission("Store Access", "is_edit") && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => handleButtonEdit(row)}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => handleButtonEdit(row)}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
-            <IconButton
-              aria-label="search"
-              color="warning"
-              onClick={() => {
-                setData({
-                  ...data,
-                  user: { id: row.user_merchant_id, full_name: row.user_name },
-                  store: row.data_store,
-                });
-                setViewUser(true);
-              }}
-            >
-              <Search />
-            </IconButton>
+              <Tooltip title="Detail" placement="top">
+                <IconButton
+                  aria-label="search"
+                  color="warning"
+                  onClick={() => {
+                    setData({
+                      ...data,
+                      user: { id: row.user_merchant_id, full_name: row.user_name },
+                      store: row.data_store,
+                    });
+                    setViewUser(true);
+                  }}
+                >
+                  <Search />
+                </IconButton>
+              </Tooltip>
             {checkPermission("Store Access", "is_delete") && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => {
-                  setIdUser(row.id);
-                  setDeleteUser(true);
-                }}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => {
+                    setIdUser(row.id);
+                    setDeleteUser(true);
+                  }}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );

@@ -1,7 +1,7 @@
 import React from 'react';
 import Tables from 'src/components/Table/tableData';
 import MerchantLayout from 'src/components/Layouts/MerchantLayout';
-import { IconButton, Grid } from '@mui/material';
+import { IconButton, Grid, Tooltip } from '@mui/material';
 import { Delete, Edit, Search } from '@mui/icons-material';
 import UserGroups from '../layout';
 import { useNavigate } from 'react-router-dom';
@@ -113,32 +113,38 @@ const ListRoles = () => {
             alignItems="center"
           >
             {checkPermission('Role', 'is_edit') && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => navigate(`/users/roles/${item.id}/update`)}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => navigate(`/users/roles/${item.id}/update`)}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
-            <IconButton
-              aria-label="view"
-              color="warning"
-              onClick={() => navigate(`/users/roles/${item.id}/view`)}
-            >
-              <Search />
-            </IconButton>
+              <Tooltip title="Detail" placement="top">
+                <IconButton
+                  aria-label="view"
+                  color="warning"
+                  onClick={() => navigate(`/users/roles/${item.id}/view`)}
+                >
+                  <Search />
+                </IconButton>
+              </Tooltip>
             {checkPermission('Role', 'is_delete') && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => {
-                  setId(item.id);
-                  setDeleteModal(!deleteModal);
-                }}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => {
+                    setId(item.id);
+                    setDeleteModal(!deleteModal);
+                  }}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );

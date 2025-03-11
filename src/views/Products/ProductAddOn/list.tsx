@@ -1,7 +1,7 @@
 import React from "react";
 import Tables from "src/components/Table/tableData";
 import MerchantLayout from "src/components/Layouts/MerchantLayout";
-import { IconButton, Grid } from "@mui/material";
+import { IconButton, Grid, Tooltip } from "@mui/material";
 import { Edit, Search } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { getProductAddons, ProductAddOnResponse } from "src/redux/productAddon";
@@ -55,25 +55,29 @@ const ProductAddOnList = () => {
             alignItems="center"
           >
             {checkPermission("Product Add On", "is_add") && (
-              <IconButton
-                aria-label="assign"
-                color="primary"
-                onClick={() => {
-                  navigate(`/products/product-addon/${item.product_id}/assign`);
-                }}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="assign"
+                  color="primary"
+                  onClick={() => {
+                    navigate(`/products/product-addon/${item.product_id}/assign`);
+                  }}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
-            <IconButton
-              aria-label="detail"
-              color="warning"
-              onClick={() => {
-                navigate(`/products/product-addon/${item.product_id}/view`);
-              }}
-            >
-              <Search />
-            </IconButton>
+              <Tooltip title="Detail" placement="top">
+                <IconButton
+                  aria-label="detail"
+                  color="warning"
+                  onClick={() => {
+                    navigate(`/products/product-addon/${item.product_id}/view`);
+                  }}
+                >
+                  <Search />
+                </IconButton>
+              </Tooltip>
           </Grid>
         );
       },

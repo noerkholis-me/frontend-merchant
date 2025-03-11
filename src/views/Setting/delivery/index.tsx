@@ -12,7 +12,7 @@ import PopUp from 'src/components/Modal/modal';
 import { NormalText } from 'src/components/styled/text.styled';
 import Confirmation from 'src/components/Modal/confirmation';
 import Tables from 'src/components/Table/tableData';
-import { Button as ButtonMUI, Grid, IconButton, Box } from '@mui/material';
+import { Button as ButtonMUI, Grid, IconButton, Box, Tooltip } from '@mui/material';
 import { Delete, Edit } from '@mui/icons-material';
 import checkPermission from 'src/helper/checkPermission';
 import { formatCurrency } from 'src/helper/generalFunction';
@@ -116,29 +116,33 @@ const DeliveryPage = () => {
             alignItems="center"
           >
             {checkPermission('Delivery Setting', 'is_edit') && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => {
-                  navigate('/setting/deliverysetting/edit', {
-                    state: { data: row, statusUrl: 'edit' },
-                  });
-                }}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => {
+                    navigate('/setting/deliverysetting/edit', {
+                      state: { data: row, statusUrl: 'edit' },
+                    });
+                  }}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
             {checkPermission('Delivery Setting', 'is_delete') && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => {
-                  setDeleteModal(true)
-                  setDeleteId(row.id)
-                }}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => {
+                    setDeleteModal(true)
+                    setDeleteId(row.id)
+                  }}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );

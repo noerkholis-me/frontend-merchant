@@ -12,6 +12,7 @@ import {
   FormControlLabel,
   FormLabel,
   Card,
+  Tooltip,
 } from "@mui/material";
 import { Delete, Edit, Search } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
@@ -116,32 +117,38 @@ const StoreList = () => {
             alignItems="center"
           >
             {checkPermission("Store", "is_edit") && (
-              <IconButton
-                aria-label="edit"
-                color="primary"
-                onClick={() => navigate(`/stores/store/${item.id}/update`)}
-              >
-                <Edit />
-              </IconButton>
+              <Tooltip title="Edit" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="primary"
+                  onClick={() => navigate(`/stores/store/${item.id}/update`)}
+                >
+                  <Edit />
+                </IconButton>
+              </Tooltip>
             )}
-            <IconButton
-              aria-label="edit"
-              color="warning"
-              onClick={() => navigate(`/stores/store/view/${item.id}`)}
-            >
-              <Search />
-            </IconButton>
+              <Tooltip title="Detail" placement="top">
+                <IconButton
+                  aria-label="edit"
+                  color="warning"
+                  onClick={() => navigate(`/stores/store/view/${item.id}`)}
+                >
+                  <Search />
+                </IconButton>
+              </Tooltip>
             {checkPermission("Store", "is_delete") && (
-              <IconButton
-                aria-label="delete"
-                color="error"
-                onClick={() => {
-                  setDeleteId(item.id);
-                  setOpen(!open);
-                }}
-              >
-                <Delete />
-              </IconButton>
+              <Tooltip title="Delete" placement="top">
+                <IconButton
+                  aria-label="delete"
+                  color="error"
+                  onClick={() => {
+                    setDeleteId(item.id);
+                    setOpen(!open);
+                  }}
+                >
+                  <Delete />
+                </IconButton>
+              </Tooltip>
             )}
           </Grid>
         );
