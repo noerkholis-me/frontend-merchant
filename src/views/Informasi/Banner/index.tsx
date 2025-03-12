@@ -269,7 +269,13 @@ const BannerPage = () => {
         handleClose={() => setOpenConfirmation(!openConfirmation)}
       ></ConfirmationModal>
       <ConfirmationModal
-        title={update ? "Update Banner" : "Hapus Banner"}
+        title={
+          Banner?.error?.response?.data?.message
+          ?"Peringatan" 
+          : update
+          ?"Update Banner"
+          :"Hapus Banner"
+        }
         hasCancel={false}
         open={openModal || update}
         handleClose={() => {
