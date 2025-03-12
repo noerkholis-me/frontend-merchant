@@ -320,7 +320,12 @@ const AddBrandPage = () => {
         open={openModal}
         handleClose={() => setOpenModal(false)}
         hasCancel={false}
-        title={statusModal === 'success' ? 'Sukses' : 'Gagal'}
+        title={Banner?.error?.response?.data?.message
+            ? "Peringatan" 
+            : statusModal === 'success'
+            ? "Sukses"
+            : "Gagal"
+          }        
         description={
           statusModal === 'success'
             ? statusUrl === 'edit'

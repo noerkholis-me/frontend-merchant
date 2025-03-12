@@ -1,6 +1,6 @@
 import { BannerState, BannerResponseProps } from './types'
 import { createSlice } from '@reduxjs/toolkit'
-import { getBanner, createBanner, removeBanner, updateBanner } from './bannerServices';
+import { getBanner, createBanner, removeBanner, updateBanner, updateStatusBanner } from './bannerServices';
 
 export const initialState: BannerState = {
     data: {} as BannerResponseProps,
@@ -67,6 +67,20 @@ export const BannerSlice = createSlice({
                 }
             })
             .addCase(updateBanner.rejected, (state, action) => {
+                state.status = 'error';
+                state.error = action.error
+            })
+            .addCase(updateStatusBanner.pending, (state) => {
+                state.status = 'loading'
+            })
+            .addCase(updateStatusBanner.fulfilled, (state, action) => {
+                if (action.payload) {
+                    state.data = action.payload.data;
+                    state.status = action.payload.status;
+                    state.error = action.payload.error
+                }
+            })
+            .addCase(updateStatusBanner.rejected, (state, action) => {
                 state.status = 'error';
                 state.error = action.error
             })
