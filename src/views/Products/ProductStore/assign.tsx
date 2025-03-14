@@ -58,6 +58,7 @@ const AssignStoreProduct = () => {
   const [stores, setStores] = React.useState<ListStoreData[]>();
   const [product, setProduct] = React.useState<ProductStoreType>();
   const [payload, setPayload] = React.useState(initial);
+  const [initialStock, setInitialStock] = React.useState(0);
 
   const getTotalDisc = () => {
     if (payload.store_price && payload.discount_type) {
@@ -82,7 +83,6 @@ const AssignStoreProduct = () => {
       });
     }
   };
-
   const handleUpdateStatus = (id: number, status: boolean) => {
     thunkDispatch(updateStatus({ is_active: status, id: id }))
       .unwrap()
@@ -97,9 +97,10 @@ const AssignStoreProduct = () => {
   const handleUpdateClick = (store: any) => {
     setIsCreate(false);
     setPayload(store);
+    setInitialStock(store.stock || 0); // Set initial stock to 0 if it's empty
     setOpen(true);
-  };
-
+    setPayload((prev) => ({ ...prev, stock: 0 })); // Reset stock to 0 when opening the dialog
+};
   const changeStatus = (e: any) => {
     // console.log('status', e.target.checked);
     
@@ -137,6 +138,8 @@ const AssignStoreProduct = () => {
             toast.success("Sukses mengubah harga toko!");
             fetchDetail();
             setOpen(false);
+            setPayload(initial);
+            setPayload((prev) => ({ ...prev, stock: 0 }));
           }
         });
     }
@@ -273,7 +276,7 @@ const AssignStoreProduct = () => {
         is_publish: Boolean(payload.is_publish),
         is_stock: Boolean(payload.is_stock)
       };
-
+  
       thunkDispatch(assignProductStore(form))
         .unwrap()
         .then((res) => {
@@ -281,6 +284,7 @@ const AssignStoreProduct = () => {
             toast.success("Produk toko berhasil di assign!");
             setOpen(false);
             setPayload(initial);
+            setPayload((prev) => ({ ...prev, stock: 0 }));
             fetchDetail();
           } else if (res && res.status === "error") {
             toast.warning(res.error.response.data.message);
@@ -406,20 +410,33 @@ const AssignStoreProduct = () => {
                 </div>
               </Grid>
               <Grid item xs={12} sm={6} md={6}>
-                <div>
-                  <NormalText fontSize={"12px"}>Stok Produk *</NormalText>
-                  <TextField
-                    type={"number"}
-                    disabled={!payload.is_stock}
-                    value={payload.stock}
-                    validationText={"Stok produk tidak boleh kosong"}
-                    onChange={(e: any) => {
-                      let val = Number(e.target.value);
-                      setPayload({ ...payload, stock: val });
-                    }}
-                    // label={"Stok Produk"}
-                  ></TextField>
-                </div>
+              <div>
+              <NormalText fontSize={"12px"}>Stok Produk *</NormalText>
+              <TextField
+                type={"text"}
+                disabled={true}
+                value={initialStock > 0 ? initialStock : "-"}
+              ></TextField>
+            </div>
+              </Grid>
+              <Grid item xs={12} >
+              <div>
+              <NormalText fontSize={"12px"}>Update Stok Produk *</NormalText>
+              <TextField
+                type={"number"}
+                value={payload.stock} 
+                onChange={(e: any) => {
+                  let val = Number(e.target.value);
+                  setPayload({ ...payload, stock: val });
+                }}
+              ></TextField>
+              <NormalText fontSize={"10px"}>
+              Gunakan tombol panah atas untuk menambah stok produk dan panah bawah untuk mengurangi stok produk.
+              </NormalText>
+              <NormalText fontSize={"10px"} style={{ display: "block", paddingBottom: "10px" }}>
+              <b>Contoh:</b> Tambah 40 stok, tekan panah atas hingga 40. Kurangi 30 stok, tekan panah bawah hingga 30.
+              </NormalText>
+            </div>
               </Grid>
             </Grid>
             <NormalText fontSize={"12px"}>Stock terbatas *</NormalText>
