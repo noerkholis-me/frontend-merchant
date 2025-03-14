@@ -421,7 +421,7 @@ const AssignStoreProduct = () => {
               </Grid>
               <Grid item xs={12} >
               <div>
-              <NormalText fontSize={"12px"}>Update Stok Produk *</NormalText>
+              <NormalText fontSize={"12px"}>Update Stok Produk</NormalText>
               <TextField
                 type={"number"}
                 value={payload.stock} 
