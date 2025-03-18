@@ -173,7 +173,7 @@ const AssignStoreProduct = () => {
     {
       name: "Stok Produk",
       cell: (row: any) => {
-        return row.stock ? row.stock : "-";
+        return row.is_stock ? (row.stock ? row.stock : "-") : "-";
       },
       sortable: true,
     },
@@ -256,6 +256,7 @@ const AssignStoreProduct = () => {
       },
     },
   ];
+  
 
   const handleSave = () => {
     setSubmit(true);
