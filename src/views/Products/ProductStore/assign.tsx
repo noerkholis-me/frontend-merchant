@@ -429,6 +429,7 @@ const AssignStoreProduct = () => {
                   let val = Number(e.target.value);
                   setPayload({ ...payload, stock: val });
                 }}
+                disabled={!payload.is_stock} 
               ></TextField>
               <NormalText fontSize={"10px"}>
               Gunakan tombol panah atas untuk menambah stok produk dan panah bawah untuk mengurangi stok produk.
